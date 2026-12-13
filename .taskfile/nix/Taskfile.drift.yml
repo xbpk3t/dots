@@ -18,7 +18,7 @@ tasks:
       task nix:drift
 
       静态 A/C/D1/B1 + schema + CI 可跑的 probe；host-required 项标 skipped。
-      报告：.drift/drift.json / .drift/drift.md
+      报告：.drift/drift.md
     cmds:
       - nu "{{.DRIFT_SCRIPT}}" --ci --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"
 

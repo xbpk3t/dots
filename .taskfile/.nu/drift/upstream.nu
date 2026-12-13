@@ -123,13 +123,13 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
         let coverage = (classify $entry $option_hits $unit_hits)
         let detail = (
             if $coverage == "full" {
-                "upstream module generates the local unit"
+                "上游 module 生成同名 unit"
             } else if $coverage == "partial" {
-                "upstream option exists; local capability not fully covered"
+                "上游 option 存在；本地能力未被完全覆盖"
             } else if $coverage == "extend" {
-                "upstream module enabled; local definition is an override"
+                "上游 module 已启用；本地是 override"
             } else {
-                "no upstream option/unit found"
+                "未找到上游 option/unit"
             }
         )
 
