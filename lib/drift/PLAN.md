@@ -1,6 +1,6 @@
 # drift — phase plan
 
-> 每个 phase 对应一个 commit。此文件随实现更新 checkbox。
+> 每个 phase 对应一个 commit。实现完成后的状态如下。
 
 ## P0 — 契约与 inventory
 
@@ -11,51 +11,54 @@
 
 ## P1 — A 类（上游覆盖）
 
-- [ ] `.taskfile/.nu/drift/upstream.nu`：track → 上游源码 → option/unit rg
-- [ ] `.taskfile/.nu/drift/guard.nu`：字面量 unit/file 未登记提醒
-- [ ] `upstream-test.nu` / `guard-test.nu` fixture
-- [ ] 预期：restic full；NixOS mihomo/sing-box extend；其余 none
+- [x] `.taskfile/.nu/drift/upstream.nu`：track → 上游源码 → option/unit rg
+- [x] `.taskfile/.nu/drift/guard.nu`：字面量 unit/file 未登记提醒
+- [x] `upstream-test.nu` / `guard-test.nu` fixture
+- [x] 实测：restic full；NixOS mihomo/sing-box extend；其余 none
 
 ## P2 — C 类（包收编）
 
-- [ ] `lib/drift/detectors/package-absorption.nix`（从 `tests/nixpkgs-absence.nix` 迁入）
-- [ ] 移除 `checks.nixpkgs-absence` 与 `tests/nixpkgs-absence.nix`
-- [ ] `package-absorption-test.nix`
-- [ ] runner 通过 `nix eval` 调用
+- [x] `lib/drift/detectors/package-absorption.nix`（从 `tests/nixpkgs-absence.nix` 迁入）
+- [x] 移除 `checks.nixpkgs-absence` 与 `tests/nixpkgs-absence.nix`
+- [x] `package-absorption-test.nix`
+- [x] runner 通过 `nix eval` 调用
 
 ## P3 — B2（schema）
 
-- [ ] `.taskfile/.nu/drift/schema.nu`：fetch + validate + fallback
-- [ ] pnpm 走 SchemaStore schema；不 pin
-- [ ] `schema-test.nu`：valid/invalid/unknown
-- [ ] 失败语义：404/无 schema → probe；网络错误 → unknown
+- [x] `.taskfile/.nu/drift/schema.nu`：fetch + validate + fallback
+- [x] pnpm 走 SchemaStore schema；不 pin
+- [x] `schema-test.nu`：valid/invalid/unknown
+- [x] 失败语义：404/无 schema → probe；网络错误 → unknown
+- [x] 实测 pnpm config 通过 strict schema（additionalProperties=false）
 
 ## P4 — B1 / D1（静态路径与所有权）
 
-- [ ] `.taskfile/.nu/drift/ownership.nu`：重复 path/unit
-- [ ] `ownership-test.nu`
-- [ ] 平台/轨道隔离，避免跨平台误报
+- [x] `.taskfile/.nu/drift/ownership.nu`：重复 path/unit
+- [x] `ownership-test.nu`
+- [x] 平台/轨道隔离，避免跨平台误报
 
 ## P5 — D2（probe）
 
-- [ ] `.taskfile/.nu/drift/probe.nu`：pnpm probe
-- [ ] 临时 HOME/XDG；断言 `minimum-release-age = 10080`
-- [ ] `probe-test.nu`：正确 path pass / 错误 path fail
-- [ ] host-only probe 标 `skipped`
+- [x] `.taskfile/.nu/drift/probe.nu`：pnpm probe
+- [x] 临时 HOME/XDG；断言 `minimum-release-age = 10080`
+- [x] `probe-test.nu`：正确 path pass / 错误 path fail
+- [x] host-only probe 标 `skipped`
+- [ ] 目前 inventory 只有 CI probe；host-local 条目按需再加
 
 ## P6 — 报告与 CI
 
-- [ ] `.taskfile/.nu/drift/main.nu`：orchestrate + JSON/MD + reportHash
-- [ ] `.taskfile/nix/Taskfile.drift.yml`：`task nix:drift`
-- [ ] `.github/workflows/drift.yml`：schedule + artifact + rolling issue
-- [ ] `.github/workflows/drift-guard.yml`：PR advisory
-- [ ] Job Summary 包含 host-required 清单
+- [x] `.taskfile/.nu/drift/main.nu`：orchestrate + JSON/MD + reportHash
+- [x] `.taskfile/nix/Taskfile.drift.yml`：`task nix:drift`
+- [x] `.github/workflows/drift.yml`：schedule + artifact + rolling issue
+- [x] `.github/workflows/drift-guard.yml`：PR advisory
+- [x] Job Summary 包含 host-required 清单
+- [x] 实测 CI 模式：14 findings，0 fail，0 unknown
 
 ## P7 — 文档
 
-- [ ] `lib/drift/README.md`：inventory/schema/probe 维护流程
-- [ ] `PLAN.md` checkbox 收尾
-- [ ] 记录 B3/unknown 盲区
+- [x] `lib/drift/README.md`：inventory/schema/probe 维护流程
+- [x] `PLAN.md` checkbox 收尾
+- [x] 记录 B3/unknown 盲区
 
 ## 明确不做
 
