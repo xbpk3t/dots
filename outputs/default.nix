@@ -200,6 +200,7 @@ assert lib.assertMsg (
         (import ../lib/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
         (import ../lib/tailscale-test.nix { inherit lib; })
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
+        (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
       ];
       nixUnitTests = builtins.foldl' (acc: suite: acc // suite) { } nixUnitSuites;
       nixUnitTestCount = builtins.foldl' (
