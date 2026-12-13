@@ -14,10 +14,10 @@
     "home/hm/mihomo.nix"
 
     # dev 环境：与 macos-ws / vps-dev 同一套 home/base 开关，节点显式 import。
-    "home/base/devops/direnv.nix"
-    "home/base/devops/docs-alfred.nix"
-    "home/base/devops/helix.nix"
-    "home/base/infra/nix-tools.nix"
+    "home/base/os/shell/direnv.nix"
+    "home/base/works/devops/docs-alfred.nix"
+    "home/base/os/shell/helix.nix"
+    "home/base/os/nix-tools.nix"
     "home/base/langs"
 
     # host 的 modules.AI.* 开关需要这些 option 定义；不 import dagu
@@ -62,7 +62,11 @@
           ccx.enable = true;
         };
       };
+    };
 
+    infra.nix-tools.enable = true;
+
+    os = {
       fetch = {
         enable = true;
         driver = "microfetch";
@@ -71,8 +75,6 @@
       helix.enable = true;
       direnv.enable = false;
     };
-
-    infra.nix-tools.enable = true;
 
     langs = {
       # PA 的持久卷是 819200 inode 的 XFS project quota（字节从来不是瓶颈），

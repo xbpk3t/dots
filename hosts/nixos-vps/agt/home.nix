@@ -37,41 +37,21 @@ in
   modules = {
     infra = {
       basePackages.enable = true;
-      android.enable = false;
+      helm.enable = true;
+      cf.enable = true;
+      rclone.enable = true;
     };
 
     devops = {
       basePackages.enable = true;
-      cicd.enable = true;
-      distrobox.enable = true;
-      yazi.enable = true;
-      fetch = {
-        enable = true;
-        driver = "microfetch";
-      };
-
-      helix.enable = true;
-
       tuicr.enable = true;
 
-      herdr-core = {
-        enable = true;
-        # 4G 机器：不在重启后自动恢复屏幕/重任务，避免再次进入内存压力循环。
-        settings.restore_screen = false;
-      };
-
-      cf.enable = true;
-      rclone.enable = true;
       tf = {
         enable = true;
         opentofu.enable = true;
         terramate.enable = true;
         lint.enable = true;
         ansible.enable = true;
-      };
-      ssh = {
-        enable = true;
-        github.enable = true;
       };
     };
 
@@ -140,6 +120,26 @@ in
       gpg.enable = true;
       network.enable = true;
       ssh.enable = true;
+      android.enable = false;
+      distrobox.enable = true;
+      yazi.enable = true;
+      fetch = {
+        enable = true;
+        driver = "microfetch";
+      };
+
+      helix.enable = true;
+
+      herdr-core = {
+        enable = true;
+        # 4G 机器：不在重启后自动恢复屏幕/重任务，避免再次进入内存压力循环。
+        settings.restore_screen = false;
+      };
+
+      ssh-hosts = {
+        enable = true;
+        github.enable = true;
+      };
     };
 
     langs = {
@@ -157,12 +157,11 @@ in
       markdown.enable = true;
     };
 
-    ms = {
+    mw = {
       gateway = {
         enable = true;
         grpc.enable = true;
       };
-      helm.enable = true;
     };
 
     langs.golang.scaffolding.enable = true;
@@ -171,6 +170,7 @@ in
       crawler.enable = true;
       recon.enable = true;
       test.enable = true;
+      cicd.enable = true;
     };
 
     zzz.enable = true;
