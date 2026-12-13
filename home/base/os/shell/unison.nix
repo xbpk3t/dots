@@ -5,12 +5,12 @@
   ...
 }:
 let
-  cfg = config.modules.devops.unison;
+  cfg = config.modules.os.unison;
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
 in
 {
   # host 侧调用示例：
-  # modules.devops.unison = {
+  # modules.os.unison = {
   #   enable = true;
   #   pairs.goland-scratches = {
   #     roots = [
@@ -23,7 +23,7 @@ in
   #     };
   #   };
   # };
-  options.modules.devops.unison = with lib; {
+  options.modules.os.unison = with lib; {
     enable = mkEnableOption "Declarative Unison sync pairs";
 
     pairs = mkOption {

@@ -5,11 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.infra.networking;
+  cfg = config.modules.os.networking;
 in
 {
-  options.modules.infra.networking.enable =
-    lib.mkEnableOption "Networking diagnostic tools (tcpdump)";
+  options.modules.os.networking.enable = lib.mkEnableOption "Networking diagnostic tools (tcpdump)";
 
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [

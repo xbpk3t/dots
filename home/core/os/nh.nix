@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.infra.nh;
+  cfg = config.modules.os.nh;
 in
 {
-  options.modules.infra.nh.enable = lib.mkEnableOption "Nix helper tools (nh, nvd, comma)";
+  options.modules.os.nh.enable = lib.mkEnableOption "Nix helper tools (nh, nvd, comma)";
 
   config = lib.mkIf cfg.enable {
     # Additional Nix management tools

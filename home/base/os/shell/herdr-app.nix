@@ -43,14 +43,14 @@
   ...
 }:
 let
-  cfg = config.modules.devops.herdr-app;
+  cfg = config.modules.os.herdr-app;
 
   # repo 里的 raw 配置目录。用运行时绝对路径，不用 mylib.relativeToRoot：
   # 后者返回 path 类型，flake 求值时会被拷进 store，mkOutOfStoreSymlink 就失效了。
   #
   # 默认指向**主 checkout**（~/Desktop/dots），不是 .worktrees/ 下的工作树 ——
   # 部署出去的配置必须指向长期存在的目录。在 worktree 里工作时想链 worktree 的
-  # files/，用 modules.devops.herdr-app.repoRoot 覆盖。
+  # files/，用 modules.os.herdr-app.repoRoot 覆盖。
   #
   # 为什么放仓库根的 files/ 而不是 home/base/works/devops/herdr-app/：
   # home/base/works/devops/default.nix 用 mylib.scanPaths，会把任何子目录都当 nix 模块
@@ -89,7 +89,7 @@ let
       lib.filter (name: !(lib.hasPrefix "." name)) (builtins.attrNames (builtins.readDir dirPath));
 in
 {
-  options.modules.devops.herdr-app = {
+  options.modules.os.herdr-app = {
     enable = lib.mkEnableOption "Herdr desktop app (config files symlinked back into the repo when present)";
 
     repoRoot = lib.mkOption {

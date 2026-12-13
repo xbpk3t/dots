@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.devops.direnv;
+  cfg = config.modules.os.direnv;
 in
 {
-  options.modules.devops.direnv = with lib; {
+  options.modules.os.direnv = with lib; {
     enable = mkEnableOption "direnv / nix-direnv + devbox + devenv (shell env management)";
   };
 

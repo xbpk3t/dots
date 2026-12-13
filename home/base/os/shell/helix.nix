@@ -1,12 +1,12 @@
 { config, lib, ... }:
 let
-  cfg = config.modules.devops.helix;
+  cfg = config.modules.os.helix;
   # LSP 全部关闭（2026-12 用户决定）：helix 不安装、也不启用任何 language server。
   # 下面的 language-servers / language-server 配置保留原文并注释掉，需要时取消注释。
   # lspPackages = config.modules.langs.lsp.packages;
 in
 {
-  options.modules.devops.helix.enable = lib.mkEnableOption "Helix editor (default editor)";
+  options.modules.os.helix.enable = lib.mkEnableOption "Helix editor (default editor)";
 
   config.programs.helix = lib.mkIf cfg.enable {
     enable = true;

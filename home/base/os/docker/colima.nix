@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.mw.colima;
+  cfg = config.modules.os.colima;
 in
 {
-  options.modules.mw.colima = with lib; {
+  options.modules.os.colima = with lib; {
     enable = mkEnableOption "Colima container runtime service";
   };
 

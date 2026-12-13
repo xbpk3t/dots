@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.modules.devops.fetch;
+  cfg = config.modules.os.fetch;
 
   driverPkg =
     {
@@ -14,7 +14,7 @@ let
     .${cfg.driver};
 in
 {
-  options.modules.devops.fetch = {
+  options.modules.os.fetch = {
     enable = lib.mkEnableOption "system fetch (`ff`)";
 
     driver = lib.mkOption {

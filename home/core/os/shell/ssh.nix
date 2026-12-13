@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.modules.devops.ssh;
+  cfg = config.modules.os.ssh-hosts;
 
   # 本机不在 tailnet 时没有可用寻址，不生成节点条目（只保留 github）。
   selfOnTailnet = hostMeta ? tailscale && hostMeta.tailscale ? ip;
@@ -39,7 +39,7 @@ let
     // lib.optionalAttrs (lib.attrByPath [ "ssh" "multiplex" ] false node) mux;
 in
 {
-  options.modules.devops.ssh = {
+  options.modules.os.ssh-hosts = {
     enable = lib.mkEnableOption "SSH configuration module";
 
     github = {

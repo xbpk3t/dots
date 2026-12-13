@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = config.modules.devops.rclone;
+  cfg = config.modules.infra.rclone;
   # R2 endpoint 与 Terraform 共用同一份 facts，避免两处漂移。
   infraFacts = import (mylib.relativeToRoot "infra/facts.nix");
   # rclone.conf 是 INI。用 sops.templates 渲染含 AK/SK 的完整配置，
@@ -16,7 +16,7 @@ let
   rcloneConfPath = config.sops.templates."rclone.conf".path;
 in
 {
-  options.modules.devops.rclone.enable = lib.mkEnableOption "rclone + sops-rendered rclone.conf (R2)";
+  options.modules.infra.rclone.enable = lib.mkEnableOption "rclone + sops-rendered rclone.conf (R2)";
 
   config = lib.mkIf cfg.enable {
     home = {

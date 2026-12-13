@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = config.modules.devops.yazi;
+  cfg = config.modules.os.yazi;
   defaultEditor = "${pkgs.helix}/bin/${editorMeta.command}";
   # writeShellApplication：构建期加 `set -euo pipefail` + shellcheck，
   # 并把依赖固化进 PATH（runtimeInputs）。
@@ -22,7 +22,7 @@ let
   };
 in
 {
-  options.modules.devops.yazi.enable = lib.mkEnableOption "Yazi file manager";
+  options.modules.os.yazi.enable = lib.mkEnableOption "Yazi file manager";
 
   config.programs.yazi = lib.mkIf cfg.enable {
     enable = true;

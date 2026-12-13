@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.devops.cf;
+  cfg = config.modules.infra.cf;
 in
 {
-  options.modules.devops.cf.enable =
+  options.modules.infra.cf.enable =
     lib.mkEnableOption "Cloudflare CLI + standard env (CLOUDFLARE_* / R2 S3 credentials)";
 
   config = lib.mkIf cfg.enable {
