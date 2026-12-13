@@ -22,7 +22,7 @@ nix shell --inputs-from . nixpkgs#nushell nixpkgs#check-jsonschema \
   nixpkgs#pnpm nixpkgs#ripgrep nixpkgs#curl -c task nix:drift
 ```
 
-报告写到 `.drift/drift.json` 与 `.drift/drift.md`。
+报告写到 `.drift/drift.md`。
 
 ## inventory
 
@@ -74,7 +74,8 @@ pnpm 的全局 `config.yaml` 使用 SchemaStore 的 `pnpm-workspace.json` 校验
 
 - workflow 永远 success，除非 audit 自身崩了；finding 是数据。
 - 三个出口：Job Summary、`drift-out/` artifact、rolling issue（label `config-drift`）。
-- issue 按 `reportHash` 去重；hash 不变不重复通知。
+- 报告只有 Markdown；`reportHash` 写在 MD 里，issue 按它去重。
+- 报告按 A/B/C/D → coverage 分组；顶部有「需要动作」和「交给本地 agent / host」。
 - host-required probe 在报告里标 `skipped`，agent/host 跑完后按同一 finding ID 合并。
 - 不用 failure/neutral 表达 finding；issue 是通知通道。
 

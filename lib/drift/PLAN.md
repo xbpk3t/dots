@@ -47,7 +47,7 @@
 
 ## P6 — 报告与 CI
 
-- [x] `.taskfile/.nu/drift/main.nu`：orchestrate + JSON/MD + reportHash
+- [x] `.taskfile/.nu/drift/main.nu`：orchestrate + Markdown + reportHash
 - [x] `.taskfile/nix/Taskfile.drift.yml`：`task nix:drift`
 - [x] `.github/workflows/drift.yml`：schedule + artifact + rolling issue
 - [x] `.github/workflows/drift-guard.yml`：PR advisory
