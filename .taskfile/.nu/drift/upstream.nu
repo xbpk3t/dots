@@ -81,6 +81,12 @@ export def classify [
     "none"
 }
 
+# option 命中里排除 news 文件：报告要指向真正的 option/module 定义。
+export def definition-hits [src: path, subject: string]: nothing -> list<record> {
+    scan-source $src ('programs\.' + $subject + '|services\.' + $subject)
+    | where {|hit| not ($hit.file | str contains "/modules/misc/news/") }
+}
+
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
     let sources = {
@@ -101,14 +107,31 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
 
         let src = (($sources | get $track) | path join ($TRACK_SUBDIR | get $track))
         let subject = $entry.subject
-        let option_hits = (scan-source $src ('programs\.' + $subject + '|services\.' + $subject))
+        let option_hits = (definition-hits $src $subject)
         let units = ($entry | get -o units | default [])
+        # extend 已经确认是上游模块的 override；再按 subject 扫 unit 只会把
+        # `services.<subject>` 当成 unit 证据，产生重复噪声。
         let unit_hits = (
-            $units
-            | each {|unit| scan-source $src $'($unit)' }
-            | flatten
+            if $entry.status == "extend" {
+                []
+            } else {
+                $units
+                | each {|unit| scan-source $src $'($unit)' }
+                | flatten
+            }
         )
         let coverage = (classify $entry $option_hits $unit_hits)
+        let detail = (
+            if $coverage == "full" {
+                "upstream module generates the local unit"
+            } else if $coverage == "partial" {
+                "upstream option exists; local capability not fully covered"
+            } else if $coverage == "extend" {
+                "upstream module enabled; local definition is an override"
+            } else {
+                "no upstream option/unit found"
+            }
+        )
 
         {
             id: $"a:($row.id)"
@@ -118,6 +141,7 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
             source: $entry.source
             status: $entry.status
             coverage: $coverage
+            detail: $detail
             evidence: {
                 option: ($option_hits | first 3)
                 unit: ($unit_hits | first 3)

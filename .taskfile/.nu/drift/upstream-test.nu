@@ -1,6 +1,6 @@
 use std/assert
 use ../base/mod.nu [with-temp-dir]
-use ./upstream.nu [classify scan-source subject-of]
+use ./upstream.nu [classify definition-hits scan-source subject-of]
 
 assert equal (subject-of "restic-backup") "restic"
 assert equal (subject-of "dagu-scheduler") "dagu"
@@ -32,5 +32,14 @@ with-temp-dir {|dir|
 
     let extend = { kind: "service", status: "extend" }
     assert equal (classify $extend $option_hits $unit_hits) "extend"
+
+    # news 文件不能作为 option 证据；报告必须指向真正的 module 定义。
+    mkdir ($src | path join "misc/news")
+    mkdir ($src | path join "programs")
+    'programs.bar = { };' | save ($src | path join "misc/news/bar.nix")
+    'programs.bar = { };' | save ($src | path join "programs/bar.nix")
+    let bar_hits = (definition-hits $src "bar")
+    assert equal ($bar_hits | length) 1
+    assert ($bar_hits.0?.file | str contains "programs/bar.nix")
 }
 print 'upstream-test: ok'
