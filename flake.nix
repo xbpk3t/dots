@@ -8,6 +8,10 @@ rec {
     # 与 flake-parts 正交：den 管 host/user/aspect 求值，flake-parts 管 perSystem 输出。
     den.url = "github:denful/den";
 
+    # import-tree: 递归收集模块树，替代 scanPaths 聚合器。
+    # den.batteries.import-tree 也直接消费这个 input。
+    import-tree.url = "github:denful/import-tree";
+
     # 主仓库默认收敛到 rolling branch。
     # Why:
     # - 大多数桌面/开发 host 继续跟随 nixpkgs-unstable，降低 branch maintenance 成本
@@ -208,6 +212,7 @@ rec {
         inputs.den.flakeModule
         # hosts/**/meta.nix → den.hosts / den.homes（meta.nix 即 host entity）。
         ./modules/den/hosts.nix
+        ./modules/den/users.nix
         ./modules/den/aspects.nix
         ./modules/den/instantiate.nix
         # nix-unit 的 flake-parts module：提供 perSystem.nix-unit.{inputs,tests}，
