@@ -1,0 +1,89 @@
+name: drift
+
+# Config drift audit（A/B/C/D）。
+#
+# 设计：
+#   - workflow 永远 success，除非 audit 自身崩了；finding 是数据，不是 error。
+#   - 通知走 rolling issue（label config-drift），不靠 workflow 状态。
+#   - host-required probe 在报告里标 skipped；由人在 host 上跑 task nix:drift:probe。
+#   - 不接 flake checks，避免把审计变成阻塞门禁。
+
+on:
+  schedule:
+    # 每周一 03:17 UTC（避开整点）。
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: drift
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run drift audit
+        # 用 flake.lock 里的 nixpkgs，保证 CI 的 pnpm/check-jsonschema 与本地一致。
+        run: |
+          nix shell --inputs-from . \
+            nixpkgs#nushell \
+            nixpkgs#ripgrep \
+            nixpkgs#curl \
+            nixpkgs#check-jsonschema \
+            nixpkgs#pnpm \
+            nixpkgs#coreutils \
+            -c nu .taskfile/.nu/drift/main.nu --ci --out drift-out
+
+      - name: Job summary
+        run: cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: drift-out/
+          retention-days: 30
+
+      - name: Update rolling issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          hash="$(jq -r '.reportHash' drift-out/drift.json)"
+          gh label create config-drift --color 1D76DB --description "config drift audit" 2>/dev/null || true
+
+          issue="$(gh issue list --label config-drift --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -z "$issue" ]; then
+            gh issue create \
+              --title "config drift report" \
+              --body-file drift-out/drift.md \
+              --label config-drift \
+              --assignee "${{ github.repository_owner }}"
+            exit 0
+          fi
+
+          # reportHash 不变就不重复通知；变化时评论 + 更新 body。
+          if gh issue view "$issue" --json body --jq .body | grep -q "$hash"; then
+            echo "reportHash unchanged; no update"
+            exit 0
+          fi
+
+          gh issue comment "$issue" --body-file drift-out/drift.md
+          gh issue edit "$issue" --body-file drift-out/drift.md
