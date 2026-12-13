@@ -6,12 +6,13 @@
 #
 # 这里只放两个节点都需要的基线能力；服务角色和 shared 策略由节点自己声明。
 {
+  inputs,
   ...
 }:
 {
   imports = [
     # sm 模块树（基线能力直接 enable；服务角色读 modules.infra.*.enable）
-    ../../../modules/sm
+    (inputs.import-tree ../../../modules/sm)
   ];
 
   modules.sm = {

@@ -1,5 +1,4 @@
 {
-  mylib,
   pkgs,
   lib,
   config,
@@ -25,8 +24,6 @@ in
       default = true;
     };
   };
-
-  imports = mylib.scanPaths ./.;
 
   config.home.packages = lib.optionals cfg.enable (
     lib.optionals cfg.c.enable [
