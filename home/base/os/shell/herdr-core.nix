@@ -6,12 +6,12 @@
   ...
 }:
 let
-  cfg = config.modules.devops.herdr-core;
+  cfg = config.modules.os.herdr-core;
   tomlFormat = pkgs.formats.toml { };
 in
 {
   # host:
-  #   modules.devops.herdr-core.enable = true;
+  #   modules.os.herdr-core.enable = true;
   #
   # Package: inputs.llm-agents（from-source build；cache.numtide.com 有缓存）。
   # herdr-core = headless terminal runtime + `hc` CLI。herdr-app（桌面/手机）通过
@@ -22,7 +22,7 @@ in
   #
   # 注意：旧 herdr TUI 已移除；herdr-core 只服务 herdr-app（桌面/手机），
   # 旧 TUI 里的 agent 不会出现在 app/手机。
-  options.modules.devops.herdr-core = with lib; {
+  options.modules.os.herdr-core = with lib; {
     enable = mkEnableOption "Herdr core runtime (hc CLI; SSH-reachable by herdr-app)";
 
     settings = mkOption {

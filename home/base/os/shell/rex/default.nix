@@ -30,12 +30,12 @@
   ...
 }:
 let
-  cfg = config.modules.devops.rex;
+  cfg = config.modules.os.rex;
 in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
 
-  options.modules.devops.rex = {
+  options.modules.os.rex = {
     enable = lib.mkEnableOption "rex (terminal multiplexer; Linux 只有 server)";
 
     server = lib.mkOption {
@@ -90,7 +90,7 @@ in
     assertions = [
       {
         assertion = !(cfg.server && !cfg.installCli && pkgs.stdenv.hostPlatform.isLinux);
-        message = "modules.devops.rex: Linux 上 server=true 时 installCli 也必须为 true（否则 service 会跑 flake 自带 rex，与 app 二进制抢 socket）";
+        message = "modules.os.rex: Linux 上 server=true 时 installCli 也必须为 true（否则 service 会跑 flake 自带 rex，与 app 二进制抢 socket）";
       }
     ];
   };

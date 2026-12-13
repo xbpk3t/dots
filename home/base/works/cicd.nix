@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.devops.cicd;
+  cfg = config.modules.works.cicd;
 in
 {
-  options.modules.devops.cicd.enable =
+  options.modules.works.cicd.enable =
     lib.mkEnableOption "CI/CD tools (fluxcd / goreleaser / actionlint)";
 
   config.home.packages = lib.optionals cfg.enable (

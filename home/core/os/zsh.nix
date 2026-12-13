@@ -164,7 +164,7 @@
       # TUI tool aliases
       t = "btop";
       # yazi 是可选模块：未导入该模块的 host 上 option 不存在，`or false` 兜底。
-      yz = lib.mkIf (config.modules.devops.yazi.enable or false) "yazi";
+      yz = lib.mkIf (config.modules.os.yazi.enable or false) "yazi";
       lg = "lazygit";
       v = "${editorMeta.command} .";
     };

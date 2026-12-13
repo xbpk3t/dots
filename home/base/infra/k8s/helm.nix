@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.mw.helm;
+  cfg = config.modules.infra.helm;
 in
 {
-  options.modules.mw.helm.enable =
+  options.modules.infra.helm.enable =
     lib.mkEnableOption "Helm toolchain (helm / helmfile / helm-dashboard / helm-ls)";
 
   config = lib.mkMerge [

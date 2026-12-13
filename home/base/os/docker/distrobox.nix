@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.devops.distrobox;
+  cfg = config.modules.os.distrobox;
 in
 {
-  options.modules.devops.distrobox.enable = lib.mkEnableOption "distrobox (Linux only)";
+  options.modules.os.distrobox.enable = lib.mkEnableOption "distrobox (Linux only)";
 
   config.programs.distrobox = lib.mkIf cfg.enable {
     # Not support for Darwin
