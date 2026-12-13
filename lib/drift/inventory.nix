@@ -174,6 +174,7 @@
       "sm-status-generator"
       "sm-tailscale-exitnode"
       "sm-vps-managed-marker"
+      "sops-install-secrets"
     ];
     source = "modules/sm";
     upstream = "none";

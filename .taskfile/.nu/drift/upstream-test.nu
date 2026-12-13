@@ -1,0 +1,36 @@
+use std/assert
+use ../base/mod.nu [with-temp-dir]
+use ./upstream.nu [classify scan-source subject-of]
+
+assert equal (subject-of "restic-backup") "restic"
+assert equal (subject-of "dagu-scheduler") "dagu"
+assert equal (subject-of "mihomo-tun") "mihomo"
+assert equal (subject-of "unknown-unit") "unknown-unit"
+
+with-temp-dir {|dir|
+    let src = ($dir | path join "modules")
+    mkdir $src
+    '
+{ lib, ... }:
+{
+  options.programs.foo.enable = lib.mkEnableOption "foo";
+  config.systemd.user.services.foo = { };
+}
+' | save ($src | path join "foo.nix")
+
+    let option_hits = (scan-source $src 'programs\.foo')
+    let unit_hits = (scan-source $src 'systemd\.user\.services\.foo')
+    assert ($option_hits | is-not-empty)
+    assert ($unit_hits | is-not-empty)
+
+    let service = { kind: "service", status: "candidate" }
+    assert equal (classify $service $option_hits $unit_hits) "full"
+
+    let config_file = { kind: "config-file", status: "candidate" }
+    assert equal (classify $config_file $option_hits []) "partial"
+    assert equal (classify $config_file [] []) "none"
+
+    let extend = { kind: "service", status: "extend" }
+    assert equal (classify $extend $option_hits $unit_hits) "extend"
+}
+print 'upstream-test: ok'
