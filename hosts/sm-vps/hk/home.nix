@@ -11,16 +11,17 @@
   ]
   ++ map mylib.relativeToRoot [
     "home/core/init.nix"
-    "home/core/infra/nh.nix"
-    "home/core/infra/networking.nix"
+    "home/core/os/nh.nix"
+    "home/core/os/networking.nix"
     "home/core/os/fzf.nix"
     "home/core/works/devops/git.nix"
-    "home/core/works/devops/btop.nix"
+    "home/core/os/shell/btop.nix"
     "home/core/works/devops/lazygit.nix"
-    "home/core/works/devops/journalctl.nix"
-    "home/core/works/devops/taskfile.nix"
+    "home/core/os/journalctl.nix"
+    "home/core/os/shell/taskfile.nix"
     "home/core/mw/default.nix"
+    "home/core/os/docker/lazydocker.nix"
   ];
 
-  modules.infra.networking.enable = true;
+  modules.os.networking.enable = true;
 }
