@@ -28,7 +28,7 @@ let
 in
 {
   imports = [
-    ../../_base/nixos-vps/home.nix
+    ../../../_base/nixos-vps/home.nix
   ]
   ++ map (p: inputs.import-tree (mylib.relativeToRoot p)) [
     "home/base"

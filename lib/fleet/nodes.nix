@@ -45,7 +45,7 @@ let
     or (throw "fleet: unknown kind '${toString kind}' (expected one of ${lib.concatStringsSep ", " knownKinds})");
 
   # A node has Home Manager content when its directory contains home.nix.
-  hasHome = node: builtins.pathExists (node.path + "/home.nix");
+  hasHome = node: builtins.pathExists (node.path + "/_homeManager");
 
   # Remote deploy drivers. Derived per node below; exported so
   # modules/den/schema.nix uses the same enum instead of repeating the list.

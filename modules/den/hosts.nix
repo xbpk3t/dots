@@ -60,7 +60,7 @@ let
   homeContentFor =
     node: user:
     if user == primaryUser then
-      builtins.pathExists (node.path + "/home.nix")
+      builtins.pathExists (node.path + "/_homeManager")
     else
       builtins.pathExists (../../home + "/${user}/default.nix");
 
@@ -92,6 +92,12 @@ let
       users = lib.mapAttrs (user: _: {
         classes = if homeContentFor node user then [ "homeManager" ] else lib.mkForce [ ];
       }) users;
+    }
+    // lib.optionalAttrs (node.kind == "nixos" && lib.hasPrefix "nixos-wsl-" node.name) {
+      # den's wsl class imports NixOS-WSL and routes wsl.*; primary-user then
+      # sets wsl.defaultUser. The path family is the marker (meta.nix must not
+      # grow a wsl field just for this).
+      wsl.enable = true;
     };
 
   hostsBySystem = lib.mapAttrs (
