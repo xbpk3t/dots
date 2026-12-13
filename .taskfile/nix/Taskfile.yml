@@ -9,6 +9,9 @@ includes:
   hosts: ./Taskfile.hosts.yml
   prov: ./Taskfile.prov.yml
   container: ./Taskfile.container.yml
+  drift:
+    taskfile: ./Taskfile.drift.yml
+    flatten: true
   phone: ./Taskfile.phone.yml
   rollback: ./Taskfile.rollback.yml
   sk: ./Taskfile.sops.yml
