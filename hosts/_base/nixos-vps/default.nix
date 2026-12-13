@@ -20,8 +20,8 @@ in
     # 并写 delta；sops secret set 由节点自行选择（full 或 minimal）。
     inputs.sops-nix.nixosModules.sops
     inputs.disko.nixosModules.disko
-    ../../../modules/nixos/os
-    ../../../modules/nixos/infra
+    (inputs.import-tree ../../../modules/nixos/os)
+    (inputs.import-tree ../../../modules/nixos/infra)
     ./disko.nix
     ./hardware.nix
   ];
@@ -69,8 +69,7 @@ in
   };
 
   networking = {
-    # hostName 由 hostMeta 注入；缺失时直接报错，不再回退到第二份名字。
-    hostName = lib.mkDefault hostMeta.hostName;
+    # hostName 由 den.batteries.hostname 从 host entity 注入（hostMeta.hostName）。
     useDHCP = true;
     inherit nameservers;
     useHostResolvConf = lib.mkForce false;

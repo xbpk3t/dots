@@ -1,6 +1,7 @@
 {
   config,
   hostMeta,
+  lib,
   mylib,
   ...
 }:
@@ -38,7 +39,8 @@
   # Platform user is a fleet fact (meta.nix ssh.user); do not duplicate it
   # in every host's home.nix. home/core/init.nix derives homeDirectory from it.
   home = {
-    username = hostMeta.ssh.user;
+    # 平台用户是 root；define-user 的默认 home.username 会让位给这个覆盖。
+    username = lib.mkForce hostMeta.ssh.user;
 
     # first-contact writes ~/.local/bin wrappers; HM owns PATH so no shell rc
     # append is needed.

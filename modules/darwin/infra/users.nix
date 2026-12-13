@@ -15,9 +15,8 @@ in
   users.users = {
     # Main user configuration with defaults
     "${username}" = {
-      home = "/Users/${username}";
+      # home / shell 由 den batteries（define-user / user-shell）生成。
       description = username;
-      shell = lib.mkDefault (pkgs.zsh + "/bin/zsh");
       # 注意：nix-darwin 不写 ~/.ssh/authorized_keys。它生成
       # /etc/ssh/nix_authorized_keys.d/<user>，并通过 sshd 的 AuthorizedKeysCommand 读取。
       # ~/.ssh/authorized_keys 留给临时 key，不要用 home.file 纳管（rebuild 会覆盖临时 key）。
