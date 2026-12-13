@@ -1,8 +1,8 @@
-{ mylib, ... }: {
+{ inputs, mylib, ... }: {
   imports = [
     (mylib.relativeToRoot "secrets/default.nix")
-    (mylib.relativeToRoot "home/core")
-    (mylib.relativeToRoot "home/darwin")
+    (inputs.import-tree (mylib.relativeToRoot "home/core"))
+    (inputs.import-tree (mylib.relativeToRoot "home/darwin"))
   ];
 
   # nix develop / nix-shell 默认只能进 bash；nix-your-shell 让它们直接进当前 zsh。

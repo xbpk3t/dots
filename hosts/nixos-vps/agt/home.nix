@@ -1,6 +1,7 @@
 {
   config,
   hostMeta,
+  inputs,
   mylib,
   pkgs,
   ...
@@ -29,7 +30,7 @@ in
   imports = [
     ../../_base/nixos-vps/home.nix
   ]
-  ++ map mylib.relativeToRoot [
+  ++ map (p: inputs.import-tree (mylib.relativeToRoot p)) [
     "home/base"
     "home/nixos"
   ];

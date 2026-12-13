@@ -3,13 +3,13 @@
 # 口径（N2-A）：macos-ws 当前全集 − Darwin-only（colima / modules.darwin.*）
 # ＋ 旧 nixos-ws 独有项（ms.k8s、ms.gateway.grpc、xdg）。
 # 节点只写差异；想整类调整改这里。
-{ mylib, ... }:
+{ inputs, mylib, ... }:
 {
   imports = [
     (mylib.relativeToRoot "secrets/default.nix")
-    (mylib.relativeToRoot "home/core")
-    (mylib.relativeToRoot "home/base")
-    (mylib.relativeToRoot "home/nixos")
+    (inputs.import-tree (mylib.relativeToRoot "home/core"))
+    (inputs.import-tree (mylib.relativeToRoot "home/base"))
+    (inputs.import-tree (mylib.relativeToRoot "home/nixos"))
   ];
 
   # nix develop / nix-shell 默认只能进 bash；nix-your-shell 包一层 wrapper，

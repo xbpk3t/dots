@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  inputs,
   mylib,
   ...
 }:
@@ -18,7 +19,6 @@
     "home/base/works/devops/docs-alfred.nix"
     "home/base/os/shell/helix.nix"
     "home/base/os/nix-tools.nix"
-    "home/base/langs"
 
     # host 的 modules.AI.* 开关需要这些 option 定义；不 import dagu
     # （它的顶层 config 引用在 standalone HM 里会触发 infinite recursion）。
@@ -31,7 +31,8 @@
     "home/base/AI/ocr.nix"
     "home/base/AI/opencode.nix"
     "home/base/AI/skills.nix"
-  ];
+  ]
+  ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base/langs")) ];
 
   # 厂商 PA 当前授权的是 root（hermes-workbench-client）；不建 luck。
   # home.username 由 home/hm/default.nix 从 meta.nix 的 ssh.user 派生；
