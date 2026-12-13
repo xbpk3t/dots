@@ -9,7 +9,7 @@
     # herdr-core config only. The package/wrappers stay on the first-contact
     # bootstrap path: ~/.nix-profile/bin/hc would shadow the socket-aware
     # wrappers in ~/.local/bin and break herdr-app's socket selection.
-    (mylib.relativeToRoot "home/base/works/devops/herdr-core.nix")
+    (mylib.relativeToRoot "home/base/os/shell/herdr-core.nix")
 
     # Nezha is a user service; there is no system-unit fallback.
     (mylib.relativeToRoot "home/hm/nezha.nix")
@@ -17,15 +17,21 @@
     # home/core: curated for vendor PAs. No mw/cntr/taskfile; those are
     # either unconditional package sets or tied to the dots path.
     (mylib.relativeToRoot "home/core/init.nix")
-    (mylib.relativeToRoot "home/core/os")
-    (mylib.relativeToRoot "home/core/langs")
-    (mylib.relativeToRoot "home/core/works/devops/btop.nix")
-    (mylib.relativeToRoot "home/core/works/devops/fetch.nix")
+    (mylib.relativeToRoot "home/core/os/session.nix")
+    (mylib.relativeToRoot "home/core/os/atuin.nix")
+    (mylib.relativeToRoot "home/core/os/fzf.nix")
+    (mylib.relativeToRoot "home/core/os/nushell.nix")
+    (mylib.relativeToRoot "home/core/os/starship.nix")
+    (mylib.relativeToRoot "home/core/os/stray-bins.nix")
+    (mylib.relativeToRoot "home/core/os/zsh.nix")
+    (mylib.relativeToRoot "home/core/os/shell/btop.nix")
+    (mylib.relativeToRoot "home/core/os/shell/fetch.nix")
+    (mylib.relativeToRoot "home/core/os/shell/jq.nix")
     (mylib.relativeToRoot "home/core/works/devops/git.nix")
     (mylib.relativeToRoot "home/core/works/devops/gh.nix")
-    (mylib.relativeToRoot "home/core/works/devops/journalctl.nix")
+    (mylib.relativeToRoot "home/core/os/journalctl.nix")
     (mylib.relativeToRoot "home/core/works/devops/lazygit.nix")
-    (mylib.relativeToRoot "home/core/works/devops/ssh.nix")
+    (mylib.relativeToRoot "home/core/os/shell/ssh.nix")
     (mylib.relativeToRoot "home/core/works/devops/worktrunk.nix")
   ];
 
@@ -43,7 +49,7 @@
     backupFileExtension = "backup";
   };
 
-  modules.devops = {
+  modules.os = {
     herdr-core = {
       enable = true;
       installPackage = false;
@@ -51,6 +57,6 @@
     };
 
     # Tailnet SSH entries only; GitHub identity/key stays off (option default).
-    ssh.enable = true;
+    ssh-hosts.enable = true;
   };
 }
