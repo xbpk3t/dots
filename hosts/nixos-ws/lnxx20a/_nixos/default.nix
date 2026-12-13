@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   imports = [
-    ../../_base/nixos-desktop
+    ../../../_base/nixos-desktop
     ./hardware.nix
     # 本地 build-vm 的验证变体（只影响 VM，不影响真机）。
     ./vm.nix

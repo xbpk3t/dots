@@ -9,17 +9,17 @@
 }:
 let
   inherit (globals.networking) nameservers;
-  linuxFonts = (import ../../../modules/fonts.nix { inherit pkgs; }).linux;
+  linuxFonts = (import ../../../../modules/fonts.nix { inherit pkgs; }).linux;
   # dev 的 tailnet IP：只作为 Caddyfile 上游（agt relay → dev Caddy）。
   devIp = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
   # Caddyfile 保持为真实文件，pre-commit 才能跑 caddy fmt/adapt；
   # 构建时把占位符替换成 dev 的 tailnet IP。
-  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ./Caddyfile);
+  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ../Caddyfile);
 in
 {
   imports = [
-    ../../_base/nixos-vps/default.nix
-    ../../../secrets/default.nix
+    ../../../_base/nixos-vps/default.nix
+    ../../../../secrets/default.nix
   ];
 
   modules = {

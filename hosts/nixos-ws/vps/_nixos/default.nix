@@ -2,9 +2,9 @@
 {
   imports = [
     # VPS 机器形态：grub/virtio/disko/firewall/fail2ban/require-sigs/部署 key。
-    ../../_base/nixos-vps
+    ../../../_base/nixos-vps
     # ws 角色：GNOME 会话栈 + 桌面系统基线。
-    ../../_base/nixos-desktop
+    ../../../_base/nixos-desktop
   ];
 
   modules = {

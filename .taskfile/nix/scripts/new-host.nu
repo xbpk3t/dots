@@ -121,10 +121,10 @@ def render-default [base: string]: nothing -> string {
     $'{ lib, ... }:
 {
   imports = [
-    ../../_base/($base)
+    ../../../_base/($base)
     # sops secrets：user-group.nix 等模块要读 ME_PASS_HASH 等 secret，
     # 缺这一行 eval 会直接报 attribute 缺失。
-    ../../../secrets/default.nix
+    ../../../../secrets/default.nix
   ];
 
   # TODO: 机器级差异写在这里（引导器、网卡形态、GPU、电源策略）。
@@ -165,6 +165,8 @@ def create-target [root: path, base: string, target: path]: nothing -> nothing {
     }
     try {
         mkdir $target
+        # den class-directory layout: OS modules live under _nixos/.
+        mkdir ($target | path join '_nixos')
     } catch {|err|
         fail $'failed to create target directory ($target): ($err.msg)'
     }
@@ -231,14 +233,14 @@ def main [
     print $'  base   : hosts/_base/($base)  (($base_dir))'
     print $'  target : ($target)'
     print $'  node   : ($node)'
-    print $'  文件   : meta.nix default.nix home.nix'
+    print $'  文件   : meta.nix _nixos/default.nix home.nix'
 
     if $dry_run {
         print-plan 'new-host' {
             base: $'hosts/_base/($base)'
             target: $target
             node: $node
-            files: 'meta.nix default.nix home.nix'
+            files: 'meta.nix _nixos/default.nix home.nix'
         } --commands [
             $'git add -- ($rel)'
             $'nix eval --impure --raw .#nixosConfigurations.($node).config.system.build.toplevel.drvPath'
@@ -257,7 +259,7 @@ def main [
         create-target $root $base $target
         let state_version = '26.05'
         render-meta $family $machine $state_version $base | save --force ($target | path join 'meta.nix')
-        render-default $base | save --force ($target | path join 'default.nix')
+        render-default $base | save --force ($target | path join '_nixos' 'default.nix')
         render-home $base | save --force ($target | path join 'home.nix')
 
         # flake eval 只看得见 git 索引里的文件；新目录必须先 add 才能被求值。
