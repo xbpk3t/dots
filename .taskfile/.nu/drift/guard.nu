@@ -65,6 +65,7 @@ export def guard-findings [
             source: $'($def.file):($def.line)'
             status: "unknown"
             coverage: "unregistered"
+            detail: "未登记的 unit 字面量"
             evidence: {
                 unit: $def.name
             }

@@ -14,7 +14,7 @@
 - [x] `.taskfile/.nu/drift/upstream.nu`：track → 上游源码 → option/unit rg
 - [x] `.taskfile/.nu/drift/guard.nu`：字面量 unit/file 未登记提醒
 - [x] `upstream-test.nu` / `guard-test.nu` fixture
-- [x] 实测：restic full；pnpm partial；NixOS mihomo/sing-box extend；其余 none
+- [x] 实测：restic/pnpm partial；NixOS mihomo/sing-box/nezha extend；其余 none
 
 ## P2 — C 类（包收编）
 
@@ -52,13 +52,26 @@
 - [x] `.github/workflows/drift.yml`：schedule + artifact + rolling issue
 - [x] `.github/workflows/drift-guard.yml`：PR advisory
 - [x] Job Summary 包含 host-required 清单
-- [x] 实测 CI 模式：14 findings，0 fail，0 unknown
+- [x] 实测 CI 模式：17 findings，0 fail，0 unknown
 
 ## P7 — 文档
 
 - [x] `lib/drift/README.md`：inventory/schema/probe 维护流程
 - [x] `PLAN.md` checkbox 收尾
 - [x] 记录 B3/unknown 盲区
+
+## Agent dry-run（2026-12-14）
+
+把生成的 `drift.md` 直接交给 sub-agent 执行，结果：
+
+- MD 的 prompt 结构可用；agent 完成了逐条验证、上游证据读取、schema/probe 复现。
+- 发现并已修复：
+  - restic 的 `full` 是 unit 子串误匹配（`restic-backup` vs `restic-backups-${name}`），改为精确匹配后降为 `partial`。
+  - `wslg` 实际是 NixOS module，inventory track 从 `hm` 修为 `nixos`。
+  - C 类只报“已收编”，没展示未收编的本地包；现在输出 `C/absent`。
+  - A/B/D finding 缺本地 `source` 路径；已补。
+  - NixOS `nezha` wrapper 未登记；已补为 `extend`。
+- 仍需人工/宿主验证：restic 迁移的 rclone `PATH` 与 `sops-nix.service` 顺序、pnpm Darwin 路径、B3/D3。
 
 ## 明确不做
 

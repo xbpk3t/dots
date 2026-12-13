@@ -48,7 +48,7 @@ jobs:
             nixpkgs#check-jsonschema \
             nixpkgs#pnpm \
             nixpkgs#coreutils \
-            -c nu .taskfile/.nu/drift/main.nu --ci --out drift-out
+            -c nu .taskfile/.nu/drift/main.nu --out drift-out
 
       - name: Job summary
         run: cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"

@@ -59,6 +59,7 @@ const COVERAGE_LABEL = {
     schema: "schema 校验"
     "path-mismatch": "声明路径与预期不一致"
     absorbed: "已被 nixpkgs 收编"
+    absent: "nixpkgs 尚未收编"
     "effective-config": "app 是否真的读到配置"
     "duplicate-path": "重复管理的路径"
     "duplicate-unit": "重复定义的 unit"
@@ -72,7 +73,7 @@ def next-action [finding: record]: nothing -> string {
         if $coverage == "full" {
             "建议迁移到上游 module"
         } else {
-            "上游只覆盖部分能力；评估迁移 package/env，保留手写配置"
+            "上游只覆盖部分能力；先验证依赖/顺序，再决定迁移或保留"
         }
     } else if $status == "extend" {
         "无需动作；确认 override 仍必要"
@@ -141,25 +142,61 @@ def render-markdown [report: record]: nothing -> string {
     let subjects = ($report | get -o subjects | default [] | str join ", ")
     let attention = ($findings | where status in ["candidate" "fail" "unknown"])
     mut lines = [
-        "# config drift report"
+        "# config drift audit — agent task"
+        ""
+        "你在 dots 仓库里做配置漂移审计。这份报告由 `task nix:drift` 生成；finding 是候选，不是事实。"
+        ""
+        "## context"
         ""
         $"<!-- reportHash: ($report.reportHash) -->"
         ""
         $"- generatedAt: `($report.generatedAt)`"
         $"- repoRev: `($report.repoRev)`"
-        $"- inventory subjects: `($subjects)`"
         $"- mode: `($report.mode)`"
         $"- reportHash: `($report.reportHash)`"
+        $"- inventory subjects: `($subjects)`"
         ""
-        "## 怎么读"
+        "## task"
         ""
-        "- **A**：上游抽象覆盖不足 —— 手写 systemd/launchd/config 是否已被 HM/NixOS/nix-darwin module 覆盖。"
-        "- **B**：上游接口与配置漂移 —— schema、路径、app 是否真的读到配置。"
-        "- **C**：本地实现被 nixpkgs 收编。"
-        "- **D**：配置所有权与生效性 —— 重复 path/unit、app probe。"
-        "- `candidate` 待决定；`accepted` 已确认保留；`extend` 上游 module 已启用、本地只是 override；`pass`/`fail`/`unknown`/`skipped` 是检测结果。"
+        "1. 逐个读 `## report` 里的 finding。"
+        "2. 对每个 `candidate` / `fail` / `unknown`，打开它引用的本地源码和上游证据，给出判定：`confirmed`、`false-positive`、`needs-info`。"
+        "3. `accepted` / `extend` 不要改，除非证据与 inventory 的 reason 矛盾。"
+        "4. 只做低风险、可回滚的修改；不要 deploy、不要 commit、不要碰 secrets。"
+        "5. 不确定的改动只给 patch plan，不要硬改。"
         ""
-        "## summary"
+        "### A — 上游抽象覆盖不足"
+        ""
+        "- `full`：上游 module 完整覆盖，给迁移 patch。"
+        "- `partial`：上游只覆盖部分能力；判断哪些能力可迁移，哪些手写配置必须保留。"
+        "- `extend`：上游 module 已启用；确认本地 override 仍然必要。"
+        "- `none`：没有上游候选；保持现状。"
+        ""
+        "### B — 上游接口与配置漂移"
+        ""
+        "- `schema` pass：无需动作；fail：修配置或 schema；unknown：补证据/依赖后重试。"
+        "- `path-mismatch`：修声明路径或 probe。"
+        ""
+        "### C — 本地实现被 nixpkgs 收编"
+        ""
+        "- `candidate`：切到 nixpkgs，或保留 marker 并写清 reason。"
+        ""
+        "### D — 配置所有权与生效性"
+        ""
+        "- `effective-config` pass：无需动作；fail：修路径/配置。"
+        "- `duplicate-path` / `duplicate-unit`：合并/删除重复管理。"
+        "- `skipped`：在 host 上跑 `task nix:drift:probe`。"
+        ""
+        "### CI 处理不了，需要你补"
+        ""
+        "- [ ] **D3 运行时**：在 host 跑 `task nix:drift:probe`；检查 systemd/launchd 服务与 timer 状态。"
+        "- [ ] **B3 功能生命周期**：Atuin AI 等没有 schema 的废弃项；重点看 atuin, pnpm, mihomo, nezha, restic, dagu 的 upstream release notes。"
+        "- [ ] **A flake-provided modules**：检查 `inputs.*.homeManagerModules` / `nixosModules` 是否新增模块。"
+        "- [ ] **guard 动态 unit**：helper 或动态名字生成的定义不在字面量扫描里。"
+        "- [ ] **sm track**：只登记，不审计上游 modules；需要时人工检查 system-manager 生态。"
+        ""
+        "## report"
+        ""
+        "### summary"
         ""
         "| category | candidate | accepted | extend | pass | fail | unknown | skipped |"
         "|---|---|---|---|---|---|---|---|"
@@ -174,7 +211,7 @@ def render-markdown [report: record]: nothing -> string {
     $lines ++= [
         $"| total | (status-count $findings "candidate") | (status-count $findings "accepted") | (status-count $findings "extend") | (status-count $findings "pass") | (status-count $findings "fail") | (status-count $findings "unknown") | (status-count $findings "skipped") |"
         ""
-        "## 需要动作"
+        "### 需要动作"
         ""
     ]
 
@@ -183,7 +220,9 @@ def render-markdown [report: record]: nothing -> string {
     } else {
         for finding in $attention {
             let detail = ($finding | get -o detail | default "")
-            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($finding.subject)：($detail)"]
+            let source = ($finding | get -o source | default "")
+            let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
+            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($finding.subject)：($detail)($source_suffix)"]
             $lines ++= [$"  - 下一步：((next-action $finding))"]
         }
         $lines ++= [""]
@@ -192,7 +231,7 @@ def render-markdown [report: record]: nothing -> string {
     for category in ["A" "B" "C" "D"] {
         let group = ($findings | where category == $category)
         let label = ($CATEGORY_LABEL | get -o $category | default $category)
-        $lines ++= [$"## ($category) — ($label)" ""]
+        $lines ++= [$"### ($category) — ($label)" ""]
         if ($group | is-empty) {
             $lines ++= ["无 finding。" ""]
         } else {
@@ -200,21 +239,34 @@ def render-markdown [report: record]: nothing -> string {
             for coverage in $coverages {
                 let sub = ($group | where coverage == $coverage)
                 let group_label = (coverage-label $coverage)
-                $lines ++= [$"### ($category)/($coverage) — ($group_label)" ""]
+                $lines ++= [$"#### ($category)/($coverage) — ($group_label)" ""]
                 if $coverage == "none" and $category == "A" {
-                    let items = ($sub | each {|finding| $"($finding.subject)@($finding.track)" } | uniq | sort | str join ", ")
+                    let items = ($sub | each {|finding| $finding.id | str replace "a:" "" } | uniq | sort | str join ", ")
                     $lines ++= [$"- 无上游候选：($items)" ""]
                 } else if ($sub | all {|finding| $finding.status in ["accepted" "pass"]}) {
                     for finding in $sub {
                         let summary = (evidence-summary $finding)
-                        let suffix = if ($summary | is-empty) { "" } else { $" — ($summary)" }
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)($suffix)"]
+                        let detail = ($finding | get -o detail | default "")
+                        let source = ($finding | get -o source | default "")
+                        let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
+                        let suffix = (
+                            if ($summary | is-not-empty) {
+                                $" — ($summary)"
+                            } else if ($detail | is-not-empty) {
+                                $" — ($detail)"
+                            } else {
+                                ""
+                            }
+                        )
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)($suffix)($source_suffix)"]
                     }
                     $lines ++= [""]
                 } else {
                     for finding in $sub {
                         let detail = ($finding | get -o detail | default "")
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)：($detail)"]
+                        let source = ($finding | get -o source | default "")
+                        let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)：($detail)($source_suffix)"]
                         $lines ++= (evidence-lines $finding)
                     }
                     $lines ++= [""]
@@ -223,23 +275,11 @@ def render-markdown [report: record]: nothing -> string {
         }
     }
 
-    $lines ++= [
-        "## 交给本地 agent / host"
-        ""
-        "CI 只跑静态 + Linux 沙箱；以下项目不在 CI 结果里："
-        ""
-        "- [ ] **D3 运行时**：在 host 跑 `task nix:drift:probe`；检查 systemd/launchd 服务与 timer 状态。"
-        "- [ ] **B3 功能生命周期**：Atuin AI 等没有 schema 的废弃项；重点看 atuin, pnpm, mihomo, nezha, restic, dagu 的 upstream release notes。"
-        "- [ ] **A flake-provided modules**：检查 `inputs.*.homeManagerModules` / `nixosModules` 是否新增模块。"
-        "- [ ] **guard 动态 unit**：helper 或动态名字生成的定义不在字面量扫描里。"
-        ""
-    ]
-
     let skipped = ($findings | where status == "skipped")
     if ($skipped | is-empty) {
         $lines ++= ["当前 inventory 没有 `where = \"host\"` 的 probe 条目。" ""]
     } else {
-        $lines ++= ["### host-required probes" ""]
+        $lines ++= ["### D/host-required — 需要 host-local 执行" ""]
         for finding in $skipped {
             let cmd = ($finding.evidence | get -o cmd | default [] | str join " ")
             $lines ++= [$"- [ ] `($finding.id)` @ ($finding.subject): `($cmd)`"]
@@ -248,8 +288,16 @@ def render-markdown [report: record]: nothing -> string {
     }
 
     $lines ++= [
-        "给 agent 的指令：对 `candidate`/`fail`/`unknown` 读 evidence 与 inventory reason，输出 migrate/keep 决策和 patch 建议；不要自动应用。"
+        "## 输出要求"
         ""
+        "返回一个结构化结果："
+        ""
+        "1. `decisions` 表：finding id | verdict | action | evidence checked。"
+        "2. `patches`：文件 + 修改摘要；没有就写 `none`。"
+        "3. `commands`：实际跑过的命令和结果。"
+        "4. `open questions`：无法验证的点。"
+        ""
+        "不要只给叙述；必须包含 `decisions` 表。"
     ]
 
     $lines | str join (char newline)
@@ -258,7 +306,6 @@ def render-markdown [report: record]: nothing -> string {
 def main [
     --root: path = "."
     --out: path = "drift-out"
-    --ci
     --guard
     --host
     --validator: string = "check-jsonschema"
@@ -299,7 +346,7 @@ def main [
                 try { guard-findings $roots $inventory } catch {|err| [ (error-finding "A" $err.msg) ] }
             )
             let c = (
-                try { package-findings $root } catch {|err| [ (error-finding "C" $err.msg) ] }
+                try { package-findings $root $inventory } catch {|err| [ (error-finding "C" $err.msg) ] }
             )
             let s = (
                 try {

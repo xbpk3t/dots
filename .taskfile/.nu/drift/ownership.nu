@@ -58,6 +58,7 @@ export def ownership-findings [inventory: record]: nothing -> list<record> {
                 source: ($entry.items | get id | str join ", ")
                 status: "fail"
                 coverage: "duplicate-path"
+                detail: "同一 path 被多处管理"
                 evidence: {
                     implementations: ($entry.items | get id)
                 }
@@ -75,6 +76,7 @@ export def ownership-findings [inventory: record]: nothing -> list<record> {
                 source: ($entry.items | get id | str join ", ")
                 status: "fail"
                 coverage: "duplicate-unit"
+                detail: "同一 unit 被多处定义"
                 evidence: {
                     implementations: ($entry.items | get id)
                 }
@@ -111,6 +113,7 @@ export def config-path-findings [inventory: record]: nothing -> list<record> {
             source: $row.entry.source
             status: "fail"
             coverage: "path-mismatch"
+            detail: "声明路径与 expectedPaths 不一致"
             evidence: {
                 expected: $expected
                 actual: $actual
