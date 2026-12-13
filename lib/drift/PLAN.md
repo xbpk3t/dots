@@ -14,7 +14,7 @@
 - [x] `.taskfile/.nu/drift/upstream.nu`：track → 上游源码 → option/unit rg
 - [x] `.taskfile/.nu/drift/guard.nu`：字面量 unit/file 未登记提醒
 - [x] `upstream-test.nu` / `guard-test.nu` fixture
-- [x] 实测：restic full；NixOS mihomo/sing-box extend；其余 none
+- [x] 实测：restic full；pnpm partial；NixOS mihomo/sing-box extend；其余 none
 
 ## P2 — C 类（包收编）
 

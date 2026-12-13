@@ -46,7 +46,8 @@ def error-finding [category: string, message: string]: nothing -> record {
 
 def finding-line [finding: record]: nothing -> string {
     let coverage = ($finding | get -o coverage | default "")
-    $"- `($finding.status)` **($finding.category)** `($finding.id)` — ($finding.subject) ($coverage)"
+    let detail = ($finding | get -o detail | default "")
+    $"- `($finding.status)` **($finding.category)** `($finding.id)` — ($finding.subject) ($coverage) ($detail)"
 }
 
 def render-markdown [report: record]: nothing -> string {
@@ -62,7 +63,9 @@ def render-markdown [report: record]: nothing -> string {
         "## summary"
         ""
         $"- pass: ($findings | where status == "pass" | length)"
+        $"- candidate: ($findings | where status == "candidate" | length)"
         $"- accepted: ($findings | where status == "accepted" | length)"
+        $"- extend: ($findings | where status == "extend" | length)"
         $"- skipped: ($findings | where status == "skipped" | length)"
         $"- fail: ($findings | where status == "fail" | length)"
         $"- unknown: ($findings | where status == "unknown" | length)"
@@ -75,6 +78,22 @@ def render-markdown [report: record]: nothing -> string {
             $lines ++= [$"## ($category)" ""]
             for finding in $group {
                 $lines ++= [(finding-line $finding)]
+                let options = ($finding.evidence | get -o option | default [])
+                if ($options | is-not-empty) {
+                    for hit in ($options | first 2) {
+                        let file = ($hit.file | split row "/" | last 3 | str join "/")
+                        let text = ($hit.text | str trim)
+                        $lines ++= [$"  - option: `($text)` — `($file):($hit.line)`"]
+                    }
+                }
+                let units = ($finding.evidence | get -o unit | default [])
+                if ($units | is-not-empty) {
+                    for hit in ($units | first 2) {
+                        let file = ($hit.file | split row "/" | last 3 | str join "/")
+                        let text = ($hit.text | str trim)
+                        $lines ++= [$"  - unit: `($text)` — `($file):($hit.line)`"]
+                    }
+                }
             }
             $lines ++= [""]
         }

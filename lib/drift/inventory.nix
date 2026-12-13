@@ -92,8 +92,8 @@
       expect = "10080";
       where = "ci";
     };
-    status = "accepted";
-    reason = "HM programs.pnpm does not manage config.yaml";
+    status = "candidate";
+    reason = "HM programs.pnpm exists but does not manage config.yaml; schema+probe cover it until migration";
   };
 
   mihomo-nixos = {
