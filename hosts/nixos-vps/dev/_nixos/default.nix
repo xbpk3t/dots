@@ -4,12 +4,12 @@
   ...
 }:
 let
-  ports = import ../../../lib/infra-ports.nix;
+  ports = import ../../../../lib/infra-ports.nix;
 in
 {
   imports = [
-    ../../_base/nixos-vps/default.nix
-    ../../../secrets/default.nix
+    ../../../_base/nixos-vps/default.nix
+    ../../../../secrets/default.nix
   ];
 
   modules = {
@@ -116,7 +116,7 @@ in
     caddy = {
       enable = true;
       openFirewall = false;
-      configFile = pkgs.writeText "Caddyfile" (builtins.readFile ./Caddyfile);
+      configFile = pkgs.writeText "Caddyfile" (builtins.readFile ../Caddyfile);
     };
 
     # 9router 已退役（2026-12-12）；svc:9router 的

@@ -15,9 +15,9 @@ let
 in
 {
   imports = [
-    ../../_base/nixos-vps/default.nix
+    ../../../_base/nixos-vps/default.nix
     # Single fleet secret file; rn2 holds the fleet key.
-    ../../../secrets/default.nix
+    ../../../../secrets/default.nix
   ];
 
   # RackNerd ships a static IPv4 (no DHCP) and boots the Ubuntu image with

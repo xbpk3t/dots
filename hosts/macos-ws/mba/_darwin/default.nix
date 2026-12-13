@@ -22,7 +22,7 @@ in
   imports = [
     inputs.sops-nix.darwinModules.sops
     (mylib.relativeToRoot "secrets/default.nix")
-    (mylib.relativeToRoot "modules/darwin")
+    (inputs.import-tree (mylib.relativeToRoot "modules/darwin"))
   ];
 
   modules = {
