@@ -10,19 +10,14 @@
 ## 快速使用
 
 ```bash
-task nix:drift          # CI 模式：静态 + Linux 沙箱 probe
+task nix:drift          # 静态 + CI 可跑的 probe
 task nix:drift:probe    # host-local probe
 task nix:drift:guard    # PR advisory guard
 ```
 
-`nix:drift` 需要 `check-jsonschema`；本地可这样跑：
+Task 自带 `nix shell`，工具版本跟随 `flake.lock`。
 
-```bash
-nix shell --inputs-from . nixpkgs#nushell nixpkgs#check-jsonschema \
-  nixpkgs#pnpm nixpkgs#ripgrep nixpkgs#curl -c task nix:drift
-```
-
-报告写到 `.drift/drift.md`。
+**唯一交付物**：`.drift/drift.md`。三种模式写同一个路径，模式写在报告头。
 
 ## inventory
 

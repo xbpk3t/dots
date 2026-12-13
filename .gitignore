@@ -32,10 +32,7 @@ result-*
 
 # drift audit artifacts
 /.drift/
-/.drift-guard/
-/.drift-host/
 /drift-out/
-/drift-guard-out/
 
 # Generated topology diagram (published via jsDelivr from the topology branch)
 /topology.svg

@@ -54,13 +54,13 @@
     reason = "no HM module; hm-only PA user unit";
   };
 
-  wslg-hm = {
+  wslg-nixos = {
     kind = "service";
-    track = "hm";
+    track = "nixos";
     subject = "wslg";
     units = [ "wslg-wayland-link" ];
     source = "hosts/_base/nixos-wsl/default.nix";
-    upstream = "home-manager";
+    upstream = "nixpkgs";
     status = "accepted";
     reason = "custom WSLg integration; no upstream module";
   };
@@ -93,7 +93,7 @@
       where = "ci";
     };
     status = "candidate";
-    reason = "HM programs.pnpm exists but does not manage config.yaml; schema+probe cover it until migration";
+    reason = "HM programs.pnpm has no config.yaml option; schema+probe cover effective config";
   };
 
   mihomo-nixos = {
@@ -104,7 +104,7 @@
     source = "modules/nixos/infra/mihomo-client.nix";
     upstream = "nixpkgs";
     status = "extend";
-    reason = "services.mihomo enabled; local unit only overrides serviceConfig";
+    reason = "services.mihomo enabled; local unit overrides serviceConfig/after/wants/partOf/bindsTo";
   };
 
   sing-box-nixos = {
@@ -116,6 +116,20 @@
     upstream = "nixpkgs";
     status = "extend";
     reason = "services.sing-box enabled; local unit only overrides after/wants";
+  };
+
+  nezha-nixos = {
+    kind = "service";
+    track = "nixos";
+    subject = "nezha";
+    units = [
+      "nezha"
+      "nezha-agent"
+    ];
+    source = "modules/nixos/infra/nezha.nix";
+    upstream = "nixpkgs";
+    status = "extend";
+    reason = "wraps upstream services.nezha/services.nezha-agent; no local systemd unit";
   };
 
   healthchecks-ping = {

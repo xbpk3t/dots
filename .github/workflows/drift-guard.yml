@@ -43,11 +43,11 @@ jobs:
           nix shell --inputs-from . \
             nixpkgs#nushell \
             nixpkgs#ripgrep \
-            -c nu .taskfile/.nu/drift/main.nu --guard --out drift-guard-out
+            -c nu .taskfile/.nu/drift/main.nu --guard --out drift-out
 
       - name: Job summary
         if: always()
         run: |
-          if [ -f drift-guard-out/drift.md ]; then
-            cat drift-guard-out/drift.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f drift-out/drift.md ]; then
+            cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"
           fi

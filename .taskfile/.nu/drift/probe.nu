@@ -36,6 +36,7 @@ export def probe-findings [
         if (which $command | is-empty) {
             return ($base | merge {
                 status: "unknown"
+                detail: $"command not found: ($command)"
                 evidence: {
                     error: "command-not-found"
                     cmd: $probe.cmd
@@ -97,6 +98,13 @@ export def probe-findings [
         $base
         | merge {
             status: $status
+            detail: (
+                if $status == "unknown" {
+                    "probe timed out"
+                } else {
+                    $"expected ($probe.expect), observed ($observed)"
+                }
+            )
             evidence: {
                 cmd: $probe.cmd
                 expect: $probe.expect

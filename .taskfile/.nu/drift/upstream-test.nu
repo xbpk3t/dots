@@ -1,6 +1,6 @@
 use std/assert
 use ../base/mod.nu [with-temp-dir]
-use ./upstream.nu [classify definition-hits scan-source subject-of]
+use ./upstream.nu [classify definition-hits scan-source subject-of unit-pattern]
 
 assert equal (subject-of "restic-backup") "restic"
 assert equal (subject-of "dagu-scheduler") "dagu"
@@ -19,9 +19,13 @@ with-temp-dir {|dir|
 ' | save ($src | path join "foo.nix")
 
     let option_hits = (scan-source $src 'programs\.foo')
-    let unit_hits = (scan-source $src 'systemd\.user\.services\.foo')
+    let unit_hits = (scan-source $src (unit-pattern "foo"))
     assert ($option_hits | is-not-empty)
     assert ($unit_hits | is-not-empty)
+
+    # restic-backup 不能命中 restic-backups-${name}
+    'serviceName = "restic-backups-${name}";' | save ($src | path join "restic.nix")
+    assert ((scan-source $src (unit-pattern "restic-backup")) | is-empty)
 
     let service = { kind: "service", status: "candidate" }
     assert equal (classify $service $option_hits $unit_hits) "full"

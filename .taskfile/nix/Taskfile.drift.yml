@@ -1,8 +1,9 @@
 ---
 # config drift audit（A/B/C/D）
 #
+# 只有一份交付物：.drift/drift.md。
 # 静态 detector + CI 可跑的 probe 走 nix:drift；host-local probe 走 nix:drift:probe。
-# 报告落在 .drift/，不进版本控制。
+# 三个 entry 都写同一个路径，模式写在报告头的 mode 字段里。
 
 version: '3'
 
@@ -13,14 +14,17 @@ vars:
 
 tasks:
   drift:
-    desc: "Run config drift audit (CI mode)"
+    desc: "Run config drift audit"
     summary: |
       task nix:drift
 
       静态 A/C/D1/B1 + schema + CI 可跑的 probe；host-required 项标 skipped。
       报告：.drift/drift.md
     cmds:
-      - nu "{{.DRIFT_SCRIPT}}" --ci --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep nixpkgs#curl
+        nixpkgs#check-jsonschema nixpkgs#pnpm nixpkgs#coreutils
+        -c nu "{{.DRIFT_SCRIPT}}" --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"
 
   drift:guard:
     desc: "Run drift guard only (PR advisory)"
@@ -28,8 +32,11 @@ tasks:
       task nix:drift:guard
 
       只扫未登记的字面量 unit；不访问上游、不跑 probe。
+      报告：.drift/drift.md
     cmds:
-      - nu "{{.DRIFT_SCRIPT}}" --guard --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}-guard"
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep
+        -c nu "{{.DRIFT_SCRIPT}}" --guard --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"
 
   drift:probe:
     desc: "Run host-local probes"
@@ -37,5 +44,8 @@ tasks:
       task nix:drift:probe
 
       跑 inventory 里 where = "host" 的 probe；CI 里这些项是 skipped。
+      报告：.drift/drift.md
     cmds:
-      - nu "{{.DRIFT_SCRIPT}}" --host --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}-host"
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep
+        -c nu "{{.DRIFT_SCRIPT}}" --host --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"

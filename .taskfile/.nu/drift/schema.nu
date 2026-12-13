@@ -79,6 +79,7 @@ export def schema-findings [
             if not $fetched.ok {
                 return ($base | merge {
                     status: "unknown"
+                    detail: $"schema fetch failed: ($fetched.stderr)"
                     evidence: {
                         url: $entry.schema.url
                         error: "schema-fetch-failed"
@@ -91,6 +92,7 @@ export def schema-findings [
             if not ($config_path | path exists) {
                 return ($base | merge {
                     status: "unknown"
+                    detail: "config file missing"
                     evidence: {
                         url: $entry.schema.url
                         error: "config-missing"
@@ -109,9 +111,19 @@ export def schema-findings [
                 }
             )
 
+            let detail = (
+                if $status == "pass" {
+                    "schema ok"
+                } else if $status == "fail" {
+                    "schema validation failed"
+                } else {
+                    ($result.stderr | str trim)
+                }
+            )
             $base
             | merge {
                 status: $status
+                detail: $detail
                 evidence: {
                     url: $entry.schema.url
                     strict: (schema-strict $schema_path)

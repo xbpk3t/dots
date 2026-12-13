@@ -87,6 +87,11 @@ export def definition-hits [src: path, subject: string]: nothing -> list<record>
     | where {|hit| not ($hit.file | str contains "/modules/misc/news/") }
 }
 
+# unit 名要精确匹配，避免 `restic-backup` 命中 `restic-backups-${name}`。
+export def unit-pattern [unit: string]: nothing -> string {
+    'systemd\.(user\.)?services\."' + $unit + '"(\.|\s|=)|systemd\.(user\.)?services\.' + $unit + '(\.|\s|=)|launchd\.(agents|daemons)\.' + $unit + '(\.|\s|=)|nameValuePair "' + $unit + '"|serviceName = "' + $unit + '"'
+}
+
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
     let sources = {
@@ -116,7 +121,7 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
                 []
             } else {
                 $units
-                | each {|unit| scan-source $src $'($unit)' }
+                | each {|unit| scan-source $src (unit-pattern $unit) }
                 | flatten
             }
         )
