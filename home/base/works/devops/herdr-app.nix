@@ -52,8 +52,8 @@ let
   # 部署出去的配置必须指向长期存在的目录。在 worktree 里工作时想链 worktree 的
   # files/，用 modules.devops.herdr-app.repoRoot 覆盖。
   #
-  # 为什么放仓库根的 files/ 而不是 home/base/devops/herdr-app/：
-  # home/base/devops/default.nix 用 mylib.scanPaths，会把任何子目录都当 nix 模块
+  # 为什么放仓库根的 files/ 而不是 home/base/works/devops/herdr-app/：
+  # home/base/works/devops/default.nix 用 mylib.scanPaths，会把任何子目录都当 nix 模块
   # 导入 —— 里面没有 default.nix 就会报 path does not exist。files/ 不被任何
   # scanPaths 覆盖，适合放这种纯数据目录。
   rawDir = "${cfg.repoRoot}/files/herdr-app";

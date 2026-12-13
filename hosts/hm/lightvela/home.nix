@@ -14,9 +14,9 @@
     "home/hm/mihomo.nix"
 
     # dev 环境：与 macos-ws / vps-dev 同一套 home/base 开关，节点显式 import。
-    "home/base/devops/direnv.nix"
-    "home/base/devops/docs-alfred.nix"
-    "home/base/devops/helix.nix"
+    "home/base/works/devops/direnv.nix"
+    "home/base/works/devops/docs-alfred.nix"
+    "home/base/works/devops/helix.nix"
     "home/base/infra/nix-tools.nix"
     "home/base/langs"
 

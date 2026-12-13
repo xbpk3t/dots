@@ -71,7 +71,7 @@ in
       tcpdump
       openssl
 
-      # SSH 文件传输 — 从 home/base/devops/ssh.nix 迁入
+      # SSH 文件传输 — 从 home/base/works/devops/ssh.nix 迁入
       trzsz-ssh
 
       # 系统性能监控工具集

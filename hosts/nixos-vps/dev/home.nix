@@ -12,13 +12,13 @@ in
   ]
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
-    "home/base/devops/rclone.nix"
-    "home/base/devops/ghui.nix"
-    "home/base/devops/hunk.nix"
-    "home/base/devops/herdr-core.nix"
-    "home/base/devops/yazi.nix"
+    "home/base/works/devops/rclone.nix"
+    "home/base/works/devops/ghui.nix"
+    "home/base/works/devops/hunk.nix"
+    "home/base/works/devops/herdr-core.nix"
+    "home/base/works/devops/yazi.nix"
     "home/base/langs/lsp.nix"
-    "home/base/devops/helix.nix"
+    "home/base/works/devops/helix.nix"
     "home/base/AI/claude.nix"
     # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
     # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。

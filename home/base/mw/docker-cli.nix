@@ -5,13 +5,13 @@
   ...
 }:
 let
-  cfg = config.modules.ms.docker-cli;
+  cfg = config.modules.mw.docker-cli;
 in
 {
   # host:
-  #   modules.ms.docker-cli.enable = true;
+  #   modules.mw.docker-cli.enable = true;
 
-  options.modules.ms.docker-cli = with lib; {
+  options.modules.mw.docker-cli = with lib; {
     enable = mkEnableOption "docker CLI + 配套镜像工具 (dive/slim/trivy/syft/grype 等)";
   };
 

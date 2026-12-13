@@ -13,7 +13,7 @@
   ...
 }:
 let
-  cfg = config.modules.ms.gcloud;
+  cfg = config.modules.mw.gcloud;
 
   # withExtraComponents 会递归解析组件依赖；传空列表时等价于基础版 SDK
   # （它内部还会自动带上 alpha / beta）。走同一个构造路径，以后加插件
@@ -24,7 +24,7 @@ let
   );
 in
 {
-  options.modules.ms.gcloud = {
+  options.modules.mw.gcloud = {
     enable = lib.mkEnableOption "Google Cloud SDK (gcloud / gsutil)";
 
     components = lib.mkOption {

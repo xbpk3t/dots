@@ -1,7 +1,7 @@
 # .cntr — Compose service inventory
 
 > **单一控制面：Docker Compose。**
-> Nix 只负责把 `.cntr` 分发到 `~/.cntr`（`home/core/devops/cntr.nix`），
+> Nix 只负责把 `.cntr` 分发到 `~/.cntr`（`home/core/works/devops/cntr.nix`），
 > 不管理容器生命周期。不要在这里引入 `virtualisation.oci-containers`，
 > 除非通过 LUC-515 的 5 项准入测试。
 

@@ -1,6 +1,6 @@
 # mpv 播放器。
 #
-# 为什么需要：home/base/devops/yazi.nix:153,158 的 `play` opener 调
+# 为什么需要：home/base/works/devops/yazi.nix:153,158 的 `play` opener 调
 # `mpv --force-window`，但全仓此前没有任何 mpv 安装点 —— 按 yazi 的播放键
 # 就是 command not found。
 #

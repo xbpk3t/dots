@@ -314,7 +314,7 @@ assert lib.assertMsg (
 
       # Share API keys with MCP servers and CLI tools.
       # sessionVariables are sourced by the shell; MCP server subprocess inherits them.
-      # GITHUB_TOKEN is already exported by home/core/devops/gh.nix.
+      # GITHUB_TOKEN is already exported by home/core/works/devops/gh.nix.
       home.sessionVariables = {
         LINEAR_API_KEY = "$(cat ${config.sops.secrets.API_LINEAR.path})";
         CONTEXT7_API_KEY = "$(cat ${config.sops.secrets.API_CONTEXT7.path})";
