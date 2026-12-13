@@ -63,14 +63,16 @@ dots adr --check                     # 校验 map 与 L1 覆盖
 ### 模块设计原则
 
 - `modules/nixos/{os,hardware,desktop,infra}` 中的能力型模块只定义 options 和实现本身，不要在角色包装中加 `enable = true`
-- 角色是否启用某能力，直接在 `hosts/<family>/<machine>/default.nix` 中声明；自定义参数也直接在 host 层处理
+- 角色是否启用某能力，直接在 `hosts/<family>/<machine>/_<class>/default.nix` 中声明；自定义参数也直接在 host 层处理
 - 遇到容易与上游 NixOS 选项混淆的模块名时，命名要体现语义边界（如区分 systemd watchdog 与 `services.watchdogd`）
 
 ### 目录约定
 
-- `hosts/<family>/<machine>/`：每台机器的 identity，包含 `default.nix`（系统配置）和 `home.nix`（用户配置）
+- `hosts/<family>/<machine>/`：每台机器的 identity，包含 `meta.nix`、`home.nix`，以及 den class 目录 `_nixos/`（或 `_darwin/`、`_systemManager/`）；OS 模块放 class 目录，`home.nix` 留在节点根
 - `hosts/_base/<name>/`：类型层/家族层共享配置（system `default.nix` + `home.nix` + 默认 `disko.nix`/`hardware.nix`）
 - `pkgs/`：存放自己打包的 nix package
+- 模块树（`home/*`、`modules/{nixos,darwin,sm}`）用 `inputs.import-tree` 收集，不再使用聚合器 `default.nix`；非模块文件用 `_` 前缀或放在树外
+- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容通过 user aspect `provides.<host>.homeManager` 挂载
 
 ### 通用约定
 
