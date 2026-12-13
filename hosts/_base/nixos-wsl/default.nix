@@ -2,7 +2,6 @@
   config,
   lib,
   mylib,
-  hostMeta,
   pkgs,
   stateVersion,
   userMeta,
@@ -58,7 +57,7 @@ in
     };
 
     networking = {
-      hostName = lib.mkDefault hostMeta.hostName;
+      # hostName 由 den.batteries.hostname 从 host entity 注入。
       # WSL 网络由 Windows 管理；显式关闭 NixOS firewall，保留原行为。
       firewall.enable = false;
       # WSL 自己生成 /etc/resolv.conf；NixOS-WSL 的 generateResolvConf
