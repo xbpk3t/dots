@@ -89,6 +89,9 @@ rules:
   - paths:
       - lib/ports.nix
       - lib/deploy-node.nix
+      - lib/infra-ports.nix
+      - lib/kernel-tuning.nix
+      - lib/kernel-tuning-test.nix
       - hosts/**/vm.nix
     topics: [deploy]
 
@@ -96,7 +99,6 @@ exclude:
   - lib/desktop-power-profile*.nix
   - lib/default.nix
   - lib/hardware-profile*.nix
-  - lib/vps-sysctl*.nix
   - lib/precommit-tools.nix
   - lib/infra-tools.nix
   - lib/nix-cache-settings.nix
