@@ -7,8 +7,7 @@
   imports = [
     ../../../_base/nixos-wsl
     inputs.sops-nix.nixosModules.sops
-    # NixOS-WSL：systemd、/etc/wsl.conf、Windows interop 都由它接管。
-    inputs.nixos-wsl.nixosModules.default
+    # NixOS-WSL 由 den 的 wsl class 根据 host.wsl.enable 自动引入。
     (mylib.relativeToRoot "secrets/default.nix")
   ];
 

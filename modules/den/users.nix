@@ -31,12 +31,6 @@ let
     lib.concatMap (node: lib.attrNames (node.users or { })) (lib.attrValues nodes)
   );
 
-  # OS hosts that carry a per-host home.nix. sm/home-only nodes are excluded:
-  # their home content stays on the standalone home aspect.
-  hostHomes = lib.filterAttrs (
-    _: node: node.kind != "sm" && node.kind != "home" && builtins.pathExists (node.path + "/home.nix")
-  ) nodes;
-
   # user-shell is host-user only: a standalone home (sm-vps-hk, hm-lightvela)
   # also resolves the user aspect, and must not inherit the OS login shell.
   zshShellForHostUsers =
@@ -58,18 +52,19 @@ let
         includes = [ (den.batteries.user-shell "zsh") ];
       };
 
-  # Primary user: shared extras globally, per-host home.nix via provides,
-  # and the account/identity batteries (home dir, primary groups, zsh).
+  # Primary user: shared extras globally and the account/identity batteries
+  # (home dir, primary groups, zsh). host-aspects forwards the host aspect's
+  # homeManager content — <host>/_homeManager — into this user's HM evaluation.
+  # The placeholder `test` user deliberately does NOT include it, so it keeps
+  # its own home/<user>/default.nix.
   primaryAspect = {
     includes = [
       den.batteries.define-user
       den.batteries.primary-user
       zshShellForHostUsers
+      den.batteries.host-aspects
     ];
     homeManager.imports = homeExtraModules;
-    provides = lib.mapAttrs' (
-      name: _: lib.nameValuePair name { homeManager.imports = [ (nodes.${name}.path + "/home.nix") ]; }
-    ) hostHomes;
   };
 
   # Additional users follow the shared `home/<user>/default.nix` convention.

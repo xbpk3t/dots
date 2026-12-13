@@ -7,7 +7,7 @@
 { inputs, mylib, ... }:
 {
   imports = [
-    ../../_base/sm-vps/home.nix
+    ../../../_base/sm-vps/home.nix
     (inputs.import-tree (mylib.relativeToRoot "home/core"))
     (mylib.relativeToRoot "secrets/default.nix")
   ];
