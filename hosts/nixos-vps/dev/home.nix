@@ -12,13 +12,13 @@ in
   ]
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
-    "home/base/devops/rclone.nix"
-    "home/base/devops/ghui.nix"
-    "home/base/devops/hunk.nix"
-    "home/base/devops/herdr-core.nix"
-    "home/base/devops/yazi.nix"
+    "home/base/infra/cloud-platform/rclone.nix"
+    "home/base/works/devops/ghui.nix"
+    "home/base/works/devops/hunk.nix"
+    "home/base/os/shell/herdr-core.nix"
+    "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
-    "home/base/devops/helix.nix"
+    "home/base/os/shell/helix.nix"
     "home/base/AI/claude.nix"
     # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
     # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。
@@ -28,7 +28,15 @@ in
   ];
 
   modules = {
+    infra = {
+      rclone.enable = false;
+    };
+
     devops = {
+      hunk.enable = false;
+    };
+
+    os = {
       helix.enable = true;
 
       herdr-core = {
@@ -36,9 +44,7 @@ in
         settings.restore_screen = true;
       };
 
-      rclone.enable = false;
-      hunk.enable = false;
-      ssh.enable = false;
+      ssh-hosts.enable = false;
     };
 
     AI = {

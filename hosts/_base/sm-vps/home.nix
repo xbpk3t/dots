@@ -5,5 +5,5 @@
 # 具体组合由 tc/hk 的 home.nix 决定。
 _: {
   # 两个节点都 import 了 home/core/infra/nh.nix（tc 全量 core，hk curated）。
-  modules.infra.nh.enable = true;
+  modules.os.nh.enable = true;
 }
