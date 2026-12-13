@@ -37,13 +37,34 @@ let
     _: node: node.kind != "sm" && node.kind != "home" && builtins.pathExists (node.path + "/home.nix")
   ) nodes;
 
+  # user-shell is host-user only: a standalone home (sm-vps-hk, hm-lightvela)
+  # also resolves the user aspect, and must not inherit the OS login shell.
+  zshShellForHostUsers =
+    {
+      host,
+      home ? null,
+      ...
+    }:
+    lib.optionalAttrs
+      (
+        home == null
+        && host ? class
+        && builtins.elem host.class [
+          "nixos"
+          "darwin"
+        ]
+      )
+      {
+        includes = [ (den.batteries.user-shell "zsh") ];
+      };
+
   # Primary user: shared extras globally, per-host home.nix via provides,
   # and the account/identity batteries (home dir, primary groups, zsh).
   primaryAspect = {
     includes = [
       den.batteries.define-user
       den.batteries.primary-user
-      (den.batteries.user-shell "zsh")
+      zshShellForHostUsers
     ];
     homeManager.imports = homeExtraModules;
     provides = lib.mapAttrs' (
