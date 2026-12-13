@@ -2,12 +2,13 @@
   pkgs,
   config,
   lib,
+  mylib,
   ...
 }:
 let
   cfg = config.modules.devops.rclone;
   # R2 endpoint 与 Terraform 共用同一份 facts，避免两处漂移。
-  infraFacts = import ../../../infra/facts.nix;
+  infraFacts = import (mylib.relativeToRoot "infra/facts.nix");
   # rclone.conf 是 INI。用 sops.templates 渲染含 AK/SK 的完整配置，
   # 不走 programs.rclone.remotes（Darwin 上 launchd 弱收敛），
   # 也不走 env_auth + sessionVariables（HM guard 导致子 shell 丢失 env）。

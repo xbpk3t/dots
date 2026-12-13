@@ -15,8 +15,8 @@
 #
 # 不放：
 #   - 系统面向的 CLI（gpg / disk / ssh / 网络工具）→ home/base/os
-#   - 编辑器（helix / zed）→ home/base/devops、home/base/desktop
-#   - 终端模拟器（ghostty）→ home/base/desktop
+#   - 编辑器（helix / zed）→ home/base/works/devops、home/base/zzz/desktop
+#   - 终端模拟器（ghostty）→ home/base/zzz/desktop
 #
 # 目录名不绑实现：换 fish 就在本目录加 fish.nix，不要改目录名。
 #

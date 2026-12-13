@@ -14,13 +14,12 @@
     "home/core/infra/nh.nix"
     "home/core/infra/networking.nix"
     "home/core/os/fzf.nix"
-    "home/core/devops/git.nix"
-    "home/core/devops/btop.nix"
-    "home/core/devops/lazygit.nix"
-    "home/core/devops/journalctl.nix"
-    "home/core/devops/taskfile.nix"
-    "home/core/db/default.nix"
-    "home/core/ms/default.nix"
+    "home/core/works/devops/git.nix"
+    "home/core/works/devops/btop.nix"
+    "home/core/works/devops/lazygit.nix"
+    "home/core/works/devops/journalctl.nix"
+    "home/core/works/devops/taskfile.nix"
+    "home/core/mw/default.nix"
   ];
 
   modules.infra.networking.enable = true;

@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.ms.gateway;
+  cfg = config.modules.mw.gateway;
 in
 {
-  options.modules.ms.gateway = {
+  options.modules.mw.gateway = {
     enable = lib.mkEnableOption "API gateway tools";
 
     caddy.enable = lib.mkEnableOption "Caddy (validate/fmt)";

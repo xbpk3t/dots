@@ -6,7 +6,7 @@
 }:
 # Vicinae：Raycast 风格启动器（替代 GNOME 自带的应用网格）。
 #
-# ── 为什么放在 home/base/desktop/ 而不是 home/nixos/ ─────────────────────────
+# ── 为什么放在 home/base/zzz/desktop/ 而不是 home/nixos/ ─────────────────────────
 # 语义上这是「桌面才用得上的 GUI app」，和同目录的 firefox / ghostty / zed 同类。
 # 放 home/nixos/ 等于把「GNOME 启动器」伪装成「NixOS 系统能力」，反而更难找。
 #

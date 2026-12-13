@@ -9,24 +9,24 @@
     # herdr-core config only. The package/wrappers stay on the first-contact
     # bootstrap path: ~/.nix-profile/bin/hc would shadow the socket-aware
     # wrappers in ~/.local/bin and break herdr-app's socket selection.
-    (mylib.relativeToRoot "home/base/devops/herdr-core.nix")
+    (mylib.relativeToRoot "home/base/works/devops/herdr-core.nix")
 
     # Nezha is a user service; there is no system-unit fallback.
     (mylib.relativeToRoot "home/hm/nezha.nix")
 
-    # home/core: curated for vendor PAs. No db/ms/cntr/taskfile; those are
+    # home/core: curated for vendor PAs. No mw/cntr/taskfile; those are
     # either unconditional package sets or tied to the dots path.
     (mylib.relativeToRoot "home/core/init.nix")
     (mylib.relativeToRoot "home/core/os")
     (mylib.relativeToRoot "home/core/langs")
-    (mylib.relativeToRoot "home/core/devops/btop.nix")
-    (mylib.relativeToRoot "home/core/devops/fetch.nix")
-    (mylib.relativeToRoot "home/core/devops/git.nix")
-    (mylib.relativeToRoot "home/core/devops/gh.nix")
-    (mylib.relativeToRoot "home/core/devops/journalctl.nix")
-    (mylib.relativeToRoot "home/core/devops/lazygit.nix")
-    (mylib.relativeToRoot "home/core/devops/ssh.nix")
-    (mylib.relativeToRoot "home/core/devops/worktrunk.nix")
+    (mylib.relativeToRoot "home/core/works/devops/btop.nix")
+    (mylib.relativeToRoot "home/core/works/devops/fetch.nix")
+    (mylib.relativeToRoot "home/core/works/devops/git.nix")
+    (mylib.relativeToRoot "home/core/works/devops/gh.nix")
+    (mylib.relativeToRoot "home/core/works/devops/journalctl.nix")
+    (mylib.relativeToRoot "home/core/works/devops/lazygit.nix")
+    (mylib.relativeToRoot "home/core/works/devops/ssh.nix")
+    (mylib.relativeToRoot "home/core/works/devops/worktrunk.nix")
   ];
 
   # Platform user is a fleet fact (meta.nix ssh.user); do not duplicate it

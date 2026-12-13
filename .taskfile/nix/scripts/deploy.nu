@@ -297,7 +297,7 @@ def "main hm" [
     --dry-run
 ]: nothing -> nothing {
     if (which ansible-playbook | is-empty) {
-        require-command 'ansible-playbook' --hint 'enable home/base/devops/tf.nix ansible' | ignore
+        require-command 'ansible-playbook' --hint 'enable home/base/works/devops/tf.nix ansible' | ignore
     }
 
     let ctx = (get-deploy-context)

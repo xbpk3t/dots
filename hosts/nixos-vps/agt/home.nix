@@ -157,7 +157,7 @@ in
       markdown.enable = true;
     };
 
-    ms = {
+    mw = {
       gateway = {
         enable = true;
         grpc.enable = true;
