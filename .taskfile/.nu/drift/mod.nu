@@ -3,3 +3,4 @@ export use ./guard.nu *
 export use ./package.nu *
 export use ./schema.nu *
 export use ./ownership.nu *
+export use ./probe.nu *
