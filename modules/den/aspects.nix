@@ -39,7 +39,7 @@ in
             # sm homes resolve the node aspect's homeManager key; only
             # kind="home" nodes need this provider.
             !(builtins.pathExists (home.path + "/_systemManager"))
-            && builtins.pathExists (home.path + "/_homeManager")
+            && builtins.pathExists (home.path + "/_homeManager/home.nix")
           )
           {
             homeManager.imports = [ (inputs.import-tree (home.path + "/_homeManager")) ];

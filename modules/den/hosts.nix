@@ -60,7 +60,7 @@ let
   homeContentFor =
     node: user:
     if user == primaryUser then
-      builtins.pathExists (node.path + "/_homeManager")
+      builtins.pathExists (node.path + "/_homeManager/home.nix")
     else
       builtins.pathExists (../../home + "/${user}/default.nix");
 
@@ -89,14 +89,17 @@ let
       # mkSmSystem passes system-modules only, no users). Declaring users here
       # would make den emit users.users.<n> into the system-manager config,
       # which has no `group` to satisfy the assertion.
-      users = lib.mapAttrs (user: _: {
-        classes = if homeContentFor node user then [ "homeManager" ] else lib.mkForce [ ];
-      }) users;
+      users = lib.mapAttrs (
+        user: userCfg:
+        userCfg
+        // {
+          classes = if homeContentFor node user then [ "homeManager" ] else lib.mkForce [ ];
+        }
+      ) users;
     }
-    // lib.optionalAttrs (node.kind == "nixos" && lib.hasPrefix "nixos-wsl-" node.name) {
+    // lib.optionalAttrs (node.kind == "nixos" && ((node.wsl or { }).enable or false)) {
       # den's wsl class imports NixOS-WSL and routes wsl.*; primary-user then
-      # sets wsl.defaultUser. The path family is the marker (meta.nix must not
-      # grow a wsl field just for this).
+      # sets wsl.defaultUser. meta.nix owns the `wsl.enable` marker.
       wsl.enable = true;
     };
 
