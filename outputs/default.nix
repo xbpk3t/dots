@@ -201,6 +201,7 @@ assert lib.assertMsg (
         (import ../lib/tailscale-test.nix { inherit lib; })
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
         (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
+        (import ../lib/drift/detectors/package-absorption-test.nix { inherit lib; })
       ];
       nixUnitTests = builtins.foldl' (acc: suite: acc // suite) { } nixUnitSuites;
       nixUnitTestCount = builtins.foldl' (
@@ -317,23 +318,12 @@ assert lib.assertMsg (
       # output-names：den 的 flake 输出是自定义命名，`or { }` 会把「den 未产出 /
       # 改名」静默变成空集。这里断言 fleet 期望的节点名都在产出里（按 system）。
       #
-      # nixpkgs-absence：因为 nixpkgs 没有才自己打的包（dagu / dimcode），
-      # 上游收编后要报错提醒改成用 nixpkgs 的。纯求值，不构建。
+      # C 类（本地包收编）已迁到 lib/drift + CI，不再挂 checks：
+      # 见 lib/drift/detectors/package-absorption.nix 与 .github/workflows/drift.yml。
       checks =
         deployChecks
         // libChecks
         // hostEvalChecks
-        // {
-          nixpkgs-absence = import ../tests/nixpkgs-absence.nix {
-            inherit lib pkgs;
-            candidates = {
-              inherit (pkgs) dagu dimcode;
-            };
-            # 用 unstable 作基准：另外两个（nixpkgs-darwin / nixpkgs-stable）
-            # 是同一上游的不同分支/平台，收编节奏不会领先 unstable。
-            upstream = inputs.nixpkgs.legacyPackages.${system};
-          };
-        }
         // lib.optionalAttrs (missingOutputsFor system != [ ]) {
           "output-names" = throw ''
             flake: den did not produce expected configuration outputs (or renamed them):
