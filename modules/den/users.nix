@@ -16,7 +16,7 @@
   ...
 }:
 let
-  inherit (import ../../lib/fleet/nodes.nix { inherit lib; }) nodes;
+  inherit (import ../../lib/fleet/nodes.nix { inherit lib; }) nodes hostClassOf;
 
   primaryUser = (import ../../lib/globals.nix).identity.user.username;
 
@@ -27,8 +27,16 @@ let
   ];
 
   # Extra users declared in meta.nix (`users.<name>`), deduplicated fleet-wide.
+  # - host-only: sm/home nodes use `users.primary` as a selector, not a member;
+  # - drop `primary` (it is not a user name);
+  # - drop the primary user: the aspect merge below is right-biased, and
+  #   extraAspect would otherwise shadow primaryAspect.
   extraUsers = lib.unique (
-    lib.concatMap (node: lib.attrNames (node.users or { })) (lib.attrValues nodes)
+    lib.filter (user: user != primaryUser) (
+      lib.concatMap (node: lib.attrNames (lib.removeAttrs (node.users or { }) [ "primary" ])) (
+        lib.attrValues (lib.filterAttrs (_: node: hostClassOf node.kind != null) nodes)
+      )
+    )
   );
 
   # user-shell is host-user only: a standalone home (sm-vps-hk, hm-lightvela)

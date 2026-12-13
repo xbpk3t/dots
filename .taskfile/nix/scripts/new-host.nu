@@ -234,14 +234,14 @@ def main [
     print $'  base   : hosts/_base/($base)  (($base_dir))'
     print $'  target : ($target)'
     print $'  node   : ($node)'
-    print $'  文件   : meta.nix _nixos/default.nix _homeManager/default.nix'
+    print $'  文件   : meta.nix _nixos/default.nix _homeManager/home.nix'
 
     if $dry_run {
         print-plan 'new-host' {
             base: $'hosts/_base/($base)'
             target: $target
             node: $node
-            files: 'meta.nix _nixos/default.nix _homeManager/default.nix'
+            files: 'meta.nix _nixos/default.nix _homeManager/home.nix'
         } --commands [
             $'git add -- ($rel)'
             $'nix eval --impure --raw .#nixosConfigurations.($node).config.system.build.toplevel.drvPath'
@@ -261,7 +261,7 @@ def main [
         let state_version = '26.05'
         render-meta $family $machine $state_version $base | save --force ($target | path join 'meta.nix')
         render-default $base | save --force ($target | path join '_nixos' 'default.nix')
-        render-home $base | save --force ($target | path join '_homeManager' 'default.nix')
+        render-home $base | save --force ($target | path join '_homeManager' 'home.nix')
 
         # flake eval 只看得见 git 索引里的文件；新目录必须先 add 才能被求值。
         let add = (run-capture [$git 'add' '--' $rel] --cwd $root)
