@@ -1,0 +1,123 @@
+use ../base/mod.nu *
+
+# 下载 schema。返回结构，不因网络失败中断整条报告。
+export def fetch-schema [url: string, out: path]: nothing -> record {
+    let res = (run-capture [
+        'curl'
+        '-fsSL'
+        '--max-time'
+        '20'
+        '-o'
+        ($out | into string)
+        $url
+    ])
+    {
+        ok: ($res.exit_code == 0)
+        stderr: ($res.stderr | str trim)
+    }
+}
+
+# schema 是否严格（未知键会报错）。宽松 schema 只把 type/enum 错误当信号。
+export def schema-strict [schema_path: path]: nothing -> bool {
+    try {
+        let value = (open $schema_path | get -o additionalProperties)
+        $value == false
+    } catch {
+        false
+    }
+}
+
+# 调用外部 validator。默认 check-jsonschema；不存在时返回 127，不 panic。
+export def validate-file [
+    schema_path: path
+    config_path: path
+    --validator: string = "check-jsonschema"
+]: nothing -> record {
+    if (which $validator | is-empty) {
+        return {
+            exit_code: 127
+            stdout: ""
+            stderr: $"validator not found: ($validator)"
+        }
+    }
+    let res = (run-capture ([
+        $validator
+        '--schemafile'
+        ($schema_path | into string)
+        ($config_path | into string)
+    ]))
+    {
+        exit_code: $res.exit_code
+        stdout: $res.stdout
+        stderr: $res.stderr
+    }
+}
+
+# B2 findings：有 schema 的 config-file 条目。
+export def schema-findings [
+    root: path
+    inventory: record
+    --validator: string = "check-jsonschema"
+]: nothing -> list<record> {
+    with-temp-dir {|dir|
+        $inventory
+        | transpose id entry
+        | where {|row| $row.entry.kind == "config-file" and ($row.entry | get -o schema) != null }
+        | each {|row|
+            let entry = $row.entry
+            let schema_path = ($dir | path join $"($row.id).schema.json")
+            let fetched = (fetch-schema $entry.schema.url $schema_path)
+            let base = {
+                id: $"b:schema:($row.id)"
+                category: "B"
+                subject: $entry.subject
+                track: $entry.track
+                source: $entry.source
+                coverage: "schema"
+            }
+
+            if not $fetched.ok {
+                return ($base | merge {
+                    status: "unknown"
+                    evidence: {
+                        url: $entry.schema.url
+                        error: "schema-fetch-failed"
+                        stderr: $fetched.stderr
+                    }
+                })
+            }
+
+            let config_path = ($root | path join $entry.source)
+            if not ($config_path | path exists) {
+                return ($base | merge {
+                    status: "unknown"
+                    evidence: {
+                        url: $entry.schema.url
+                        error: "config-missing"
+                    }
+                })
+            }
+
+            let result = (validate-file $schema_path $config_path --validator $validator)
+            let status = (
+                if $result.exit_code == 0 {
+                    "pass"
+                } else if $result.exit_code == 1 {
+                    "fail"
+                } else {
+                    "unknown"
+                }
+            )
+
+            $base
+            | merge {
+                status: $status
+                evidence: {
+                    url: $entry.schema.url
+                    strict: (schema-strict $schema_path)
+                    stderr: ($result.stderr | str trim)
+                }
+            }
+        }
+    }
+}
