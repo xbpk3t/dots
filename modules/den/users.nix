@@ -86,6 +86,12 @@ let
 in
 {
   den = {
+    # den's transition defaults (user-aspects + mutual-provider) are inert for
+    # this fleet: host HM content is delivered via user-aspect provides, and
+    # users produce no host-class content. Acknowledge the migration so the
+    # 2027-01-01 removal cannot change behavior (verified drv-identical).
+    migrations.user-host-content.acknowledged = true;
+
     # User-wide defaults. Hosts without home content force the class off in
     # modules/den/hosts.nix, so this cannot register an empty home.
     users = lib.genAttrs ([ primaryUser ] ++ extraUsers) (_: {
