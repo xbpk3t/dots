@@ -1,26 +1,22 @@
 use ../base/mod.nu *
-use ../nix/eval.nu [nix-eval-raw]
+use ../nix/eval.nu [nix-eval-json]
 
-# track -> flake input / 源码子目录。
-const TRACK_INPUT = {
-    hm: "home-manager"
-    nixos: "nixpkgs"
-    darwin: "darwin"
-}
+# track -> 上游源码子目录。
 const TRACK_SUBDIR = {
     hm: "modules"
     nixos: "nixos/modules"
     darwin: "modules"
 }
 
-# 取上游 input 的 store path。A 类只关心“当前 lock 下的上游”，不看 latest。
-export def input-path [root: path, track: string]: nothing -> string {
-    let input = ($TRACK_INPUT | get -o $track)
-    if $input == null {
-        fail $"unknown track: ($track)"
-    }
-    let expr = 'let f = builtins.getFlake (toString ./.); in f.inputs.' + $input + '.outPath'
-    nix-eval-raw $expr --expression --cwd $root
+# 取所有 track 的上游 input store path。A 类只关心“当前 lock 下的上游”，不看 latest。
+# 一次 eval 取全量，避免每个 track 起一个 nix 进程。
+export def input-paths [root: path]: nothing -> record {
+    let expr = 'let f = builtins.getFlake (toString ./.); in {
+      hm = f.inputs.home-manager.outPath;
+      nixos = f.inputs.nixpkgs.outPath;
+      darwin = f.inputs.darwin.outPath;
+    }'
+    nix-eval-json $expr --expression --cwd $root
 }
 
 # 在指定源码目录里跑 rg，返回 file/line/text。
@@ -29,6 +25,7 @@ export def scan-source [root: path, pattern: string]: nothing -> list<record> {
     let res = (run-capture [
         'rg'
         '-n'
+        '--with-filename'
         '--no-heading'
         '--color'
         'never'
@@ -47,29 +44,18 @@ export def scan-source [root: path, pattern: string]: nothing -> list<record> {
     | parse -r '^(?<file>[^:]+):(?<line>\d+):(?:(?<column>\d+):)?(?<text>.*)$'
 }
 
-# unit / 文件名 -> 上游 subject。只覆盖已知别名；未知的保留原名。
-export def subject-of [name: string]: nothing -> string {
-    let exact = {
-        "restic-backup": "restic"
-        "dagu-scheduler": "dagu"
-        "dagu-web": "dagu"
-        "mihomo-tun": "mihomo"
-        "nezha-agent": "nezha"
-        "wslg-wayland-link": "wslg"
-    }
-    $exact
-    | get -o $name
-    | default ($name | str replace -r '-(scheduler|web|agent|tun|backup|wayland-link)$' '')
-}
-
 # 覆盖分类。option 存在只说明“有模块”，不说明“生成了你的 unit/文件”。
 export def classify [
     entry: record
     option_hits: list<record>
     unit_hits: list<record>
+    file_hits: list<record>
 ]: nothing -> string {
     if $entry.status == "extend" {
         return "extend"
+    }
+    if $entry.kind == "config-file" and ($file_hits | is-not-empty) {
+        return "full"
     }
     if $entry.kind == "service" and ($unit_hits | is-not-empty) {
         return "full"
@@ -95,18 +81,7 @@ export def unit-pattern [unit: string]: nothing -> string {
 
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
-    let tracks = (
-        $inventory
-        | values
-        | each {|entry| $entry | get -o track | default null }
-        | compact
-        | where {|track| $track in ["hm" "nixos" "darwin"] }
-        | uniq
-    )
-    let sources = (
-        $tracks
-        | reduce --fold {} {|track, acc| $acc | insert $track (input-path $root $track) }
-    )
+    let sources = (input-paths $root)
 
     $inventory
     | transpose id entry
@@ -114,10 +89,6 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
     | each {|row|
         let entry = $row.entry
         let track = $entry.track
-        if not ($track in ['hm' 'nixos' 'darwin']) {
-            return null
-        }
-
         let source_path = ($sources | get -o $track)
         if $source_path == null {
             return null
@@ -137,10 +108,28 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
                 | flatten
             }
         )
-        let coverage = (classify $entry $option_hits $unit_hits)
+        let paths = ($entry | get -o paths | default {} | values)
+        let option_files = ($option_hits | each {|hit| $hit.file } | uniq)
+        let file_hits = (
+            $option_files
+            | each {|file|
+                $paths
+                | each {|path|
+                    let base = ($path | path basename | str escape-regex)
+                    scan-source $file ('(home\.file|xdg\.configFile|configFile|settings).*' + $base)
+                }
+            }
+            | flatten
+            | flatten
+        )
+        let coverage = (classify $entry $option_hits $unit_hits $file_hits)
         let detail = (
             if $coverage == "full" {
-                "上游 module 生成同名 unit"
+                if $entry.kind == "config-file" {
+                    "上游 module 生成同名配置文件"
+                } else {
+                    "上游 module 生成同名 unit"
+                }
             } else if $coverage == "partial" {
                 "上游 option 存在；本地能力未被完全覆盖"
             } else if $coverage == "extend" {
@@ -162,6 +151,7 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
             evidence: {
                 option: ($option_hits | first 3)
                 unit: ($unit_hits | first 3)
+                file: ($file_hits | first 3)
             }
         }
     }

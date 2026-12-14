@@ -45,6 +45,11 @@ def error-finding [category: string, message: string]: nothing -> record {
     }
 }
 
+# detector 自身失败时降级成 finding，报告继续生成。
+def run-detector [category: string, detector: closure]: nothing -> list<record> {
+    try { do $detector } catch {|err| [ (error-finding $category $err.msg) ] }
+}
+
 def main [
     --root: path = "."
     --out: path = "drift-out"
@@ -68,7 +73,7 @@ def main [
     let subjects = (
         $inventory
         | values
-        | each {|entry| $entry | get -o subject | default null }
+        | get -o subject
         | compact
         | uniq
         | sort
@@ -77,50 +82,17 @@ def main [
 
     let findings = (
         if $guard {
-            try {
-                guard-findings $roots $inventory
-            } catch {|err|
-                [ (error-finding "A" $err.msg) ]
-            }
+            run-detector "A" {|| guard-findings $roots $inventory }
         } else if $host {
-            try {
-                probe-findings $root $inventory --where host
-            } catch {|err|
-                [ (error-finding "D" $err.msg) ]
-            }
+            run-detector "D" {|| probe-findings $root $inventory --where host }
         } else {
-            let a = (
-                try { a-findings $root $inventory } catch {|err| [ (error-finding "A" $err.msg) ] }
-            )
-            let g = (
-                try { guard-findings $roots $inventory } catch {|err| [ (error-finding "A" $err.msg) ] }
-            )
-            let c = (
-                try { package-findings $root $inventory } catch {|err| [ (error-finding "C" $err.msg) ] }
-            )
-            let s = (
-                try {
-                    schema-findings $root $inventory --validator $validator
-                } catch {|err| [ (error-finding "B" $err.msg) ] }
-            )
-            let o = (
-                try { ownership-findings $inventory } catch {|err| [ (error-finding "D" $err.msg) ] }
-            )
-            let b1 = (
-                try { config-path-findings $inventory } catch {|err| [ (error-finding "B" $err.msg) ] }
-            )
-            let p = (
-                try {
-                    probe-findings $root $inventory --where ci
-                } catch {|err| [ (error-finding "D" $err.msg) ] }
-            )
-            $a
-            | append $g
-            | append $c
-            | append $s
-            | append $o
-            | append $b1
-            | append $p
+            run-detector "A" {|| a-findings $root $inventory }
+            | append (run-detector "A" {|| guard-findings $roots $inventory })
+            | append (run-detector "C" {|| package-findings $root $inventory })
+            | append (run-detector "B" {|| schema-findings $root $inventory --validator $validator })
+            | append (run-detector "D" {|| ownership-findings $inventory })
+            | append (run-detector "B" {|| config-path-findings $inventory })
+            | append (run-detector "D" {|| probe-findings $root $inventory --where ci })
         }
     )
 

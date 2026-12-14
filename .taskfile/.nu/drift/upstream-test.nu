@@ -1,11 +1,6 @@
 use std/assert
 use ../base/mod.nu [with-temp-dir]
-use ./upstream.nu [classify definition-hits scan-source subject-of unit-pattern]
-
-assert equal (subject-of "restic-backup") "restic"
-assert equal (subject-of "dagu-scheduler") "dagu"
-assert equal (subject-of "mihomo-tun") "mihomo"
-assert equal (subject-of "unknown-unit") "unknown-unit"
+use ./upstream.nu [classify definition-hits scan-source unit-pattern]
 
 with-temp-dir {|dir|
     let src = ($dir | path join "modules")
@@ -28,14 +23,15 @@ with-temp-dir {|dir|
     assert ((scan-source $src (unit-pattern "restic-backup")) | is-empty)
 
     let service = { kind: "service", status: "candidate" }
-    assert equal (classify $service $option_hits $unit_hits) "full"
+    assert equal (classify $service $option_hits $unit_hits []) "full"
 
     let config_file = { kind: "config-file", status: "candidate" }
-    assert equal (classify $config_file $option_hits []) "partial"
-    assert equal (classify $config_file [] []) "none"
+    assert equal (classify $config_file $option_hits [] []) "partial"
+    assert equal (classify $config_file $option_hits [] $option_hits) "full"
+    assert equal (classify $config_file [] [] []) "none"
 
     let extend = { kind: "service", status: "extend" }
-    assert equal (classify $extend $option_hits $unit_hits) "extend"
+    assert equal (classify $extend $option_hits $unit_hits []) "extend"
 
     # news 文件不能作为 option 证据；报告必须指向真正的 module 定义。
     mkdir ($src | path join "misc/news")

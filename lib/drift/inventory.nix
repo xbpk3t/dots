@@ -13,7 +13,6 @@
     subject = "restic";
     units = [ "restic-backups-agt" ];
     source = "hosts/nixos-vps/agt/home.nix";
-    upstream = "home-manager";
     status = "extend";
     reason = "services.restic.backups.agt enabled; local adds rclone PATH + sops-nix ordering";
   };
@@ -27,7 +26,6 @@
       "dagu-web"
     ];
     source = "home/base/AI/dagu.nix";
-    upstream = "home-manager";
     status = "accepted";
     reason = "no HM module; custom session env and DAG paths";
   };
@@ -38,7 +36,6 @@
     subject = "mihomo";
     units = [ "mihomo" ];
     source = "home/hm/mihomo.nix";
-    upstream = "home-manager";
     status = "accepted";
     reason = "no HM module; sm/hm-only PA needs custom TUN and sops wiring";
   };
@@ -49,7 +46,6 @@
     subject = "nezha";
     units = [ "nezha-agent" ];
     source = "home/hm/nezha.nix";
-    upstream = "home-manager";
     status = "accepted";
     reason = "no HM module; hm-only PA user unit";
   };
@@ -60,7 +56,6 @@
     subject = "wslg";
     units = [ "wslg-wayland-link" ];
     source = "hosts/_base/nixos-wsl/default.nix";
-    upstream = "nixpkgs";
     status = "accepted";
     reason = "custom WSLg integration; no upstream module";
   };
@@ -74,7 +69,6 @@
       darwin = "Library/Preferences/pnpm/config.yaml";
     };
     source = "home/base/langs/pnpm.nix";
-    upstream = "home-manager";
     # config 内联在 pnpm.nix；模块函数无法被 config-text 直接渲染，
     # 因此不登记 schema/probe，只保留 A 类的 accepted 记录。
     status = "accepted";
@@ -87,7 +81,6 @@
     subject = "mihomo";
     units = [ "mihomo" ];
     source = "modules/nixos/infra/mihomo-client.nix";
-    upstream = "nixpkgs";
     status = "extend";
     reason = "services.mihomo enabled; local unit overrides serviceConfig/after/wants/partOf/bindsTo";
   };
@@ -98,7 +91,6 @@
     subject = "sing-box";
     units = [ "sing-box" ];
     source = "modules/nixos/infra/singbox-server.nix";
-    upstream = "nixpkgs";
     status = "extend";
     reason = "services.sing-box enabled; local unit only overrides after/wants";
   };
@@ -112,7 +104,6 @@
       "nezha-agent"
     ];
     source = "modules/nixos/infra/nezha.nix";
-    upstream = "nixpkgs";
     status = "extend";
     reason = "wraps upstream services.nezha/services.nezha-agent; no local systemd unit";
   };
@@ -123,7 +114,6 @@
     subject = "healthchecks-ping";
     units = [ "healthchecks-ping" ];
     source = "modules/nixos/infra/healthchecks.nix";
-    upstream = "nixpkgs";
     status = "accepted";
     reason = "dead-man-switch client; no generic upstream module";
   };
@@ -134,7 +124,6 @@
     subject = "memwatch";
     units = [ "memwatch" ];
     source = "modules/nixos/os/memwatch.nix";
-    upstream = "nixpkgs";
     status = "accepted";
     reason = "host-local memory-pressure helper; no upstream module";
   };
@@ -145,7 +134,6 @@
     subject = "nezha";
     units = [ "nezha-agent" ];
     source = "modules/darwin/infra/nezha.nix";
-    upstream = "nix-darwin";
     status = "accepted";
     reason = "nix-darwin has no nezha module";
   };
@@ -156,7 +144,6 @@
     subject = "mihomo";
     units = [ "mihomo-tun" ];
     source = "modules/darwin/networking/mihomo-client.nix";
-    upstream = "nix-darwin";
     status = "accepted";
     reason = "nix-darwin has no mihomo module";
   };
@@ -176,7 +163,6 @@
       "sops-install-secrets"
     ];
     source = "modules/sm";
-    upstream = "none";
     status = "accepted";
     reason = "system-manager has no standard upstream module set";
   };
@@ -187,7 +173,6 @@
     subject = "dagu";
     marker = "dagu";
     source = "pkgs/dagu/default.nix";
-    upstream = "nixpkgs";
     status = "candidate";
     reason = "local package kept until nixpkgs lands dagu";
   };
@@ -198,7 +183,6 @@
     subject = "dimcode";
     marker = "dimcode";
     source = "pkgs/dimcode/default.nix";
-    upstream = "nixpkgs";
     status = "candidate";
     reason = "upstream publishes an npm alpha; local package kept until nixpkgs lands it";
   };

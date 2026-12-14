@@ -31,6 +31,7 @@ result
 result-*
 
 # drift audit artifacts
+# .drift/ = task nix:drift*; drift-out/ = CI workflow output.
 /.drift/
 /drift-out/
 

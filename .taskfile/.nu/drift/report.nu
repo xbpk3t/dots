@@ -30,6 +30,16 @@ export def md-escape [value: string]: nothing -> string {
     | str replace -a "`" "\\`"
 }
 
+# finding 的展示字段：转义后的 subject/detail/source 与 source 后缀。
+export def finding-fields [finding: record]: nothing -> record {
+    let source = (md-escape ($finding | get -o source | default ""))
+    {
+        subject: (md-escape $finding.subject)
+        detail: (md-escape ($finding | get -o detail | default ""))
+        source_suffix: (if ($source | is-empty) { "" } else { $" — source: ($source)" })
+    }
+}
+
 export def next-action [finding: record]: nothing -> string {
     let status = $finding.status
     let coverage = ($finding | get -o coverage | default "")
@@ -72,6 +82,14 @@ export def evidence-lines [finding: record]: nothing -> list<string> {
             let file = (md-escape ($hit.file | split row "/" | last 3 | str join "/"))
             let text = (md-escape ($hit.text | str trim))
             $lines ++= [$"  - unit: `($text)` — `($file):($hit.line)`"]
+        }
+    }
+    let files = ($finding.evidence | get -o file | default [])
+    if ($files | is-not-empty) {
+        for hit in ($files | first 2) {
+            let file = (md-escape ($hit.file | split row "/" | last 3 | str join "/"))
+            let text = (md-escape ($hit.text | str trim))
+            $lines ++= [$"  - file: `($text)` — `($file):($hit.line)`"]
         }
     }
     $lines
@@ -189,11 +207,8 @@ export def render-markdown [report: record]: nothing -> string {
         $lines ++= ["没有 candidate/fail/unknown。" ""]
     } else {
         for finding in $attention {
-            let detail = (md-escape ($finding | get -o detail | default ""))
-            let source = (md-escape ($finding | get -o source | default ""))
-            let subject = (md-escape $finding.subject)
-            let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
-            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($subject)：($detail)($source_suffix)"]
+            let f = (finding-fields $finding)
+            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($f.subject)：($f.detail)($f.source_suffix)"]
             $lines ++= [$"  - 下一步：((next-action $finding))"]
         }
         $lines ++= [""]
@@ -216,30 +231,24 @@ export def render-markdown [report: record]: nothing -> string {
                     $lines ++= [$"- 无上游候选：($items)" ""]
                 } else if ($sub | all {|finding| $finding.status in ["accepted" "pass"]}) {
                     for finding in $sub {
+                        let f = (finding-fields $finding)
                         let summary = (evidence-summary $finding)
-                        let detail = (md-escape ($finding | get -o detail | default ""))
-                        let source = (md-escape ($finding | get -o source | default ""))
-                        let subject = (md-escape $finding.subject)
-                        let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
                         let suffix = (
                             if ($summary | is-not-empty) {
                                 $" — ($summary)"
-                            } else if ($detail | is-not-empty) {
-                                $" — ($detail)"
+                            } else if ($f.detail | is-not-empty) {
+                                $" — ($f.detail)"
                             } else {
                                 ""
                             }
                         )
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($subject)($suffix)($source_suffix)"]
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($f.subject)($suffix)($f.source_suffix)"]
                     }
                     $lines ++= [""]
                 } else {
                     for finding in $sub {
-                        let detail = (md-escape ($finding | get -o detail | default ""))
-                        let source = (md-escape ($finding | get -o source | default ""))
-                        let subject = (md-escape $finding.subject)
-                        let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($subject)：($detail)($source_suffix)"]
+                        let f = (finding-fields $finding)
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($f.subject)：($f.detail)($f.source_suffix)"]
                         $lines ++= (evidence-lines $finding)
                     }
                     $lines ++= [""]

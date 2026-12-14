@@ -1,9 +1,27 @@
 use ../base/mod.nu *
 use ../nix/eval.nu [nix-eval-json]
 
-# C 类：用本仓 overlay 的 dagu/dimcode 对比未叠加 overlay 的 nixpkgs。
+# C 类：用本仓 overlay 的本地包对比未叠加 overlay 的 nixpkgs。
 # 固定 x86_64-linux：dagu 只发 linux_amd64；CI 也是 Linux。
 export def package-findings [root: path, inventory: record]: nothing -> list<record> {
+    # candidates 从 inventory 的 package 条目派生，新增本地包只需登记一次。
+    let markers = (
+        $inventory
+        | values
+        | where {|entry| $entry.kind == "package" }
+        | get marker
+        | uniq
+    )
+    for name in $markers {
+        if not ($name =~ '^[A-Za-z0-9_.+-]+$') {
+            fail $"invalid package marker: ($name)"
+        }
+    }
+    let candidates = (
+        $markers
+        | each {|name| $"($name) = pkgs.\"($name)\";" }
+        | str join " "
+    )
     let expr = '
 let
   f = builtins.getFlake (toString ./.);
@@ -17,7 +35,7 @@ let
 in
 import ./lib/drift/detectors/package-absorption.nix {
   lib = pkgs.lib;
-  candidates = { inherit (pkgs) dagu dimcode; };
+  candidates = { ' + $candidates + ' };
   inherit upstream;
 }
 '
