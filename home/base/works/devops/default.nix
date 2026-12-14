@@ -7,51 +7,18 @@
 }:
 let
   cfg = config.modules.devops.basePackages;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
-with pkgs;
 {
   options.modules.devops.basePackages.enable =
-    lib.mkEnableOption "devops base packages (pre-commit tools + media tools)";
+    lib.mkEnableOption "devops base packages (link quality + media tools)";
 
   config = lib.mkIf cfg.enable {
     home.packages =
-      mylib.precommitTools { inherit pkgs; }
-
-      ++ [
-        # 分类1：质量检查与规范化
-        # 用nix的mkOutOfStoreSymlink代替了
-        # dotbot
-
-        # prek 由 precommitTools 提供（本地与 CI 共用同一个 runner）
-        xurls
-        # tags(desc): 代码质量 > 链接校验 > 文档检查
-        lychee
-      ]
-
-      ++ [
-        # 分类4：媒体处理与可视化工具
-
-        # 基础媒体处理
-        # tags(desc): 媒体处理 > 视频音频 > 转码
-        ffmpeg
-
-        # 音频处理
-        # sox
-        # lame
-
-        # 图像处理
-        # tags(desc): 媒体处理 > 图像编辑 > 转换
-        imagemagick
-
-        # cwebp. WebP官方工具
-        # tags(desc): 媒体处理 > 图像编码 > WebP
-        libwebp
-
-        # tags(desc): 媒体处理 > 元数据 > 图像信息
-        exiftool
-        # tags(desc): 可视化 > 图绘制 > 图结构
-        graphviz
-      ];
+      g.works.cicd.code-quality.tools
+      ++ g.os.shell-tools.urls
+      ++ g.os.images-cli.tools
+      ++ g.os.diagram.graph;
 
     home.sessionVariables = {
       TAILSCALE_API_KEY = "$(cat ${config.sops.secrets.TAILSCALE_API_KEY.path})";
