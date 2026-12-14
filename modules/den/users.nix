@@ -21,7 +21,7 @@ let
     sharedHomeFor
     ;
 
-  # Same extra modules the legacy instantiate path injected per user.
+  # Shared extra modules for host-nested HM users (see _home-extras.nix).
   homeExtraModules = import ./_home-extras.nix { inherit inputs; };
 
   # nixos/darwin are the classes with a host config; systemManager has no
@@ -106,8 +106,8 @@ in
     }
     // lib.genAttrs extraUsers extraAspect;
 
-    # Hostname plus the HM settings the legacy instantiate path applied per
-    # host (reuse the host's pkgs, no .backup files on activation).
+    # Hostname plus per-host HM settings
+    # (reuse the host's pkgs, no .backup files on activation).
     #
     # Gated to nixos/darwin: system-manager has no networking.hostName and no
     # home-manager host options. `host.home-manager.enable` is den's own

@@ -1,13 +1,11 @@
 # Shared pkgs construction + specialArgs assembly.
 #
-# Extracted from outputs/default.nix so both pipelines build the SAME specialArgs
-# while den and the legacy path coexist (LUC-645 Phase 1-2). Without this, den
-# would have to duplicate globals/mylib/pkgs wiring and drift from the legacy
-# path — the exact failure mode this refactor is meant to remove.
+# Single source for den host/home instantiation and perSystem pkgs, so both
+# build the same globals/mylib/pkgs wiring instead of duplicating it.
 #
 # Consumers:
-#   - outputs/default.nix        (legacy: flake-parts perSystem + mkHost)
-#   - modules/den/hosts.nix      (den: host instantiate)
+#   - outputs/default.nix          (perSystem pkgs for checks/topology)
+#   - modules/den/instantiate.nix  (den host/home instantiation)
 {
   inputs,
   globals,
