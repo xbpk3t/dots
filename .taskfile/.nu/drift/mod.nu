@@ -1,3 +1,5 @@
+export use ./config.nu *
+export use ./report.nu *
 export use ./upstream.nu *
 export use ./guard.nu *
 export use ./package.nu *

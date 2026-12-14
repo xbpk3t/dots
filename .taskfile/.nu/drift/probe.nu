@@ -1,4 +1,5 @@
 use ../base/mod.nu *
+use ./config.nu [config-text]
 
 # D2：跑 app 自己的命令，断言声明出来的配置真的被读到。
 # CI 只跑 where = "ci"；where = "host" 标 skipped，交给 host-local runner。
@@ -59,6 +60,17 @@ export def probe-findings [
             | default {}
             | get -o $platform
         )
+        let config_text = (config-text $root $entry)
+        if $relative != null and ($config_text | is-empty) {
+            return ($base | merge {
+                status: "unknown"
+                detail: "config source missing or empty"
+                evidence: {
+                    error: "config-missing"
+                    cmd: $probe.cmd
+                }
+            })
+        }
 
         let result = (
             with-temp-dir {|dir|
@@ -70,7 +82,7 @@ export def probe-findings [
                 if $relative != null {
                     let dest = ($xdg | path join $relative)
                     mkdir ($dest | path dirname)
-                    cp ($root | path join $entry.source) $dest
+                    $config_text | save --force $dest
                 }
 
                 let argv = (['timeout' '30'] | append $probe.cmd)

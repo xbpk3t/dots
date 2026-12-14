@@ -1,4 +1,5 @@
 use ../base/mod.nu *
+use ./config.nu [config-text]
 
 # 下载 schema。返回结构，不因网络失败中断整条报告。
 export def fetch-schema [url: string, out: path]: nothing -> record {
@@ -88,17 +89,19 @@ export def schema-findings [
                 })
             }
 
-            let config_path = ($root | path join $entry.source)
-            if not ($config_path | path exists) {
+            let config_text = (config-text $root $entry)
+            if ($config_text | is-empty) {
                 return ($base | merge {
                     status: "unknown"
-                    detail: "config file missing"
+                    detail: "config source missing or empty"
                     evidence: {
                         url: $entry.schema.url
                         error: "config-missing"
                     }
                 })
             }
+            let config_path = ($dir | path join $"($row.id).config.yaml")
+            $config_text | save --force $config_path
 
             let result = (validate-file $schema_path $config_path --validator $validator)
             let status = (
