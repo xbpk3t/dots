@@ -11,11 +11,11 @@
     kind = "service";
     track = "hm";
     subject = "restic";
-    units = [ "restic-backup" ];
+    units = [ "restic-backups-agt" ];
     source = "hosts/nixos-vps/agt/home.nix";
     upstream = "home-manager";
-    status = "candidate";
-    reason = "HM services.restic.backups covers repository/passwordFile/paths/exclude/timerConfig";
+    status = "extend";
+    reason = "services.restic.backups.agt enabled; local adds rclone PATH + sops-nix ordering";
   };
 
   dagu-hm = {
@@ -73,27 +73,12 @@
       linux = "pnpm/config.yaml";
       darwin = "Library/Preferences/pnpm/config.yaml";
     };
-    source = "home/base/langs/pnpm-config.yaml";
+    source = "home/base/langs/pnpm.nix";
     upstream = "home-manager";
-    # SchemaStore 的 pnpm schema 描述的是 pnpm-workspace.yaml 的内容形状；
-    # 全局 config.yaml 使用同一套 settings 键，因此可直接校验内容。
-    schema = {
-      url = "https://www.schemastore.org/pnpm-workspace.json";
-      format = "yaml";
-      source = "schemastore";
-    };
-    probe = {
-      cmd = [
-        "pnpm"
-        "config"
-        "get"
-        "minimum-release-age"
-      ];
-      expect = "10080";
-      where = "ci";
-    };
-    status = "candidate";
-    reason = "HM programs.pnpm has no config.yaml option; schema+probe cover effective config";
+    # config 内联在 pnpm.nix；模块函数无法被 config-text 直接渲染，
+    # 因此不登记 schema/probe，只保留 A 类的 accepted 记录。
+    status = "accepted";
+    reason = "programs.pnpm manages package/PNPM_HOME; config.yaml inline in pnpm.nix because HM has no config option";
   };
 
   mihomo-nixos = {

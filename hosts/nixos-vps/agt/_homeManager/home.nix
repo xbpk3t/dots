@@ -8,23 +8,6 @@
 }:
 let
   tailnetIp = hostMeta.tailscale.ip;
-
-  # 备份 agt 上的项目、未提交 WIP 和 agent 状态到 R2（restic 仓库 rclone:r2:agt-backup）。
-  # writeShellApplication：build 时跑 shellcheck（set -euo pipefail 也由它注入）。
-  backupScript = pkgs.writeShellApplication {
-    name = "restic-backup-agt";
-    text = ''
-      export PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin
-      exec ${pkgs.restic}/bin/restic -r rclone:r2:agt-backup backup \
-        ${config.home.homeDirectory}/Desktop \
-        ${config.home.homeDirectory}/.claude \
-        ${config.home.homeDirectory}/.codex \
-        ${config.home.homeDirectory}/.config/opencode \
-        --password-file ${config.sops.secrets.RESTIC_PASSWORD.path} \
-        --exclude .git --exclude node_modules \
-        --exclude dist --exclude public --exclude .DS_Store --tag agt
-    '';
-  };
 in
 {
   imports = [
@@ -196,26 +179,50 @@ in
   '';
 
   # Restic 备份：Desktop + agent state → R2。
+  # 用 HM services.restic（生成 restic-backups-agt.service/timer）；本地只补
+  # HM 模块不覆盖的两点：rclone PATH 和 sops-nix 启动顺序。
+  #
+  # 迁移后旧 unit 可能仍 enabled：在 host 上
+  #   systemctl --user disable --now restic-backup.timer
   home.packages = [ pkgs.restic ];
 
-  systemd.user.services.restic-backup = {
-    Unit = {
-      Description = "Restic backup of Desktop + agent state to R2";
-      After = [ "sops-nix.service" ];
-    };
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${backupScript}/bin/restic-backup-agt";
+  services.restic = {
+    enable = true;
+    backups.agt = {
+      repository = "rclone:r2:agt-backup";
+      passwordFile = config.sops.secrets.RESTIC_PASSWORD.path;
+      paths = [
+        "${config.home.homeDirectory}/Desktop"
+        "${config.home.homeDirectory}/.claude"
+        "${config.home.homeDirectory}/.codex"
+        "${config.home.homeDirectory}/.config/opencode"
+      ];
+      exclude = [
+        ".git"
+        "node_modules"
+        "dist"
+        "public"
+        ".DS_Store"
+      ];
+      extraBackupArgs = [
+        "--tag"
+        "agt"
+      ];
+      timerConfig = {
+        OnCalendar = "*-*-* 04:30:00";
+        Persistent = true;
+      };
+      # HM restic 的 ssh-package 只用于拼 PATH；rclone backend 需要 rclone 可执行。
+      ssh-package = pkgs.rclone;
     };
   };
 
-  systemd.user.timers.restic-backup = {
-    Unit.Description = "Daily restic backup";
-    Timer = {
-      OnCalendar = "*-*-* 04:30:00";
-      Persistent = true;
+  # HM restic 不设置 secret 顺序；sops-nix 先渲染 passwordFile。
+  systemd.user.services.restic-backups-agt = {
+    Unit = {
+      After = [ "sops-nix.service" ];
+      Wants = [ "sops-nix.service" ];
     };
-    Install.WantedBy = [ "timers.target" ];
   };
 
   # NOTE(agt proxy 2026-11-16)：刻意不在这里全局注入 HTTP(S)_PROXY。
