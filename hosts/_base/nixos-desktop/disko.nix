@@ -4,7 +4,7 @@
 #
 # 改之前先读这四条约束：
 #   1. ESP 必须挂 /boot：systemd-boot 的 efiSysMountPoint 是 /boot
-#      （hosts/nixos-ws/lnxx20a/default.nix）。/boot/efi 是 VPS 的 grub 形态，别照抄。
+#      （hosts/nixos-ws/lnxx20a/_nixos/default.nix）。/boot/efi 是 VPS 的 grub 形态，别照抄。
 #   2. 不建 EF02 分区：disko 的 gpt 只在存在 EF02 时才注入
 #      boot.loader.grub.devices，不建就不会碰 systemd-boot。
 #   3. 不留 swap：sysctl.nix 默认开 zram（priority=5，24G→memoryMax 4G）。

@@ -19,7 +19,7 @@
   _file = ./default.nix;
 
   # 共享机（shared=true）裁剪：基线能力按 host 显式选择。
-  # shared 是 host 自己的策略（hosts/sm-vps/hk/default.nix 设置），
+  # shared 是 host 自己的策略（hosts/sm-vps/hk/_systemManager/default.nix 设置），
   # 不再由 outputs 透传 specialArg；各模块读 config.modules.sm.shared。
   options.modules.sm.shared = lib.mkEnableOption ''
     shared-host mode: disable global side effects that would affect other tenants

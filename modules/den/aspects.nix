@@ -15,8 +15,7 @@
   ...
 }:
 let
-  inherit (import ../../lib/fleet/nodes.nix { inherit lib; }) nodes hostClassOf;
-  hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) nodes;
+  inherit (import ../../lib/fleet/nodes.nix { inherit lib; }) hostNodes hasHome homeDir;
 in
 {
   den = {
@@ -33,16 +32,20 @@ in
 
     schema.home.includes = [
       (
-        { home, ... }:
+        {
+          home,
+          host ? null,
+          ...
+        }:
         lib.optionalAttrs
           (
-            # sm homes resolve the node aspect's homeManager key; only
-            # kind="home" nodes need this provider.
-            !(builtins.pathExists (home.path + "/_systemManager"))
-            && builtins.pathExists (home.path + "/_homeManager/home.nix")
+            # A kind="home" node binds a classless synthetic host (den's rule);
+            # sm homes bind their declared host and get the `_homeManager` half
+            # through that host's aspect instead.
+            (host == null || !(host ? class)) && hasHome home
           )
           {
-            homeManager.imports = [ (inputs.import-tree (home.path + "/_homeManager")) ];
+            homeManager.imports = [ (inputs.import-tree (homeDir home)) ];
           }
       )
     ];

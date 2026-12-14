@@ -21,23 +21,22 @@
 let
   inherit (import ../../lib/fleet/nodes.nix { inherit lib; })
     nodes
+    hostNodes
     hostClassOf
     hasHome
+    sharedHomeFor
+    primaryUser
     ;
 
   # The fleet's primary human user comes from globals.identity (lib/globals.nix),
   # never from meta.nix. The same values back the typed
   # `den.schema.conf.globals` option (modules/den/globals.nix), so aspects and
   # this file cannot drift. Additional users come from meta.nix `users.<name>`.
-  primaryUser = (import ../../lib/globals.nix).identity.user.username;
-
-  # Nodes that produce an OS-class configuration (nixos / darwin / sm).
-  hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) nodes;
 
   # Nodes that only produce a standalone Home Manager configuration.
   # Home-only nodes plus sm nodes: both need a standalone home entity
   # (S2 decision: sm = systemConfigs.<name> + homeConfigurations.<user>@<name>).
-  # sm's home.nix is the Home Manager entry point for that machine.
+  # sm's `_homeManager/home.nix` is the Home Manager entry point for that machine.
   homeOnlyNodes = lib.filterAttrs (_: node: node.kind == "home") nodes;
   smNodesWithHome = lib.filterAttrs (_: node: node.kind == "sm" && hasHome node) nodes;
   standaloneHomeNodes = homeOnlyNodes // smNodesWithHome;
@@ -53,16 +52,12 @@ let
   # Home Manager presence per user.
   #
   # Convention (unchanged from the legacy path):
-  #   primary user -> hosts/<family>/<machine>/home.nix   (the existing chain)
+  #   primary user -> hosts/<family>/<machine>/_homeManager/home.nix
   #   other users  -> home/<user>/default.nix             (shared, user-scoped)
   # A user with no file simply gets no `homeManager` class on that host, so
   # den never registers an empty home-manager.users.<n>.
   homeContentFor =
-    node: user:
-    if user == primaryUser then
-      builtins.pathExists (node.path + "/_homeManager/home.nix")
-    else
-      builtins.pathExists (../../home + "/${user}/default.nix");
+    node: user: if user == primaryUser then hasHome node else builtins.pathExists (sharedHomeFor user);
 
   # The primary user is always present; meta.nix `users` ADDS accounts, it does
   # not replace the primary one.
@@ -82,7 +77,7 @@ let
       # `classes` is per host because HM presence is host-scoped: a user with
       # no home content on this node must not register an empty home. The
       # user-wide default lives in den.users (modules/den/users.nix); this
-      # per-host value forces it off where there is no home.nix.
+      # per-host value only forces it off where there is no home content.
       #
       # systemManager (S2): the HOME is a separate den.homes entity, and the sm
       # system config has no user account of its own (legacy lib/mkHost.nix's
@@ -91,16 +86,8 @@ let
       # which has no `group` to satisfy the assertion.
       users = lib.mapAttrs (
         user: userCfg:
-        userCfg
-        // {
-          classes = if homeContentFor node user then [ "homeManager" ] else lib.mkForce [ ];
-        }
+        if homeContentFor node user then userCfg else userCfg // { classes = lib.mkForce [ ]; }
       ) users;
-    }
-    // lib.optionalAttrs (node.kind == "nixos" && ((node.wsl or { }).enable or false)) {
-      # den's wsl class imports NixOS-WSL and routes wsl.*; primary-user then
-      # sets wsl.defaultUser. meta.nix owns the `wsl.enable` marker.
-      wsl.enable = true;
     };
 
   hostsBySystem = lib.mapAttrs (

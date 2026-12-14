@@ -45,9 +45,9 @@ in
 
   config = {
     # NixOS-WSL 负责 systemd、/etc/wsl.conf 和 Windows interop。
+    # wsl.enable 由 den 的 wsl battery 从 meta.nix 的 `wsl.enable` 标记注入；
+    # defaultUser 由 den.batteries.primary-user 通过 wsl class 注入。
     wsl = {
-      enable = true;
-      # defaultUser 由 den.batteries.primary-user 通过 wsl class 注入。
 
       # /mnt/c 的文件按 uid 1001 呈现，和 luck 的固定 UID 对齐，
       # 避免 Windows 侧创建/移动过来的 repo 触发 git "dubious ownership"。

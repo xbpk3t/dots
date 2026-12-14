@@ -8,7 +8,7 @@
 # does three things den does not do by default:
 #   1. specialArgs  = { inputs, mylib, globals, hostMeta, userMeta, ... }
 #   2. pkgs         = per-host channel (rolling / stable), NOT the default set
-#   3. extra modules = nix-topology, home-manager wiring, nix-index-database, sops
+#   3. extra modules = nix-topology, nix-index-database, sops
 #
 # `den.schema.host.instantiate` / `den.schema.home.instantiate` are the
 # supported override points for exactly this, so nothing is re-implemented:
@@ -53,23 +53,15 @@ let
 
   # Standalone homes (sm and kind="home") only. Host-nested HM users get these
   # through modules/den/users.nix instead.
-  homeExtraModules = [
-    inputs.nix-index-database.homeModules.default
-    inputs.sops-nix.homeManagerModules.sops
-  ];
-
-  # Host-nested HM users need the fleet specialArgs (mylib/hostMeta/userMeta/...)
-  # just like the legacy path did; den's home-env forwards the user aspect
-  # content but does not supply extraSpecialArgs.
-  hasHmUser =
-    host:
-    lib.any (user: lib.elem "homeManager" (user.classes or [ ])) (lib.attrValues (host.users or { }));
+  homeExtraModules = import ./_home-extras.nix { inherit inputs; };
 
   # Home Manager is wired by den's home-env battery (a user with
   # `classes = [ "homeManager" ]` gets `home-manager.users.<user>`), and the
-  # user aspects in modules/den/users.nix attach the per-host home.nix plus the
-  # shared extras (nix-index-database, sops). No host-level HM module is
-  # injected here anymore.
+  # user aspects in modules/den/users.nix attach the per-host `_homeManager` content plus the
+  # shared extras (nix-index-database, sops). Host-nested users still need the
+  # fleet specialArgs (mylib/hostMeta/userMeta/...), which den does not supply;
+  # `host.home-manager.enable` is true exactly when such a user exists.
+  # No host-level HM module is injected here anymore.
 in
 {
   den.schema.host =
@@ -95,7 +87,7 @@ in
             modules =
               modules
               ++ nixosExtraModules
-              ++ lib.optional (hasHmUser host) { home-manager.extraSpecialArgs = specialArgs; };
+              ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "darwin" then
           # Mirror lib/macos.nix exactly: pkgs stays INSIDE specialArgs (no
@@ -115,7 +107,7 @@ in
                   nixpkgs.pkgs = specialArgs.pkgs;
                 })
               ]
-              ++ lib.optional (hasHmUser host) { home-manager.extraSpecialArgs = specialArgs; };
+              ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "systemManager" then
           inputs.system-manager.lib.makeSystemConfig {

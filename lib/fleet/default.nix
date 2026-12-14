@@ -13,9 +13,12 @@
 # 单机身份/配置不要加到这里；它们属于 hosts/<name>/。
 { lib }:
 let
-  inherit (import ./nodes.nix { inherit lib; }) nodes allNodes hasHome;
-  # Single source for the fleet's human user (lib/globals.nix).
-  primaryUser = (import ../globals.nix).identity.user.username;
+  inherit (import ./nodes.nix { inherit lib; })
+    nodes
+    allNodes
+    hasHome
+    primaryUser
+    ;
 
   # 按优先级挑一个“主机地址”作为部署/连接默认值。
   # tailnet 优先：sshd 统一经 tailnet 访问，公网 IP 只保留给 DNS/代理等对外服务。
@@ -502,7 +505,7 @@ in
   # 扁平化所有 group 的节点（节点名全局唯一，可直接查找）。
   inherit nodes;
 
-  # Whether a node carries a home.nix (single definition, see nodes.nix).
+  # Whether a node carries `_homeManager/home.nix` (single definition, see nodes.nix).
   inherit hasHome;
 
   nezha = {

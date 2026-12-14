@@ -9,7 +9,7 @@ use ../../.nu/mod.nu [assert-dir fail find-repo-root print-plan require-command 
 #
 # 只做四件事：
 #   1. 校验 family / machine 匹配 [a-z0-9]+(-[a-z0-9]+)*（它们会拼成 hostname）
-#   2. 从 hosts/_base/<base>/ 复制骨架，生成 meta.nix / default.nix / home.nix
+#   2. 从 hosts/_base/<base>/ 复制骨架，生成 meta.nix / _nixos/default.nix / _homeManager/home.nix
 #   3. 立刻跑 `nix eval` 验证 toplevel.drvPath；失败就删掉刚建的目录
 #   4. 打印下一步两条命令
 #
@@ -164,10 +164,8 @@ def create-target [root: path, base: string, target: path]: nothing -> nothing {
         }
     }
     try {
-        mkdir $target
-        # den class-directory layout: OS modules live under _nixos/.
-        mkdir ($target | path join '_nixos')
-        mkdir ($target | path join '_homeManager')
+        # den class-directory layout: OS modules under _nixos/, HM under _homeManager/.
+        mkdir ($target | path join '_nixos') ($target | path join '_homeManager')
     } catch {|err|
         fail $'failed to create target directory ($target): ($err.msg)'
     }

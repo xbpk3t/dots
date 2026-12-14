@@ -68,11 +68,11 @@ dots adr --check                     # 校验 map 与 L1 覆盖
 
 ### 目录约定
 
-- `hosts/<family>/<machine>/`：每台机器的 identity，包含 `meta.nix`、`home.nix`，以及 den class 目录 `_nixos/`（或 `_darwin/`、`_systemManager/`）；OS 模块放 class 目录，`home.nix` 留在节点根
+- `hosts/<family>/<machine>/`：每台机器的 identity，包含 `meta.nix`、den class 目录 `_nixos/`（或 `_darwin/`、`_systemManager/`）与 HM 目录 `_homeManager/`；OS 模块放 class 目录，HM 内容放 `_homeManager/`
 - `hosts/_base/<name>/`：类型层/家族层共享配置（system `default.nix` + `home.nix` + 默认 `disko.nix`/`hardware.nix`）
 - `pkgs/`：存放自己打包的 nix package
 - 模块树（`home/*`、`modules/{nixos,darwin,sm}`）用 `inputs.import-tree` 收集，不再使用聚合器 `default.nix`；非模块文件用 `_` 前缀或放在树外
-- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容通过 user aspect `provides.<host>.homeManager` 挂载
+- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容经节点 aspect + `den.batteries.host-aspects` 投影到 primary user
 
 ### 通用约定
 
