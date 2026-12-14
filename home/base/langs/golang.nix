@@ -2,10 +2,12 @@
   pkgs,
   config,
   lib,
+  mylib,
   ...
 }:
 let
   cfg = config.modules.langs.golang;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # statix: 重复的 `options` 键会被报 repeated_keys，这里收成一个 attrset。
@@ -49,58 +51,13 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages =
-      with pkgs;
-      [
-        # 核心：语言本身
-        go
-        # (lib.lowPrio gopls)
-      ]
-      ++ lib.optionals cfg.quality.enable [
-        # [2026-04-20] 注释掉 gosec, gofumpt, golines，因为本身可以作为 golangci-lint 的 linters/formatters 使用
-        # tags(desc): 代码质量 > 聚合检查 > 静态分析
-        golangci-lint
-        golangci-lint-langserver
-
-        # tags(desc): 代码质量 > import规范化 > 格式化
-        goimports-reviser
-
-        # tags(desc): 代码质量 > 静态分析 > 空指针安全
-        # nilaway
-
-        # tags(desc): 代码质量 > 可读性 > 对齐格式化
-        betteralign
-      ]
-      ++ lib.optionals cfg.codegen.enable [
-        # tags(desc): 代码生成 > Protobuf > 序列化
-        protoc-gen-go
-
-        # tags(desc): 测试工具 > Mock生成 > 代码生成
-        go-mockery
-
-        # tags(desc): 前端模板 > 代码生成 > Go生态
-        templ
-
-        # tags(desc): 工程脚手架 > 微服务框架 > 代码生成
-        goctl
-      ]
-      ++ lib.optionals cfg.release.enable [
-        # tags(desc): 数据库迁移 > 版本化 > CLI
-        go-migrate
-
-        # tags(desc): 依赖分析 > 模块依赖图
-        go-mod-graph-chart
-      ]
-      ++ lib.optionals cfg.test.enable [
-        # Test
-        tparse
-      ]
-      ++ lib.optionals cfg.gotools.enable [ gotools ]
-      ++ lib.optionals cfg.scaffolding.enable [
-        # tags(desc): 代码生成 > API文档 > OpenAPI
-        go-swag
-        # tags(desc): 工程脚手架 > CLI框架 > 代码生成
-        cobra-cli
-      ];
+      g.langs.golang.runtime
+      ++ lib.optionals cfg.quality.enable (g.langs.golang.lint ++ g.langs.golang.quality)
+      ++ lib.optionals cfg.codegen.enable g.langs.golang.codegen
+      ++ lib.optionals cfg.release.enable g.langs.golang.release
+      ++ lib.optionals cfg.test.enable g.langs.golang.test
+      ++ lib.optionals cfg.gotools.enable g.langs.golang.gotools
+      ++ lib.optionals cfg.scaffolding.enable g.langs.golang.scaffolding;
 
     # Go 运行时和配置
     programs.go = {

@@ -69,7 +69,6 @@ in
 
       # 网络抓包与 TLS 调试 — 从 home/core/infra/networking.nix 迁入
       tcpdump
-      openssl
 
       # SSH 文件传输 — 从 home/base/works/devops/ssh.nix 迁入
       trzsz-ssh
