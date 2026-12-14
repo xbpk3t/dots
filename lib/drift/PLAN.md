@@ -14,7 +14,7 @@
 - [x] `.taskfile/.nu/drift/upstream.nu`：track → 上游源码 → option/unit rg
 - [x] `.taskfile/.nu/drift/guard.nu`：字面量 unit/file 未登记提醒
 - [x] `upstream-test.nu` / `guard-test.nu` fixture
-- [x] 实测：restic/pnpm partial；NixOS mihomo/sing-box/nezha extend；其余 none
+- [x] 实测：pnpm accepted partial；restic/NixOS mihomo/sing-box/nezha extend；其余 none
 
 ## P2 — C 类（包收编）
 
@@ -26,10 +26,10 @@
 ## P3 — B2（schema）
 
 - [x] `.taskfile/.nu/drift/schema.nu`：fetch + validate + fallback
-- [x] pnpm 走 SchemaStore schema；不 pin
+- [x] schema 代码支持普通文件与返回字符串的 `.nix`；不 pin
 - [x] `schema-test.nu`：valid/invalid/unknown
 - [x] 失败语义：404/无 schema → probe；网络错误 → unknown
-- [x] 实测 pnpm config 通过 strict schema（additionalProperties=false）
+- [x] pnpm config 内联到 `pnpm.nix` 后不再登记 schema/probe（模块函数无法渲染）
 
 ## P4 — B1 / D1（静态路径与所有权）
 
@@ -39,9 +39,10 @@
 
 ## P5 — D2（probe）
 
-- [x] `.taskfile/.nu/drift/probe.nu`：pnpm probe
-- [x] 临时 HOME/XDG；断言 `minimum-release-age = 10080`
+- [x] `.taskfile/.nu/drift/probe.nu`：probe 框架
+- [x] 临时 HOME/XDG；`config-text` 渲染配置
 - [x] `probe-test.nu`：正确 path pass / 错误 path fail
+- [x] pnpm config 内联后不再登记 probe
 - [x] host-only probe 标 `skipped`
 - [ ] 目前 inventory 只有 CI probe；host-local 条目按需再加
 
@@ -71,7 +72,8 @@
   - C 类只报“已收编”，没展示未收编的本地包；现在输出 `C/absent`。
   - A/B/D finding 缺本地 `source` 路径；已补。
   - NixOS `nezha` wrapper 未登记；已补为 `extend`。
-- 仍需人工/宿主验证：restic 迁移的 rclone `PATH` 与 `sops-nix.service` 顺序、pnpm Darwin 路径、B3/D3。
+- 已落地：pnpm 改用 `programs.pnpm` + `pnpm.nix` 内联配置；restic 迁到 `services.restic.backups.agt`，补 rclone `PATH` 与 `sops-nix.service` 顺序。
+- 仍需人工/宿主验证：restic 迁移后的旧 timer 清理与一次真实 backup、pnpm Darwin 路径、B3/D3。
 
 ## 明确不做
 

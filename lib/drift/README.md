@@ -50,14 +50,16 @@ Task 自带 `nix shell`，工具版本跟随 `flake.lock`。
 
 ## B2 schema
 
+- `source` 可以是普通文件，也可以是返回字符串的 `.nix`；`config-text` 负责渲染。
 - schema URL 写在 inventory 的 `schema.url`，不 pin。
 - 运行时 fetch；失败 → `unknown`，不当作 pass。
 - 只有 `additionalProperties: false` 的 schema 才把未知键报为 finding；否则标 `loose`。
 - 无 schema → fallback `probe`；无 probe → `unknown`。
 - 校验器默认 `check-jsonschema`；缺失 → `unknown`。
 
-pnpm 的全局 `config.yaml` 使用 SchemaStore 的 `pnpm-workspace.json` 校验内容形状
-（文件路径不同不影响内容校验）。
+pnpm 的配置现在内联在 `home/base/langs/pnpm.nix`（`programs.pnpm` 没有
+config 选项）；模块函数无法被 `config-text` 直接渲染，所以 pnpm 不再登记
+schema/probe，只在 A 类保留 `accepted` 记录。
 
 ## D2 probe
 
