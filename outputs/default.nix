@@ -356,7 +356,7 @@ assert lib.assertMsg (
       };
 
       # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
-      # 工具清单唯一来源是 lib/meta/precommit-tools.nix（与 home.packages 共用，见
+      # 工具清单唯一来源是 lib/meta/pkgs.nix 的 pre-commit view（与 home.packages 共用，见
       # home/base/works/devops/default.nix），加/换 linter 只改一处。
       # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
       devShells.default = pkgs.mkShell {
@@ -365,7 +365,7 @@ assert lib.assertMsg (
       };
 
       # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
-      # 包清单唯一来源是 lib/meta/infra-tools.nix（与 home/base/works/devops/tf.nix 共用）。
+      # 包清单唯一来源是 lib/meta/pkgs.nix 的 infra view（与 home/base/works/devops/tf.nix 共用）。
       # 用法：`nix develop .#infra -c tofu version`。
       devShells.infra = pkgs.mkShell {
         name = "dots-infra";

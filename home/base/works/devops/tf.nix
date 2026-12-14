@@ -29,7 +29,7 @@ in
       modules.langs.lsp.packages = lib.optionals cfg.enable [ pkgs.terraform-ls ];
     }
     (lib.mkIf cfg.enable {
-      # 包清单见 lib/meta/infra-tools.nix（与 devShells.infra 同源）；这里只决定
+      # 包清单见 lib/meta/pkgs.nix 的 infra view（与 devShells.infra 同源）；这里只决定
       # 哪些能力装进 home profile。
       home.packages =
         lib.optionals cfg.opentofu.enable tools.opentofu

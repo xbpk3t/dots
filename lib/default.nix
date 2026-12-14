@@ -10,10 +10,11 @@ let
   desktopPowerProfile = import ./meta/desktop-power-profile.nix { inherit lib; };
   hardwareProfile = import ./hardware-profile.nix { inherit lib; };
   nixCacheSettings = import ./nix-cache-settings.nix { inherit fleet; };
-  # pre-commit 依赖工具集（单一事实来源，devShell 与 home.packages 共用）
-  precommitTools = import ./meta/precommit-tools.nix;
-  # infra 工具链（单一事实来源，devShells.infra 与 modules.devops.tf 共用）
-  infraTools = import ./meta/infra-tools.nix;
+  # pkgs inventory：package 归属单一事实来源（对齐 docs data/gh shelf → topic → slice）
+  pkgsMeta = import ./meta/pkgs.nix;
+  # 兼容旧调用名：两个 flatten view 由 pkgs.nix 统一维护。
+  precommitTools = args: (pkgsMeta args).views.precommit;
+  infraTools = args: (pkgsMeta args).views.infra;
 
   # use path relative to the root of the project
   relativeToRoot = lib.path.append ../.;
@@ -25,6 +26,7 @@ in
     desktopPowerProfile
     hardwareProfile
     nixCacheSettings
+    pkgsMeta
     precommitTools
     infraTools
     relativeToRoot
