@@ -8,7 +8,7 @@
 # does three things den does not do by default:
 #   1. specialArgs  = { inputs, mylib, globals, hostMeta, userMeta, ... }
 #   2. pkgs         = per-host channel (rolling / stable), NOT the default set
-#   3. extra modules = nix-topology, home-manager wiring, nix-index-database, sops
+#   3. extra modules = nix-topology, nix-index-database, sops
 #
 # `den.schema.host.instantiate` / `den.schema.home.instantiate` are the
 # supported override points for exactly this, so nothing is re-implemented:
@@ -51,39 +51,17 @@ let
     inputs.nix-topology.nixosModules.topology
   ];
 
-  homeExtraModules = [
-    inputs.nix-index-database.homeModules.default
-    inputs.sops-nix.homeManagerModules.sops
-  ];
+  # Standalone homes (sm and kind="home") only. Host-nested HM users get these
+  # through modules/den/users.nix instead.
+  homeExtraModules = import ./_home-extras.nix { inherit inputs; };
 
-  # Home Manager wired the same way lib/nixos.nix does it (useGlobalPkgs so the
-  # home reuses the host's package set, which is what makes the per-host channel
-  # switch apply to HM as well).
-  #
-  # `users.<name>.imports` is what actually registers a home: without it
-  # `home-manager.users` stays empty and `users.<name>.packages` gets no
-  # home-manager-path.
-  #
-  # Imports are PER USER (host.__userHomeImports, built by modules/den/hosts.nix):
-  # the primary user follows the host's home.nix chain, additional users follow
-  # the `home/<user>/default.nix` convention. Giving every user the primary's
-  # imports would silently clone one profile onto all accounts.
-  mkHomeManagerModule =
-    host: specialArgs:
-    let
-      userImports = host.__userHomeImports or { };
-    in
-    {
-      home-manager = {
-        useGlobalPkgs = true;
-        useUserPackages = true;
-        backupFileExtension = null;
-        extraSpecialArgs = specialArgs;
-        users = lib.genAttrs (lib.attrNames host.users) (user: {
-          imports = (userImports.${user} or [ ]) ++ homeExtraModules;
-        });
-      };
-    };
+  # Home Manager is wired by den's home-env battery (a user with
+  # `classes = [ "homeManager" ]` gets `home-manager.users.<user>`), and the
+  # user aspects in modules/den/users.nix attach the per-host `_homeManager` content plus the
+  # shared extras (nix-index-database, sops). Host-nested users still need the
+  # fleet specialArgs (mylib/hostMeta/userMeta/...), which den does not supply;
+  # `host.home-manager.enable` is true exactly when such a user exists.
+  # No host-level HM module is injected here anymore.
 in
 {
   den.schema.host =
@@ -109,10 +87,7 @@ in
             modules =
               modules
               ++ nixosExtraModules
-              ++ lib.optionals (host.__userHomeImports or { } != { }) [
-                inputs.home-manager.nixosModules.home-manager
-                (mkHomeManagerModule host specialArgs)
-              ];
+              ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "darwin" then
           # Mirror lib/macos.nix exactly: pkgs stays INSIDE specialArgs (no
@@ -132,10 +107,7 @@ in
                   nixpkgs.pkgs = specialArgs.pkgs;
                 })
               ]
-              ++ lib.optionals (host.__userHomeImports or { } != { }) [
-                inputs.home-manager.darwinModules.home-manager
-                (mkHomeManagerModule host specialArgs)
-              ];
+              ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "systemManager" then
           inputs.system-manager.lib.makeSystemConfig {

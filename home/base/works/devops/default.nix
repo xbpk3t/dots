@@ -58,5 +58,4 @@ with pkgs;
     };
   };
 
-  imports = mylib.scanPaths ./.;
 }

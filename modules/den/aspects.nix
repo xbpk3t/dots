@@ -1,86 +1,53 @@
-# den.aspects.<node> from hosts/<family>/<machine>/{default,home}.nix
+# Host/home content loading (den class-directory layout).
 #
-# This is the bridge that makes den use the EXISTING host modules unchanged.
+# Host content lives in `<node>/_nixos|_darwin|_systemManager` and is attached
+# to the host's OWN aspect (den.aspects.<host>), so host-aspects can project
+# the homeManager half onto the primary user.
 #
-# Each node gets ONE aspect named after it, and the aspect carries every class
-# that node participates in:
-#   nixos / darwin  hosts : { <class> = { imports = [ default.nix ]; }; homeManager = ... }
-#   sm hosts (S2)         : { systemManager = ...; homeManager = ...; }
-#   home-only hosts       : { homeManager = ...; }
-#
-# Why one aspect per node and not "<user>@<host>" homes:
-#   den resolves a home's aspect by `home.name`, which is the registry key
-#   (the node name here), not the `user@host` spelling. Putting the
-#   systemManager and homeManager keys on the same aspect lets the host
-#   instance pick the systemManager key and the home instance pick the
-#   homeManager key — one declaration, two consumers, no name juggling.
-#
-# Nothing is rewritten: the modules are imported as-is, so `nix flake check`
-# keeps exercising the same code while den and the legacy path coexist.
-#
-# Layout contract (from lib/fleet/nodes.nix):
-#   hosts/<family>/<machine>/default.nix  -> OS class (nixos | darwin | systemManager)
-#   hosts/<family>/<machine>/home.nix     -> Home Manager (only when present)
-{ lib, ... }:
+# Home content lives in `<node>/_homeManager`:
+#   - OS hosts: forwarded by den.batteries.host-aspects on the primary user;
+#   - sm: the same node aspect carries homeManager and the sm home resolves it;
+#   - kind="home": this module imports it on the standalone home.
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 let
-  inherit (import ../../lib/fleet/nodes.nix { inherit lib; })
-    nodes
-    hostClassOf
-    hasHome
-    ;
-
-  # den host class -> the aspect key that class content is written under.
-  # `os` is a den battery that forwards to nixos + darwin ONLY, so
-  # systemManager needs its own key.
-  classKeyOf = {
-    nixos = "nixos";
-    darwin = "darwin";
-    systemManager = "systemManager";
-  };
-
-  # Same partition as modules/den/hosts.nix: OS-class nodes vs home-only.
-  hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) nodes;
-  homeOnlyNodes = lib.filterAttrs (_: node: node.kind == "home") nodes;
-
-  hostDefault = node: node.path + "/default.nix";
-  hostHome = node: node.path + "/home.nix";
-
-  # The Home Manager half. Present for any node with home.nix.
-  homePart =
-    node:
-    lib.optionalAttrs (hasHome node) {
-      homeManager = {
-        imports = [ (hostHome node) ];
-      };
-    };
-
-  mkHostAspect =
-    node:
-    let
-      hostClass = hostClassOf node.kind;
-      classKey = classKeyOf.${hostClass} or (throw "den: no aspect key for class '${hostClass}'");
-    in
-    {
-      ${classKey} = {
-        imports = [ (hostDefault node) ];
-      };
-    }
-    // homePart node;
-
-  mkHomeAspect = homePart;
+  inherit (import ../../lib/fleet/nodes.nix { inherit lib; }) hostNodes hasHome homeDir;
 in
-# Single `den` attrset: statix's repeated_keys rule flags `den.x` / `den.y`
-# spelled separately.
 {
   den = {
-    # systemManager is a native den host class (host.nix's `class` default
-    # table) but den does not pre-register it in den.classes. Registering it
-    # makes the aspect key of the same name valid class content instead of a
-    # nested aspect.
+    # systemManager is a native den host class but den does not pre-register it
+    # in den.classes. Registering it makes the `_systemManager` key valid class
+    # content instead of a nested aspect.
     classes.systemManager = {
       description = "system-manager (non-NixOS Linux) configuration";
     };
 
-    aspects = lib.mapAttrs (_: mkHostAspect) hostNodes // lib.mapAttrs (_: mkHomeAspect) homeOnlyNodes;
+    aspects = lib.mapAttrs (_name: node: {
+      includes = [ (den.batteries.import-tree node.path) ];
+    }) hostNodes;
+
+    schema.home.includes = [
+      (
+        {
+          home,
+          host ? null,
+          ...
+        }:
+        lib.optionalAttrs
+          (
+            # A kind="home" node binds a classless synthetic host (den's rule);
+            # sm homes bind their declared host and get the `_homeManager` half
+            # through that host's aspect instead.
+            (host == null || !(host ? class)) && hasHome home
+          )
+          {
+            homeManager.imports = [ (inputs.import-tree (homeDir home)) ];
+          }
+      )
+    ];
   };
 }

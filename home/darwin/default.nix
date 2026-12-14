@@ -1,5 +1,5 @@
 {
-  mylib,
+  inputs,
   pkgs,
   lib,
   config,
@@ -12,7 +12,7 @@ in
   options.modules.darwin.basePackages.enable =
     lib.mkEnableOption "darwin base packages (nerd font + app targets + lfz)";
 
-  imports = [ ../base ] ++ mylib.scanPaths ./.;
+  imports = [ (inputs.import-tree ../base) ];
 
   config = lib.mkIf cfg.enable {
     home.packages = [

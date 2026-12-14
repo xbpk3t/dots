@@ -7,6 +7,9 @@
   # 首装来自 NixOS-WSL 2605.7.2（26.05）；后续包集随仓库 unstable 走。
   stateVersion = "26.05";
 
+  # den 的 wsl class 据此引入 NixOS-WSL 并路由 wsl.* 选项。
+  wsl.enable = true;
+
   comments = {
     lifecycle = "active";
     online = false;

@@ -53,9 +53,8 @@ let
   # files/，用 modules.os.herdr-app.repoRoot 覆盖。
   #
   # 为什么放仓库根的 files/ 而不是 home/base/works/devops/herdr-app/：
-  # home/base/works/devops/default.nix 用 mylib.scanPaths，会把任何子目录都当 nix 模块
-  # 导入 —— 里面没有 default.nix 就会报 path does not exist。files/ 不被任何
-  # scanPaths 覆盖，适合放这种纯数据目录。
+  # import-tree 只收集 .nix 文件，纯数据目录放在树内不会被导入；放 files/ 是
+  # 仓库既有的「人的文件」约定。
   rawDir = "${cfg.repoRoot}/files/herdr-app";
 
   # 顶层「人的文件」：都存在才链。settings.json 刻意不在列表里，见文件头 NOTE。

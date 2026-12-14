@@ -19,7 +19,7 @@
   _file = ./default.nix;
 
   # 共享机（shared=true）裁剪：基线能力按 host 显式选择。
-  # shared 是 host 自己的策略（hosts/sm-vps/hk/default.nix 设置），
+  # shared 是 host 自己的策略（hosts/sm-vps/hk/_systemManager/default.nix 设置），
   # 不再由 outputs 透传 specialArg；各模块读 config.modules.sm.shared。
   options.modules.sm.shared = lib.mkEnableOption ''
     shared-host mode: disable global side effects that would affect other tenants
@@ -42,22 +42,6 @@
   #     门控依赖 sops/tailscale 的部分，shared 下不求值。
   #   - system-manager 的 option 存在性检查不解析 mkIf 条件（定义无论真假都会注册），
   #     因此 option 必须常驻；hosts 文件的 enable 开关也统一 modules.* 命名。
-  imports = [
-    ./packages.nix
-    ./managed-flag.nix
-    ./sshd.nix
-    ./nix-conf.nix
-    ./systemd.nix
-    ./i18n.nix
-    ./shells.nix
-    ./gc.nix
-    ./fail2ban.nix
-    ./sudoers.nix
-    ./firewall.nix
-    ./sops.nix
-    ./mihomo.nix
-    ./tailscale.nix
-    ./singbox.nix
-    ./status-page.nix
-  ];
+  # 模块文件由消费者 (hosts/_base/sm-vps) 用 import-tree 收集；
+  # 本文件只保留 options/config。
 }

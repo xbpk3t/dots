@@ -23,7 +23,6 @@
 #      一把 USB 键盘。否则无内置键盘的机器会锁死在 initrd，远程也进不去。
 {
   globals,
-  hostMeta,
   inputs,
   lib,
   mylib,
@@ -33,10 +32,10 @@
 {
   imports = [
     inputs.sops-nix.nixosModules.sops
-    ../../../modules/nixos/os
-    ../../../modules/nixos/desktop
-    ../../../modules/nixos/hardware
-    ../../../modules/nixos/infra
+    (inputs.import-tree ../../../modules/nixos/os)
+    (inputs.import-tree ../../../modules/nixos/desktop)
+    (inputs.import-tree ../../../modules/nixos/hardware)
+    (inputs.import-tree ../../../modules/nixos/infra)
     (mylib.relativeToRoot "secrets/default.nix")
     # disko 必须无条件 import：imports 在 module 求值前展开，条件依赖 config
     # 会触发 infinite recursion。布局本身在 disko.nix 里用 mkIf 控制生效与否。
@@ -45,7 +44,7 @@
   ];
 
   networking = {
-    hostName = lib.mkDefault hostMeta.hostName;
+    # hostName 由 den.batteries.hostname 从 host entity 注入。
     inherit (globals.networking) nameservers;
     useHostResolvConf = lib.mkForce false;
   };

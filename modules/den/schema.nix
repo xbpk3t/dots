@@ -217,10 +217,6 @@ in
 
       # 生命周期 / 运维归属 / 付费信息（人工维护，见 commentsType）。
       comments = maybe commentsType;
-
-      # Home Manager entry points per user (the few imports this host owns).
-      # Kept on the host entity because den treats unknown ASPECT keys as content.
-      __userHomeImports = opt (lib.types.attrsOf (lib.types.listOf lib.types.path)) { };
     };
   };
 }
