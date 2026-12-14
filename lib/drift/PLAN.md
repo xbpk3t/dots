@@ -72,7 +72,7 @@
   - C 类只报“已收编”，没展示未收编的本地包；现在输出 `C/absent`。
   - A/B/D finding 缺本地 `source` 路径；已补。
   - NixOS `nezha` wrapper 未登记；已补为 `extend`。
-- 已落地：pnpm 改用 `programs.pnpm` + `pnpm.nix` 内联配置；restic 迁到 `services.restic.backups.agt`，补 rclone `PATH` 与 `sops-nix.service` 顺序。
+- 已落地：pnpm 改用 `programs.pnpm` + `pnpm.nix`（`formats.yaml` 生成）；restic 迁到 `services.restic.backups.agt`，补 rclone `PATH` 与 `sops-nix.service` 顺序。
 - 仍需人工/宿主验证：restic 迁移后的旧 timer 清理与一次真实 backup、pnpm Darwin 路径、B3/D3。
 
 ## 明确不做

@@ -57,9 +57,10 @@ Task 自带 `nix shell`，工具版本跟随 `flake.lock`。
 - 无 schema → fallback `probe`；无 probe → `unknown`。
 - 校验器默认 `check-jsonschema`；缺失 → `unknown`。
 
-pnpm 的配置现在内联在 `home/base/langs/pnpm.nix`（`programs.pnpm` 没有
-config 选项）；模块函数无法被 `config-text` 直接渲染，所以 pnpm 不再登记
-schema/probe，只在 A 类保留 `accepted` 记录。
+pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
+（`programs.pnpm` 没有 config 选项，配置文件仍由该模块写）。模块函数无法被
+`config-text` 直接渲染，所以 pnpm 不再登记 schema/probe，只在 A 类保留
+`accepted` 记录。
 
 ## D2 probe
 
