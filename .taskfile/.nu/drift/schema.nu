@@ -1,11 +1,21 @@
 use ../base/mod.nu *
 use ./config.nu [config-text]
 
-# 下载 schema。返回结构，不因网络失败中断整条报告。
-export def fetch-schema [url: string, out: path]: nothing -> record {
+# 下载 schema。默认只允许 https；测试用 --allow-file 显式放行 file://。
+export def fetch-schema [url: string, out: path, --allow-file]: nothing -> record {
+    let is_https = ($url | str starts-with "https://")
+    let is_file = ($allow_file and ($url | str starts-with "file://"))
+    if not ($is_https or $is_file) {
+        return { ok: false, stderr: "unsupported schema url (https only)" }
+    }
+    let proto = if $is_file { "=https,file" } else { "=https" }
     let res = (run-capture [
         'curl'
         '-fsSL'
+        '--proto'
+        $proto
+        '--proto-redir'
+        $proto
         '--max-time'
         '20'
         '-o'
@@ -59,6 +69,7 @@ export def schema-findings [
     root: path
     inventory: record
     --validator: string = "check-jsonschema"
+    --allow-file
 ]: nothing -> list<record> {
     with-temp-dir {|dir|
         $inventory
@@ -67,7 +78,13 @@ export def schema-findings [
         | each {|row|
             let entry = $row.entry
             let schema_path = ($dir | path join $"($row.id).schema.json")
-            let fetched = (fetch-schema $entry.schema.url $schema_path)
+            let fetched = (
+                if $allow_file {
+                    fetch-schema $entry.schema.url $schema_path --allow-file
+                } else {
+                    fetch-schema $entry.schema.url $schema_path
+                }
+            )
             let base = {
                 id: $"b:schema:($row.id)"
                 category: "B"
@@ -89,11 +106,11 @@ export def schema-findings [
                 })
             }
 
-            let config_text = (config-text $root $entry)
-            if ($config_text | is-empty) {
+            let config = (config-text $root $entry)
+            if not $config.ok {
                 return ($base | merge {
                     status: "unknown"
-                    detail: "config source missing or empty"
+                    detail: $"config source: ($config.error)"
                     evidence: {
                         url: $entry.schema.url
                         error: "config-missing"
@@ -101,24 +118,26 @@ export def schema-findings [
                 })
             }
             let config_path = ($dir | path join $"($row.id).config.yaml")
-            $config_text | save --force $config_path
+            $config.text | save --force $config_path
 
             let result = (validate-file $schema_path $config_path --validator $validator)
+            let strict = (schema-strict $schema_path)
             let status = (
                 if $result.exit_code == 0 {
                     "pass"
                 } else if $result.exit_code == 1 {
-                    "fail"
+                    if $strict { "fail" } else { "loose" }
                 } else {
                     "unknown"
                 }
             )
-
             let detail = (
                 if $status == "pass" {
                     "schema ok"
                 } else if $status == "fail" {
                     "schema validation failed"
+                } else if $status == "loose" {
+                    "schema validation failed on non-strict schema; review"
                 } else {
                     ($result.stderr | str trim)
                 }
@@ -129,7 +148,7 @@ export def schema-findings [
                 detail: $detail
                 evidence: {
                     url: $entry.schema.url
-                    strict: (schema-strict $schema_path)
+                    strict: $strict
                     stderr: ($result.stderr | str trim)
                 }
             }

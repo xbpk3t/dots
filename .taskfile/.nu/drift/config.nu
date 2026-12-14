@@ -2,23 +2,30 @@ use ../base/mod.nu *
 
 # Resolve a config-file entry's text.
 # `.nix` sources are evaluated as a raw string (e.g. a Nix file returning YAML);
-# other sources are read as files. Returns "" when the source is missing.
-export def config-text [root: path, entry: record]: nothing -> string {
+# other sources are read as files. Returns a record so callers can surface the
+# reason instead of silently degrading to unknown.
+export def config-text [root: path, entry: record]: nothing -> record {
     let source = ($entry | get -o source | default "")
     if ($source | is-empty) {
-        return ""
+        return { ok: false, text: "", error: "source missing" }
     }
-    let path = ($root | path join $source)
+
+    let base = ($root | path expand)
+    let path = ($base | path join $source | path expand)
+    if not ($path == $base or ($path | str starts-with $"($base)/")) {
+        return { ok: false, text: "", error: $"source escapes repo: ($source)" }
+    }
+
     if ($source | str ends-with ".nix") {
-        let res = (run-capture ['nix' 'eval' '--raw' '--file' ($path | into string)])
+        let res = (run-capture ['nix' 'eval' '--impure' '--raw' '--file' ($path | into string)])
         if $res.exit_code != 0 {
-            return ""
+            return { ok: false, text: "", error: ($res.stderr | str trim) }
         }
-        $res.stdout
+        { ok: true, text: $res.stdout, error: "" }
     } else {
         if not ($path | path exists) {
-            return ""
+            return { ok: false, text: "", error: "source missing" }
         }
-        open --raw $path
+        { ok: true, text: (open --raw $path), error: "" }
     }
 }

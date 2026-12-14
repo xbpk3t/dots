@@ -28,7 +28,8 @@ let
       "${config.home.profileDirectory}/bin"
       "${config.home.homeDirectory}/.nix-profile/bin"
       "${config.home.homeDirectory}/go/bin"
-      "${config.home.homeDirectory}/.local/share/pnpm/bin"
+      # pnpm 的 global bin 由 programs.pnpm.pnpmHome 管理，不手写路径。
+      "${config.programs.pnpm.pnpmHome}/bin"
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "/opt/homebrew/bin" ]
     ++ [

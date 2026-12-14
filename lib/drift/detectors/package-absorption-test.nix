@@ -12,7 +12,18 @@ let
       unmarked = { };
     };
     upstream = {
-      foo = { };
+      foo = {
+        type = "derivation";
+      };
+    };
+  };
+  nonDerivation = detector {
+    inherit lib;
+    candidates = {
+      baz = fake "baz";
+    };
+    upstream = {
+      baz = { };
     };
   };
 in
@@ -33,7 +44,12 @@ in
   };
 
   testUnmarkedIgnored = {
-    expr = builtins.length result.landed;
-    expected = 1;
+    expr = builtins.map (item: item.package) result.landed;
+    expected = [ "foo" ];
+  };
+
+  testNonDerivationIgnored = {
+    expr = nonDerivation.landed;
+    expected = [ ];
   };
 }

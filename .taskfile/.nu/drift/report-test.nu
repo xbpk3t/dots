@@ -78,6 +78,7 @@ let md = (render-markdown $report)
 assert ($md | str contains "# config drift audit — agent task")
 assert ($md | str contains "## task")
 assert ($md | str contains "### A — 上游抽象覆盖不足")
+assert ($md | str contains "#### A/partial — 上游只覆盖部分能力")
 assert ($md | str contains "source: home/base/langs/pnpm-config.nix")
 assert ($md | str contains "C/absent")
 assert ($md | str contains "schema: https://example.invalid/schema.json strict=true")
@@ -88,10 +89,17 @@ with-temp-dir {|dir|
     let nl = (char newline)
     let nix_file = ($dir | path join "config.nix")
     $"''($nl)key: 1($nl)''($nl)" | save $nix_file
-    assert equal ((config-text $dir { source: "config.nix" }) | str trim) "key: 1"
+    let nix_text = (config-text $dir { source: "config.nix" })
+    assert $nix_text.ok
+    assert equal ($nix_text.text | str trim) "key: 1"
 
     let yaml_file = ($dir | path join "config.yaml")
     $"key: 2($nl)" | save $yaml_file
-    assert equal ((config-text $dir { source: "config.yaml" }) | str trim) "key: 2"
+    let yaml_text = (config-text $dir { source: "config.yaml" })
+    assert $yaml_text.ok
+    assert equal ($yaml_text.text | str trim) "key: 2"
+
+    let escaped = (config-text $dir { source: "../escape.nix" })
+    assert (not $escaped.ok)
 }
 print 'report-test: ok'

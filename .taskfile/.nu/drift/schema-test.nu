@@ -26,8 +26,10 @@ exit 0' | save $validator
     assert equal (validate-file $schema $good --validator $validator).exit_code 0
     assert equal (validate-file $schema $bad --validator $validator).exit_code 1
 
-    let fetched = (fetch-schema $"file://($schema)" ($dir | path join "fetched.json"))
+    let fetched = (fetch-schema $"file://($schema)" ($dir | path join "fetched.json") --allow-file)
     assert $fetched.ok
+    let denied = (fetch-schema $"file://($schema)" ($dir | path join "denied.json"))
+    assert (not $denied.ok)
 
     let inventory = {
         app: {
@@ -41,7 +43,7 @@ exit 0' | save $validator
             }
         }
     }
-    let findings = (schema-findings $dir $inventory --validator $validator)
+    let findings = (schema-findings $dir $inventory --validator $validator --allow-file)
     assert equal ($findings | length) 1
     assert equal $findings.0?.status "pass"
     assert equal $findings.0?.evidence.strict true
