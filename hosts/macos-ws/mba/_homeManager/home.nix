@@ -62,10 +62,22 @@
       herdr-app.enable = true;
       docker-cli.enable = true;
       colima.enable = true;
+      journalctl.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
     };
+
+    mw.db.enable = true;
 
     devops = {
       basePackages.enable = true;
+      quality.enable = true;
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       tf = {
         enable = true;
         opentofu.enable = true;
