@@ -14,8 +14,7 @@ export def known-units [inventory: record]: nothing -> list<string> {
 # 扫本地字面量 unit 定义。只扫 home/hosts/modules；不扫 .taskfile。
 export def scan-unit-definitions [roots: list<path>]: nothing -> list<record> {
     let patterns = [
-        'systemd\.user\.services\.(?<name>[A-Za-z0-9_"-]+)'
-        'systemd\.services\.(?<name>[A-Za-z0-9_"-]+)'
+        'systemd\.(user\.)?services\.(?<name>[A-Za-z0-9_"-]+)'
         'launchd\.(agents|daemons)\.(?<name>[A-Za-z0-9_"-]+)'
     ]
 
@@ -68,7 +67,13 @@ export def guard-findings [
             coverage: "unregistered"
             detail: "未登记的 unit 字面量"
             evidence: {
-                unit: $def.name
+                unit: [
+                    {
+                        file: $def.file
+                        line: $def.line
+                        text: $def.name
+                    }
+                ]
             }
         }
     }

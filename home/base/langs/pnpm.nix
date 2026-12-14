@@ -20,6 +20,8 @@ let
     # 依赖状态与锁文件不一致时直接报错，避免在脏 node_modules 下执行脚本。
     verifyDepsBeforeRun = "error";
   };
+
+  pnpmConfigFile = (pkgs.formats.yaml { }).generate "pnpm-config.yaml" pnpmConfig;
 in
 {
   # 默认开启，保持现有 host 行为；小配额 host 可显式关闭。
@@ -35,13 +37,11 @@ in
     # programs.pnpm 只管理 package / PNPM_HOME / sessionPath，没有 config.yaml
     # 选项；配置文件仍由本模块生成。
     home.file = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      "Library/Preferences/pnpm/config.yaml".source =
-        (pkgs.formats.yaml { }).generate "pnpm-config.yaml"
-          pnpmConfig;
+      "Library/Preferences/pnpm/config.yaml".source = pnpmConfigFile;
     };
 
     xdg.configFile = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-      "pnpm/config.yaml".source = (pkgs.formats.yaml { }).generate "pnpm-config.yaml" pnpmConfig;
+      "pnpm/config.yaml".source = pnpmConfigFile;
     };
 
     # npm 侧对齐同样的冷却策略：没有 .npmrc 时 `npx` / `npm i` 会直接解析最新版。

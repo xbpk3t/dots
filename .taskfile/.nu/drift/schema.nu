@@ -78,13 +78,7 @@ export def schema-findings [
         | each {|row|
             let entry = $row.entry
             let schema_path = ($dir | path join $"($row.id).schema.json")
-            let fetched = (
-                if $allow_file {
-                    fetch-schema $entry.schema.url $schema_path --allow-file
-                } else {
-                    fetch-schema $entry.schema.url $schema_path
-                }
-            )
+            let fetched = (fetch-schema $entry.schema.url $schema_path --allow-file=$allow_file)
             let base = {
                 id: $"b:schema:($row.id)"
                 category: "B"
