@@ -15,8 +15,8 @@
     # Nezha is a user service; there is no system-unit fallback.
     (mylib.relativeToRoot "home/hm/nezha.nix")
 
-    # home/core: curated for vendor PAs. No mw/cntr/taskfile; those are
-    # either unconditional package sets or tied to the dots path.
+    # home/core: 最小基线（curated for vendor PAs）。非基线能力已迁到
+    # home/base 并在下方按 opt-in 组显式 import；不再放 mw/cntr/taskfile 等。
     (mylib.relativeToRoot "home/core/init.nix")
     (mylib.relativeToRoot "home/core/os/session.nix")
     (mylib.relativeToRoot "home/core/os/atuin.nix")
@@ -29,11 +29,13 @@
     (mylib.relativeToRoot "home/core/os/shell/fetch.nix")
     (mylib.relativeToRoot "home/core/os/shell/jq.nix")
     (mylib.relativeToRoot "home/core/works/devops/git.nix")
-    (mylib.relativeToRoot "home/core/works/devops/gh.nix")
-    (mylib.relativeToRoot "home/core/os/journalctl.nix")
-    (mylib.relativeToRoot "home/core/works/devops/lazygit.nix")
     (mylib.relativeToRoot "home/core/os/shell/ssh.nix")
-    (mylib.relativeToRoot "home/core/works/devops/worktrunk.nix")
+    (mylib.relativeToRoot "home/base/works/devops/gh.nix")
+    (mylib.relativeToRoot "home/base/os/journalctl.nix")
+    (mylib.relativeToRoot "home/base/works/devops/lazygit.nix")
+    (mylib.relativeToRoot "home/base/works/devops/worktrunk.nix")
+    (mylib.relativeToRoot "home/base/works/devops/git-extras.nix")
+    (mylib.relativeToRoot "home/base/works/devops/gitlab.nix")
   ];
 
   # Platform user is a fleet fact (meta.nix ssh.user); do not duplicate it

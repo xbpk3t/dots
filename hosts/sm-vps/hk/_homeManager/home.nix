@@ -16,12 +16,27 @@
     "home/core/os/fzf.nix"
     "home/core/works/devops/git.nix"
     "home/core/os/shell/btop.nix"
-    "home/core/works/devops/lazygit.nix"
-    "home/core/os/journalctl.nix"
-    "home/core/os/shell/taskfile.nix"
-    "home/core/mw/db.nix"
-    "home/core/os/docker/lazydocker.nix"
+    "home/base/works/devops/lazygit.nix"
+    "home/base/os/journalctl.nix"
+    "home/base/os/taskfile.nix"
+    "home/base/mw/db.nix"
+    "home/base/os/docker/lazydocker.nix"
+    "home/base/works/devops/git-extras.nix"
+    "home/base/works/devops/gitlab.nix"
   ];
 
-  modules.os.networking.enable = true;
+  modules = {
+    os = {
+      networking.enable = true;
+      journalctl.enable = true;
+      taskfile.enable = true;
+      lazydocker.enable = true;
+    };
+    mw.db.enable = true;
+    devops = {
+      lazygit.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
+    };
+  };
 }

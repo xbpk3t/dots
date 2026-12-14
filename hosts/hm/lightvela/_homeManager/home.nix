@@ -52,6 +52,11 @@
   # `ff` 系统信息入口；其他 host 走 modules.devops.fetch，hm 轨也补上。
   modules = {
     devops = {
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       # docs-alfred CLIs（flake 提供；开关在 host 层决定装哪些）。
       docs-alfred = {
         enable = true;
@@ -75,6 +80,7 @@
 
       helix.enable = true;
       direnv.enable = false;
+      journalctl.enable = true;
     };
 
     langs = {
@@ -112,7 +118,6 @@
         quality.enable = true;
         runtime.enable = false;
         deps.enable = false;
-        yaml.enable = false;
       };
     };
 

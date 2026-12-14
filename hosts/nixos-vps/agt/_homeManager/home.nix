@@ -21,13 +21,22 @@ in
   modules = {
     infra = {
       basePackages.enable = true;
+      nix-tools.enable = true;
       helm.enable = true;
       cf.enable = true;
       rclone.enable = true;
     };
 
+    mw.db.enable = true;
+
     devops = {
       basePackages.enable = true;
+      quality.enable = true;
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       tuicr.enable = true;
 
       tf = {
@@ -124,6 +133,10 @@ in
         enable = true;
         github.enable = true;
       };
+      journalctl.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
     };
 
     langs = {
@@ -144,6 +157,7 @@ in
     mw = {
       gateway = {
         enable = true;
+        caddy.enable = true;
         grpc.enable = true;
       };
     };

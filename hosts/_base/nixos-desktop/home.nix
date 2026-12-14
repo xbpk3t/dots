@@ -66,10 +66,22 @@
       # 边界与 NOTE 见 home/base/works/devops/herdr-app.nix。
       # herdr-core 不在这里装：它的包/wrapper 走 first-contact 的 ~/.local/bin。
       herdr-app.enable = true;
+      journalctl.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
     };
+
+    mw.db.enable = true;
 
     devops = {
       basePackages.enable = true;
+      quality.enable = true;
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       tf = {
         enable = true;
         opentofu.enable = true;
