@@ -87,8 +87,9 @@ dots adr --check                     # 校验 map 与 L1 覆盖
 
 ### AI skills
 
-- skills 的源在 `home/base/AI/skills/`，通过 ASN 分发到 `~/.claude/skills`、`~/.codex/skills` 和 Dim plugin。
-- 不要手改这些生成链接；新增 skill 直接加目录 + `SKILL.md`，`enableAll = [ "local" ]` 会自动带上。
+- 第三方 global skills 由 APM 全局 manifest 管理：`home/base/AI/apm.yml` → `~/.apm/apm.yml`；rebuild 后跑 `apm install -g` 同步。
+- 本地 skills 的源在 `home/base/AI/skills/`，通过 ASN 分发到 `~/.claude/skills`、`~/.codex/skills`；新增 skill 直接加目录 + `SKILL.md`，`enableAll = true` 会自动带上。
+- Dim plugin 直接打包 `home/base/AI/skills/`；不要手改这些生成链接。
 
 ## 工作流与流程
 

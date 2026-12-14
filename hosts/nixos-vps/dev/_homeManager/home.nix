@@ -19,6 +19,7 @@ in
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
     "home/base/os/shell/helix.nix"
+    "home/base/AI/apm.nix"
     "home/base/AI/claude.nix"
     # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
     # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。
@@ -48,6 +49,7 @@ in
     };
 
     AI = {
+      apm.enable = true;
       claude.enable = true;
       skills.enable = true;
       dagu = {
