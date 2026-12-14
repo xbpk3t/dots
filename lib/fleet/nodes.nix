@@ -44,8 +44,17 @@ let
     kindToClass.${toString kind}
     or (throw "fleet: unknown kind '${toString kind}' (expected one of ${lib.concatStringsSep ", " knownKinds})");
 
-  # A node has Home Manager content when its directory contains home.nix.
-  hasHome = node: builtins.pathExists (node.path + "/_homeManager/home.nix");
+  # Home Manager content lives in `<node>/_homeManager`; additional users follow
+  # the shared `home/<user>/default.nix` convention.
+  homeDir = node: node.path + "/_homeManager";
+  hasHome = node: builtins.pathExists (homeDir node + "/home.nix");
+  sharedHomeFor = user: ../../home + "/${user}/default.nix";
+
+  # Single source for the fleet's human user (lib/globals.nix).
+  primaryUser = (import ../globals.nix).identity.user.username;
+
+  # Nodes that produce an OS-class configuration (nixos / darwin / sm).
+  hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) allNodes;
 
   # Remote deploy drivers. Derived per node below; exported so
   # modules/den/schema.nix uses the same enum instead of repeating the list.
@@ -236,8 +245,12 @@ in
 {
   inherit
     allNodes
+    hostNodes
     hostClassOf
     hasHome
+    homeDir
+    sharedHomeFor
+    primaryUser
     deployDrivers
     ;
   nodes = allNodes;

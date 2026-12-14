@@ -189,7 +189,7 @@ in
   # 超 max 时内核在组内 OOM kill 最大的进程，也就是会话自己；herdr-core
   # 是另一个 cgroup，不受影响，能继续回收/重开会话。
   xdg.configFile."systemd/user/hc-hold-.service.d/memory.conf".text = ''
-    # 由 hosts/nixos-vps/agt/home.nix 生成，请勿手改。
+    # 由 hosts/nixos-vps/agt/_homeManager/home.nix 生成，请勿手改。
     [Service]
     MemoryMax=2400M
     MemorySwapMax=1G

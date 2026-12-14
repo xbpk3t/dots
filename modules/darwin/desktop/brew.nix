@@ -72,7 +72,7 @@ in
         # [2026-03-28] 用不到了。对我来说 raycast核心功能就是 todoist，直接用web端了。另外raycast需要常驻内存200MB左右（包体本身占用内存150MB, 还有个座位 extension的node进程，50MB）
         # "raycast"
 
-        # herdr-app：改由 llm-agents 的包提供（hosts/macos-ws/mba/home.nix 的
+        # herdr-app：改由 llm-agents 的包提供（hosts/macos-ws/mba/_homeManager/home.nix 的
         # modules.devops.herdr-app.enable），配置走 files/herdr-app 的软链。
         # 两套并存会抢同一个 app 入口，所以 cask 注释掉。
         # "herdr-app"

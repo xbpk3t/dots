@@ -1,10 +1,8 @@
 { lib, ... }:
 {
+  # hardware.nix / vm.nix 由 import-tree 从本 class 目录收集。
   imports = [
     ../../../_base/nixos-desktop
-    ./hardware.nix
-    # 本地 build-vm 的验证变体（只影响 VM，不影响真机）。
-    ./vm.nix
   ];
 
   # 多用户占位（LUC-645 Phase 5）：test 账号需要 OS 层存在，
