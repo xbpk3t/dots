@@ -1,5 +1,4 @@
 {
-  mylib,
   pkgs,
   lib,
   config,
@@ -11,8 +10,6 @@ in
 {
   options.modules.infra.basePackages.enable =
     lib.mkEnableOption "base CLI (openssh / openssl / age / sops)";
-
-  imports = mylib.scanPaths ./.;
 
   config.home.packages = lib.optionals cfg.enable (
     with pkgs;

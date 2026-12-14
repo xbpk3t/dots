@@ -23,9 +23,8 @@ in
 
   # [networking - MyNixOS](https://mynixos.com/nix-darwin/options/networking)
   config.networking = lib.mkIf cfg.enable {
-    # 主机名体系：三件套统一 sink 到 hostMeta.hostName（macos-ws-mba）。
-    # 显式声明，避免某 host override 时只改一处导致三者漂移。
-    hostName = lib.mkDefault hostName;
+    # 主机名体系：networking.hostName 由 den.batteries.hostname 注入；
+    # computerName / localHostName 仍统一 sink 到 hostMeta.hostName。
     computerName = lib.mkDefault hostName;
     localHostName = lib.mkDefault hostName;
 

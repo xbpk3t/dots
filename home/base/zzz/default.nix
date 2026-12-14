@@ -1,5 +1,4 @@
 {
-  mylib,
   config,
   lib,
   ...
@@ -9,8 +8,6 @@ let
 in
 {
   options.modules.zzz.enable = lib.mkEnableOption "misc tools (docs API env vars)";
-
-  imports = mylib.scanPaths ./.;
 
   config = lib.mkIf cfg.enable {
     # NOTE(size-gate): rendercv 已 deny（独占 220 MiB，一次性简历生成）。

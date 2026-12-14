@@ -5,7 +5,6 @@
 #   - 只在交互式 shell 里用（bat/eza/fd/rg/zoxide）→ home/core/os
 #   - 跨机服务（tailscale/mihomo/nezha）→ modules/nixos/infra
 {
-  mylib,
   pkgs,
   lib,
   config,
@@ -17,8 +16,6 @@ in
 {
   options.modules.os.basePackages.enable =
     lib.mkEnableOption "base OS/system CLI (compression / disk / HTTP tools)";
-
-  imports = mylib.scanPaths ./.;
 
   config.home.packages = lib.optionals cfg.enable (
     with pkgs;

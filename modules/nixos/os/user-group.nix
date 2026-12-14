@@ -10,9 +10,9 @@ let
 in
 {
   programs = {
-    # 必须在modules里让zsh生效（但是具体bash, zsh的自定义配置则放到hm里），否则会报错
+    # 必须在modules里让bash生效（具体 bash/zsh 的自定义配置放到 hm 里）。
+    # zsh 的 OS 层 enable 由 den.batteries.user-shell 提供。
     bash.enable = true;
-    zsh.enable = true;
   };
 
   # ===== Shell 相关环境变量 =====
@@ -48,19 +48,15 @@ in
       "${username}" = {
         # we have to use initialHashedPassword here when using tmpfs for /
         hashedPasswordFile = config.sops.secrets.ME_PASS_HASH.path;
-        home = "/home/${username}";
-        isNormalUser = true;
-        # 显式设置用户 shell 为 zsh
-        shell = pkgs.zsh;
 
         # !!! 需要添加该配置，否则无法使用 ssh luck@host 登录目标host
         openssh.authorizedKeys.keys = globals.auth.adminKeys;
 
+        # home / isNormalUser / shell / wheel / networkmanager 由 den batteries
+        # (define-user / primary-user / user-shell) 生成。
         extraGroups = [
           username
           "users"
-          "wheel"
-          "networkmanager" # for nmtui / nm-connection-editor
           "nix-users" # allow nix-daemon access
           "input" # allow input event access (xremap etc.)
         ];

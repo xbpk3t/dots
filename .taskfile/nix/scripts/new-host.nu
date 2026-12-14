@@ -9,7 +9,7 @@ use ../../.nu/mod.nu [assert-dir fail find-repo-root print-plan require-command 
 #
 # 只做四件事：
 #   1. 校验 family / machine 匹配 [a-z0-9]+(-[a-z0-9]+)*（它们会拼成 hostname）
-#   2. 从 hosts/_base/<base>/ 复制骨架，生成 meta.nix / default.nix / home.nix
+#   2. 从 hosts/_base/<base>/ 复制骨架，生成 meta.nix / _nixos/default.nix / _homeManager/home.nix
 #   3. 立刻跑 `nix eval` 验证 toplevel.drvPath；失败就删掉刚建的目录
 #   4. 打印下一步两条命令
 #
@@ -121,10 +121,10 @@ def render-default [base: string]: nothing -> string {
     $'{ lib, ... }:
 {
   imports = [
-    ../../_base/($base)
+    ../../../_base/($base)
     # sops secrets：user-group.nix 等模块要读 ME_PASS_HASH 等 secret，
     # 缺这一行 eval 会直接报 attribute 缺失。
-    ../../../secrets/default.nix
+    ../../../../secrets/default.nix
   ];
 
   # TODO: 机器级差异写在这里（引导器、网卡形态、GPU、电源策略）。
@@ -145,7 +145,7 @@ def render-home [base: string]: nothing -> string {
     $'{ ... }:
 {
   imports = [
-    ../../_base/($base)/home.nix
+    ../../../_base/($base)/home.nix
   ];
 
   # TODO: 节点级 home 差异写在这里。类型层的开关见 _base/($base)/home.nix。
@@ -164,7 +164,8 @@ def create-target [root: path, base: string, target: path]: nothing -> nothing {
         }
     }
     try {
-        mkdir $target
+        # den class-directory layout: OS modules under _nixos/, HM under _homeManager/.
+        mkdir ($target | path join '_nixos') ($target | path join '_homeManager')
     } catch {|err|
         fail $'failed to create target directory ($target): ($err.msg)'
     }
@@ -231,14 +232,14 @@ def main [
     print $'  base   : hosts/_base/($base)  (($base_dir))'
     print $'  target : ($target)'
     print $'  node   : ($node)'
-    print $'  文件   : meta.nix default.nix home.nix'
+    print $'  文件   : meta.nix _nixos/default.nix _homeManager/home.nix'
 
     if $dry_run {
         print-plan 'new-host' {
             base: $'hosts/_base/($base)'
             target: $target
             node: $node
-            files: 'meta.nix default.nix home.nix'
+            files: 'meta.nix _nixos/default.nix _homeManager/home.nix'
         } --commands [
             $'git add -- ($rel)'
             $'nix eval --impure --raw .#nixosConfigurations.($node).config.system.build.toplevel.drvPath'
@@ -257,8 +258,8 @@ def main [
         create-target $root $base $target
         let state_version = '26.05'
         render-meta $family $machine $state_version $base | save --force ($target | path join 'meta.nix')
-        render-default $base | save --force ($target | path join 'default.nix')
-        render-home $base | save --force ($target | path join 'home.nix')
+        render-default $base | save --force ($target | path join '_nixos' 'default.nix')
+        render-home $base | save --force ($target | path join '_homeManager' 'home.nix')
 
         # flake eval 只看得见 git 索引里的文件；新目录必须先 add 才能被求值。
         let add = (run-capture [$git 'add' '--' $rel] --cwd $root)
