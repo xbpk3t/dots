@@ -8,6 +8,8 @@ export def probe-findings [
     inventory: record
     --where: string = "ci"
 ]: nothing -> list<record> {
+    let has_timeout = (not (which timeout | is-empty))
+
     $inventory
     | transpose id entry
     | where {|row| ($row.entry | get -o probe) != null }
@@ -60,11 +62,11 @@ export def probe-findings [
             | default {}
             | get -o $platform
         )
-        let config_text = (config-text $root $entry)
-        if $relative != null and ($config_text | is-empty) {
+        let config = (config-text $root $entry)
+        if $relative != null and (not $config.ok) {
             return ($base | merge {
                 status: "unknown"
-                detail: "config source missing or empty"
+                detail: $"config source: ($config.error)"
                 evidence: {
                     error: "config-missing"
                     cmd: $probe.cmd
@@ -82,10 +84,16 @@ export def probe-findings [
                 if $relative != null {
                     let dest = ($xdg | path join $relative)
                     mkdir ($dest | path dirname)
-                    $config_text | save --force $dest
+                    $config.text | save --force $dest
                 }
 
-                let argv = (['timeout' '30'] | append $probe.cmd)
+                let argv = (
+                    if $has_timeout {
+                        (['timeout' '30'] | append $probe.cmd)
+                    } else {
+                        $probe.cmd
+                    }
+                )
                 run-capture $argv --extra-env {
                     HOME: ($home | into string)
                     XDG_CONFIG_HOME: ($xdg | into string)
@@ -96,7 +104,7 @@ export def probe-findings [
 
         let observed = ($result.stdout | str trim)
         let status = (
-            if $result.exit_code == 124 {
+            if $result.exit_code in [124 137 143] {
                 "unknown"
             } else if $result.exit_code != 0 {
                 "fail"
@@ -106,17 +114,18 @@ export def probe-findings [
                 "fail"
             }
         )
+        let detail = (
+            if $status == "unknown" {
+                if $has_timeout { "probe timed out" } else { "probe failed (timeout unavailable)" }
+            } else {
+                $"expected ($probe.expect), observed ($observed)"
+            }
+        )
 
         $base
         | merge {
             status: $status
-            detail: (
-                if $status == "unknown" {
-                    "probe timed out"
-                } else {
-                    $"expected ($probe.expect), observed ($observed)"
-                }
-            )
+            detail: $detail
             evidence: {
                 cmd: $probe.cmd
                 expect: $probe.expect

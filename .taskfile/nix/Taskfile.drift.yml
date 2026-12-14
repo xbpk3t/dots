@@ -47,5 +47,5 @@ tasks:
       报告：.drift/drift.md
     cmds:
       - >-
-        nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep
+        nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep nixpkgs#coreutils
         -c nu "{{.DRIFT_SCRIPT}}" --host --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"

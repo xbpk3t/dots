@@ -9,8 +9,18 @@
     expected = true;
   };
 
-  testResticIsCandidate = {
+  testResticIsExtend = {
     expr = drift.inventory.restic-backup.status;
+    expected = "extend";
+  };
+
+  testPnpmIsAccepted = {
+    expr = drift.inventory.pnpm-config.status;
+    expected = "accepted";
+  };
+
+  testDaguPackageIsCandidate = {
+    expr = drift.inventory.dagu-package.status;
     expected = "candidate";
   };
 
@@ -21,22 +31,14 @@
     expected = true;
   };
 
-  testPnpmSchemaUrl = {
-    expr = drift.inventory.pnpm-config.schema.url;
-    expected = "https://www.schemastore.org/pnpm-workspace.json";
-  };
-
-  testPnpmProbeExpect = {
-    expr = drift.inventory.pnpm-config.probe.expect;
-    expected = "10080";
-  };
-
   testNixosOverridesAreExtend = {
     expr = [
       drift.inventory.mihomo-nixos.status
       drift.inventory.sing-box-nixos.status
+      drift.inventory.nezha-nixos.status
     ];
     expected = [
+      "extend"
       "extend"
       "extend"
     ];

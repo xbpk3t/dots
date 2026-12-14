@@ -23,7 +23,7 @@ let
       let
         marker = markerOf package;
       in
-      lib.optional (marker != null && upstream ? ${marker}) {
+      lib.optional (marker != null && upstream ? ${marker} && lib.isDerivation upstream.${marker}) {
         package = name;
         inherit marker;
       }

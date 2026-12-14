@@ -65,7 +65,14 @@ def main [
         }
     )
     let inventory = (load-inventory $root)
-    let subjects = ($inventory | values | get subject | uniq | sort)
+    let subjects = (
+        $inventory
+        | values
+        | each {|entry| $entry | get -o subject | default null }
+        | compact
+        | uniq
+        | sort
+    )
     let roots = (local-roots $root)
 
     let findings = (
@@ -122,7 +129,7 @@ def main [
         schemaVersion: 1
         mode: $mode
         repoRev: (repo-rev $root)
-        generatedAt: (date now | format date '%Y-%m-%dT%H:%M:%SZ')
+        generatedAt: (date now | date to-timezone utc | format date '%Y-%m-%dT%H:%M:%SZ')
         reportHash: ($findings_json | hash sha256)
         subjects: $subjects
         findings: $findings

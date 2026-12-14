@@ -22,6 +22,14 @@ const COVERAGE_LABEL = {
     "detector-error": "detector 自身失败"
 }
 
+# 报告会进 GitHub issue 并作为 agent prompt；动态字段折叠换行并转义 Markdown。
+export def md-escape [value: string]: nothing -> string {
+    $value
+    | str replace -a (char newline) " "
+    | str replace -a "|" "\\|"
+    | str replace -a "`" "\\`"
+}
+
 export def next-action [finding: record]: nothing -> string {
     let status = $finding.status
     let coverage = ($finding | get -o coverage | default "")
@@ -39,6 +47,8 @@ export def next-action [finding: record]: nothing -> string {
         "需要处理；见 evidence"
     } else if $status == "unknown" {
         "证据不足；人工/agent 复核"
+    } else if $status == "loose" {
+        "schema 非严格；人工复核"
     } else if $status == "skipped" {
         "需要 host-local 执行"
     } else {
@@ -52,15 +62,15 @@ export def evidence-lines [finding: record]: nothing -> list<string> {
     mut lines = []
     if ($options | is-not-empty) {
         for hit in ($options | first 2) {
-            let file = ($hit.file | split row "/" | last 3 | str join "/")
-            let text = ($hit.text | str trim)
+            let file = (md-escape ($hit.file | split row "/" | last 3 | str join "/"))
+            let text = (md-escape ($hit.text | str trim))
             $lines ++= [$"  - option: `($text)` — `($file):($hit.line)`"]
         }
     }
     if ($units | is-not-empty) {
         for hit in ($units | first 2) {
-            let file = ($hit.file | split row "/" | last 3 | str join "/")
-            let text = ($hit.text | str trim)
+            let file = (md-escape ($hit.file | split row "/" | last 3 | str join "/"))
+            let text = (md-escape ($hit.text | str trim))
             $lines ++= [$"  - unit: `($text)` — `($file):($hit.line)`"]
         }
     }
@@ -72,13 +82,15 @@ export def evidence-summary [finding: record]: nothing -> string {
     let url = ($evidence | get -o url | default null)
     if $url != null {
         let strict = ($evidence | get -o strict | default false)
+        let url = (md-escape $url)
         $"schema: ($url) strict=($strict)"
     } else {
         let cmd = ($evidence | get -o cmd | default null)
         if $cmd != null {
-            let observed = ($evidence | get -o observed | default "")
-            let expect = ($evidence | get -o expect | default "")
-            $"`($cmd | str join " ")` expect=($expect) observed=($observed)"
+            let observed = (md-escape ($evidence | get -o observed | default ""))
+            let expect = (md-escape ($evidence | get -o expect | default ""))
+            let cmd = (md-escape ($cmd | str join " "))
+            $"`($cmd)` expect=($expect) observed=($observed)"
         } else {
             ""
         }
@@ -95,8 +107,8 @@ export def coverage-label [coverage: string]: nothing -> string {
 
 export def render-markdown [report: record]: nothing -> string {
     let findings = $report.findings
-    let subjects = ($report | get -o subjects | default [] | str join ", ")
-    let attention = ($findings | where status in ["candidate" "fail" "unknown"])
+    let subjects = (md-escape ($report | get -o subjects | default [] | str join ", "))
+    let attention = ($findings | where status in ["candidate" "fail" "loose" "unknown"])
     mut lines = [
         "# config drift audit — agent task"
         ""
@@ -115,10 +127,12 @@ export def render-markdown [report: record]: nothing -> string {
         "## task"
         ""
         "1. 逐个读 `## report` 里的 finding。"
-        "2. 对每个 `candidate` / `fail` / `unknown`，打开它引用的本地源码和上游证据，给出判定：`confirmed`、`false-positive`、`needs-info`。"
+        "2. 对每个 `candidate` / `fail` / `loose` / `unknown`，打开它引用的本地源码和上游证据，给出判定：`confirmed`、`false-positive`、`needs-info`。"
         "3. `accepted` / `extend` 不要改，除非证据与 inventory 的 reason 矛盾。"
         "4. 只做低风险、可回滚的修改；不要 deploy、不要 commit、不要碰 secrets。"
         "5. 不确定的改动只给 patch plan，不要硬改。"
+        ""
+        "- `candidate` 待决定；`accepted` 已确认保留；`extend` 上游 module 已启用、本地只是 override；`loose` 非严格 schema 告警；`pass`/`fail`/`unknown`/`skipped` 是检测结果。"
         ""
         "### A — 上游抽象覆盖不足"
         ""
@@ -154,18 +168,18 @@ export def render-markdown [report: record]: nothing -> string {
         ""
         "### summary"
         ""
-        "| category | candidate | accepted | extend | pass | fail | unknown | skipped |"
-        "|---|---|---|---|---|---|---|---|"
+        "| category | candidate | accepted | extend | pass | fail | loose | unknown | skipped |"
+        "|---|---|---|---|---|---|---|---|---|"
     ]
 
     for category in ["A" "B" "C" "D"] {
         let group = ($findings | where category == $category)
         $lines ++= [
-            $"| ($category) | (status-count $group "candidate") | (status-count $group "accepted") | (status-count $group "extend") | (status-count $group "pass") | (status-count $group "fail") | (status-count $group "unknown") | (status-count $group "skipped") |"
+            $"| ($category) | (status-count $group "candidate") | (status-count $group "accepted") | (status-count $group "extend") | (status-count $group "pass") | (status-count $group "fail") | (status-count $group "loose") | (status-count $group "unknown") | (status-count $group "skipped") |"
         ]
     }
     $lines ++= [
-        $"| total | (status-count $findings "candidate") | (status-count $findings "accepted") | (status-count $findings "extend") | (status-count $findings "pass") | (status-count $findings "fail") | (status-count $findings "unknown") | (status-count $findings "skipped") |"
+        $"| total | (status-count $findings "candidate") | (status-count $findings "accepted") | (status-count $findings "extend") | (status-count $findings "pass") | (status-count $findings "fail") | (status-count $findings "loose") | (status-count $findings "unknown") | (status-count $findings "skipped") |"
         ""
         "### 需要动作"
         ""
@@ -175,10 +189,11 @@ export def render-markdown [report: record]: nothing -> string {
         $lines ++= ["没有 candidate/fail/unknown。" ""]
     } else {
         for finding in $attention {
-            let detail = ($finding | get -o detail | default "")
-            let source = ($finding | get -o source | default "")
+            let detail = (md-escape ($finding | get -o detail | default ""))
+            let source = (md-escape ($finding | get -o source | default ""))
+            let subject = (md-escape $finding.subject)
             let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
-            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($finding.subject)：($detail)($source_suffix)"]
+            $lines ++= [$"- `($finding.status)` **($finding.category)** `($finding.id)` — ($subject)：($detail)($source_suffix)"]
             $lines ++= [$"  - 下一步：((next-action $finding))"]
         }
         $lines ++= [""]
@@ -202,8 +217,9 @@ export def render-markdown [report: record]: nothing -> string {
                 } else if ($sub | all {|finding| $finding.status in ["accepted" "pass"]}) {
                     for finding in $sub {
                         let summary = (evidence-summary $finding)
-                        let detail = ($finding | get -o detail | default "")
-                        let source = ($finding | get -o source | default "")
+                        let detail = (md-escape ($finding | get -o detail | default ""))
+                        let source = (md-escape ($finding | get -o source | default ""))
+                        let subject = (md-escape $finding.subject)
                         let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
                         let suffix = (
                             if ($summary | is-not-empty) {
@@ -214,15 +230,16 @@ export def render-markdown [report: record]: nothing -> string {
                                 ""
                             }
                         )
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)($suffix)($source_suffix)"]
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($subject)($suffix)($source_suffix)"]
                     }
                     $lines ++= [""]
                 } else {
                     for finding in $sub {
-                        let detail = ($finding | get -o detail | default "")
-                        let source = ($finding | get -o source | default "")
+                        let detail = (md-escape ($finding | get -o detail | default ""))
+                        let source = (md-escape ($finding | get -o source | default ""))
+                        let subject = (md-escape $finding.subject)
                         let source_suffix = if ($source | is-empty) { "" } else { $" — source: ($source)" }
-                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($finding.subject)：($detail)($source_suffix)"]
+                        $lines ++= [$"- `($finding.status)` `($finding.id)` — ($subject)：($detail)($source_suffix)"]
                         $lines ++= (evidence-lines $finding)
                     }
                     $lines ++= [""]
@@ -237,8 +254,9 @@ export def render-markdown [report: record]: nothing -> string {
     } else {
         $lines ++= ["### D/host-required — 需要 host-local 执行" ""]
         for finding in $skipped {
-            let cmd = ($finding.evidence | get -o cmd | default [] | str join " ")
-            $lines ++= [$"- [ ] `($finding.id)` @ ($finding.subject): `($cmd)`"]
+            let cmd = (md-escape ($finding.evidence | get -o cmd | default [] | str join " "))
+            let subject = (md-escape $finding.subject)
+            $lines ++= [$"- [ ] `($finding.id)` @ ($subject): `($cmd)`"]
         }
         $lines ++= [""]
     }

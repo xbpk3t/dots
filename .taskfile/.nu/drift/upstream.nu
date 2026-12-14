@@ -39,8 +39,7 @@ export def scan-source [root: path, pattern: string]: nothing -> list<record> {
         ($root | into string)
     ])
     if not ($res.exit_code in [0 1]) {
-        warn $"rg failed \(exit ($res.exit_code)): ($res.stderr | str trim)"
-        return []
+        fail $"rg failed \(exit ($res.exit_code)): ($res.stderr | str trim)"
     }
     $res.stdout
     | lines
@@ -83,22 +82,31 @@ export def classify [
 
 # option 命中里排除 news 文件：报告要指向真正的 option/module 定义。
 export def definition-hits [src: path, subject: string]: nothing -> list<record> {
+    let subject = ($subject | str escape-regex)
     scan-source $src ('programs\.' + $subject + '|services\.' + $subject)
     | where {|hit| not ($hit.file | str contains "/modules/misc/news/") }
 }
 
 # unit 名要精确匹配，避免 `restic-backup` 命中 `restic-backups-${name}`。
 export def unit-pattern [unit: string]: nothing -> string {
+    let unit = ($unit | str escape-regex)
     'systemd\.(user\.)?services\."' + $unit + '"(\.|\s|=)|systemd\.(user\.)?services\.' + $unit + '(\.|\s|=)|launchd\.(agents|daemons)\.' + $unit + '(\.|\s|=)|nameValuePair "' + $unit + '"|serviceName = "' + $unit + '"'
 }
 
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
-    let sources = {
-        hm: (input-path $root "hm")
-        nixos: (input-path $root "nixos")
-        darwin: (input-path $root "darwin")
-    }
+    let tracks = (
+        $inventory
+        | values
+        | each {|entry| $entry | get -o track | default null }
+        | compact
+        | where {|track| $track in ["hm" "nixos" "darwin"] }
+        | uniq
+    )
+    let sources = (
+        $tracks
+        | reduce --fold {} {|track, acc| $acc | insert $track (input-path $root $track) }
+    )
 
     $inventory
     | transpose id entry
@@ -110,7 +118,11 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
             return null
         }
 
-        let src = (($sources | get $track) | path join ($TRACK_SUBDIR | get $track))
+        let source_path = ($sources | get -o $track)
+        if $source_path == null {
+            return null
+        }
+        let src = ($source_path | path join ($TRACK_SUBDIR | get $track))
         let subject = $entry.subject
         let option_hits = (definition-hits $src $subject)
         let units = ($entry | get -o units | default [])
