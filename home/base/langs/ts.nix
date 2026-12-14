@@ -43,9 +43,6 @@ in
         # tags(desc): 核心工具链 > JavaScript运行时 > Node生态
         nodejs
 
-        # tags(desc): 包管理 > Node生态 > 性能优先
-        pnpm
-
         # tags(desc): 核心工具链 > 语言编译器 > TypeScript
         typescript
       ]
@@ -76,30 +73,6 @@ in
         # tags(desc): 语言服务 > YAML > LSP
         yaml-language-server
       ];
-
-    # 注意 pnpm 跟 npm 的配置文件不同。而 npm本身是支持 hm配置的，所以采用这个方式配置。
-    #
-    # [2026-12] pnpm >= 11 换了全局配置路径：config.yaml（camelCase），不再读 rc。
-    # pnpm 12.9.0 实测 `pnpm config get minimum-release-age` 对 rc 返回 undefined，
-    # 对 config.yaml 返回 10080 —— 旧的 rc 在新版上是死配置，不要再放回去。
-    home.file = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      "Library/Preferences/pnpm/config.yaml".source = ./pnpm-config.yaml;
-    };
-
-    xdg.configFile = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-      "pnpm/config.yaml".source = ./pnpm-config.yaml;
-    };
-
-    # npm 侧对齐同样的冷却策略：没有 .npmrc 时 `npx` / `npm i` 会直接解析最新版。
-    # 只在 npm >= 11.10 生效（min-release-age），低于该版本会忽略该键。
-    programs.npm = {
-      enable = true;
-      package = null; # nodejs 已在上面的 home.packages 里，避免重复引入
-      settings = {
-        # 只解析至少 7 天前发布的版本（天）
-        "min-release-age" = 7;
-      };
-    };
 
     # $HOME/.config/.bunfig.toml
     # [2026-01-19] 安装 OMO 需要先安装bun

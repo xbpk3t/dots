@@ -109,6 +109,6 @@ stdenv.mkDerivation {
   };
 
   # 本地打包只因为 nixpkgs 没有它。nixpkgs 收编后由
-  # tests/nixpkgs-absence.nix 报错。
+  # lib/drift/detectors/package-absorption.nix 在 drift CI 报告里提示。
   passthru.absentFromNixpkgs = "dimcode";
 }

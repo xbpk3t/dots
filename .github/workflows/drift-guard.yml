@@ -1,0 +1,53 @@
+name: drift-guard
+
+# PR advisory：只扫未登记的字面量 unit，不访问上游、不跑 probe。
+# 不设为 required check；finding 写进 Job Summary。
+
+on:
+  pull_request:
+    paths:
+      - "home/**"
+      - "hosts/**"
+      - "modules/**"
+      - "pkgs/**"
+      - "lib/drift/**"
+      - ".taskfile/.nu/drift/**"
+      - ".github/workflows/drift*.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: drift-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run drift guard
+        # advisory：guard 自身失败也不阻塞 PR。
+        continue-on-error: true
+        run: |
+          nix shell --inputs-from . \
+            nixpkgs#nushell \
+            nixpkgs#ripgrep \
+            -c nu .taskfile/.nu/drift/main.nu --guard --out drift-out
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f drift-out/drift.md ]; then
+            cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"
+          fi
