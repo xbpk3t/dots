@@ -40,15 +40,12 @@
       "$HOME/.nix-profile/bin"
       "$HOME/go/bin"
       "$HOME/.bun/bin"
-      # [2026-05-16] pnpm >= 11 的 global-bin-dir 默认为 $PNPM_HOME/bin
-      "$PNPM_HOME/bin"
     ];
 
     sessionVariables = {
       # 通用配置
       # EDITOR = editorMeta.command;
       # BROWSER = "chromium-browser";
-      PNPM_HOME = "$HOME/.local/share/pnpm";
 
       # Locale（单源在 sessionVariables；不在交互 zsh 片段里 export）
       LANG = "en_US.UTF-8";
