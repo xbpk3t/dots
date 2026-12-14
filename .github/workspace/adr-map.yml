@@ -99,8 +99,7 @@ exclude:
   - lib/meta/desktop-power-profile*.nix
   - lib/default.nix
   - lib/hardware-profile*.nix
-  - lib/meta/precommit-tools.nix
-  - lib/meta/infra-tools.nix
+  - lib/meta/pkgs.nix
   - lib/nix-cache-settings.nix
   - hosts/**/hardware.nix
   - hosts/**/disko.nix

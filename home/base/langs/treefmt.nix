@@ -56,7 +56,7 @@ in
         # treefmt.toml 还声明了 nixfmt / tofu / terramate / shfmt。
         # 桌面 host 会由 precommitTools / nix-tools / tf 再装一遍，但 HM buildEnv
         # 会按 store path 去重；hm-lightvela 这类只开 treefmt 的 host 不会
-        # 再缺 formatter。声明即依赖，和 lib/meta/precommit-tools.nix 的口径一致。
+        # 再缺 formatter。声明即依赖，和 lib/meta/pkgs.nix 的 pre-commit view 的口径一致。
         nixfmt
         opentofu # command = "tofu"
         terramate
