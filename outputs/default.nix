@@ -207,7 +207,7 @@ assert lib.assertMsg (
           inherit pkgs lib;
           inherit (mylib) pkgsMeta pkgsViews;
         })
-        (import ../lib/core-baseline-test.nix { inherit lib; })
+        (import ../tests/core-baseline-test.nix { inherit lib; })
       ];
       nixUnitTests = builtins.foldl' (acc: suite: acc // suite) { } nixUnitSuites;
       nixUnitTestCount = builtins.foldl' (

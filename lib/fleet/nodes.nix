@@ -2,7 +2,7 @@
 #
 # This is the ONLY place that walks the hosts/ tree. Both consumers read it:
 #   - modules/den/hosts.nix  -> den.hosts.<system>.<name> = <node>   (entity)
-#   - lib/fleet/default.nix  -> derived fleet views (derper/singbox/nezha/deploy)
+#   - lib/fleet/{views,deploy}.nix -> derived fleet views (derper/singbox/nezha/deploy)
 #   - infra/**/terranix.nix  -> fleet facts for Terraform
 #
 # Layout contract (strictly two levels, violations fail at eval time):
