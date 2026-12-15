@@ -199,7 +199,7 @@ assert lib.assertMsg (
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
         (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
         (import ../lib/drift/detectors/package-absorption-test.nix { inherit lib; })
-        (import ../lib/pkgs-meta-test.nix {
+        (import ../lib/meta/pkgs-test.nix {
           inherit pkgs lib;
           inherit (mylib) pkgsMeta;
         })
