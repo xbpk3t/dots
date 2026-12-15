@@ -1,11 +1,13 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.os.diagram;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # host:
@@ -19,12 +21,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = with pkgs; [
-      mermaid-cli
-      plantuml
-      pikchr
-
-      d2
-    ];
+    home.packages = g.os.diagram.tools;
   };
 }

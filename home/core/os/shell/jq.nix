@@ -1,8 +1,13 @@
-{ pkgs, ... }:
 {
-  home.packages = with pkgs; [
-    yq-go
-  ];
+  pkgs,
+  mylib,
+  ...
+}:
+let
+  g = mylib.pkgsMeta { inherit pkgs; };
+in
+{
+  home.packages = g.langs.yaml.cli;
 
   programs.jq = {
     enable = true;

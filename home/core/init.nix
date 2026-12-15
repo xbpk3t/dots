@@ -4,6 +4,8 @@
 #   - `home/core/` 的语义是「每个 host 都必须有的最小基线」，
 #     从 c41e3f9 拆出 core / base 后，所有 host 的 home-modules 都
 #     包含 `home/core`，没有任何 host 会绕过它。
+#     baseline 允许清单由 lib/core-baseline-test.nix 守卫；非基线工具/配置
+#     放 `home/base/` 并提供 modules.*.enable opt-in。
 #   - `home/base/` 的语义是「富配置（GUI / CLI 工具的可选项）」，
 #     nixos-vps 的 server 角色显式 *不* import `home/base`，
 #     因此任何 home-manager 必备的 option 都不能挂在 `home/base/` 里，

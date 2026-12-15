@@ -7,16 +7,17 @@
 {
   lib,
   pkgs,
+  mylib,
   config,
   editorMeta,
   ...
 }:
+let
+  g = mylib.pkgsMeta { inherit pkgs; };
+in
 {
   # zsh 自己的补全数据源（跟 zsh 绑定，换 shell 要换）。
-  home.packages = with pkgs; [
-    zsh-completions
-    carapace
-  ];
+  home.packages = g.os.zsh.tools;
 
   programs.zsh = {
     enable = true;

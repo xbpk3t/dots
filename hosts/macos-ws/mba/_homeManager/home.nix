@@ -15,7 +15,7 @@
     os.stray-bins.enable = true;
 
     infra = {
-      basePackages.enable = true;
+      baseline.enable = true;
       nix-tools = {
         enable = true;
         packaging.enable = true;
@@ -24,10 +24,11 @@
       helm.enable = true;
       cf.enable = true;
       rclone.enable = true;
+      tailscale-token.enable = true;
     };
 
     os = {
-      basePackages.enable = true;
+      baseline.enable = true;
       disk.enable = true;
       gpg.enable = true;
       network.enable = true;
@@ -62,10 +63,23 @@
       herdr-app.enable = true;
       docker-cli.enable = true;
       colima.enable = true;
+      journalctl.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
     };
 
+    mw.db.enable = true;
+
     devops = {
-      basePackages.enable = true;
+      quality.enable = true;
+      media.enable = true;
+      diagram.enable = true;
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       tf = {
         enable = true;
         opentofu.enable = true;
@@ -116,7 +130,7 @@
     };
 
     langs = {
-      basePackages.enable = true;
+      baseline.enable = true;
       golang = {
         enable = true;
         gotools.enable = true;
@@ -150,7 +164,7 @@
     };
 
     zzz.enable = true;
-    darwin.basePackages.enable = true;
+    darwin.baseline.enable = true;
     darwin.default-apps.enable = true;
   };
 }

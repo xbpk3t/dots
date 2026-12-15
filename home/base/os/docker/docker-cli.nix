@@ -1,25 +1,28 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.os.docker-cli;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # host:
   #   modules.os.docker-cli.enable = true;
+
+  imports = [ ./auth.nix ];
 
   options.modules.os.docker-cli = with lib; {
     enable = mkEnableOption "docker CLI + 配套镜像工具 (dive/slim/trivy/syft/grype 等)";
   };
 
   config = lib.mkIf cfg.enable {
+    modules.os.docker-auth.enable = true;
     # Docker LSP 包，供 zed/helix 等 IDE 使用
-    modules.langs.lsp.packages = with pkgs; [
-      dockerfile-language-server
-    ];
+    modules.langs.lsp.packages = g.os.image.lsp;
 
     # Colima 本身负责创建和管理 docker context，这里只负责声明式启用默认 profile。
     programs.docker-cli = {
@@ -46,36 +49,7 @@ in
       };
     };
 
-    home.packages =
-      with pkgs;
-      [
-        docker
-        # 否则会报 osxkeychain not found
-        docker-credential-helpers
-      ]
-      ++ [
-        # 日常 CLI / TUI 操作
-        ctop
-      ]
-      ++ [
-        # 镜像分析 / 瘦身
-        dive
-        docker-slim
-      ]
-      ++ [
-        # Dockerfile / 供应链安全
-
-        # NOTE(size-gate): hadolint 已移除（nixpkgs 版本 closure 5.5 GiB，含 GHC）。
-        # 需要时 `nix run nixpkgs#hadolint -- Dockerfile`，或先包预编译二进制版本。
-
-        # Image 安全漏洞扫描
-        trivy
-        syft
-        grype
-
-        # Docker Scout：如果你更想走官方路线，Scout 已经把 SBOM、CVE、recommendations、policy 等都收进 docker scout 命令体系了
-        # docker scout: 当前 nixpkgs 暂无独立 docker-scout 包，先不添加。
-      ];
+    home.packages = g.os.docker.cli ++ g.os.image.tools ++ g.os.cntr-sec.tools;
 
     home = {
       shellAliases = {
@@ -83,9 +57,6 @@ in
         autocompose = "uvx --from docker-autocompose autocompose";
       };
 
-      sessionVariables = {
-        DOCKER_HUB_TOKEN = "$(cat ${config.sops.secrets.DOCKER_HUB_TOKEN.path})";
-      };
     };
   };
 }

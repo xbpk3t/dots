@@ -25,7 +25,7 @@ on:
       - "outputs/default.nix"
       - "lib/fleet/**"
       - "lib/default.nix"
-      - "lib/meta/infra-tools.nix"
+      - "lib/meta/pkgs.nix"
       - "lib/meta/infra-ports.nix"
       - "lib/meta/tailscale.nix"
       - "flake.nix"

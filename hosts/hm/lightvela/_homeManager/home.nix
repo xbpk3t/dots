@@ -52,6 +52,11 @@
   # `ff` 系统信息入口；其他 host 走 modules.devops.fetch，hm 轨也补上。
   modules = {
     devops = {
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
       # docs-alfred CLIs（flake 提供；开关在 host 层决定装哪些）。
       docs-alfred = {
         enable = true;
@@ -75,13 +80,14 @@
 
       helix.enable = true;
       direnv.enable = false;
+      journalctl.enable = true;
     };
 
     langs = {
       # PA 的持久卷是 819200 inode 的 XFS project quota（字节从来不是瓶颈），
       # 所以按组裁剪：主技术栈（Go / TS / Python）保留，桌面向的工具链和
       # LSP 组不开。新增分组不会自动进入这里（lsp 用显式 groups 列表）。
-      basePackages.enable = false;
+      baseline.enable = false;
 
       lsp = {
         enable = true;
@@ -112,7 +118,6 @@
         quality.enable = true;
         runtime.enable = false;
         deps.enable = false;
-        yaml.enable = false;
       };
     };
 

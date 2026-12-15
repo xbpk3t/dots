@@ -13,7 +13,6 @@ in
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
     "home/base/infra/cloud-platform/rclone.nix"
-    "home/base/works/devops/ghui.nix"
     "home/base/works/devops/hunk.nix"
     "home/base/os/shell/herdr-core.nix"
     "home/base/os/shell/yazi.nix"
@@ -26,6 +25,16 @@ in
     "home/base/AI/mcp.nix"
     "home/base/AI/skills.nix"
     "home/base/AI/dagu.nix"
+    "home/base/mw/db.nix"
+    "home/base/os/docker/cntr.nix"
+    "home/base/os/docker/lazydocker.nix"
+    "home/base/os/journalctl.nix"
+    "home/base/os/taskfile.nix"
+    "home/base/works/devops/gh.nix"
+    "home/base/works/devops/lazygit.nix"
+    "home/base/works/devops/worktrunk.nix"
+    "home/base/works/devops/git-extras.nix"
+    "home/base/works/devops/gitlab.nix"
   ];
 
   modules = {
@@ -33,12 +42,23 @@ in
       rclone.enable = false;
     };
 
+    mw.db.enable = true;
+
     devops = {
       hunk.enable = false;
+      gh.enable = true;
+      lazygit.enable = true;
+      worktrunk.enable = true;
+      git-extras.enable = true;
+      gitlab.enable = true;
     };
 
     os = {
       helix.enable = true;
+      journalctl.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
 
       herdr-core = {
         enable = true;

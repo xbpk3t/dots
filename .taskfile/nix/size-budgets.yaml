@@ -32,7 +32,7 @@
 #     gcc-wrapper 321  ripgrep-all 264  gotools 246  rendercv 220
 #     gallery-dl+yt-dlp 214  clang-tools 142  nvfetcher 111
 #     nurl+nix-init 58  commitizen 16  pre-commit 12  prek 10
-#     git-quick-stats 3  ugit 0  diff-so-fancy 0（自身仅 70 KB）
+#     git-quick-stats 3  ugit 0
 
 size-limit: 300
 
@@ -41,7 +41,6 @@ size-limit: 300
 # 不是它们贵，是 nixpkgs 的 python3.14 和 git 在 darwin 上自带 1.4 GiB 的 SDK。
 allow:
   # 基于 git 的（git 的 closure 1511 MiB，它们各自只加几十 KB）
-  - diff-so-fancy
   - git-quick-stats
   - ugit
   # 基于 python 的（python3.14 的 closure 1360 MiB，它们各自加 10–60 MiB）
@@ -74,7 +73,6 @@ allow-darwin:
   - csvkit
   - gallery-dl
   - git-filter-repo
-  - httpie
   - pre-commit-hooks
   - python3
   - sqlite-utils
@@ -117,7 +115,7 @@ deny:
 
   # NOTE(pre-commit→prek)：本地和 CI 统一走 prek（单个 Rust 二进制，
   # 同一份 .pre-commit-config.yaml）。pre-commit 的 python 闭包独占 ~1.4 GiB，
-  # 换掉后两边 runner 也不会再漂移。见 lib/meta/precommit-tools.nix。
+  # 换掉后两边 runner 也不会再漂移。见 lib/meta/pkgs.nix。
   - pre-commit
 
 # ── darwin 专属黑名单 ─────────────────────────────────────────────────
