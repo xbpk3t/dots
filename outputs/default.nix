@@ -370,7 +370,11 @@ assert lib.assertMsg (
       # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
       devShells.default = pkgs.mkShell {
         name = "dots-dev";
-        packages = mylib.precommitTools { inherit pkgs; };
+        packages = mylib.precommitTools { inherit pkgs; } ++ [
+          # `dots check` 由 pre-commit 的 dots-check hook 调用；该二进制来自
+          # docs-alfred flake（本仓 input），不在 nixpkgs，所以不进 precommitTools。
+          inputs.docs-alfred.packages.${system}.default
+        ];
       };
 
       # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
