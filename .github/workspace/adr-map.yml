@@ -96,7 +96,7 @@ rules:
     topics: [deploy]
 
 exclude:
-  - lib/desktop-power-profile*.nix
+  - lib/meta/desktop-power-profile*.nix
   - lib/default.nix
   - lib/hardware-profile*.nix
   - lib/meta/precommit-tools.nix
