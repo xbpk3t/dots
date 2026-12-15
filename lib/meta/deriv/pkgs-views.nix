@@ -8,7 +8,7 @@ let
   g = import ../facts/pkgs.nix { inherit pkgs; };
 in
 {
-  # CI devShell + home 侧 pre-commit 工具集（home/base/works/devops/quality.nix）。
+  # CI devShell（outputs/default.nix 的 devShells.default）+ 本地 pre-commit 工具集。
   precommit =
     g.works.cicd.pre-commit.runner
     ++ g.works.cicd.pre-commit.formatter
@@ -38,5 +38,7 @@ in
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
     terramate = g.works.devops.terraform.terramate;
     lint = g.works.devops.terraform.lint;
+    # 只进 devShell / CI、不装进 home profile 的工具（CI 用 `nix develop .#infra --command task ...`）。
+    ci = g.langs.yaml.json ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
   };
 }
