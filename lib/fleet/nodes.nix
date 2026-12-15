@@ -50,8 +50,8 @@ let
   hasHome = node: builtins.pathExists (homeDir node + "/home.nix");
   sharedHomeFor = user: ../../home + "/${user}/default.nix";
 
-  # Single source for the fleet's human user (lib/globals.nix).
-  primaryUser = (import ../globals.nix).identity.user.username;
+  # Single source for the fleet's human user (lib/meta/globals.nix).
+  primaryUser = (import ../meta/globals.nix).identity.user.username;
 
   # Nodes that produce an OS-class configuration (nixos / darwin / sm).
   hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) allNodes;

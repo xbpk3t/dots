@@ -28,7 +28,7 @@ let
     primaryUser
     ;
 
-  # The fleet's primary human user comes from globals.identity (lib/globals.nix),
+  # The fleet's primary human user comes from globals.identity (lib/meta/globals.nix),
   # never from meta.nix. The same values back the typed
   # `den.schema.conf.globals` option (modules/den/globals.nix), so aspects and
   # this file cannot drift. Additional users come from meta.nix `users.<name>`.

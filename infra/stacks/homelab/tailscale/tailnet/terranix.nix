@@ -17,12 +17,12 @@ let
   # fleet 是 hosts/**/meta.nix 的派生视图；tailnet IP/设备名从 meta.nix 取，
   # 不在 Terraform 里再写一份。
   fleet = import ../../../../../lib/fleet { inherit lib; };
-  tailscaleRoles = import ../../../../../lib/tailscale.nix { inherit lib; };
+  tailscaleRoles = import ../../../../../lib/meta/tailscale.nix { inherit lib; };
 
-  # 端口来自共享常量（lib/infra-ports.nix），不在这里写死：服务监听、
+  # 端口来自共享常量（lib/meta/infra-ports.nix），不在这里写死：服务监听、
   # 客户端 URL、ACL 三处必须一致，写死字面量的后果是改端口时 ACL 不跟着变，
   # 表现为 UI/cache 被静默拒绝。
-  ports = import ../../../../../lib/infra-ports.nix;
+  ports = import ../../../../../lib/meta/infra-ports.nix;
 
   # 手机不是 fleet 节点，是唯一留在本地的地址事实。
   phoneIp = "100.123.207.1";
