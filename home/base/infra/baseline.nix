@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.modules.infra.basePackages;
+  cfg = config.modules.infra.baseline;
 in
 {
-  options.modules.infra.basePackages.enable =
+  options.modules.infra.baseline.enable =
     lib.mkEnableOption "base CLI (openssh / openssl / age / sops)";
 
   config.home.packages = lib.optionals cfg.enable (

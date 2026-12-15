@@ -6,10 +6,10 @@
   ...
 }:
 let
-  cfg = config.modules.darwin.basePackages;
+  cfg = config.modules.darwin.baseline;
 in
 {
-  options.modules.darwin.basePackages.enable =
+  options.modules.darwin.baseline.enable =
     lib.mkEnableOption "darwin base packages (nerd font + app targets + lfz)";
 
   imports = [ (inputs.import-tree ../base) ];

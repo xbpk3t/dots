@@ -16,9 +16,10 @@ let
 in
 {
   options.modules.devops.quality.enable =
-    lib.mkEnableOption "repo pre-commit hook runner (prek + pre-commit-hooks)";
+    lib.mkEnableOption "repo quality toolchain (pre-commit runner + link/URL checks)";
 
   config = lib.mkIf cfg.enable {
-    home.packages = g.works.cicd.pre-commit.runner;
+    home.packages =
+      g.works.cicd.pre-commit.runner ++ g.works.cicd.code-quality.tools ++ g.os.shell-tools.urls;
   };
 }
