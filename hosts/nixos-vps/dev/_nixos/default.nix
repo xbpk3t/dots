@@ -4,7 +4,7 @@
   ...
 }:
 let
-  ports = import ../../../../lib/meta/infra-ports.nix;
+  ports = import ../../../../lib/meta/facts/infra-ports.nix;
 in
 {
   imports = [
@@ -108,7 +108,7 @@ in
   # 因此必须在 tailscale0 放行，否则从 tailnet 访问表现为 TCP closed。
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     8082
-    # 与 tailnet ACL 共用 lib/meta/infra-ports.nix 的常量，防止两处漂移。
+    # 与 tailnet ACL 共用 lib/meta/facts/infra-ports.nix 的常量，防止两处漂移。
     ports.magpiePort
   ];
 

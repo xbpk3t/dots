@@ -1,9 +1,9 @@
-# 端口常量请直接用 lib/meta/infra-ports.nix，这里不再转手导出。
+# 端口常量请直接用 lib/meta/facts/infra-ports.nix，这里不再转手导出。
 { fleet }:
 let
-  # 端口与 tailnet ACL、服务监听共用同一份常量（lib/meta/infra-ports.nix）。
+  # 端口与 tailnet ACL、服务监听共用同一份常量（lib/meta/facts/infra-ports.nix）。
   # 三处（niks3 监听、host 侧 substituter、tailnet ACL）必须是同一个值。
-  ports = import ./meta/infra-ports.nix;
+  ports = import ./meta/facts/infra-ports.nix;
   inherit (ports) niks3Port;
 
   # 自建 niks3 跑在 dev，只走 tailnet。

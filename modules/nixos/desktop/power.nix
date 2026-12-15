@@ -19,7 +19,7 @@ let
 
   # Settings that do not change between steady/bal/perf.
   #
-  # The three profiles themselves live in lib/meta/desktop-power-profile.nix; TLP
+  # The three profiles themselves live in lib/meta/facts/desktop-power-profile.nix; TLP
   # suffixes are profile names, not power sources:
   #   _AC = perf, _BAT = bal, _SAV = steady.
   commonSettings = {

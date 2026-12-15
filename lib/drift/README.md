@@ -84,6 +84,14 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 - guard 只抓字面量定义；helper/动态名会漏。
 - sm track 只登记，不审计上游模块。
 - D3 运行时行为（service active / timer fired）不做。
+- inventory 目前只有 CI probe；host-local 条目按需再加（`where = "host"`）。
+
+## 待人工验证
+
+以下迁移已落地但需在真机确认一次（2026-12-14 的 agent dry-run 遗留）：
+
+- restic 迁到 `services.restic.backups.agt` 后，旧 timer 是否清理干净、跑通一次真实 backup。
+- pnpm 迁到 `programs.pnpm` 后的 Darwin 路径。
 
 ## ADR
 
