@@ -12,18 +12,15 @@ rec {
     # den.batteries.import-tree 也直接消费这个 input。
     import-tree.url = "github:denful/import-tree";
 
-    # 主仓库默认收敛到 rolling branch。
-    # Why:
-    # - 大多数桌面/开发 host 继续跟随 nixpkgs-unstable，降低 branch maintenance 成本
-    # - 公网 VPS 通过 host metadata 单独切到 stable package set，减少滚动更新风险
-    # - channel 选择只在 host 边界发生，不引入全局双通道抽象层
-    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    # nixpkgs：声明与真实解析对齐。Nix 在本 flake 图里对顶层 nixpkgs 实际解析为 nixos-unstable
-    # （lock 的 original.ref 即如此），保持声明一致避免 flake.nix 与 flake.lock 的 ref 漂移。
-    # 刷新用 `nix flake update`（全量）或 `nix flake update <input>`（局部）；
-    # 本仓顶层 nixpkgs 可正常按 input 刷新，无需 recreate。
+    # 两个 nixpkgs 输入，按「谁消费」区分，不按平台区分：
+    # - nixpkgs：所有 host 的 pkgs 都从这里实例化（lib/special-args.nix 的 mkPkgs）
+    # - nixpkgs-unstable：只用于 follow Darwin 生态 flake 的传递 nixpkgs
+    #   （darwin / home-manager / sops-nix / stylix / determinate 等）
+    # 两者上游分支不同（nixos-unstable / nixpkgs-unstable），所以不能合并。
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # 声明与真实解析对齐：本 flake 图里顶层 nixpkgs 实际解析为 nixos-unstable。
+    # 刷新用 `nix flake update`（全量）或 `nix flake update <input>`（局部）。
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
 
     # Chaotic Nyx：只取 CachyOS 内核（Phase 6 的 boot-time 实验）。
     # 不启用它的 overlay / 其他模块，避免 mesa/kernel 之外的包被动替换；
@@ -36,9 +33,8 @@ rec {
 
     # home-manager, used for managing user configuration
     home-manager = {
-      # 默认随 rolling 演进；stable host 通过 useGlobalPkgs 复用对应系统 pkgs。
       url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     disko = {
@@ -47,13 +43,13 @@ rec {
     };
 
     darwin = {
-      # nix-darwin 也统一跟随 rolling branch，避免 Darwin 侧单独维护 release pin。
+      # nix-darwin 跟随与 Darwin 生态其它 flake 相同的 nixpkgs 树。
       url = "github:lnl7/nix-darwin/master";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     determinate = {
       url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # Keep nix-homebrew for compatibility
@@ -61,12 +57,12 @@ rec {
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     stylix = {
       url = "github:nix-community/stylix";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
 
       # stylix 的传递依赖 gnome-shell 指向 gitlab.gnome.org，而 Nix 的 gitlab
       # fetcher 走 /api/v4/projects/.../repository/archive.tar.gz，该端点在
@@ -95,7 +91,7 @@ rec {
 
     mcp-servers-nix = {
       url = "github:natsukium/mcp-servers-nix";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # WowType：微信输入法风格的 fcitx5 拼音引擎（自带雾凇词库 + 整句模型，纯离线）。
@@ -124,7 +120,8 @@ rec {
 
     nixos-facter = {
       url = "github:nix-community/nixos-facter";
-      # inputs.nixpkgs.follows = "nixpkgs";
+      # 上游 flake 默认跟 nixpkgs-unstable；follow 同一棵树，去掉重复 lock 节点。
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # nix-topology: 从 flake 的 nixosConfigurations 自动生成舰队拓扑 SVG
@@ -179,7 +176,7 @@ rec {
     # 跟随每周 flake.lock 更新；alpha 工具，周更后在 macOS 跑 android:phone:plan 冒烟。
     nix-android = {
       url = "github:devindudeman/nix-android";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
 

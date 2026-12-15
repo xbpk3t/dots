@@ -21,7 +21,7 @@ let
   globals = import ../lib/meta/globals.nix;
 
   # pkgs 构造 + specialArgs 装配收口在 lib/special-args.nix；
-  # perSystem 只用 genSpecialArgs，host 侧用 mkSpecialArgs / mkPkgsForHost。
+  # perSystem 只用 genSpecialArgs，host 侧用 mkSpecialArgs。
   specialArgsLib = import ../lib/special-args.nix { inherit inputs globals; };
   inherit (specialArgsLib)
     genSpecialArgs
