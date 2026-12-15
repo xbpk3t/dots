@@ -226,8 +226,8 @@ in
     nixos.enable = lib.mkDefault false;
   };
 
-  # rolling 的 all-terminfo 列表可能引用 stable 中已移除的包（例如 termite），
-  # 所以只安装实际需要的常用终端 terminfo。
+  # headless VPS 只需要常用终端 terminfo；保持显式列表，避免 all-terminfo
+  # 把桌面终端包也拖进 closure。
   environment = {
     enableAllTerminfo = lib.mkForce false;
     systemPackages = [

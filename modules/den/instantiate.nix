@@ -2,7 +2,7 @@
 #
 # den leaves three things to the caller:
 #   1. specialArgs  = { inputs, mylib, globals, hostMeta, userMeta, ... }
-#   2. pkgs         = per-host channel (rolling / stable), NOT the default set
+#   2. pkgs         = mkPkgs (inputs.nixpkgs + repo overlays), NOT den's default
 #   3. extra modules = nix-topology, nix-index-database, sops
 #
 # `den.schema.host.instantiate` / `den.schema.home.instantiate` are the
@@ -139,10 +139,10 @@ in
     }:
     {
       # den defaults a home's pkgs to `inputs.nixpkgs.legacyPackages.<system>`,
-      # which has NO custom overlays. Use mkPkgsForHost
-      # (customPkgsOverlay + mcp-servers-nix + wowtype), since modules such as
-      # home/base/AI rely on the packages those overlays add.
-      pkgs = lib.mkDefault (specialArgsLib.mkPkgsForHost config.system (rawNode config));
+      # which has NO custom overlays. Use mkPkgs (customPkgsOverlay +
+      # mcp-servers-nix + wowtype), since modules such as home/base/AI rely on
+      # the packages those overlays add.
+      pkgs = lib.mkDefault (specialArgsLib.mkPkgs config.system);
 
       instantiate =
         { pkgs, modules, ... }:
