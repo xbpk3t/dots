@@ -13,13 +13,55 @@
 let
   inherit (import ./common.nix { inherit lib; })
     every
+    nodeList
     commentsOf
     hostingOf
     lifecycleOf
     ;
   inherit (import ./deploy.nix { inherit lib; }) deployRoutes;
+  inherit (import ./views.nix { inherit lib; }) derperNodeComplete tailnetNodes;
 in
 {
+  "test-system-present" = every (node: node ? system);
+
+  "test-stateVersion-non-empty" = every (node: (node.stateVersion or "") != "");
+
+  "test-tailnet-ip-unique" =
+    let
+      ips = lib.map (node: node.tailscale.ip) (lib.attrValues tailnetNodes);
+    in
+    lib.length ips == lib.length (lib.unique ips);
+
+  # DERP 节点必须声明非空 domain/dnsKey 和 publicIpv4；
+  # 否则 derperNodes 会直接 throw，这个 check 让 nix-unit 也能提前报红。
+  "test-derper-node-complete" = every (node: !(node ? derper) || derperNodeComplete node);
+
+  "test-derper-domain-unique" =
+    let
+      domains = map (node: node.derper.domain) (
+        lib.filter (node: node ? derper && node.derper ? domain) nodeList
+      );
+    in
+    lib.length domains == lib.length (lib.unique domains);
+
+  # dnsKey 是 Terraform records 的 for_each key；重复会静默覆盖其中一条。
+  "test-derper-dns-key-unique" =
+    let
+      keys = map (node: node.derper.dnsKey) (
+        lib.filter (node: node ? derper && node.derper ? dnsKey) nodeList
+      );
+    in
+    lib.length keys == lib.length (lib.unique keys);
+
+  "test-nezha-hub-at-most-one" =
+    lib.length (lib.filter (node: node.nezha.hub or false) nodeList) <= 1;
+
+  # sing-box 节点必须能从公网被 client 访问：显式 server 或 publicIpv4。
+  # singboxServers 的 tailnet fallback 只作为兜底，不作为公网代理的部署方式。
+  "test-singbox-server-address" = every (
+    node: !(node ? singbox) || node.singbox ? server || node ? publicIpv4
+  );
+
   # 每个节点必须有可寻址的 tailscale.ip 或 ssh.host，避免 primaryHostForNode 回退到节点名。
   "test-node-addressable" = every (
     node: (node.tailscale.ip or null) != null || (node.ssh.host or null) != null
