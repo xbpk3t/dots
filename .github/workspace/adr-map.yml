@@ -4,10 +4,11 @@
 # 规则语义：最具体的 glob 胜出；同一具体度才报错。
 # scope 之外的文件不参与 L1 ADR 覆盖检查。L2（home/services）暂不处理：
 # 用 `dots adr --pkg <nixpkgs名>` 或显式 `dots adr <topic>`。
+# 校验入口：`dots check`（adr 覆盖 + home 分类目录，对照已发布 gh.yml）。
 version: 1
 
 defaults:
-  tag: infra
+  tag: os
   type: nixos
 
 scope:
@@ -51,35 +52,35 @@ rules:
   # carve-outs：跨 tag，写全 triple
   - paths:
       - lib/mihomo/**/*.nix
-    topics: [infra/infra/proxy]
+    topics: [os/network/proxy]
 
   - paths:
       - lib/meta/tailscale*.nix
-    topics: [infra/infra/wireguard, devops/DevOps/terraform]
+    topics: [infra/network/wireguard, works/DevOps/terraform]
 
   # terranix：工具决策归 terraform；资源决策同时带 cloudflare / tailscale
   - paths:
       - infra/facts.nix
       - infra/terranix-lib.nix
-    topics: [devops/DevOps/terraform]
+    topics: [works/DevOps/terraform]
 
   - paths:
       - infra/stacks/homelab/cloudflare/**/*.nix
-    topics: [devops/DevOps/terraform, infra/cloud-platform/cloudflare]
+    topics: [works/DevOps/terraform, infra/cloud-platform/cloudflare]
 
   - paths:
       - infra/stacks/homelab/tailscale/**/*.nix
-    topics: [devops/DevOps/terraform, infra/infra/wireguard]
+    topics: [works/DevOps/terraform, infra/network/wireguard]
 
   # sm 轨里的网络模块同时属于 deploy 与对应网络 topic
   - paths:
       - modules/sm/mihomo.nix
       - modules/sm/singbox.nix
-    topics: [deploy, infra/infra/proxy]
+    topics: [deploy, os/network/proxy]
 
   - paths:
       - modules/sm/tailscale.nix
-    topics: [deploy, infra/infra/wireguard]
+    topics: [deploy, infra/network/wireguard]
 
   - paths:
       - lib/meta/globals.nix
@@ -101,5 +102,9 @@ exclude:
   - lib/hardware-profile*.nix
   - lib/meta/pkgs.nix
   - lib/nix-cache-settings.nix
+  # 纯 eval 的审计/测试套件，不是架构决策点
+  - lib/drift/**
+  - lib/core-baseline-test.nix
+  - lib/meta/pkgs-test.nix
   - hosts/**/hardware.nix
   - hosts/**/disko.nix
