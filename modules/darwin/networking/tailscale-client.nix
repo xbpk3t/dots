@@ -7,7 +7,7 @@
 }:
 let
   cfg = config.modules.darwin.tailscale-client;
-  tailscaleRoles = import ../../../lib/meta/tailscale.nix { inherit lib; };
+  tailscaleRoles = import ../../../lib/meta/facts/tailscale.nix { inherit lib; };
   # macOS 设备都是个人设备，固定用 ws 角色的加入 key。
   joinKey = tailscaleRoles.roleInfo "ws";
 in

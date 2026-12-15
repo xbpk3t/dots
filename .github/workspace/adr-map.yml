@@ -55,7 +55,7 @@ rules:
     topics: [os/network/proxy]
 
   - paths:
-      - lib/meta/tailscale*.nix
+      - lib/meta/facts/tailscale*.nix
     topics: [infra/network/wireguard, works/DevOps/terraform]
 
   # terranix：工具决策归 terraform；资源决策同时带 cloudflare / tailscale
@@ -83,28 +83,28 @@ rules:
     topics: [deploy, infra/network/wireguard]
 
   - paths:
-      - lib/meta/globals.nix
+      - lib/meta/facts/globals.nix
       - lib/special-args.nix
     topics: [nix-fwk]
 
   - paths:
-      - lib/meta/app-ports.nix
-      - lib/deploy-node.nix
-      - lib/meta/infra-ports.nix
+      - lib/meta/facts/app-ports.nix
+      - lib/fleet/deploy.nix
+      - lib/meta/facts/infra-ports.nix
       - lib/kernel-tuning.nix
       - lib/kernel-tuning-test.nix
       - hosts/**/vm.nix
     topics: [deploy]
 
 exclude:
-  - lib/meta/desktop-power-profile*.nix
+  - lib/meta/facts/desktop-power-profile*.nix
   - lib/default.nix
   - lib/hardware-profile*.nix
-  - lib/meta/pkgs.nix
+  - lib/meta/facts/pkgs.nix
   - lib/nix-cache-settings.nix
+  - lib/meta/deriv/pkgs-views.nix
   # 纯 eval 的审计/测试套件，不是架构决策点
   - lib/drift/**
-  - lib/core-baseline-test.nix
-  - lib/meta/pkgs-test.nix
+  - lib/meta/tests/**
   - hosts/**/hardware.nix
   - hosts/**/disko.nix

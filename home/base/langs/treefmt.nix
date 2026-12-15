@@ -41,7 +41,7 @@ in
     home.packages =
       g.works.cicd.pre-commit.formatter
       # treefmt.toml 声明的 formatter 必须齐全（nixfmt/tofu/terramate/shfmt/
-      # stylua/taplo/kdlfmt）；声明即依赖，与 lib/meta/pkgs.nix 的 pre-commit
+      # stylua/taplo/kdlfmt）；声明即依赖，与 lib/meta/deriv/pkgs-views.nix 的 pre-commit
       # view 口径一致。HM buildEnv 按 store path 去重，重复引用无害。
       ++ lib.optionals cfg.formatters.enable (
         g.os.nix-tools.format

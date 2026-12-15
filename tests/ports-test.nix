@@ -11,7 +11,7 @@
   lib ? import <nixpkgs/lib>,
 }:
 let
-  ports = import ../lib/meta/app-ports.nix;
+  ports = import ../lib/meta/facts/app-ports.nix;
 
   # 去掉构造器，只剩数据条目。
   entries = builtins.removeAttrs ports [

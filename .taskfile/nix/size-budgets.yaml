@@ -115,7 +115,7 @@ deny:
 
   # NOTE(pre-commit→prek)：本地和 CI 统一走 prek（单个 Rust 二进制，
   # 同一份 .pre-commit-config.yaml）。pre-commit 的 python 闭包独占 ~1.4 GiB，
-  # 换掉后两边 runner 也不会再漂移。见 lib/meta/pkgs.nix。
+  # 换掉后两边 runner 也不会再漂移。见 lib/meta/deriv/pkgs-views.nix。
   - pre-commit
 
 # ── darwin 专属黑名单 ─────────────────────────────────────────────────

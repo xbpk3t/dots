@@ -2,9 +2,11 @@
 #
 # This file is the single source of truth for package ownership. Each package
 # belongs to exactly one leaf slice; consumers compose slices instead of
-# re-declaring package names. `views` holds the flatten views (CI pre-commit,
-# infra devShell) built from those slices; the guard in lib/meta/pkgs-test.nix
+# re-declaring package names. Flatten views (CI pre-commit, infra devShell)
+# live in lib/meta/deriv/pkgs-views.nix; the guard in lib/meta/tests/pkgs-test.nix
 # enforces that no package appears in two leaves.
+#
+# 纯数据：叶子必须是 list，不在这里做跨 slice 聚合。
 #
 # Structure: shelf (data/gh directory) -> topic (normalized lowercase) -> slice.
 # Slices are capability slices, not data/gh kinds.
@@ -170,8 +172,6 @@ let
       http.clients = [
         curl
         xh
-        httpie
-        httpyac
       ];
 
       # data/gh: os/system.yml -> topics: disk / system
@@ -408,40 +408,3 @@ let
   };
 in
 g
-// {
-  # Flatten views over the slices above. Callers use these via lib/default.nix;
-  # leaf slices themselves stay single-purpose so ownership stays unambiguous.
-  views = {
-    precommit =
-      g.works.cicd.pre-commit.runner
-      ++ g.works.cicd.pre-commit.formatter
-      ++ g.works.cicd.gh-actions.lint
-      ++ g.works.devops.git.commit
-      ++ g.works.devops.git.security
-      ++ g.works.devops.terraform.opentofu
-      ++ g.works.devops.terraform.terramate
-      ++ g.mw.gateway.caddy
-      ++ g.langs.ts.format
-      ++ g.langs.python.lint
-      ++ g.langs.markdown.lint
-      ++ g.langs.yaml.lint
-      ++ g.langs.yaml.format
-      ++ g.langs.lua.format
-      ++ g.langs.langs.lint
-      ++ g.langs.langs.format
-      ++ g.os.nix-tools.format
-      ++ g.os.nix-tools.lint
-      ++ g.os.nix-tools.deadnix
-      ++ g.os.zsh.lint
-      ++ g.os.shell-tools.lint
-      ++ g.os.shell-tools.format;
-
-    infra = {
-      opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
-      terramate = g.works.devops.terraform.terramate;
-      lint = g.works.devops.terraform.lint;
-      # 只进 devShell / CI、不装进 home profile 的工具。
-      ci = g.langs.yaml.json ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
-    };
-  };
-}

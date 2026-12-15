@@ -129,6 +129,7 @@ dots check                           # 校验 adr map + home 分类目录（对�
 - hm-only：`task nix:test:hm HOST=<node>`。
 - sm：`task nix:test:sm HOST=<node>`。
 - nix-unit 单测与被测源码同目录（`lib/**/*-test.nix`）；`tests/` 只放跨层契约测试。
+- 例外：`lib/meta/` 按 `facts/` → `deriv/` → `tests/` 分层，测试统一放 `lib/meta/tests/`——目录本身就是依赖方向的文档，见 `lib/meta/README.md`。
 
 ### 回滚
 

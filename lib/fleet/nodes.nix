@@ -2,7 +2,7 @@
 #
 # This is the ONLY place that walks the hosts/ tree. Both consumers read it:
 #   - modules/den/hosts.nix  -> den.hosts.<system>.<name> = <node>   (entity)
-#   - lib/fleet/default.nix  -> derived fleet views (derper/singbox/nezha/deploy)
+#   - lib/fleet/{views,deploy}.nix -> derived fleet views (derper/singbox/nezha/deploy)
 #   - infra/**/terranix.nix  -> fleet facts for Terraform
 #
 # Layout contract (strictly two levels, violations fail at eval time):
@@ -50,8 +50,8 @@ let
   hasHome = node: builtins.pathExists (homeDir node + "/home.nix");
   sharedHomeFor = user: ../../home + "/${user}/default.nix";
 
-  # Single source for the fleet's human user (lib/meta/globals.nix).
-  primaryUser = (import ../meta/globals.nix).identity.user.username;
+  # Single source for the fleet's human user (lib/meta/facts/globals.nix).
+  primaryUser = (import ../meta/facts/globals.nix).identity.user.username;
 
   # Nodes that produce an OS-class configuration (nixos / darwin / sm).
   hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) allNodes;
