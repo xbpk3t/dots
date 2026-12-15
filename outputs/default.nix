@@ -197,7 +197,7 @@ assert lib.assertMsg (
         (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
         (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
         (import ../lib/hardware-profile-test.nix { inherit (mylib) hardwareProfile; })
-        (import ../lib/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
+        (import ../lib/meta/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
         (import ../lib/meta/tailscale-test.nix { inherit lib; })
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
         (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })

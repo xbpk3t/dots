@@ -20,8 +20,14 @@
 | `app-ports.nix` | 应用发布端口 + Caddy upstream 注册表 |
 | `infra-ports.nix` | 服务监听 / tailnet ACL 共享的裸端口常量 |
 | `tailscale.nix` | role → 设备 tag + join key 映射 |
+| `desktop-power-profile.nix` | TLP profile → 参数表（+ 查表合并，未知名抛错） |
 | `infra-tools.nix` | OpenTofu / terranix 工具清单 |
 | `precommit-tools.nix` | pre-commit hook 依赖工具清单 |
 
+"表 + 纯构造器/查表"算事实（如 `app-ports` 的 `mk/legacy`、`tailscale` 的
+`roleInfo`、`desktop-power-profile` 的 `mkSettings`）。判据是**不读外部事实、
+不做策略推导**；用什么算法把表拼起来不算。
+
 派生视图（`fleet/`、`kernel-tuning.nix`、`hardware-profile.nix`、
-`desktop-power-profile.nix`、`nix-cache-settings.nix`）**不进来**。
+`nix-cache-settings.nix`）**不进来**。`nix-cache-settings.nix` 是消费者的
+完整 SSOT（`caches` 表 + fleet 派生的 `niks3Url`），拆开只会多一道缝。
