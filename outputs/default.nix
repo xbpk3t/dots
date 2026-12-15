@@ -108,8 +108,7 @@ let
 
   # deploy-rs 节点：den 不管部署，所以这里仍由仓库构建。
   # 与 Phase 3 之前不同的是：配置不再在这里构建，而是从 den 的输出里取。
-  deployNode = import ../lib/deploy-node.nix { inherit inputs mylib; };
-
+  #
   # retired / 无 driver 的过滤由 lib/fleet 统一拥有（deployableNodes），
   # 这里只筛出走 deploy-rs 的节点。
   deployableNodes = lib.filterAttrs (
@@ -118,8 +117,9 @@ let
 
   deployNodes = lib.mapAttrs (
     name: node:
-    deployNode {
+    mylib.fleet.mkDeployNode {
       inherit name node;
+      deployLib = inputs."deploy-rs".lib.${node.system};
       nixosConfiguration = config.flake.nixosConfigurations.${name} or null;
       darwinConfiguration = config.flake.darwinConfigurations.${name} or null;
       systemConfiguration = config.flake.systemConfigs.${name} or null;

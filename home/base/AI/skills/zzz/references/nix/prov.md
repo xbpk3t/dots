@@ -39,7 +39,7 @@ desc: prov VPS 刷机 runbook：磁盘/阶段/closure/构建/首启验收/失败
 
 ### read entry
 
-1. 读 flake.nix、`.taskfile/nix/Taskfile.prov.yml`、`.taskfile/nix/scripts/prov.nu`、`hosts/<family>/<machine>/{meta,default,home,disko,hardware}.nix`、`secrets/default.nix`、`.sops.yaml`、`lib/deploy-node.nix`、`modules/den/{hosts,aspects}.nix`。
+1. 读 flake.nix、`.taskfile/nix/Taskfile.prov.yml`、`.taskfile/nix/scripts/prov.nu`、`hosts/<family>/<machine>/{meta,default,home,disko,hardware}.nix`、`secrets/default.nix`、`.sops.yaml`、`lib/fleet/deploy.nix`、`modules/den/{hosts,aspects}.nix`。
 2. 确认 `.#nixosConfigurations.<NODE>` 存在且 eval 通过（`nix eval --impure --raw .#nixosConfigurations.<NODE>.config.system.build.toplevel.drvPath`）；确认 flake.lock 已提交；确认 Linear issue 范围与验收项。不要自建 bootstrap host 或临时 flake。
 
 ### preflight

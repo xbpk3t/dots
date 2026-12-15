@@ -41,6 +41,7 @@ in
     deployTarget
     deployRsNode
     deploySmHmNode
+    mkDeployNode
     ;
 
   inherit checks;
