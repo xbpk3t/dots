@@ -88,7 +88,7 @@ rules:
 
   - paths:
       - lib/meta/facts/app-ports.nix
-      - lib/deploy-node.nix
+      - lib/fleet/deploy.nix
       - lib/meta/facts/infra-ports.nix
       - lib/kernel-tuning.nix
       - lib/kernel-tuning-test.nix

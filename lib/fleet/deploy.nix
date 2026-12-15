@@ -1,7 +1,7 @@
 # 部署路由 + deploy-rs 节点构造器。
 #
 # 只做「节点事实 → 部署目标」的投影，不构建配置：nixosConfiguration /
-# homeConfiguration 等由 den 产出后传进来（见 lib/deploy-node.nix 的 kind 分发）。
+# homeConfiguration 等由 den 产出后传进来（kind 分发见本文件 mkDeployNode）。
 #
 # 与 views.nix 的分界：这里只关心 driver / SSH / profile 路由；
 # derper / singbox / nezha 这些「网络视图」不在这里。
@@ -179,6 +179,78 @@ let
         "home"
       ];
     };
+
+  # 按 kind 把 den 已构建好的配置接成 deploy-rs 节点。
+  # 配置构建归 den（den.hosts / den.homes），这里只做部署接线。
+  #
+  # Per kind:
+  #   nixos  -> one `system` profile via deployLib.activate.nixos
+  #   darwin -> one `system` profile via activate.custom ./activate
+  #   sm     -> two profiles: `system` (system-manager) + `home` (standalone HM)
+  #   home   -> no deploy nodes (ansible-hm is driven by the Taskfile instead)
+  #
+  # 返回 null 表示「不走 deploy-rs」；调用方按 deployDriver 过滤，
+  # 所以 null 只在过滤条件与本函数不一致时才可能出现。
+  mkDeployNode =
+    {
+      name,
+      node,
+      # deploy-rs 的 lib，按 node.system 取（调用方持有 inputs）。
+      # 不在这里 import inputs：lib/fleet 只依赖 lib，保持可独立求值。
+      deployLib,
+      # Pre-built configurations from den. Only the ones this kind needs.
+      nixosConfiguration ? null,
+      darwinConfiguration ? null,
+      systemConfiguration ? null,
+      homeConfiguration ? null,
+    }:
+    let
+      remoteBuild = node.deploy.remoteBuild or true;
+
+      mkDarwinDeploy =
+        (deployTarget {
+          inherit name node remoteBuild;
+          defaultSshUser = primaryUser;
+        })
+        // {
+          magicRollback = node.deploy.magicRollback or false;
+          profiles.system = {
+            user = "root";
+            path = deployLib.activate.custom darwinConfiguration.system "./activate";
+          };
+        };
+    in
+    if (node.deployDriver or null) != "deploy-rs" then
+      null
+    else if node.kind == "nixos" then
+      deployRsNode {
+        inherit
+          name
+          node
+          deployLib
+          nixosConfiguration
+          remoteBuild
+          ;
+      }
+    else if node.kind == "darwin" then
+      mkDarwinDeploy
+    else if node.kind == "sm" then
+      deploySmHmNode {
+        inherit
+          name
+          node
+          deployLib
+          remoteBuild
+          ;
+        systemToplevel = systemConfiguration.config.build.toplevel;
+        homeActivationPackage = homeConfiguration;
+      }
+    else if node.kind == "home" then
+      # Unreachable by construction (nodes.nix rejects home + deploy-rs), kept as a
+      # loud failure instead of a silent skip.
+      throw "fleet: kind=home node '${name}' cannot use deploy-rs"
+    else
+      throw "fleet: unsupported kind '${node.kind}' for node '${name}'";
 in
 {
   inherit
@@ -188,5 +260,6 @@ in
     deployTarget
     deployRsNode
     deploySmHmNode
+    mkDeployNode
     ;
 }
