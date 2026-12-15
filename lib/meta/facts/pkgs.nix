@@ -172,8 +172,6 @@ let
       http.clients = [
         curl
         xh
-        httpie
-        httpyac
       ];
 
       # data/gh: os/system.yml -> topics: disk / system

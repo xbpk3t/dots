@@ -56,7 +56,7 @@ rules:
 
   - paths:
       - lib/meta/facts/tailscale*.nix
-    topics: [infra/infra/wireguard, devops/DevOps/terraform]
+    topics: [infra/network/wireguard, works/DevOps/terraform]
 
   # terranix：工具决策归 terraform；资源决策同时带 cloudflare / tailscale
   - paths:
@@ -102,9 +102,9 @@ exclude:
   - lib/hardware-profile*.nix
   - lib/meta/facts/pkgs.nix
   - lib/nix-cache-settings.nix
+  - lib/meta/deriv/pkgs-views.nix
   # 纯 eval 的审计/测试套件，不是架构决策点
   - lib/drift/**
-  - lib/core-baseline-test.nix
-  - lib/meta/pkgs-test.nix
+  - lib/meta/tests/**
   - hosts/**/hardware.nix
   - hosts/**/disko.nix
