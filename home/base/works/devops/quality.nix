@@ -1,8 +1,8 @@
-# Repo-level pre-commit hook runner (home side).
+# Repo-level quality toolchain (home side).
 #
-# 只负责 pre-commit runner 本体；linter/formatter 二进制由各自 capability group
-# 安装（ts/golang/python/markdown、treefmt、cicd、git-extras、tf、gateway、
-# nix-tools/nh 等），避免 quality 变成吞掉其他组的 mega-group。
+# pre-commit runner + 链接/URL 检查。语言 linter/formatter 由各自 capability
+# group 安装（ts/golang/python/markdown、treefmt、cicd、git-extras、tf、
+# gateway、nix-tools/nh 等），避免 quality 变成吞掉其他组的 mega-group。
 {
   config,
   lib,
