@@ -28,7 +28,7 @@
 let
   inherit (node) system;
   deployLib = inputs."deploy-rs".lib.${system};
-  primaryUser = (import ./meta/globals.nix).identity.user.username;
+  primaryUser = (import ./meta/facts/globals.nix).identity.user.username;
 
   # deploy-rs only exists for nodes with a deploy driver. `home` nodes are
   # vendor-managed and deploy through ansible-hm (Taskfile route), never here.

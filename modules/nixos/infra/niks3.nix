@@ -22,7 +22,7 @@ let
   # 与 Terraform / terranix 共用同一份 infra facts，不在模块里再写一遍
   # account id。endpoint 由 account_id 派生，唯一来源是 infra/facts.nix。
   infraFacts = import ../../../infra/facts.nix;
-  ports = import ../../../lib/meta/infra-ports.nix;
+  ports = import ../../../lib/meta/facts/infra-ports.nix;
 
   cfg = config.modules.infra.niks3;
   cache = mylib.nixCacheSettings;

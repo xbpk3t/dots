@@ -8,13 +8,13 @@
 #   * the SHAPE is a submodule (typos and missing keys fail at eval),
 #   * every entity (host / user / home) inherits it via `den.schema.conf`,
 #     so an aspect can simply take `{ globals, ... }` from its context,
-#   * the VALUES still come from lib/meta/globals.nix (single source).
+#   * the VALUES still come from lib/meta/facts/globals.nix (single source).
 #
 # NixOS/Home-Manager modules keep receiving `globals` through specialArgs; that
 # path reads the same file, so there is no second source of truth.
 { lib, ... }:
 let
-  values = import ../../lib/meta/globals.nix;
+  values = import ../../lib/meta/facts/globals.nix;
 
   sshKey = lib.types.strMatching "ssh-(ed25519|rsa|dss) .*";
 

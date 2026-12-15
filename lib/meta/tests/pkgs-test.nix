@@ -1,8 +1,9 @@
-# nix-unit suite: pkgsMeta ownership invariants.
+# nix-unit suite: facts/pkgs.nix ownership invariants.
 #
-# 1. every leaf is a non-empty list
+# 1. every leaf is a non-empty list (纯数据：facts 里不允许出现聚合)
 # 2. no package appears in two slices
-# 3. the pre-commit view only references packages in the inventory
+#
+# 派生视图的断言在 pkgs-views-test.nix，方向是 derived -> facts。
 {
   pkgs,
   lib,
@@ -10,7 +11,6 @@
 }:
 let
   g = pkgsMeta { inherit pkgs; };
-  slices = builtins.removeAttrs g [ "views" ];
 
   collect =
     prefix: value:
@@ -26,14 +26,11 @@ let
     else
       throw "pkgsMeta: leaf ${lib.concatStringsSep "." prefix} is not a list";
 
-  leaves = collect [ ] slices;
+  leaves = collect [ ] g;
   allPkgs = lib.concatMap (l: l.packages) leaves;
   names = map lib.getName allPkgs;
   countOf = x: l: builtins.length (builtins.filter (y: y == x) l);
   dups = lib.unique (builtins.filter (x: countOf x names > 1) names);
-
-  precommit = g.views.precommit;
-  missingFromCatalog = builtins.filter (p: !(builtins.elem (lib.getName p) names)) precommit;
 in
 {
   testPkgsMetaLeavesAreLists = {
@@ -48,11 +45,6 @@ in
 
   testPkgsMetaDisjoint = {
     expr = dups;
-    expected = [ ];
-  };
-
-  testPrecommitToolsFromCatalog = {
-    expr = map lib.getName missingFromCatalog;
     expected = [ ];
   };
 }

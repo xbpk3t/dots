@@ -17,8 +17,8 @@ let
   mylib = import ../lib { inherit lib; };
 
   # globals 现在是 den.schema.conf 上的类型化 option（modules/den/globals.nix）。
-  # perSystem 与 specialArgs 仍需要它的纯值，所以从同一份 lib/meta/globals.nix 读。
-  globals = import ../lib/meta/globals.nix;
+  # perSystem 与 specialArgs 仍需要它的纯值，所以从同一份 lib/meta/facts/globals.nix 读。
+  globals = import ../lib/meta/facts/globals.nix;
 
   # pkgs 构造 + specialArgs 装配收口在 lib/special-args.nix；
   # perSystem 只用 genSpecialArgs，host 侧用 mkSpecialArgs。
@@ -189,19 +189,23 @@ assert lib.assertMsg (
         inherit (pkgs) lib;
       };
 
-      # nix-unit suites：单测与源码同目录，统一在此装配。
+      # nix-unit suites：统一在此装配（lib/meta 的套件在 tests/，见 lib/meta/README.md）。
       nixUnitSuites = [
         (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
         (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
         (import ../lib/hardware-profile-test.nix { inherit (mylib) hardwareProfile; })
-        (import ../lib/meta/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
-        (import ../lib/meta/tailscale-test.nix { inherit lib; })
+        (import ../lib/meta/tests/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
+        (import ../lib/meta/tests/tailscale-test.nix { inherit lib; })
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
         (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
         (import ../lib/drift/detectors/package-absorption-test.nix { inherit lib; })
-        (import ../lib/meta/pkgs-test.nix {
+        (import ../lib/meta/tests/pkgs-test.nix {
           inherit pkgs lib;
           inherit (mylib) pkgsMeta;
+        })
+        (import ../lib/meta/tests/pkgs-views-test.nix {
+          inherit pkgs lib;
+          inherit (mylib) pkgsMeta pkgsViews;
         })
         (import ../lib/core-baseline-test.nix { inherit lib; })
       ];
@@ -333,7 +337,7 @@ assert lib.assertMsg (
           '';
         };
 
-      # nix-unit：lib 纯函数单测（与源码同目录的 *-test.nix），
+      # nix-unit：lib 纯函数单测（*-test.nix；lib/meta 的放在 lib/meta/tests/），
       # 由 nix-unit 的 flake-parts module 自动生成 checks.<system>.nix-unit，挂进 `nix flake check`。
       # - `inputs`：把 flake 顶层 inputs 整组透传给 nix-unit 的运行期 re-eval。
       #   Why: nix-unit 会在其 builder 的沙箱里重新求值 `self#tests.systems.<system>`，
@@ -361,7 +365,7 @@ assert lib.assertMsg (
       };
 
       # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
-      # 工具清单唯一来源是 lib/meta/pkgs.nix 的 pre-commit view（与 home.packages 共用，见
+      # 工具清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 pre-commit view（与 home.packages 共用，见
       # home/base/works/devops/quality.nix），加/换 linter 只改一处。
       # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
       devShells.default = pkgs.mkShell {
@@ -370,7 +374,7 @@ assert lib.assertMsg (
       };
 
       # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
-      # 包清单唯一来源是 lib/meta/pkgs.nix 的 infra view（与 home/base/works/devops/tf.nix 共用）。
+      # 包清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 infra view（与 home/base/works/devops/tf.nix 共用）。
       # 用法：`nix develop .#infra -c tofu version`。
       devShells.infra = pkgs.mkShell {
         name = "dots-infra";

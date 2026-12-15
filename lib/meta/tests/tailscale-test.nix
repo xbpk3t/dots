@@ -1,9 +1,9 @@
 # nix-unit suite：tailscale 角色 -> tag / join key 映射。
-# 被测：lib/meta/tailscale.nix（与源码同目录）。
+# 被测：lib/meta/facts/tailscale.nix。
 # 这份映射同时被 NixOS、Darwin、terranix 消费，漂移是静默的。
 { lib }:
 let
-  tailscale = import ./tailscale.nix { inherit lib; };
+  tailscale = import ../facts/tailscale.nix { inherit lib; };
 in
 {
   testRoleWs = {

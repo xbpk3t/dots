@@ -53,7 +53,7 @@ jobs:
               continue
             fi
             case "$f" in
-              infra/*|hosts/*/meta.nix|outputs/default.nix|lib/fleet/*|lib/default.nix|lib/meta/pkgs.nix|lib/meta/infra-ports.nix|lib/meta/tailscale.nix|flake.nix|flake.lock|.github/workflows/infra.yml)
+              infra/*|hosts/*/meta.nix|outputs/default.nix|lib/fleet/*|lib/default.nix|lib/meta/facts/pkgs.nix|lib/meta/deriv/pkgs-views.nix|lib/meta/facts/infra-ports.nix|lib/meta/facts/tailscale.nix|flake.nix|flake.lock|.github/workflows/infra.yml)
                 infra=true
                 break
                 ;;

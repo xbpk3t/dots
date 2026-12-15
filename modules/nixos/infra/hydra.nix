@@ -25,7 +25,7 @@
   ...
 }:
 let
-  ports = import ../../../lib/meta/infra-ports.nix;
+  ports = import ../../../lib/meta/facts/infra-ports.nix;
 
   cfg = config.modules.infra.hydra;
 
@@ -296,7 +296,7 @@ in
       defaultText = lib.literalExpression "ports.hydraPort";
       description = ''
         Hydra web UI / API port. 与 tailnet ACL 的 grant、以及 users 侧书签
-        共用 lib/meta/infra-ports.nix 里的同一个常量。
+        共用 lib/meta/facts/infra-ports.nix 里的同一个常量。
       '';
     };
 

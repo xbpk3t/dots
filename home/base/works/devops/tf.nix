@@ -30,7 +30,7 @@ in
       modules.langs.lsp.packages = lib.optionals cfg.enable g.works.devops.terraform.lsp;
     }
     (lib.mkIf cfg.enable {
-      # 包清单见 lib/meta/pkgs.nix 的 infra view（与 devShells.infra 同源）；这里只决定
+      # 包清单见 lib/meta/deriv/pkgs-views.nix 的 infra view（与 devShells.infra 同源）；这里只决定
       # 哪些能力装进 home profile。
       home.packages =
         lib.optionals cfg.opentofu.enable tools.opentofu
