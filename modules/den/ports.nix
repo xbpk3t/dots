@@ -4,17 +4,17 @@
 #   * SHAPE 是 submodule（拼错 key / 缺字段在 eval 期失败）
 #   * 每个 entity（host / user / home）通过 `den.schema.conf` 继承，
 #     aspect 可以直接 `{ ports, ... }` 拿到
-#   * VALUES 仍来自 lib/ports.nix（单一来源）
+#   * VALUES 仍来自 lib/meta/app-ports.nix（单一来源）
 #
 # 消费方式：den 把 ports 注册成 shared entity 上的 typed option，host/home
 # 实体（以及 aspect）可以用 `config.ports` 读到它。specialArgs 不注入 ports。
 #
 # ⚠ 目前还没有任何 NixOS/HM 模块读它（compose/Caddyfile 里的端口仍是手写
 # 字面量，由 tests/ports-test.nix 保一致性）。新增消费方时用 `config.ports`，
-# 不要再从 specialArgs 找。两者最终都指向 lib/ports.nix，不存在第二份数据。
+# 不要再从 specialArgs 找。两者最终都指向 lib/meta/app-ports.nix，不存在第二份数据。
 { lib, ... }:
 let
-  values = import ../../lib/ports.nix;
+  values = import ../../lib/meta/app-ports.nix;
 
   portEntry = lib.types.submodule {
     options = {
