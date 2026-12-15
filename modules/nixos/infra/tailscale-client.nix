@@ -8,14 +8,14 @@
 with lib;
 let
   cfg = config.modules.networking.tailscale;
-  tailscaleRoles = import ../../../lib/meta/tailscale.nix { inherit lib; };
+  tailscaleRoles = import ../../../lib/meta/facts/tailscale.nix { inherit lib; };
 
   # 角色是必需事实：缺失/未知直接报错，不静默落到 vps（会拿错角色的加入 key）。
   role =
     hostMeta.tailscale.role
       or (throw "modules.networking.tailscale: hostMeta.tailscale.role (ws|vps) is required on '${hostMeta.hostName}'");
 
-  # 角色 -> 加入 key（sops secret 名 + sops key 路径），映射在 lib/meta/tailscale.nix。
+  # 角色 -> 加入 key（sops secret 名 + sops key 路径），映射在 lib/meta/facts/tailscale.nix。
   joinKey = tailscaleRoles.roleInfo role;
 
   # 设备名钉死到 fleet metadata 的 tailscale.hostname（缺省 = 节点名），

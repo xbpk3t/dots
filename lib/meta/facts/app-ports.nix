@@ -1,5 +1,5 @@
 # 应用端口注册表（app-ports）：一个 appId 对应一组端口，避免手写散落在
-# compose / Caddyfile。与 lib/meta/infra-ports.nix 的分工见下方「不纳管」列表和
+# compose / Caddyfile。与 lib/meta/facts/infra-ports.nix 的分工见下方「不纳管」列表和
 # 该文件头部：本文件管应用发布 / Caddy upstream 侧，那边管服务监听 + ACL
 # 共享的裸常量。
 #
@@ -16,7 +16,7 @@
 #      - 本地工具口（8081 / 4096）—— 不进容器、不被 Caddy 反代
 #      - mihomo mixed-port 7890 —— 客户端约定
 #      - infra 服务口（hydra / niks3）与 Magpie 的 tailnet 监听口 —— 见
-#        lib/meta/infra-ports.nix。它们出现在服务监听 + tailnet ACL + 防火墙三处，
+#        lib/meta/facts/infra-ports.nix。它们出现在服务监听 + tailnet ACL + 防火墙三处，
 #        是另一类 SSOT；本文件只登记 Magpie 的 compose 发布 / Caddy upstream
 #        侧（magpie-web 3431、magpie-gateway 3425），和 3430 不是同一个口。
 #
@@ -112,7 +112,7 @@ in
   magpie-web = legacy {
     id = 814;
     http = 3431;
-    note = "Magpie WebUI + /v1（llm.lucc.dev upstream）；compose 发布 3431:3430，Caddy 反代 127.0.0.1:3431。tailnet 监听口 3430 见 lib/meta/infra-ports.nix";
+    note = "Magpie WebUI + /v1（llm.lucc.dev upstream）；compose 发布 3431:3430，Caddy 反代 127.0.0.1:3431。tailnet 监听口 3430 见 lib/meta/facts/infra-ports.nix";
   };
 
   magpie-gateway = legacy {
