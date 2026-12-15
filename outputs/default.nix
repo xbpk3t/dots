@@ -17,8 +17,8 @@ let
   mylib = import ../lib { inherit lib; };
 
   # globals 现在是 den.schema.conf 上的类型化 option（modules/den/globals.nix）。
-  # perSystem 与 specialArgs 仍需要它的纯值，所以从同一份 lib/globals.nix 读。
-  globals = import ../lib/globals.nix;
+  # perSystem 与 specialArgs 仍需要它的纯值，所以从同一份 lib/meta/globals.nix 读。
+  globals = import ../lib/meta/globals.nix;
 
   # pkgs 构造 + specialArgs 装配已抽到 lib/special-args.nix，
   # 让 den 与 legacy 两条路径共用同一份实现（避免迁移期漂移，见 LUC-645）。
@@ -197,8 +197,8 @@ assert lib.assertMsg (
         (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
         (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
         (import ../lib/hardware-profile-test.nix { inherit (mylib) hardwareProfile; })
-        (import ../lib/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
-        (import ../lib/tailscale-test.nix { inherit lib; })
+        (import ../lib/meta/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
+        (import ../lib/meta/tailscale-test.nix { inherit lib; })
         (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
         (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
         (import ../lib/drift/detectors/package-absorption-test.nix { inherit lib; })
@@ -359,7 +359,7 @@ assert lib.assertMsg (
       };
 
       # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
-      # 工具清单唯一来源是 lib/precommit-tools.nix（与 home.packages 共用，见
+      # 工具清单唯一来源是 lib/meta/precommit-tools.nix（与 home.packages 共用，见
       # home/base/works/devops/default.nix），加/换 linter 只改一处。
       # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
       devShells.default = pkgs.mkShell {
@@ -368,7 +368,7 @@ assert lib.assertMsg (
       };
 
       # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
-      # 包清单唯一来源是 lib/infra-tools.nix（与 home/base/works/devops/tf.nix 共用）。
+      # 包清单唯一来源是 lib/meta/infra-tools.nix（与 home/base/works/devops/tf.nix 共用）。
       # 用法：`nix develop .#infra -c tofu version`。
       devShells.infra = pkgs.mkShell {
         name = "dots-infra";

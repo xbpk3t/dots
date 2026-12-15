@@ -3,9 +3,14 @@
 # 语义：
 #   size-limit   单个包 closure 上限（MiB）。两边共用，未列出的包都按它判。
 #   allow*       已知超限、明确放过的包。命中 = 不报错，报告里仍显示实测值。
+#                条目必须对应一个当前启用的 home 包；没有对应包（包括只由
+#                NixOS systemPackages 提供的包，如 system 级 docker）= 配置腐烂，
+#                直接报错，删掉即可。
 #   deny*        不许装的包。命中 = 直接报错，错误里带实测 size。
 #
 # allow / deny 各三张：通用表 + 平台表，取并集。
+# 通用表同时用于两个平台：只在一个平台安装的包请放 allow-darwin / allow-linux，
+# 否则另一平台会把它判成 stale。
 # 同一个名字同时出现在 allow 和 deny 里 = 配置矛盾，脚本会直接报错。
 #
 # 维护：
@@ -78,7 +83,6 @@ allow-darwin:
 
 # ── linux 专属白名单 ──────────────────────────────────────────────────
 allow-linux:
-  - docker
   - ffmpeg
   - gallery-dl
   - kubebuilder
@@ -113,7 +117,7 @@ deny:
 
   # NOTE(pre-commit→prek)：本地和 CI 统一走 prek（单个 Rust 二进制，
   # 同一份 .pre-commit-config.yaml）。pre-commit 的 python 闭包独占 ~1.4 GiB，
-  # 换掉后两边 runner 也不会再漂移。见 lib/precommit-tools.nix。
+  # 换掉后两边 runner 也不会再漂移。见 lib/meta/precommit-tools.nix。
   - pre-commit
 
 # ── darwin 专属黑名单 ─────────────────────────────────────────────────
