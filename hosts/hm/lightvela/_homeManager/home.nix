@@ -87,7 +87,7 @@
       # PA 的持久卷是 819200 inode 的 XFS project quota（字节从来不是瓶颈），
       # 所以按组裁剪：主技术栈（Go / TS / Python）保留，桌面向的工具链和
       # LSP 组不开。新增分组不会自动进入这里（lsp 用显式 groups 列表）。
-      basePackages.enable = false;
+      baseline.enable = false;
 
       lsp = {
         enable = true;

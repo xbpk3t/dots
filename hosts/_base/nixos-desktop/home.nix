@@ -25,7 +25,7 @@
     os.stray-bins.enable = true;
 
     infra = {
-      basePackages.enable = true;
+      baseline.enable = true;
       nix-tools = {
         enable = true;
         packaging.enable = true;
@@ -39,10 +39,11 @@
       helm.enable = true;
       cf.enable = true;
       rclone.enable = true;
+      tailscale-token.enable = true;
     };
 
     os = {
-      basePackages.enable = true;
+      baseline.enable = true;
       disk.enable = true;
       gpg.enable = true;
       network.enable = true;
@@ -75,8 +76,9 @@
     mw.db.enable = true;
 
     devops = {
-      basePackages.enable = true;
       quality.enable = true;
+      media.enable = true;
+      diagram.enable = true;
       gh.enable = true;
       lazygit.enable = true;
       worktrunk.enable = true;
@@ -129,7 +131,7 @@
     };
 
     langs = {
-      basePackages.enable = true;
+      baseline.enable = true;
       golang = {
         enable = true;
         gotools.enable = true;
