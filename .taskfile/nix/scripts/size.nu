@@ -164,9 +164,9 @@ def main [
                 }
             })
 
-        let allow = (($cfg | get -o 'allow' | default [])
-            | append ($cfg | get -o $'allow-($platform)' | default [])
-            | uniq)
+        let shared_allow = ($cfg | get -o 'allow' | default [])
+        let platform_allow = ($cfg | get -o $'allow-($platform)' | default [])
+        let allow = ($shared_allow | append $platform_allow | uniq)
         let deny = (($cfg | get -o 'deny' | default [])
             | append ($cfg | get -o $'deny-($platform)' | default [])
             | uniq)
@@ -191,7 +191,11 @@ def main [
             print $'  ERROR  `($row.name)` (($row.size / $MiB) | math floor) MiB > ($limit) MiB，且不在 allow 里'
         }
         for name in $stale {
-            print $'  ERROR  allow 里的 `($name)` 没有对应的已启用包，删掉这条'
+            let tables = (['allow' $'allow-($platform)']
+                | where {|table| $name in ($cfg | get -o $table | default []) }
+                | str join ' + ')
+            print $'  ERROR  ($tables) 里的 `($name)` 没有对应的已启用包'
+            print '         只量 home.packages（systemPackages 不算）——删掉这条，或以后在 home 里重新启用时再加回'
         }
         for row in $shrinkable {
             print $'  NOTE   `($row.name)` 已降到 (($row.size / $MiB) | math floor) MiB（limit ($limit)），可以从 allow 移除'

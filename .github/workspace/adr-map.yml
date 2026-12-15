@@ -54,7 +54,7 @@ rules:
     topics: [infra/infra/proxy]
 
   - paths:
-      - lib/tailscale*.nix
+      - lib/meta/tailscale*.nix
     topics: [infra/infra/wireguard, devops/DevOps/terraform]
 
   # terranix：工具决策归 terraform；资源决策同时带 cloudflare / tailscale
@@ -82,25 +82,25 @@ rules:
     topics: [deploy, infra/infra/wireguard]
 
   - paths:
-      - lib/globals.nix
+      - lib/meta/globals.nix
       - lib/special-args.nix
     topics: [nix-fwk]
 
   - paths:
-      - lib/ports.nix
+      - lib/meta/app-ports.nix
       - lib/deploy-node.nix
-      - lib/infra-ports.nix
+      - lib/meta/infra-ports.nix
       - lib/kernel-tuning.nix
       - lib/kernel-tuning-test.nix
       - hosts/**/vm.nix
     topics: [deploy]
 
 exclude:
-  - lib/desktop-power-profile*.nix
+  - lib/meta/desktop-power-profile*.nix
   - lib/default.nix
   - lib/hardware-profile*.nix
-  - lib/precommit-tools.nix
-  - lib/infra-tools.nix
+  - lib/meta/precommit-tools.nix
+  - lib/meta/infra-tools.nix
   - lib/nix-cache-settings.nix
   - hosts/**/hardware.nix
   - hosts/**/disko.nix
