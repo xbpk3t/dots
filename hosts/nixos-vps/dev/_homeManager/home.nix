@@ -13,7 +13,6 @@ in
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
     "home/base/infra/cloud-platform/rclone.nix"
-    "home/base/works/devops/ghui.nix"
     "home/base/works/devops/hunk.nix"
     "home/base/os/shell/herdr-core.nix"
     "home/base/os/shell/yazi.nix"

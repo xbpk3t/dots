@@ -42,7 +42,9 @@ in
         force = true;
       };
 
-      packages = (mylib.pkgsMeta { inherit pkgs; }).os.taskfile.tools;
+      packages =
+        (mylib.pkgsMeta { inherit pkgs; }).os.taskfile.runner
+        ++ (mylib.pkgsMeta { inherit pkgs; }).os.taskfile.make;
 
       shellAliases = {
         "tg" = "task -g";
