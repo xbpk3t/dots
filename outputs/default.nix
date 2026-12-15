@@ -20,15 +20,12 @@ let
   # perSystem 与 specialArgs 仍需要它的纯值，所以从同一份 lib/meta/globals.nix 读。
   globals = import ../lib/meta/globals.nix;
 
-  # pkgs 构造 + specialArgs 装配已抽到 lib/special-args.nix，
-  # 让 den 与 legacy 两条路径共用同一份实现（避免迁移期漂移，见 LUC-645）。
+  # pkgs 构造 + specialArgs 装配收口在 lib/special-args.nix；
+  # perSystem 只用 genSpecialArgs，host 侧用 mkSpecialArgs。
   specialArgsLib = import ../lib/special-args.nix { inherit inputs globals; };
   inherit (specialArgsLib)
     genSpecialArgs
     ;
-
-  # pkgs 构造策略统一收口在 lib/special-args.nix，避免各 host 重复写 import 配置。
-  # （mkPkgsFrom / mkPkgs / mkPkgsForHost / genSpecialArgs / mkSpecialArgs 均从那里 inherit）
 
   # 将多个 host 输出合并为一份标准输出结构。
   # host 输出只含配置/deploy 节点；apps/packages 由 flake 层自己提供。

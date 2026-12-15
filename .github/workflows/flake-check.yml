@@ -73,7 +73,7 @@ jobs:
 
       - name: Check flake.lock health
         if: matrix.system == 'x86_64-linux'
-        # flake-checker：只读检查三个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。
+        # flake-checker：只读检查两个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。
         # condition 覆盖 check-* 三项：
         #   - 新鲜度 <45 天（与 update-flake-lock 月度刷新节奏对齐）
         #   - owner 大小写不敏感（lock 里 NixOS / nixos 混用，`owner == 'NixOS'` 会误报小写输入）
@@ -82,7 +82,7 @@ jobs:
         # send-statistics: false 关闭遥测。
         uses: DeterminateSystems/flake-checker-action@main
         with:
-          nixpkgs-keys: nixpkgs,nixpkgs-darwin,nixpkgs-stable
+          nixpkgs-keys: nixpkgs,nixpkgs-unstable
           condition: "numDaysOld < 45 && (owner == 'NixOS' || owner == 'nixos')"
           send-statistics: false
 
