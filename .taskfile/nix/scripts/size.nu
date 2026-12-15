@@ -13,6 +13,7 @@
 #   SIZE_HOST=<node> task nix:size  只查一台
 
 use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv]
+use ../../.nu/nix/closure.nu [closure-paths sum-size added-size set-of pick-profile]
 
 const MiB = 1048576
 
@@ -108,9 +109,9 @@ def collect-packages [root: path, system: string, host: string]: nothing -> list
 
 # 单条查询，单条失败不影响其他：批量查询只要有一条不在 cache 里就整批非零。
 def query-size [path: string, cache: string]: nothing -> record {
-    let cached = (run-capture ['nix' 'path-info' '--store' $cache '--json' '-S' $path])
+    let cached = (run-capture ['nix' 'path-info' '--store' $cache '--json' '--json-format' '1' '-S' $path])
     let local = if $cached.exit_code == 0 { $cached } else {
-        run-capture ['nix' 'path-info' '--json' '-S' $path]
+        run-capture ['nix' 'path-info' '--json' '--json-format' '1' '-S' $path]
     }
     if $local.exit_code != 0 { return { path: $path, size: null } }
     let entry = ($local.stdout | from json | values | first)
@@ -119,55 +120,32 @@ def query-size [path: string, cache: string]: nothing -> record {
 
 # 候选包的 baseline：当前用户 profile。NixOS 的 HM profile 在
 # /etc/profiles/per-user，standalone HM 在 ~/.nix-profile 或 state 目录。
+# 必须是 symlink：空 USER 会拼出 /etc/profiles/per-user/ 这个目录，不能当 profile。
 def detect-profile []: nothing -> string {
     let home = ($env.HOME? | default '')
-    let user = ($env.USER? | default '')
-    let candidates = [
+    # USER 缺失时用 id -un，否则会跳过 NixOS 的 HM profile、退到近乎空的 ~/.nix-profile。
+    let user = (if ($env.USER? | is-empty) { ^id -un | str trim } else { $env.USER })
+    pick-profile [
         $"/etc/profiles/per-user/($user)"
         $"($home)/.nix-profile"
         $"($home)/.local/state/nix/profiles/home-manager"
     ]
-    $candidates | where {|p| ($p | path exists) } | first | default ''
 }
 
 # 取 closure 图：优先 cache（不下载/不构建），失败再试本地。
 # 返回 { graph, source }；graph 是 path -> { narSize, references }。
+# 锁 --json-format 1：键是完整 store path，且避开无格式参数的弃用警告。
 def fetch-graph [paths: list<string>]: nothing -> record {
     let cache = ($env.SIZE_CACHE? | default 'https://cache.nixos.org')
-    let cached = (run-capture (['nix' 'path-info' '--store' $cache '-r' '--json'] | append $paths))
+    let cached = (run-capture (['nix' 'path-info' '--store' $cache '-r' '--json' '--json-format' '1'] | append $paths))
     if $cached.exit_code == 0 {
         return { graph: ($cached.stdout | from json), source: 'cache' }
     }
-    let local = (run-capture (['nix' 'path-info' '-r' '--json'] | append $paths))
+    let local = (run-capture (['nix' 'path-info' '-r' '--json' '--json-format' '1'] | append $paths))
     if $local.exit_code == 0 {
         return { graph: ($local.stdout | from json), source: 'local' }
     }
     { graph: {}, source: 'none' }
-}
-
-# 从 root 沿 references 展开；图里每个引用都应存在。
-def closure-paths [graph: record, root: string]: nothing -> list<string> {
-    mut seen = {}
-    mut stack = [$root]
-    while ($stack | is-not-empty) {
-        let v = ($stack | last)
-        $stack = ($stack | drop)
-        if (($seen | get -o $v) == null) {
-            $seen = ($seen | insert $v true)
-            let info = ($graph | get -o $v | default {})
-            let refs = ($info | get -o references | default [])
-            $stack = ($stack ++ $refs)
-        }
-    }
-    $seen | columns
-}
-
-def sum-size [graph: record, paths: list<string>]: nothing -> int {
-    if ($paths | is-empty) { return 0 }
-    $paths | each {|p|
-        let info = ($graph | get -o $p | default {})
-        ($info | get -o narSize | default 0)
-    } | math sum
 }
 
 # 用仓库锁定的 nixpkgs 解析候选（不是 registry）；支持 `python3Packages.foo`。
@@ -336,11 +314,11 @@ def "main candidate" [
 
     let base = (if ($profile | is-empty) { { graph: {}, source: 'none' } } else { fetch-graph [$profile] })
     let base_root = (if ($profile | is-empty) { '' } else {
-        let info = (run-capture ['nix' 'path-info' '--json' $profile])
+        let info = (run-capture ['nix' 'path-info' '--json' '--json-format' '1' $profile])
         if $info.exit_code == 0 { $info.stdout | from json | columns | first } else { '' }
     })
     let base_set = (if (($base_root | is-empty) or ($base.graph | is-empty)) { {} } else {
-        closure-paths $base.graph $base_root | reduce --fold {} {|p, acc| $acc | insert $p true }
+        set-of (closure-paths $base.graph $base_root)
     })
 
     let rows = ($resolved | each {|r|
@@ -373,7 +351,7 @@ def "main candidate" [
                 let cpaths = (closure-paths $graph $r.storePath)
                 let nar = ($graph | get -o $r.storePath | default {} | get -o narSize)
                 let closure = (sum-size $graph $cpaths)
-                let added = (sum-size $graph ($cpaths | where {|p| ($base_set | get -o $p) == null }))
+                let added = (added-size $graph $cpaths $base_set)
                 {
                     requested: $r.name
                     attr: $r.pname
