@@ -484,11 +484,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797150717,
-        "narHash": "sha256-4B+mvP4rC+wQXEuyw/KOwCDqlV5A1G1N8GG0LPe3qdY=",
+        "lastModified": 1797324643,
+        "narHash": "sha256-LMksZsjfKk1zdtTGBjgBLFnYbUPpEbH9v3FEAD0a82s=",
         "owner": "xbpk3t",
         "repo": "docs-alfred",
-        "rev": "f1dc8ede4f2559f320db0c5e226b72c5bbf71b67",
+        "rev": "0084a1c5cdb14bd1a0e66f4b32b69926456c8a4f",
         "type": "github"
       },
       "original": {

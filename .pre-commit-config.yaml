@@ -309,3 +309,13 @@ repos:
         types: [nix]
         args: [--edit]
         exclude: pkgs/_sources/ # 这个文件不应该修改
+
+  - repo: local
+    hooks:
+      - id: dots-check
+        name: dots structure check (adr map + home categories vs gh.yml)
+        entry: dots check
+        language: system
+        pass_filenames: false
+        files: ^(flake\.nix|topology\.nix|outputs/|lib/|hosts/|modules/sm/|infra/|\.github/(workflows/|workspace/adr-map\.yml)|home/)
+        stages: [pre-commit, pre-push]
