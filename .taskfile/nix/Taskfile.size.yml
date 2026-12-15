@@ -27,3 +27,18 @@ tasks:
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
       - nu "{{.SIZE_SCRIPT}}"
+
+  candidate:
+    desc: "候选 nixpkgs 包的 NAR/Closure/Added（JSON；不下载/不构建）"
+    summary: |
+      task nix:size:candidate PKGS="foo bar"
+      task nix:size:candidate PKGS=foo SYSTEM=aarch64-darwin
+      task nix:size:candidate PKGS=foo PROFILE=/etc/profiles/per-user/luck
+
+      Added = 加进当前用户 profile 后 closure 的增量；baseline 自动探测，
+      优先 /etc/profiles/per-user（NixOS HM），再 ~/.nix-profile。
+    requires:
+      vars: [PKGS]
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - nu "{{.SIZE_SCRIPT}}" candidate {{.PKGS}} {{if .SYSTEM}}--system {{.SYSTEM}}{{end}} {{if .PROFILE}}--profile {{.PROFILE}}{{end}}

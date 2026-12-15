@@ -117,6 +117,95 @@ def query-size [path: string, cache: string]: nothing -> record {
     { path: $path, size: ($entry | get -o closureSize) }
 }
 
+# 候选包的 baseline：当前用户 profile。NixOS 的 HM profile 在
+# /etc/profiles/per-user，standalone HM 在 ~/.nix-profile 或 state 目录。
+def detect-profile []: nothing -> string {
+    let home = ($env.HOME? | default '')
+    let user = ($env.USER? | default '')
+    let candidates = [
+        $"/etc/profiles/per-user/($user)"
+        $"($home)/.nix-profile"
+        $"($home)/.local/state/nix/profiles/home-manager"
+    ]
+    $candidates | where {|p| ($p | path exists) } | first | default ''
+}
+
+# 取 closure 图：优先 cache（不下载/不构建），失败再试本地。
+# 返回 { graph, source }；graph 是 path -> { narSize, references }。
+def fetch-graph [paths: list<string>]: nothing -> record {
+    let cache = ($env.SIZE_CACHE? | default 'https://cache.nixos.org')
+    let cached = (run-capture (['nix' 'path-info' '--store' $cache '-r' '--json'] | append $paths))
+    if $cached.exit_code == 0 {
+        return { graph: ($cached.stdout | from json), source: 'cache' }
+    }
+    let local = (run-capture (['nix' 'path-info' '-r' '--json'] | append $paths))
+    if $local.exit_code == 0 {
+        return { graph: ($local.stdout | from json), source: 'local' }
+    }
+    { graph: {}, source: 'none' }
+}
+
+# 从 root 沿 references 展开；图里每个引用都应存在。
+def closure-paths [graph: record, root: string]: nothing -> list<string> {
+    mut seen = {}
+    mut stack = [$root]
+    while ($stack | is-not-empty) {
+        let v = ($stack | last)
+        $stack = ($stack | drop)
+        if (($seen | get -o $v) == null) {
+            $seen = ($seen | insert $v true)
+            let info = ($graph | get -o $v | default {})
+            let refs = ($info | get -o references | default [])
+            $stack = ($stack ++ $refs)
+        }
+    }
+    $seen | columns
+}
+
+def sum-size [graph: record, paths: list<string>]: nothing -> int {
+    if ($paths | is-empty) { return 0 }
+    $paths | each {|p|
+        let info = ($graph | get -o $p | default {})
+        ($info | get -o narSize | default 0)
+    } | math sum
+}
+
+# 用仓库锁定的 nixpkgs 解析候选（不是 registry）；支持 `python3Packages.foo`。
+def resolve-candidates [root: path, system: string, names: list<string>]: nothing -> list {
+    let expr = '
+    let
+      root = builtins.getEnv "SIZE_ROOT";
+      system = builtins.getEnv "SIZE_SYSTEM";
+      names = builtins.fromJSON (builtins.getEnv "SIZE_PKGS");
+      f = builtins.getFlake root;
+      lib = f.inputs.nixpkgs.lib;
+      pkgs = f.inputs.nixpkgs.legacyPackages.${system};
+      resolve = name:
+        let
+          r = builtins.tryEval (
+            let
+              p = lib.attrByPath (lib.splitString "." name) null pkgs;
+            in
+              if p == null then null
+              # 不能叫 outPath：nix eval 会把带 outPath 的 attrset 强制转成字符串。
+              else { storePath = p.outPath; pname = p.pname or p.name or name; }
+          );
+        in
+          if !r.success then { name = name; status = "eval_failed"; }
+          else if r.value == null then { name = name; status = "not_found"; }
+          else r.value // { name = name; status = "ok"; };
+    in
+      map resolve names
+    '
+    with-env {
+        SIZE_ROOT: ($root | into string)
+        SIZE_SYSTEM: $system
+        SIZE_PKGS: ($names | to json --raw)
+    } {
+        nix-eval-json $expr --expression --cwd $root
+    }
+}
+
 def main [
     --systems (-s): string = '' # current | all | 逗号分隔；缺省读 SIZE_SYSTEMS
     --host (-H): string = '' # 只查一个 host；缺省读 SIZE_HOST
@@ -225,4 +314,83 @@ def main [
         print -e 'size gate 失败。调整包清单，或改 .taskfile/nix/size-budgets.yaml。'
         exit 1
     }
+}
+
+# 候选包的 NAR / Closure / Added（JSON）。
+#
+# Added = 加进当前用户 profile 后 closure 的增量；baseline 优先
+# /etc/profiles/per-user（NixOS HM），再 ~/.nix-profile。
+def "main candidate" [
+    ...pkgs: string # 一个或多个 nixpkgs attr（支持 python3Packages.foo）
+    --system (-s): string = '' # 缺省当前系统
+    --profile (-p): string = '' # 缺省自动探测
+]: nothing -> nothing {
+    if ($pkgs | is-empty) {
+        error make { msg: '至少给一个包名：nu size.nu candidate <pkg>...' }
+    }
+
+    let root = (find-repo-root)
+    let system = (if ($system | is-empty) { current-systems | first } else { $system })
+    let profile = (if ($profile | is-empty) { detect-profile } else { $profile })
+    let resolved = (resolve-candidates $root $system $pkgs)
+
+    let base = (if ($profile | is-empty) { { graph: {}, source: 'none' } } else { fetch-graph [$profile] })
+    let base_root = (if ($profile | is-empty) { '' } else {
+        let info = (run-capture ['nix' 'path-info' '--json' $profile])
+        if $info.exit_code == 0 { $info.stdout | from json | columns | first } else { '' }
+    })
+    let base_set = (if (($base_root | is-empty) or ($base.graph | is-empty)) { {} } else {
+        closure-paths $base.graph $base_root | reduce --fold {} {|p, acc| $acc | insert $p true }
+    })
+
+    let rows = ($resolved | each {|r|
+        if $r.status != 'ok' {
+            {
+                requested: $r.name
+                attr: $r.name
+                status: $r.status
+                nar_bytes: null
+                closure_bytes: null
+                added_bytes: null
+                source: 'none'
+            }
+        } else {
+            let cand = (fetch-graph [$r.storePath])
+            let in_base = (($base_set | get -o $r.storePath) != null)
+            let graph = (if ($cand.source == 'none' and $in_base) { $base.graph } else { $cand.graph })
+            let source = (if ($cand.source == 'none' and $in_base) { 'baseline' } else { $cand.source })
+            if ($graph | is-empty) {
+                {
+                    requested: $r.name
+                    attr: $r.pname
+                    status: 'unknown'
+                    nar_bytes: null
+                    closure_bytes: null
+                    added_bytes: null
+                    source: 'none'
+                }
+            } else {
+                let cpaths = (closure-paths $graph $r.storePath)
+                let nar = ($graph | get -o $r.storePath | default {} | get -o narSize)
+                let closure = (sum-size $graph $cpaths)
+                let added = (sum-size $graph ($cpaths | where {|p| ($base_set | get -o $p) == null }))
+                {
+                    requested: $r.name
+                    attr: $r.pname
+                    status: (if $in_base { 'already_installed' } else { 'ok' })
+                    nar_bytes: $nar
+                    closure_bytes: $closure
+                    added_bytes: $added
+                    source: $source
+                }
+            }
+        }
+    })
+
+    {
+        system: $system
+        baseline: (if ($profile | is-empty) { null } else { $profile })
+        baseline_paths: ($base_set | columns | length)
+        packages: $rows
+    } | to json --raw | print
 }
