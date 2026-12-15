@@ -1,6 +1,8 @@
 rec {
   description = "NixOS for Me";
 
+  # input 的排序/follows/命名规则见 `.apm/instructions/dots.instructions.md` 的
+  # 「### flake.nix」。改这里前先读那一节。
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
 
@@ -22,6 +24,23 @@ rec {
     # 刷新用 `nix flake update`（全量）或 `nix flake update <input>`（局部）。
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # OS / HM 框架层：都 follow 上面的 nixpkgs，先声明在这里，后面的能力型 input 不再重复解释。
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    darwin = {
+      # nix-darwin 跟随与 Darwin 生态其它 flake 相同的 nixpkgs 树。
+      url = "github:lnl7/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    determinate = {
+      url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Chaotic Nyx：只取 CachyOS 内核（Phase 6 的 boot-time 实验）。
     # 不启用它的 overlay / 其他模块，避免 mesa/kernel 之外的包被动替换；
     # 内核包以 `inputs.chaotic.packages.<system>.linux_cachyos` 的形式直接消费。
@@ -31,25 +50,9 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # home-manager, used for managing user configuration
-    home-manager = {
-      url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    darwin = {
-      # nix-darwin 跟随与 Darwin 生态其它 flake 相同的 nixpkgs 树。
-      url = "github:lnl7/nix-darwin/master";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    determinate = {
-      url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # Keep nix-homebrew for compatibility
@@ -87,7 +90,12 @@ rec {
     # pin 了 nixpkgs-unstable；follow 只会造出不同的 store path，没有收益。
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
 
-    agent-skills.url = "github:Kyure-A/agent-skills-nix";
+    # agent-skills：本地 skills 的 ASN 分发器。上游 nixpkgs 同为 nixos-unstable，
+    # follow 掉重复节点；bundle 会按本仓 nixpkgs 重建。
+    agent-skills = {
+      url = "github:Kyure-A/agent-skills-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     mcp-servers-nix = {
       url = "github:natsukium/mcp-servers-nix";
