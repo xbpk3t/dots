@@ -1,13 +1,8 @@
-# den host/home instantiation for the legacy host modules.
+# den host/home instantiation.
 #
-# Phase 1-2 goal (LUC-645): let den produce configurations from the SAME host
-# modules the legacy pipeline uses, so the two can be compared drv-for-drv
-# before the legacy path is deleted.
-#
-# The legacy pipeline (lib/nixos.nix, lib/macos.nix, lib/home-standalone.nix)
-# does three things den does not do by default:
+# den leaves three things to the caller:
 #   1. specialArgs  = { inputs, mylib, globals, hostMeta, userMeta, ... }
-#   2. pkgs         = per-host channel (rolling / stable), NOT the default set
+#   2. pkgs         = mkPkgs (inputs.nixpkgs + repo overlays), NOT den's default
 #   3. extra modules = nix-topology, nix-index-database, sops
 #
 # `den.schema.host.instantiate` / `den.schema.home.instantiate` are the
@@ -46,7 +41,7 @@ let
   };
   inherit (specialArgsLib) mkSpecialArgs;
 
-  # Shared extra modules for every NixOS host, mirroring lib/nixos.nix.
+  # Shared extra modules for every NixOS host.
   nixosExtraModules = [
     inputs.nix-topology.nixosModules.topology
   ];
@@ -90,10 +85,9 @@ in
               ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "darwin" then
-          # Mirror lib/macos.nix exactly: pkgs stays INSIDE specialArgs (no
-          # top-level `pkgs` argument to darwinSystem) and is re-exported via
-          # `nixpkgs.pkgs`. Passing it as a top-level arg instead changes the
-          # resulting system-path (terminfo) and drifts from the legacy path.
+          # pkgs stays INSIDE specialArgs (no top-level `pkgs` argument to
+          # darwinSystem) and is re-exported via `nixpkgs.pkgs`. Passing it as
+          # a top-level arg instead changes the resulting system-path (terminfo).
           inputs.darwin.lib.darwinSystem {
             inherit (host) system;
             inherit specialArgs;
@@ -112,10 +106,9 @@ in
         else if host.class == "systemManager" then
           inputs.system-manager.lib.makeSystemConfig {
             # sm 走 specialArgs（新 API 用 specialArgs，extraSpecialArgs 已 deprecated）。
-            # 旧路径 lib/mkHost.nix 传的是 `specialArgs // { inherit lib; }`，
-            # 这里必须保留 per-host pkgs：modules/sm/mihomo.nix 等消费
+            # 必须保留 per-host pkgs：modules/sm/mihomo.nix 等消费
             # customPkgsOverlay（with_gvisor / with_vless），去掉后会退回
-            # system-manager 的裸 nixpkgs，drv 与旧路径不一致。
+            # system-manager 的裸 nixpkgs。
             specialArgs = specialArgs // {
               inherit lib;
             };
@@ -127,16 +120,15 @@ in
             ];
             # system-manager main 目前只声明支持 nixpkgs 26.11，仓库已到 27.05，
             # 且 upstream 尚未切 release-27.05；先显式 bypass，分支出现后移除。
-            # （与 lib/system-manager.nix 保持一致）
             allowUnsupportedNixpkgs = true;
           }
         else
           throw "den: unsupported host class '${host.class}'";
     };
 
-  # Standalone homes (den.homes) must mirror lib/home-standalone.nix:
+  # Standalone homes (den.homes):
   #   - pkgs comes from the HOME entity (den passes it in mkArgs)
-  #   - extraSpecialArgs carries the same fleet context the legacy path injects
+  #   - extraSpecialArgs carries the fleet context for module evaluation
   # Without extraSpecialArgs, modules reading mylib/hostMeta loop inside
   # home-manager's own option checks (observed: infinite recursion at
   # home-manager/modules/default.nix).
@@ -147,10 +139,10 @@ in
     }:
     {
       # den defaults a home's pkgs to `inputs.nixpkgs.legacyPackages.<system>`,
-      # which has NO custom overlays. The legacy path uses mkPkgsForHost
-      # (customPkgsOverlay + mcp-servers-nix + wowtype), and modules such as
-      # home/base/AI rely on the packages those overlays add.
-      pkgs = lib.mkDefault (specialArgsLib.mkPkgsForHost config.system (rawNode config));
+      # which has NO custom overlays. Use mkPkgs (customPkgsOverlay +
+      # mcp-servers-nix + wowtype), since modules such as home/base/AI rely on
+      # the packages those overlays add.
+      pkgs = lib.mkDefault (specialArgsLib.mkPkgs config.system);
 
       instantiate =
         { pkgs, modules, ... }:

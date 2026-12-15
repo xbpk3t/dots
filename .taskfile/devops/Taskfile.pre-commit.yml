@@ -11,19 +11,12 @@ version: "3"
 # auto-update        Update remote repository rev fields.
 
 vars:
+  # 最常用的几个 hook（id 必须存在于 .pre-commit-config.yaml）。
   HOOKS:
     - yamllint
-    - golangci-lint
-    - golangci-lint-full
     - rumdl
-    - nilaway
-    - betteralign
-    - gitleaks
-    - statix-fix
     - statix-check
-    - deadnix
-    - mermaid-lint
-    - plantuml-check
+    - treefmt
     - nu-lint
 
 

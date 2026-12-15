@@ -51,7 +51,7 @@ let
 
   # Home Manager presence per user.
   #
-  # Convention (unchanged from the legacy path):
+  # Convention:
   #   primary user -> hosts/<family>/<machine>/_homeManager/home.nix
   #   other users  -> home/<user>/default.nix             (shared, user-scoped)
   # A user with no file simply gets no `homeManager` class on that host, so
@@ -80,10 +80,10 @@ let
       # per-host value only forces it off where there is no home content.
       #
       # systemManager (S2): the HOME is a separate den.homes entity, and the sm
-      # system config has no user account of its own (legacy lib/mkHost.nix's
-      # mkSmSystem passes system-modules only, no users). Declaring users here
-      # would make den emit users.users.<n> into the system-manager config,
-      # which has no `group` to satisfy the assertion.
+      # system config has no user account of its own (system-modules only, no
+      # users). Declaring users here would make den emit users.users.<n> into
+      # the system-manager config, which has no `group` to satisfy the
+      # assertion.
       users = lib.mapAttrs (
         user: userCfg:
         if homeContentFor node user then userCfg else userCfg // { classes = lib.mkForce [ ]; }

@@ -213,24 +213,6 @@ repos:
         require_serial: true
         files: \.(nix|tf|tfvars|tftest\.hcl|tm\.hcl|toml|kdl|sh|bash|envrc|lua)$
 
-      - id: betteralign
-        name: betteralign
-        types: [go]
-        language: golang
-        entry: betteralign -apply ./...
-
-      - id: go-test
-        name: go-test
-        types: [go]
-        language: golang
-        entry: go test `go list ./... | grep -v examples` -coverprofile=coverage.out -covermode=atomic
-
-      - id: nilaway
-        name: nilaway
-        types: [go]
-        language: golang
-        entry: nilaway ./...
-
       - id: statix-fix
         name: Statix Fix
         description: Fix files with statix
@@ -310,12 +292,6 @@ repos:
         entry: yamllint -c .github/linters/yamllint.yml
         exclude: (^|/)(node_modules|\.pnpm|\.tms/node_modules|\.tms/\.e2e|\.e2e)/|.*pnpm-lock\.yaml$
         types: [yaml]
-        language: system
-
-      - id: golangci-lint
-        name: golangci-lint
-        entry: golangci-lint run --fix -c .github/linters/golangci-lint.yml
-        types: [go]
         language: system
 
       - id: stylelint
