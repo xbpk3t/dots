@@ -1,11 +1,13 @@
 {
   pkgs,
   lib,
+  mylib,
   config,
   ...
 }:
 let
   cfg = config.modules.mw.gateway;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   options.modules.mw.gateway = {
@@ -17,18 +19,6 @@ in
   };
 
   config.home.packages = lib.optionals cfg.enable (
-    with pkgs;
-    lib.optionals cfg.caddy.enable [
-      # 注意并不打算用来启动本地 web-server，只是打算作为 caddy validate & fmt 使用
-      caddy
-    ]
-    ++ lib.optionals cfg.grpc.enable [
-      # gRPC API 调试 CLI
-      grpcurl
-      buf
-
-      # tags(desc): 代码生成 > gRPC > Protobuf
-      protoc-gen-go-grpc
-    ]
+    lib.optionals cfg.caddy.enable g.mw.gateway.caddy ++ lib.optionals cfg.grpc.enable g.mw.gateway.grpc
   );
 }

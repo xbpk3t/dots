@@ -2,10 +2,12 @@
   config,
   lib,
   pkgs,
+  mylib,
   ...
 }:
 let
   cfg = config.modules.infra.k8s;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # K8s 工具集开关。桌面/便携 host 不需要 k8s，避免了跨 host 无差别装载
@@ -20,75 +22,8 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages =
-      with pkgs;
-      lib.optionals cfg.core.enable [
-        # 分类1：Kubernetes 核心与生态工具
-        kubectx
-        kubie
-        kubectl
-        kubefwd
-        kube-capacity
-        kubectl-graph
-        kubecm
-        kubecfg
-
-        # 分类2：Kubernetes 节点依赖说明与 Kustomize 工具
-        #
-        #
-        #
-        kustomize
-        # kind
-
-        # 多 Pod 日志查看
-        stern
-
-        # 命名空间切换：kubens 由 kubectx 包提供（二进制同包）
-      ]
-      ++ lib.optionals cfg.cluster.enable [
-        # 分类3：扩展候选与补充工具
-        compose2nix
-
-        # minikube
-
-        kompose
-        kube-linter
-
-        kubernetes-polaris
-        conftest
-
-        cilium-cli
-
-        kubebuilder
-
-        kubevirt
-
-        kustomize-sops
-
-        # # 监控相关
-        # prometheus-cli
-        # grafana-loki
-
-        # podman-compose
-
-        # skopeo
-        # go-containerregistry # provides `crane` & `gcrane`, it's similar to skopeo
-
-        # kubectl
-        # kubectx # kubectx & kubens
-        # kubie # same as kubectl-ctx, but per-shell (won’t touch kubeconfig).
-        # kubectl-view-secret # kubectl view-secret
-        # kubectl-tree # kubectl tree
-        # kubectl-node-shell # exec into node
-        # kubepug # kubernetes pre upgrade checker
-        # kubectl-cnpg # cloudnative-pg's cli tool
-
-        # kubebuilder
-        # istioctl
-        # clusterctl # for kubernetes cluster-api
-
-        # ko
-        # kor
-      ];
+      lib.optionals cfg.core.enable g.infra.k8s.kubectl
+      ++ lib.optionals cfg.cluster.enable g.infra.k8s.cluster;
 
     programs = {
       k9s = lib.mkIf cfg.core.enable {

@@ -2,39 +2,28 @@
   config,
   lib,
   pkgs,
+  mylib,
   ...
 }:
 let
+  g = mylib.pkgsMeta { inherit pkgs; };
   # 按语言分组，host 用 `groups` 选自己需要的。默认是全组（其他 host 行为不变），
   # 但显式设置过 groups 的 host（如小配额 PA）不会被以后新增的组悄悄拖大。
   groups = {
-    go = [ pkgs.gopls ];
-    rust = [
-      pkgs.rust-analyzer
-      # NOTE(size-gate): rustfmt 随 rust 工具链一起 deny（独占 ~1.5 GiB，
-      # 见 .taskfile/nix/size-budgets.yaml）。需要格式化时用 devShell 里的。
-    ];
-    zig = [ pkgs.zls ];
-    c = [ pkgs.clang-tools ];
-    ts = [
-      pkgs.typescript
-      pkgs.typescript-language-server
-    ];
-    yaml = [ pkgs.yaml-language-server ];
-    bash = [ pkgs.bash-language-server ];
-    lua = [ pkgs.lua-language-server ];
-    tex = [ pkgs.texlab ];
-    markdown = [ pkgs.markdown-oxide ];
-    toml = [ pkgs.taplo ];
-    python = [
-      pkgs.pyright
-      pkgs.ruff
-    ];
-    api = [ pkgs.api-linter ];
-    general = [
-      pkgs.cookiecutter
-      pkgs.dotenv-linter
-    ];
+    go = g.langs.golang.lsp;
+    rust = g.langs.rust.lsp;
+    zig = g.langs.zig.lsp;
+    c = g.langs.cpp.lsp;
+    ts = g.langs.ts.compiler ++ g.langs.ts.lsp;
+    yaml = g.langs.yaml.lsp;
+    bash = g.langs.bash.lsp;
+    lua = g.langs.lua.lsp;
+    tex = g.langs.tex.lsp;
+    markdown = g.langs.markdown.lsp;
+    toml = g.langs.yaml.format;
+    python = g.langs.python.lsp;
+    api = g.langs.langs.api;
+    general = g.langs.langs.general;
   };
 
   cfg = config.modules.langs.lsp;

@@ -21,8 +21,7 @@
 | `infra-ports.nix` | 服务监听 / tailnet ACL 共享的裸端口常量 |
 | `tailscale.nix` | role → 设备 tag + join key 映射 |
 | `desktop-power-profile.nix` | TLP profile → 参数表（+ 查表合并，未知名抛错） |
-| `infra-tools.nix` | OpenTofu / terranix 工具清单 |
-| `precommit-tools.nix` | pre-commit hook 依赖工具清单 |
+| `pkgs.nix` | 包归属 inventory（data/gh shelf → topic → slice）+ CI/infra flatten views |
 
 "表 + 纯构造器/查表"算事实（如 `app-ports` 的 `mk/legacy`、`tailscale` 的
 `roleInfo`、`desktop-power-profile` 的 `mkSettings`）。判据是**不读外部事实、

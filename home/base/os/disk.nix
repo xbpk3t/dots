@@ -1,11 +1,13 @@
 {
   pkgs,
   lib,
+  mylib,
   config,
   ...
 }:
 let
   cfg = config.modules.os.disk;
+  g = mylib.pkgsMeta { inherit pkgs; };
   # 同 herdr.nix 的 tomlFormat：只绑定 format 渲染器，配置本体写在 generate 的 attrset 里。
   # BleachBit 读的是 INI（不是 TOML），故用 formats.ini，不能套 tomlFormat.generate。
   iniFormat = pkgs.formats.ini { };
@@ -18,31 +20,9 @@ in
 
   config.home = lib.mkIf cfg.enable {
     packages =
-      with pkgs;
-      [
-        # 磁盘健康/检测
-        # smartctl（smartmontools）：读/写盘的 S.M.A.R.T. 数据，支持 SATA/USB/部分 NVMe，快速健康概览、离线/短测。
-        # 智能信息：smartctl -a /dev/sdX
-        # 快速短测：smartctl -t short /dev/sdX && smartctl -l selftest /dev/sdX
-        smartmontools
-
-      ]
-      ++ lib.optionals cfg.bleachbit.enable [
-        # BleachBit：CLI/GUI 清理器（缓存、tmp、浏览器痕迹等）。
-        # nixpkgs meta 含 linux + aarch64-darwin（无 x86_64-darwin）。
-        # macOS 上更贴合的「应用残骸/deep clean」仍是 Mole（home/darwin/mole.nix）；
-        # BleachBit 偏 FHS/浏览器 cleaner，两边可并存，场景不同。
-        # 对 NixOS+Docker+Postgres 的「大头」几乎帮不上忙——那些仍用：
-        #   docker system df / prune、nix-collect-garbage、journalctl --vacuum-*、SQL TRUNCATE/VACUUM
-        # 包：nixpkgs bleachbit（当前 6.x），无独立 HM 模块，配置见下方 home.file。
-        bleachbit
-      ]
-      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        # nvme-cli：专为 NVMe，读取/操作 NVMe Log（smart-log、error-log）、固件下载、格式化等，信息比 smartctl 更全更准。
-        # 三者是互补关系：smartctl/ nvme-cli 负责健康信息，badblocks 做面向介质的全盘扫描。
-        # NVMe 健康：nvme smart-log /dev/nvme0
-        nvme-cli
-      ];
+      g.os.disk.tools
+      ++ lib.optionals cfg.bleachbit.enable g.os.disk.clean
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux g.os.disk.linux;
 
     # 配置路径: ~/.config/bleachbit/bleachbit.ini
     # 结构化 nix → INI（同 herdr.nix 的 pkgs.formats.toml 思路）。

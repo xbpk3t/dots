@@ -1,11 +1,13 @@
 {
   lib,
   pkgs,
+  mylib,
   config,
   ...
 }:
 let
   cfg = config.modules.langs.ts;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # 分组开关：默认全开，保持其他 host 的现状；小配额 host（如 hm PA）按组裁剪。
@@ -28,51 +30,15 @@ in
     deps.enable = lib.mkEnableOption "npm dependency auditing (npm-check / npm-check-updates)" // {
       default = true;
     };
-
-    # 分类4：YAML 语言服务
-    yaml.enable = lib.mkEnableOption "yaml-language-server" // {
-      default = true;
-    };
   };
 
   config = lib.mkIf cfg.enable {
     home.packages =
-      with pkgs;
-      [
-        # 分类1：Node.js/TypeScript 核心工具链
-        # tags(desc): 核心工具链 > JavaScript运行时 > Node生态
-        nodejs
-
-        # tags(desc): 核心工具链 > 语言编译器 > TypeScript
-        typescript
-      ]
-      ++ lib.optionals cfg.runtime.enable [
-        # [2026-01-21] rebuild error, hash mismatch, so comment it
-        # tags(desc): 执行器 > TypeScript运行 > Node生态
-        tsx
-        # error: 'ts-node' was removed because it is unmaintained, and since NodeJS 22.6.0+, experimental TypeScript support is built-in to NodeJS.
-        # ts-node
-      ]
-      ++ lib.optionals cfg.quality.enable [
-        # tags(desc): 代码质量 > CSS规范 > 前端
-        stylelint
-
-        # tags(desc): 代码质量 > 语法检查 > JavaScript/TypeScript
-        eslint
-        oxlint
-        # tags(desc): 代码质量 > 格式化 > JavaScript/TypeScript
-        prettier
-      ]
-      ++ lib.optionals cfg.deps.enable [
-        # tags(desc): 依赖治理 > 版本审计 > npm生态
-        npm-check
-        # tags(desc): 依赖治理 > 版本升级 > npm生态
-        npm-check-updates
-      ]
-      ++ lib.optionals cfg.yaml.enable [
-        # tags(desc): 语言服务 > YAML > LSP
-        yaml-language-server
-      ];
+      g.langs.ts.runtime
+      ++ g.langs.ts.compiler
+      ++ lib.optionals cfg.runtime.enable g.langs.ts.runtimeExtra
+      ++ lib.optionals cfg.quality.enable (g.langs.ts.lint ++ g.langs.ts.format)
+      ++ lib.optionals cfg.deps.enable g.langs.ts.deps;
 
     # $HOME/.config/.bunfig.toml
     # [2026-01-19] 安装 OMO 需要先安装bun

@@ -1,17 +1,19 @@
 {
   pkgs,
   lib,
+  mylib,
   config,
   ...
 }:
 let
   cfg = config.modules.langs.python;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   options.modules.langs.python.enable = lib.mkEnableOption "Python (python313 / uv)";
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ pkgs.python313 ];
+    home.packages = g.langs.python.runtime ++ g.langs.python.lint;
 
     programs.uv = {
       enable = true;

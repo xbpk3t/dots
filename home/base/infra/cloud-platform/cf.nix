@@ -1,11 +1,13 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.infra.cf;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   options.modules.infra.cf.enable =
@@ -14,7 +16,7 @@ in
   config = lib.mkIf cfg.enable {
     # zsh-completions also ships a Cloud Foundry `_cf`; hiPrio lets cf's own
     # zsh completion win the buildEnv collision instead of dropping it.
-    home.packages = [ (lib.hiPrio pkgs.cf) ];
+    home.packages = map lib.hiPrio g.infra.cloud-platform.cloudflare;
 
     home.sessionVariables = {
       # Cloudflare CLI / Terraform / provider 统一使用的标准变量名。

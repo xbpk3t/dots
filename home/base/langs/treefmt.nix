@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.modules.langs.treefmt;
+  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
   # 分组开关：默认全开，保持其他 host 的现状；小配额 host 可按组裁剪。
@@ -38,38 +39,23 @@ in
     ];
 
     home.packages =
-      with pkgs;
-      [
-        # ── Hook runner / meta formatter ─────────────────────────
-        treefmt
-      ]
-      ++ lib.optionals cfg.formatters.enable [
-        # ── Formatters (used by treefmt) ───────────────────────────
-        taplo
-        # kdlfmt 的 pre-commit 仍然需要bin才能使用
-        # tags(desc): 代码质量 > 格式化 > KDL
-        kdlfmt
-        # treefmt.toml 的 [formatter.stylua] 需要它；原先挂在 lua 组下，
-        # 关 basePackages 时会和 treefmt 脱节。
-        stylua
+      g.works.cicd.pre-commit.formatter
+      # treefmt.toml 声明的 formatter 必须齐全（nixfmt/tofu/terramate/shfmt/
+      # stylua/taplo/kdlfmt）；声明即依赖，与 lib/meta/pkgs.nix 的 pre-commit
+      # view 口径一致。HM buildEnv 按 store path 去重，重复引用无害。
+      ++ lib.optionals cfg.formatters.enable (
+        g.os.nix-tools.format
+        ++ g.langs.langs.format
+        ++ g.langs.lua.format
+        ++ g.langs.yaml.format
+        ++ g.os.shell-tools.format
+        ++ g.works.devops.terraform.opentofu
+        ++ g.works.devops.terraform.terramate
+      )
+      ++ lib.optionals cfg.linters.enable (g.langs.langs.lint ++ g.langs.yaml.lint);
 
-        # treefmt.toml 还声明了 nixfmt / tofu / terramate / shfmt。
-        # 桌面 host 会由 precommitTools / nix-tools / tf 再装一遍，但 HM buildEnv
-        # 会按 store path 去重；hm-lightvela 这类只开 treefmt 的 host 不会
-        # 再缺 formatter。声明即依赖，和 lib/meta/precommit-tools.nix 的口径一致。
-        nixfmt
-        opentofu # command = "tofu"
-        terramate
-        shfmt
-      ]
-      ++ lib.optionals cfg.linters.enable [
-        # tags(desc): 代码质量 > 拼写检查 > Lint
-        typos
-        # tags(desc): 代码质量 > YAML规范 > Lint
-        yamllint
-      ];
     # ruff 由 modules.langs.lsp 的 python 组 / pre-commit 工具集安装，
-    # miller 由 modules.langs.basePackages.miller 安装；它们不是 treefmt.toml
+    # miller 由 modules.langs.baseline.miller 安装；它们不是 treefmt.toml
     # 的 formatter，放在这里只会制造重复来源。
 
     # Deploy linter configs globally from .github/linters/
