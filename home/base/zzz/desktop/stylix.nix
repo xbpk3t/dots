@@ -114,7 +114,7 @@ in
           # helix本身有内置theme，比stylix提供的要好很多
           helix.enable = false;
 
-          # bat 手选了内置 TwoDark（home/core/os/default.nix），
+          # bat 手选了内置 TwoDark（home/core/os/session.nix），
           # stylix 的 bat target 会写 base16-stylix，二者定义冲突；
           # 以手选主题为准，关掉这个 target。
           bat.enable = false;
