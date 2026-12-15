@@ -25,13 +25,8 @@ in
       # ping, but with a graph(TUI)
       gping
 
-      duf # Disk Usage/Free Utility - a better 'df' alternative
-      #  du-dust # A more intuitive version of `du` in rust
-
       # 同时支持 linux, darwin, windows
       trippy
-
-      ncdu
 
       # pciutils 提供 lspci，查看 PCI 设备
       # pciutils
