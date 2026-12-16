@@ -20,9 +20,7 @@ in
 {
   inherit (nodes)
     nodes
-    allNodes
     hasHome
-    primaryUser
     ;
 
   inherit (common)
@@ -38,9 +36,6 @@ in
   inherit (deploy)
     deployRoutes
     deployableNodes
-    deployTarget
-    deployRsNode
-    deploySmHmNode
     mkDeployNode
     ;
 
