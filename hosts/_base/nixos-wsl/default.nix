@@ -72,8 +72,8 @@ in
     # WSL 生命周期由 Windows 管，不启用定时升级。
     system.autoUpgrade.enable = lib.mkForce false;
 
-    # 固定 UID 1001（官方 release 的 nixos 用户占用 1000，且
-    # users.mutableUsers=false 会在首次 switch 删除它）；automount 的 uid 已对齐。
+    # 固定 UID 1001（官方 release 的 nixos 用户占用 1000；userborn 不会删除
+    # 未声明用户，只会禁用并保留 UID 1000）；automount 的 uid 已对齐。
     users.users.${userMeta.username}.uid = 1001;
 
     modules = {

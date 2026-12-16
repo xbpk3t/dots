@@ -15,6 +15,10 @@ in
     bash.enable = true;
   };
 
+  # 用 userborn 替代 NixOS 默认的 update-users-groups.pl 激活脚本管理
+  # passwd/group/shadow；mutableUsers = false 保留只读保护。
+  services.userborn.enable = true;
+
   # ===== Shell 相关环境变量 =====
   # 可以在这里添加 shell 相关的全局环境变量
   # environment.variables = {
