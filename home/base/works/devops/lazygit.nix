@@ -87,6 +87,20 @@ in
             loadingText = "Launching wt commit wizard...";
             description = "Run wt step commit for staged changes";
           }
+          {
+            key = "R";
+            context = "files";
+            command = "tuicr -w";
+            description = "review uncommitted changes in tuicr";
+            output = "terminal";
+          }
+          {
+            key = "R";
+            context = "commits, subCommits";
+            command = "tuicr -r {{.SelectedCommitRange.From}}^..{{.SelectedCommitRange.To}}";
+            description = "review selected commits in tuicr";
+            output = "terminal";
+          }
         ];
       };
     };
