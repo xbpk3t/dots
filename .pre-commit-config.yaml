@@ -31,7 +31,7 @@ repos:
         entry: check-added-large-files
         language: system
         stages: [pre-commit, pre-push, manual]
-        args: ["--maxkb=1024", "--enforce-all"]
+        args: ["--maxkb=100", "--enforce-all"]
 
       - id: trailing-whitespace # 移除尾部空格符
         name: trim trailing whitespace
