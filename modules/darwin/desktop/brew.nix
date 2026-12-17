@@ -39,8 +39,6 @@ in
         "fetch"
         "dagu"
 
-        "vshulcz/tap/deja-vu"
-
         "vjeantet/tap/alerter"
         "mq"
 
