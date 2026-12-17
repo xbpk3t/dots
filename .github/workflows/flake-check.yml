@@ -65,12 +65,6 @@ jobs:
             nix flake check --system ${{ matrix.system }} --no-build --accept-flake-config
           fi
 
-      - name: Evaluate fleet topology
-        if: matrix.system == 'x86_64-linux'
-        # topology.nix 的断言只在求值 topology output 时运行；nix flake check 不会碰它。
-        # 只 eval 节点集合（不渲染 SVG），让节点覆盖/连接目标断言在 CI 生效。
-        run: nix eval --accept-flake-config --impure --json '.#topology.x86_64-linux.config.nodes' --apply builtins.attrNames >/dev/null
-
       - name: Check flake.lock health
         if: matrix.system == 'x86_64-linux'
         # flake-checker：只读检查两个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。

@@ -45,24 +45,22 @@ platform package/daemon management into Nix.
    `system`, `stateVersion`, `tailscale.ip`, `ssh.user`; `ssh.host` should be
    the tailnet MagicDNS name when possible; set `tailscale.hostname` when the
    platform's device name differs from the fleet node name.
-2. `topology.nix`: `manualNodes` entry; the `missingNonNixos` assert requires
-   every non-NixOS fleet node to be covered.
-3. `hosts/_base/hm/ansible/host_vars/<name>.yml`: `hm_authorized_keys`
+2. `hosts/_base/hm/ansible/host_vars/<name>.yml`: `hm_authorized_keys`
    (operator keys, plus the platform key if one exists), `hm_install_pam`,
    `hm_system_extras_set_shell` (false for the first validation), and any
    per-host egress (`hm_build_proxy`). Nezha is detected from the HM unit file.
-4. If the node is on the tailnet: terranix device tags/ACL; regenerate
+3. If the node is on the tailnet: terranix device tags/ACL; regenerate
    `generated.tf.json` with `task tf:terranix`. Do not hand-edit it.
-5. `home/hm` imports are shared; enable only the per-node services/secrets it
+4. `home/hm` imports are shared; enable only the per-node services/secrets it
    needs (`modules.hm.nezha`, `home/hm/mihomo.nix`, `secrets/default.nix`).
-6. First contact: `task nix:hm:first-contact NODES=<node>`. The inventory is
+5. First contact: `task nix:hm:first-contact NODES=<node>`. The inventory is
    generated from `.#deployRoutes`; use `--ask-pass` only if the platform
    allows password auth. Provide `hm_age_key_src` (defaults to the control
    node's sops key) and `hm_ts_authkey_src` (optional; already-joined PAs skip).
 
 **Support contract:** Linux + systemd + root + persistent writable `hm_home` +
 x86_64 + Debian/Ubuntu. Within that contract, onboarding is host data only
-(meta/home/host_vars/topology/terranix). Non-root, non-systemd, ephemeral home,
+(meta/home/host_vars/terranix). Non-root, non-systemd, ephemeral home,
 RHEL/dnf, and ARM are separate platform-class issues; `hm_preflight` fails
 early for them.
 
