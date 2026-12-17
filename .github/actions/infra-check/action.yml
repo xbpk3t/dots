@@ -1,0 +1,21 @@
+name: infra-check
+description: Run terranix freshness + actionlint + tofu fmt/validate
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: DeterminateSystems/nix-installer-action@v23
+
+    - name: Enable Nix cache
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+
+    - name: Run infra checks
+      shell: bash
+      env:
+        TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/opentofu-plugin-cache
+      run: |
+        set -euo pipefail
+        mkdir -p "$TF_PLUGIN_CACHE_DIR"
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        nix develop .#infra --command task tf:check

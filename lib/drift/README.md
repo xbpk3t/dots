@@ -5,7 +5,7 @@
 - **事实源**：`inventory.nix`（手工维护，按 implementation 一条）。
 - **Nix 侧**：`detectors/*.nix`（纯 eval，nix-unit 测试）。
 - **runner**：`.taskfile/.nu/drift/main.nu`（Nushell，复用 `.taskfile/.nu/base`）。
-- **CI**：`.github/workflows/drift.yml`（schedule）与 `drift-guard.yml`（PR）。
+- **CI**：`.github/workflows/maintenance.yml`（schedule，drift / drift-guard 均为周期 job）。
 
 ## 快速使用
 
@@ -71,7 +71,7 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 ## CI 行为
 
 - workflow 永远 success，除非 audit 自身崩了；finding 是数据。
-- 三个出口：Job Summary、`drift-out/` artifact、rolling issue（label `config-drift`）。
+- 三个出口：Job Summary、`.drift/` artifact、rolling issue（label `config-drift`）。
 - 报告只有 Markdown；`reportHash` 写在 MD 里，issue 按它去重。
 - 报告按 A/B/C/D → coverage 分组；顶部有「需要动作」和「交给本地 agent / host」。
 - host-required probe 在报告里标 `skipped`，agent/host 跑完后按同一 finding ID 合并。
@@ -96,4 +96,4 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 ## ADR
 
 新增 `lib/drift` 与新 workflow 属于架构改动；按 `AGENTS.md` 在 docs repo 补 record
-（`dots adr --from-path lib/drift` 与 `.github/workflows/drift.yml`）。
+（`dots adr --from-path lib/drift` 与 `.github/workflows/maintenance.yml`）。

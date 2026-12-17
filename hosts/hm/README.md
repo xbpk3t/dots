@@ -45,7 +45,7 @@ hosts/_base/hm/
 ```
 
 <!--
-DELETED(2026-12): 删掉 hm-aliyun 节点（hosts/hm/aliyun/ + ansible host_vars + topology/terranix 条目）。
+DELETED(2026-12): 删掉 hm-aliyun 节点（hosts/hm/aliyun/ + ansible host_vars + terranix 条目）。
 why:     Aliyun PA 实例被厂商回收，机器已不存在，tailnet 里也没有 aliyun-local 设备。
 替代品: 无（hm-lightvela 仍是唯一的 hm 节点）。
 恢复:   git revert 删掉它的那个 commit；若 PA 重新开通，还需在 tailnet 重新 join 并补 host_vars/hm-aliyun.yml。
@@ -55,12 +55,12 @@ why:     Aliyun PA 实例被厂商回收，机器已不存在，tailnet 里也�
 
 Create `hosts/hm/<name>/{meta.nix,home.nix,README.md}` with `kind = "home"`,
 `system`, `stateVersion`, `tailscale.ip`, `ssh.user`, then follow the onboarding
-checklist in `hosts/_base/hm/README.md` (topology, host_vars, terranix, modules).
+checklist in `hosts/_base/hm/README.md` (host_vars, terranix, modules).
 
 `lib/fleet` derives `deployDriver = "ansible-hm"` from `kind = "home"`; the
 node appears in `task nix:hm:apply` via `.#deployRoutes`; the Ansible
 inventory is generated from the same route facts. This is not a zero-edit
-onboarding (topology/host_vars are part of it).
+onboarding (host_vars are part of it).
 
 ## Build / apply (hm-only)
 

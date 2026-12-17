@@ -4,7 +4,7 @@
 # build the same globals/mylib/pkgs wiring instead of duplicating it.
 #
 # Consumers:
-#   - outputs/default.nix          (perSystem pkgs for checks/topology)
+#   - outputs/default.nix          (perSystem pkgs for checks)
 #   - modules/den/instantiate.nix  (den host/home instantiation)
 {
   inputs,

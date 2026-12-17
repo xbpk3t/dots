@@ -3,7 +3,7 @@
 # den leaves three things to the caller:
 #   1. specialArgs  = { inputs, mylib, globals, hostMeta, userMeta, ... }
 #   2. pkgs         = mkPkgs (inputs.nixpkgs + repo overlays), NOT den's default
-#   3. extra modules = nix-topology, nix-index-database, sops
+#   3. extra modules = nix-index-database, sops
 #
 # `den.schema.host.instantiate` / `den.schema.home.instantiate` are the
 # supported override points for exactly this, so nothing is re-implemented:
@@ -41,11 +41,6 @@ let
   };
   inherit (specialArgsLib) mkSpecialArgs;
 
-  # Shared extra modules for every NixOS host.
-  nixosExtraModules = [
-    inputs.nix-topology.nixosModules.topology
-  ];
-
   # Standalone homes (sm and kind="home") only. Host-nested HM users get these
   # through modules/den/users.nix instead.
   homeExtraModules = import ./_home-extras.nix { inherit inputs; };
@@ -80,9 +75,7 @@ in
             inherit (specialArgs) pkgs;
             specialArgs = builtins.removeAttrs specialArgs [ "pkgs" ];
             modules =
-              modules
-              ++ nixosExtraModules
-              ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
+              modules ++ lib.optional host.home-manager.enable { home-manager.extraSpecialArgs = specialArgs; };
           }
         else if host.class == "darwin" then
           # pkgs stays INSIDE specialArgs (no top-level `pkgs` argument to
