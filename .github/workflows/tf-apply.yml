@@ -65,22 +65,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
       - name: Run infra checks
-        # tf:check 会对每个 stack 各 init 一次；共享 plugin cache 后
-        # 同一个 provider 只下载一次。
-        env:
-          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/opentofu-plugin-cache
-        run: |
-          set -euo pipefail
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          nix develop .#infra --command task tf:check
+        uses: ./.github/actions/infra-check
 
   plan:
     name: plan ${{ matrix.stack }}
@@ -96,8 +82,8 @@ jobs:
       matrix:
         stack: ${{ fromJSON(needs.list.outputs.stacks) }}
     env: &tofu-env
-      AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
+      R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
       TF_IN_AUTOMATION: "1"
@@ -117,12 +103,8 @@ jobs:
       - name: tofu plan
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
-            set -euo pipefail
-            cd \"\$1\"
-            tofu init -reconfigure -input=false -no-color
-            tofu plan -input=false -no-color -lock-timeout=5m
-          " _ "${{ matrix.stack }}"
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
+            task tf:plan STACK="${{ matrix.stack }}" PLAN_FLAGS="-no-color -lock-timeout=5m"
 
   apply:
     name: apply ${{ matrix.stack }}
@@ -159,9 +141,5 @@ jobs:
       - name: tofu apply
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
-            set -euo pipefail
-            cd \"\$1\"
-            tofu init -reconfigure -input=false -no-color
-            tofu apply -auto-approve -input=false -no-color -lock-timeout=10m
-          " _ "${{ matrix.stack }}"
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
+            task tf:apply STACK="${{ matrix.stack }}" APPLY_FLAGS="-auto-approve -input=false -no-color -lock-timeout=10m"

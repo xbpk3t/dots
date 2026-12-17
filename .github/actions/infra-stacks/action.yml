@@ -29,24 +29,6 @@ runs:
       run: |
         set -euo pipefail
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-        # nix shell 只取 terramate（cache.nixos.org 二进制），避免每次 realizing
-        # 整个 .#infra devShell 的 40-50s 开销。
-        stacks="$(nix shell --inputs-from . nixpkgs#terramate -c terramate list --tags layer-infra)"
-
-        if [ -n "${INPUT_STACK:-}" ] && [ "$INPUT_STACK" != "all" ]; then
-          stacks="$(printf '%s\n' "$stacks" | grep -Fx "$INPUT_STACK" || true)"
-          if [ -z "$stacks" ]; then
-            echo "::error title=Unknown stack::'$INPUT_STACK' is not in 'terramate list --tags layer-infra'"
-            exit 1
-          fi
-        fi
-
-        if [ -z "$stacks" ]; then
-          echo "::error title=No stacks::'terramate list --tags layer-infra' returned no stacks"
-          exit 1
-        fi
-
-        json="$(printf '%s\n' "$stacks" | jq -R -s -c 'split("\n") | map(select(length > 0))')"
+        json="$(nix shell --inputs-from . nixpkgs#go-task -c task tf:stacks STACK="$INPUT_STACK")"
         echo "stacks=$json" >> "$GITHUB_OUTPUT"
         printf 'selected stacks: %s\n' "$json"

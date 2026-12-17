@@ -16,6 +16,9 @@ on:
     paths:
       - flake.lock
 
+permissions:
+  contents: read
+
 concurrency:
   group: nix-diff-${{ github.event.pull_request.number }}
   cancel-in-progress: true

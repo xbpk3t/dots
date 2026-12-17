@@ -52,7 +52,7 @@ def run-detector [category: string, detector: closure]: nothing -> list<record> 
 
 def main [
     --root: path = "."
-    --out: path = "drift-out"
+    --out: path = ".drift"
     --guard
     --host
     --dry-run
