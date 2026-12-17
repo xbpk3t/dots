@@ -112,21 +112,21 @@ task tf:check
 
 ## GitOps / CI
 
-`.github/workflows/infra.yml` 是 infra 的 CI 控制面：
+infra 的 CI 控制面按触发拆在三个 workflow：
 
-- **PR**：对 `terramate list --tags layer-infra` 选出的全部 stack 逐个跑
+- **PR（`tf-plan.yml`）**：对 `terramate list --tags layer-infra` 选出的全部 stack 逐个跑
   `tofu plan`（只读）。fork PR 拿不到 secrets，会跳过；同仓分支 PR 正常跑。
-- **所有 PR / push**：`validate` job 不依赖 secrets，跑 `task tf:check`
-  （terranix freshness、actionlint、`tofu fmt -check`、全 stack
-  `tofu validate`）。fork PR 也能拿到这层检查。
-- **main**：merge 后**默认不自动 apply**。确认仓库里的 drift 可接受后，可在
+  `validate` job 不依赖 secrets，跑 `task tf:check`（terranix freshness、actionlint、
+  `tofu fmt -check`、全 stack `tofu validate`）。`infra-gate` required check 在无
+  infra 变更时秒过，有变更时要求 plan 成功。
+- **main（`tf-apply.yml`）**：merge 后**默认不自动 apply**。确认仓库里的 drift 可接受后，可在
   仓库变量里设置 `INFRA_AUTO_APPLY=true` 打开自动 apply；或者手动触发
   `workflow_dispatch` 并选择 `mode=apply`。apply job 绑定 `environment: infra`，
   建议在 GitHub 仓库设置里给该 environment 配 required reviewers，形成人工批准闸门。
-- **schedule**：每天 03:17 UTC 跑 `tofu plan -detailed-exitcode`；exit 2 表示
-  云端有 drift，job 失败并触发通知。
-- **workflow_dispatch**：手动选择 `plan` / `apply` / `drift`，`stack` 填单个
-  stack 路径或 `all`。
+- **schedule（`maintenance.yml`）**：每天 03:47 UTC 跑 `tofu plan -detailed-exitcode`；
+  exit 2 表示云端有 drift，job 失败并触发通知。
+- **workflow_dispatch**：`tf-apply.yml` 可选 `plan` / `apply`；`maintenance.yml` 的
+  `task` 可选 `audit` / `infra-drift`；`stack` 填单个 stack 路径或 `all`。
 
 需要的 repository secrets：
 

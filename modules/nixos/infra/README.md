@@ -4,7 +4,7 @@ NixOS VPS（dev / agt / rn2）的配置从 `main` 自动流到线上，中间不
 
 ```text
 push main
-  └─ gate.yml           flake-check
+  └─ main.yml           flake-check
        └─ fast-forward `deploy`（只允许 FF）
             ├─ Hydra(dev)   轮询 deploy，120s → build hydraJobs.<host>
             │                  └─ post-build-hook → niks3（R2）

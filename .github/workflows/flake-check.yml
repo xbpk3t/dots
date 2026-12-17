@@ -1,17 +1,14 @@
 name: flake-check
 
-# 同时作为可复用 workflow 被 gate.yml 调用：
+# 同时作为可复用 workflow 被 main.yml 调用：
 #   - pull_request            → 常规检查
-#   - workflow_call           → 部署门禁复用同一份 step 列表（覆盖 push:main）
+#   - workflow_call           → main.yml 合并前验证（覆盖 push:main）
 #   - workflow_dispatch       → 人工重跑
 #
-# 不再挂 push:main：gate.yml 的 check job 在 main push 上调用本 workflow，
-# 再挂一次就是对同一 SHA 跑两遍 `nix flake check`。workflow_call 里
-# github.workflow 是调用方名字，concurrency group 也分不开。
-#
-# 复用而不是让 gate.yml 抄一份 step：抄一份的话，这里加一条阻断步骤时
-# 门禁不会自动跟上，「PR 绿、main 红」的错位迟早发生——而 gate 存在的
-# 全部意义就是避免这种错位。
+# 复用而不是让 main.yml 抄一份 step：抄一份的话，这里加一条阻断步骤时
+# 门禁不会自动跟上，「PR 绿、main 红」的错位迟早发生。
+# 不做 workflow 级 paths 过滤：required check 必须在每个 PR 始终上报。
+
 on:
   pull_request:
   workflow_call:
@@ -19,9 +16,12 @@ on:
 
 concurrency:
   # 避免同一分支上的旧任务继续占用 runner。workflow_call 时 github.workflow
-  # 是调用方（gate）的名字，所以加固定前缀保持组名稳定。
+  # 是调用方（main）的名字，所以加固定前缀保持组名稳定。
   group: flake-check-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   # 两个 system 共用一份定义。aarch64-darwin 的 derivation 不能在 x86_64-linux 上
@@ -39,7 +39,7 @@ jobs:
             build: false
     runs-on: ubuntu-latest
     # 默认 6 小时太长：substituter 抖动或 git 凭据交互会让 run 长期挂住，
-    # 挡住 PR（以及被 gate 复用时挡住 deploy 快进）。
+    # 挡住 PR（以及被 main.yml 复用时挡住 deploy 快进）。
     timeout-minutes: 60
     steps:
       - name: Checkout repository
@@ -57,7 +57,7 @@ jobs:
         #
         # 注意 hydraJobs：flake check 只「求值」该输出（同 hydra-eval-jobs 的方式），
         # 不会构建其中的 derivation——实测一个必然失败的 hydraJob 不会让 check 变红。
-        # 所以 gate.yml 复用它时不会顺带构建整机 closure。
+        # 所以 main.yml 复用时不会顺带构建整机 closure。
         run: |
           if [ "${{ matrix.build }}" = "true" ]; then
             nix flake check --system ${{ matrix.system }} --accept-flake-config
@@ -65,37 +65,4 @@ jobs:
             nix flake check --system ${{ matrix.system }} --no-build --accept-flake-config
           fi
 
-      - name: Check flake.lock health
-        if: matrix.system == 'x86_64-linux'
-        # flake-checker：只读检查两个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。
-        # condition 覆盖 check-* 三项：
-        #   - 新鲜度 <45 天（与 update-flake-lock 月度刷新节奏对齐）
-        #   - owner 大小写不敏感（lock 里 NixOS / nixos 混用，`owner == 'NixOS'` 会误报小写输入）
-        # 刻意不用 supportedRefs.contains()：释放版二进制的 supportedRefs 运行时行为不可靠，
-        #   在本仓会让三个输入全部误报违规；纯新鲜度 + owner 校验更稳。
-        # send-statistics: false 关闭遥测。
-        uses: DeterminateSystems/flake-checker-action@main
-        with:
-          nixpkgs-keys: nixpkgs,nixpkgs-unstable
-          condition: "numDaysOld < 45 && (owner == 'NixOS' || owner == 'nixos')"
-          send-statistics: false
-
-  # 每个已启用包自己的 closure 大小。数据来自 cache.nixos.org 的 narinfo，
-  # 不下载、不构建；规则和名单在 .taskfile/nix/size-budgets.yaml。
-  closure-size:
-    name: closure-size
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
-      - name: Check closure sizes
-        # nushell 不在 runner 镜像里；--inputs-from . 用 flake 自己钉住的 nixpkgs，
-        # 避免 registry 与 flake.lock 漂移。
-        run: SIZE_SYSTEMS=all nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/nix/scripts/size.nu
+# closure-size、flake.lock 健康检查已移到 maintenance.yml（周期维护，不进 PR）。

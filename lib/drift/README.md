@@ -5,7 +5,7 @@
 - **事实源**：`inventory.nix`（手工维护，按 implementation 一条）。
 - **Nix 侧**：`detectors/*.nix`（纯 eval，nix-unit 测试）。
 - **runner**：`.taskfile/.nu/drift/main.nu`（Nushell，复用 `.taskfile/.nu/base`）。
-- **CI**：`.github/workflows/drift.yml`（schedule）与 `drift-guard.yml`（PR）。
+- **CI**：`.github/workflows/maintenance.yml`（schedule，drift / drift-guard 均为周期 job）。
 
 ## 快速使用
 
@@ -96,4 +96,4 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 ## ADR
 
 新增 `lib/drift` 与新 workflow 属于架构改动；按 `AGENTS.md` 在 docs repo 补 record
-（`dots adr --from-path lib/drift` 与 `.github/workflows/drift.yml`）。
+（`dots adr --from-path lib/drift` 与 `.github/workflows/maintenance.yml`）。
