@@ -11,7 +11,7 @@
 # 四个平台分开建 nvfetcher entry，由 pkgs/apm-bin 按 hostPlatform 选。
 # TODO(llm-agents#12494): upstream 若接受 apm-bin package，切回 llm-agents 并删掉本地 pkgs/apm-bin。
 #   PR: https://github.com/numtide/llm-agents.nix/pull/12494
-#   merge 后只需改 home/base/AI/apm.nix 的 package 来源。
+#   merge 后只需改 home/base/ai/apm.nix 的 package 来源。
 [apm-bin-x86_64-linux]
 src.github = "microsoft/apm"
 src.from_pattern = "^v"

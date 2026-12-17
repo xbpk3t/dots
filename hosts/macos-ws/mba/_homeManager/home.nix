@@ -112,11 +112,11 @@
         enable = true;
         permissionMode = "yolo";
       };
-      # dsh 配置走 ~/.dsh/cordis.patch.yml（home 层），见 home/base/AI/dsh.nix
+      # dsh 配置走 ~/.dsh/cordis.patch.yml（home 层），见 home/base/ai/dsh.nix
       dsh.enable = false;
 
       # Dim alpha（macOS arm64 有官方平台包）。权限 commandRules / hooks /
-      # schedule 在 SQLite 里，见 home/base/AI/dimcode.nix 底部注释。
+      # schedule 在 SQLite 里，见 home/base/ai/dimcode.nix 底部注释。
       dimcode.enable = true;
 
       dagu = {
