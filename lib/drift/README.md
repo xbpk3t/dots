@@ -92,8 +92,3 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 
 - restic 迁到 `services.restic.backups.agt` 后，旧 timer 是否清理干净、跑通一次真实 backup。
 - pnpm 迁到 `programs.pnpm` 后的 Darwin 路径。
-
-## ADR
-
-新增 `lib/drift` 与新 workflow 属于架构改动；按 `AGENTS.md` 在 docs repo 补 record
-（`dots adr --from-path lib/drift` 与 `.github/workflows/maintenance.yml`）。
