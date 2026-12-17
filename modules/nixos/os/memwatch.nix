@@ -51,10 +51,25 @@ in
         Restart = "always";
         RestartSec = 10;
         Nice = 10;
+        DynamicUser = true;
         ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
+        PrivateDevices = true;
         NoNewPrivileges = true;
+        CapabilityBoundingSet = "";
+        AmbientCapabilities = [ ];
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
+        SystemCallArchitectures = "native";
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
 

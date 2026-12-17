@@ -33,6 +33,25 @@ in
         Type = "oneshot";
         User = "root";
         StateDirectory = "status-page";
+        NoNewPrivileges = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
+        SystemCallArchitectures = "native";
+        CapabilityBoundingSet = "";
+        AmbientCapabilities = [ ];
+        RestrictAddressFamilies = [ "AF_UNIX" ];
         ExecStart = pkgs.writeScript "gen-fleet-status" ''
           #!${pkgs.bash}/bin/bash
           set -euo pipefail
