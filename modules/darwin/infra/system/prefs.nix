@@ -13,9 +13,7 @@ in
   #   prefs.nix      系统核心 / NSGlobalDomain / Control Center
   #   desktop.nix    Dock / Finder / 触控板 / WindowManager / Spaces
   #   apps.nix       screencapture / iCal / ActivityMonitor
-  #   privacy.nix    Siri / Apple Intelligence / 隐私 profile / 第三方后台项
-  #   debloat.nix    后台 launchd 服务禁用（保持 SIP 开）
-  #   login-items.nix legacy launchd login items 白名单
+  #   privacy.nix    Siri / Apple Intelligence / 隐私 profile
   #   de-tahoe.nix   Tahoe / Liquid Glass 专属（可整文件 cutoff）
   # 上级目录 ads.nix：个性化广告 / 诊断上报
   system = {
