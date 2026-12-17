@@ -34,7 +34,7 @@ let
   # Phase 4 (LUC-645): den owns `flake.{nixos,darwin}Configurations`,
   # `flake.systemConfigs` and `flake.homeConfigurations`. This file no longer
   # builds configurations; it only groups den's outputs by system for the
-  # per-system checks (host-eval) and the nix-topology view.
+  # per-system checks (host-eval).
   nodesBySystem = lib.groupBy (node: node.system) (builtins.attrValues mylib.fleet.nodes);
 
   namesOfKind =
@@ -389,19 +389,6 @@ assert lib.assertMsg (
         shellHook = ''
           export NIX_PATH="nixpkgs=${pkgs.path}"
         '';
-      };
-
-      # 舰队拓扑图（README 用）：nix-topology 自动从 nixosConfigurations 提取节点，
-      # 配合 topology.nix 手写的网络/外部设备，渲染成 SVG。
-      topology = {
-        modules = [
-          # fleet registry 从 flake 层注入，避免 topology.nix 再扫描一次 hosts/**/meta.nix。
-          (import ../topology.nix { inherit (mylib) fleet; })
-          {
-            # 注入当前 system 的 nixosConfigurations，让 nix-topology 自动提取主机接口/服务。
-            inherit (architectureOutput) nixosConfigurations;
-          }
-        ];
       };
     };
 

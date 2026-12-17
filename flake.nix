@@ -132,12 +132,6 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    # nix-topology: 从 flake 的 nixosConfigurations 自动生成舰队拓扑 SVG
-    nix-topology = {
-      url = "github:oddlama/nix-topology";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     "deploy-rs" = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -194,7 +188,7 @@ rec {
       imports = [
         # den：aspect/entity 求值层（LUC-645 Phase 1）。
         # 与 flake-parts 共存：den 负责 den.hosts/den.aspects → configurations，
-        # flake-parts 继续负责 perSystem（checks/devShells/topology/apps）。
+        # flake-parts 继续负责 perSystem（checks/devShells/apps）。
         inputs.den.flakeModule
         # hosts/**/meta.nix → den.hosts / den.homes（meta.nix 即 host entity）。
         ./modules/den/hosts.nix
@@ -212,10 +206,6 @@ rec {
         # meta.nix 的类型化 schema + den strict 实体校验。
         ./modules/den/schema.nix
         ./outputs
-      ]
-      ++ [
-        # flake-parts module: 提供 perSystem `topology` 配置，用于 README 舰队拓扑图。
-        inputs.nix-topology.flakeModule
       ];
     };
 }
