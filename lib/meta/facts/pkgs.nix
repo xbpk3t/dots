@@ -253,9 +253,9 @@ let
       devops = {
         git = {
           extras = [
-            git-extras
+            # git-extras
             git-filter-repo
-            ugit
+            # ugit
           ];
           commit = [ commitizen ];
           security = [ gitleaks ];

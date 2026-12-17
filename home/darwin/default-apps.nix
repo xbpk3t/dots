@@ -27,9 +27,12 @@ in
     ## 不推荐放到 modules里，因为这个操作和 system.defaults 不是一回事。因为duti改的是 当前用户的默认关联应用，而非 system.defaults 这个系统级。并且如果用后者，反而会更麻烦。
     # 多个类似操作是放进同一个 activation，还是并列多个 activation？
     ## 同类操作放到同一个 activation 里，比如说都是用来设置 DefaultApps 的，那么就都放到这里。如果有 clearSomeCache、linkExternalConfig 等其他操作再拆到其他 activation
-    home.activation.setDefaultApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      # [2026-05-23] ghostty -> cmux
-      run ${pkgs.duti}/bin/duti -s com.mitchellh.ghostty public.unix-executable all
-    '';
+    #
+    # [2026-12-17] 已经不用 ghostty 了，且该配置会跟 terminal app冲突，所以注释掉（懒得做开关）
+    #
+    # home.activation.setDefaultApps = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    #   # [2026-05-23] ghostty -> cmux
+    #   run ${pkgs.duti}/bin/duti -s com.mitchellh.ghostty public.unix-executable all
+    # '';
   };
 }

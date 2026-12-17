@@ -11,7 +11,6 @@
 #      open /etc/dots/privacy.mobileconfig
 #    （重装/更新后需重新批准同 identifier 的 profile。）
 {
-  config,
   lib,
   ...
 }:
@@ -242,26 +241,13 @@ in
       # 0 = off；与手动关闭后的实际值对齐
       reportDuration = 0;
     };
+    # Chrome 后台任务：关闭窗口后不常驻后台（配合禁用 GoogleUpdater/Keystone agent）
+    "com.google.Chrome" = {
+      BackgroundModeEnabled = false;
+    };
   };
 
   environment.etc."dots/privacy.mobileconfig".text = lib.generators.toPlist {
     escape = true;
   } profile;
-
-  # 第三方后台更新项：Google Keystone/Updater（Chrome 装）。用 launchctl disable 持久关闭，
-  # 并 bootout 当前实例；Chrome 更新重装后再次 switch 会重新禁用。
-  # 备注：nix-darwin 26.11 自定义 activationScripts 名不会被渲染进 activate，必须挂 extraActivation。
-  system.activationScripts.extraActivation.text = lib.mkAfter ''
-    _dotsprivacy_user=${lib.escapeShellArg config.system.primaryUser}
-    _dotsprivacy_uid="$(/usr/bin/id -u -- "$_dotsprivacy_user")"
-    for _dotsprivacy_label in \
-      com.google.GoogleUpdater.wake \
-      com.google.keystone.agent \
-      com.google.keystone.xpcservice; do
-      /bin/launchctl asuser "$_dotsprivacy_uid" /usr/bin/sudo --user="$_dotsprivacy_user" -- \
-        /bin/launchctl disable "gui/$_dotsprivacy_uid/$_dotsprivacy_label" >/dev/null 2>&1 || true
-      /bin/launchctl asuser "$_dotsprivacy_uid" /usr/bin/sudo --user="$_dotsprivacy_user" -- \
-        /bin/launchctl bootout "gui/$_dotsprivacy_uid/$_dotsprivacy_label" >/dev/null 2>&1 || true
-    done
-  '';
 }
