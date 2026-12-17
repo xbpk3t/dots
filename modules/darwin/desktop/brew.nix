@@ -37,7 +37,6 @@ in
 
       brews = [
         "fetch"
-        "mole"
         "dagu"
 
         "vshulcz/tap/deja-vu"
