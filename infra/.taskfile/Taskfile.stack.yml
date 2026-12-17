@@ -53,6 +53,8 @@ tasks:
     requires:
       vars:
         - STACK
+    vars:
+      PLAN_FLAGS: '{{.PLAN_FLAGS | default ""}}'
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
       - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
@@ -75,7 +77,46 @@ tasks:
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
     cmds:
       - tofu init -reconfigure -input=false
-      - tofu plan -input=false
+      - tofu plan -input=false {{.PLAN_FLAGS}}
+
+  drift:
+    desc: "对单个 stack 做 drift 检测（tofu plan -detailed-exitcode）"
+    summary: |
+      task tf:drift STACK=infra/stacks/homelab/cloudflare/account/d1
+    requires:
+      vars:
+        - STACK
+    dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
+    preconditions:
+      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+        msg: "STACK 必须是相对仓库根目录的有效路径"
+      - sh: test -n "${R2_ACCESS_KEY_ID:-}"
+        msg: "drift 需要 Cloudflare R2 backend 凭据，请提供 R2_ACCESS_KEY_ID"
+      - sh: test -n "${R2_SECRET_ACCESS_KEY:-}"
+        msg: "drift 需要 Cloudflare R2 backend 凭据，请提供 R2_SECRET_ACCESS_KEY"
+      - sh: |
+          case "{{.STACK}}" in
+            */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
+            */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
+            *) true ;;
+          esac
+        msg: "drift 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
+    env:
+      AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
+      AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
+      CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
+      TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+    cmds:
+      - tofu init -reconfigure -input=false
+      - |
+        set +e
+        tofu plan -input=false -no-color -lock-timeout=5m -detailed-exitcode
+        code=$?
+        case "$code" in
+          0) echo "no drift" ;;
+          2) echo "drift detected in {{.STACK}}" >&2; exit 1 ;;
+          *) exit "$code" ;;
+        esac
 
   plan-tag:
     internal: true
@@ -109,6 +150,8 @@ tasks:
     requires:
       vars:
         - STACK
+    vars:
+      APPLY_FLAGS: '{{.APPLY_FLAGS | default ""}}'
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
       - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
@@ -131,7 +174,7 @@ tasks:
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
     cmds:
       - tofu init -reconfigure -input=false
-      - tofu apply
+      - tofu apply {{.APPLY_FLAGS}}
 
   state-rm:
     desc: "从单个 stack 的 remote state 中移除指定资源地址"

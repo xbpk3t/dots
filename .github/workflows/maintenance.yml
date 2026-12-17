@@ -1,0 +1,405 @@
+name: maintenance
+
+# 定时维护/审计唯一入口：
+# - 每日 03:47 UTC：infra drift
+# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / gitleaks 全历史 / flake.lock health
+# - 周六 07:00 UTC：update-flake-lock 开 PR + auto-merge
+# - PR workflows 完成时（仅 update_flake_lock_action 分支）：flake-lock 失败 issue 对账
+# 不接 PR 门禁；写操作只在这里按计划/手动触发。
+
+on:
+  schedule:
+    - cron: '47 3 * * *'
+    - cron: '17 3 * * 1'
+    - cron: '0 7 * * 6'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "all / lockfile / audit / infra-drift"
+        type: choice
+        options:
+          - all
+          - lockfile
+          - audit
+          - infra-drift
+        default: all
+      flake_inputs:
+        description: "lockfile 刷新时可选的 flake input 名称（空格分隔，留空 = 全量）"
+        required: false
+        default: ""
+      stack:
+        description: "infra-drift 只处理单个 stack，或 all"
+        type: string
+        default: all
+  workflow_run:
+    workflows: [pre-commit, flake-check, tf-plan, nix-diff]
+    types: [completed]
+    branches: [update_flake_lock_action]
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    name: update flake.lock
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 7 * * 6') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'lockfile'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: update-flake-lock-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Update flake.lock (nix flake update)
+        # 无参数 = 刷新全部输入；带参数 = 只刷新指定 input（workflow_dispatch 的 inputs）。
+        env:
+          FLAKE_INPUTS: ${{ inputs.flake_inputs }}
+        run: |
+          set -euo pipefail
+          if [ -n "$FLAKE_INPUTS" ]; then
+            read -r -a selected <<< "$FLAKE_INPUTS"
+            nix flake update "${selected[@]}"
+          else
+            nix flake update
+          fi
+
+      - name: Apply pre-commit autofixes
+        # lock 升级会连带 formatter/linter 版本变化（例如 nixfmt 改输出）。
+        # treefmt/statix 等自动修复必须随 PR 一起提交，否则即使是有效 lock，
+        # 也会因 prek required check 变红而永远无法自动合并。
+        # 非自动修复类的失败留给 PR CI 门禁；这里吞掉退出码只为了让
+        # create-pull-request 能拿到（可能已修复的）工作区。
+        run: nix develop -c prek run --all-files --show-diff-on-failure || true
+
+      - name: Open single PR
+        id: cpr
+        # token 用 PAT（UPDATE_FLAKE_LOCK_PAT）而非 GITHUB_TOKEN：
+        #   - PR 以 PAT 属主身份开启 → 能正常触发 PR CI；
+        #   - 用 GITHUB_TOKEN 开的 PR 默认不会触发 CI（GitHub 防递归机制）。
+        # 若 update 无任何变化（所有输入已最新），create-pull-request 不会开 PR，属正常。
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.UPDATE_FLAKE_LOCK_PAT }}
+          branch: update_flake_lock_action
+          delete-branch: true
+          commit-message: "flake.lock: Update inputs (with pre-commit autofixes)"
+          title: "flake.lock: Update inputs"
+          body: |
+            Automated by `nix flake update`（默认全量；workflow_dispatch 可传 `inputs` 做局部刷新）。
+
+            - lock 升级若连带 formatter/linter 版本变化，pre-commit 自动修复会一并提交
+            - 节奏：每周六 15:00 CST（07:00 UTC）自动触发，也可手动 workflow_dispatch
+            - flake-check 绿后自动 squash 合并；PR workflows 完成后由 maintenance 对账失败 issue
+            - 若某些输入升级导致问题，可关闭本 PR 或挑拣后手动合并
+
+      - name: Enable auto-merge
+        # 前置：ruleset 的 required checks 必须包含 flake-check/pre-commit/infra-gate。
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_FLAKE_LOCK_PAT }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+        run: |
+          set -euo pipefail
+          if gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null' | grep -q true; then
+            echo "auto-merge already enabled on PR #$PR_NUMBER"
+          else
+            gh pr merge --auto --squash "$PR_NUMBER"
+          fi
+
+      - name: Close stale flake-lock issues when there is no update PR
+        if: steps.cpr.outputs.pull-request-number == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu close-all \
+            --comment "flake.lock 已无需更新，自动关闭。"
+
+  alert:
+    name: reconcile flake-lock issue
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_branch == 'update_flake_lock_action' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: flake-lock-alert
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      checks: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Reconcile failed update checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
+
+  drift:
+    name: drift audit
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: drift
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run drift audit
+        # 工具清单与本地 task nix:drift 同源（Taskfile.drift.yml）。
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f .drift/drift.md ]; then
+            cat .drift/drift.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: .drift/
+          retention-days: 30
+
+      - name: Update rolling issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
+
+  drift-guard:
+    name: drift guard
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run drift guard
+        # advisory：只扫未登记的字面量 unit，finding 写进报告；自身崩溃不打断其他审计。
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift:guard
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f .drift/drift.md ]; then
+            cat .drift/drift.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-guard-report
+          path: .drift/
+          retention-days: 30
+
+  closure-size:
+    name: closure-size
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Check closure sizes
+        # 每个已启用包自己的 closure（数据来自 cache.nixos.org narinfo，不构建）。
+        env:
+          SIZE_SYSTEMS: all
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:size
+
+  gitleaks-history:
+    name: gitleaks history
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Scan full git history for secrets
+        run: |
+          nix develop -c gitleaks git --redact --no-banner --log-level warn \
+            -i .github/linters/.gitleaksignore .
+
+  lockfile-health:
+    name: flake.lock health
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Check flake.lock health
+        # flake-checker：只读检查两个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。
+        # condition 覆盖 check-* 三项：新鲜度 <45 天 + owner 大小写不敏感。
+        uses: DeterminateSystems/flake-checker-action@v14
+        with:
+          nixpkgs-keys: nixpkgs,nixpkgs-unstable
+          condition: "numDaysOld < 45 && (owner == 'NixOS' || owner == 'nixos')"
+          send-statistics: false
+
+  infra-list:
+    name: infra list stacks
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '47 3 * * *') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'infra-drift'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      stacks: ${{ steps.stacks.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: stacks
+        uses: ./.github/actions/infra-stacks
+        with:
+          stack: ${{ inputs.stack }}
+
+  infra-validate:
+    name: infra validate
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '47 3 * * *') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'infra-drift'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run infra checks
+        uses: ./.github/actions/infra-check
+
+  infra-drift:
+    name: drift ${{ matrix.stack }}
+    needs: [infra-list, infra-validate]
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '47 3 * * *') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'infra-drift'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: infra-drift-${{ matrix.stack }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.infra-list.outputs.stacks) }}
+    env:
+      R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: tofu plan (drift)
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
+            task tf:drift STACK="${{ matrix.stack }}"

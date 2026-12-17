@@ -1,0 +1,34 @@
+name: infra-stacks
+description: List Terramate infra stacks as JSON for matrix jobs
+
+inputs:
+  stack:
+    description: Single stack path to keep, or all/empty for every stack
+    required: false
+    default: all
+
+outputs:
+  stacks:
+    description: JSON array of selected stack paths
+    value: ${{ steps.list.outputs.stacks }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: DeterminateSystems/nix-installer-action@v23
+
+    - name: Enable Nix cache
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+
+    - name: List Terramate stacks
+      id: list
+      shell: bash
+      env:
+        INPUT_STACK: ${{ inputs.stack }}
+      run: |
+        set -euo pipefail
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        json="$(nix shell --inputs-from . nixpkgs#go-task -c task tf:stacks STACK="$INPUT_STACK")"
+        echo "stacks=$json" >> "$GITHUB_OUTPUT"
+        printf 'selected stacks: %s\n' "$json"

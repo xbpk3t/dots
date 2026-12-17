@@ -2,10 +2,6 @@ name: pre-commit
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
-  # workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,12 +13,13 @@ concurrency:
 
 jobs:
   pre-commit:
+    name: pre-commit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # Full-history gitleaks scan below needs all commits, not a shallow clone.
           fetch-depth: 0
 
       - name: Install Nix
@@ -39,7 +36,13 @@ jobs:
         # stage（commitizen 等）不属于文件级 lint，需要时另行显式触发。
         run: nix develop -c prek run --all-files --show-diff-on-failure
 
-      - name: Scan full git history for secrets
-        # The pre-commit gitleaks hook is staged-only; keep history scanning in CI.
-        # 忽略列表在 .github/linters/，gitleaks 默认只看仓库根，-i 显式指路。
-        run: nix develop -c gitleaks git --redact --no-banner --log-level warn -i .github/linters/.gitleaksignore .
+      - name: Scan PR commits for secrets
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$BASE_REF"
+          nix develop -c gitleaks git --redact --no-banner --log-level warn \
+            -i .github/linters/.gitleaksignore \
+            --log-opts="origin/${BASE_REF}..HEAD" .
+        # 全历史扫描在 maintenance.yml 的 gitleaks-history job 里按周跑。
