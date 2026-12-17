@@ -3,8 +3,8 @@ name: nix-diff
 # 可审计的 nixpkgs 升级报告：只在 flake.lock 变化时跑，把 base 与 PR 的
 # per-host toplevel 差异作为一条 PR 评论（comment-strategy: update）。
 #
-# 为什么不塞进 update-flake-lock.yml：
-#   生成 PR 的工作流跑在 schedule/dispatch 事件上，没有 pull_request 的
+# 为什么不塞进 maintenance.yml：
+#   生成 PR 的维护任务跑在 schedule/dispatch 事件上，没有 pull_request 的
 #   base/head 上下文，nix-diff-action 无法工作。PR 由 PAT 创建，所以这个
 #   pull_request workflow 能正常触发。
 #
@@ -55,7 +55,7 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
       # 默认只比 .drv（不构建）；要看 closure size 和 systemPackages 高亮
       # 再加 build: true，代价是两边 toplevel 都要构建。
-      - uses: natsukium/nix-diff-action@main
+      - uses: natsukium/nix-diff-action@v1.2.1
         with:
           mode: diff-only
           attributes: |
@@ -72,7 +72,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: natsukium/nix-diff-action@main
+      - uses: natsukium/nix-diff-action@v1.2.1
         with:
           mode: comment-only
           comment-strategy: update

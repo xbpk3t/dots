@@ -325,7 +325,7 @@ assert lib.assertMsg (
       # 改名」静默变成空集。这里断言 fleet 期望的节点名都在产出里（按 system）。
       #
       # C 类（本地包收编）已迁到 lib/drift + CI，不再挂 checks：
-      # 见 lib/drift/detectors/package-absorption.nix 与 .github/workflows/drift.yml。
+      # 见 lib/drift/detectors/package-absorption.nix 与 .github/workflows/maintenance.yml。
       checks =
         deployChecks
         // libChecks
@@ -368,13 +368,10 @@ assert lib.assertMsg (
       # 工具清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 pre-commit view（与 home.packages 共用，见
       # home/base/works/devops/quality.nix），加/换 linter 只改一处。
       # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
+      # 不含 docs-alfred（skx 等由 home module + flake input 独立提供）。
       devShells.default = pkgs.mkShell {
         name = "dots-dev";
-        packages = mylib.precommitTools { inherit pkgs; } ++ [
-          # `dots check` 由 pre-commit 的 dots-check hook 调用；该二进制来自
-          # docs-alfred flake（本仓 input），不在 nixpkgs，所以不进 precommitTools。
-          inputs.docs-alfred.packages.${system}.default
-        ];
+        packages = mylib.precommitTools { inherit pkgs; };
       };
 
       # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。

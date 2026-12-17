@@ -1,24 +1,15 @@
-name: gate
+name: main
 
-# 部署门禁：flake-check 通过后，把该 commit 快进到 `deploy` 分支。
+# main 分支收敛：push main 后复跑 flake-check，成功后 fast-forward `deploy`。
 #
-# 为什么是独立 workflow 而不是在 flake-check.yml 里加一步：
-#   - flake-check 同时跑在 pull_request 上，PR 不该推 deploy 分支；
-#   - 单独 workflow 可以只对 `push: main` 生效，语义最窄。
+# 为什么需要 main 侧验证：PR 的 check 跑在 merge ref 上，squash 合并后的 main
+# commit 与之不同；且这里保证 deploy 永远指向已通过验证的 main commit。
 #
 # 为什么 fast-forward 而不是 merge/force：
 #   Hydra 以 `ref=deploy` 作为 flake ref（构建门禁的第二级），per-host
 #   channel hook 也以 deploy 历史为准（只推进 deploy 上的 commit）。
 #   只允许 FF 保证 `deploy` 永远等于某个 main 上的 commit，不会出现
 #   「deploy 上有个 main 没有的 commit」这种不可复现状态。
-#
-#   注意：comin 已不再直接跟 deploy——它跟 per-host 的
-#   nixos-tested-<host> 分支（由 Hydra 构建成功后推进），
-#   但 force-push 红线同样适用于 tested 分支。
-#
-# 权限切分：检查与推送拆成两个 job。
-#   `check` 只读——它要构建/求值本仓与全部第三方 flake inputs，代码一旦被
-#   投毒，写权限就是可被利用的。`push` 只跑 git 命令，才拿写权限。
 
 on:
   push:
@@ -37,14 +28,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    # 复用 flake-check.yml 的定义，而不是在这里抄一份 step 列表：
-    # 抄一份的话，flake-check.yml 新增阻断步骤时门禁不会自动跟上，
-    # 门禁会静默变弱——而那正是这个 workflow 想避免的错位。
+  flake-check:
+    # 复用 flake-check.yml 的定义，而不是在这里抄一份 step 列表；
+    # PR 仍直接触发 flake-check.yml，required check 名不变。
     uses: ./.github/workflows/flake-check.yml
 
-  gate:
-    needs: check
+  deploy:
+    name: deploy
+    needs: flake-check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -65,11 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           # 用 ls-remote 显式区分「分支不存在」和「远端不可达 / 鉴权失败」。
-          # 旧写法 `git fetch origin deploy || echo ...` 把两者混为一谈：
-          # 网络抖一下就会走「创建分支」路径，最后在 push 阶段报一个和真实
-          # 原因无关的错误。`--exit-code` 让「没有匹配 ref」以退出码 2 出现。
-          # 注意不能写 `if ! cmd; then rc=$?`——取反之后 $? 是取反的退出码
-          # （恒为 0），拿不到真实状态。这里先落 rc，再判断。
+          # `--exit-code` 让「没有匹配 ref」以退出码 2 出现。
           rc=0
           git ls-remote --exit-code --heads origin deploy >/dev/null 2>&1 || rc=$?
           case "$rc" in
@@ -87,8 +74,6 @@ jobs:
             exit 0
           fi
 
-          # fetch-depth: 0 已经把远端分支都抓下来了，这里的 fetch 只是
-          # 保证 origin/deploy 是这个 job 里最新的一次读取。
           git fetch --no-tags origin deploy
           if ! git merge-base --is-ancestor origin/deploy HEAD; then
             echo "::error::deploy is not an ancestor of $GITHUB_SHA; refusing to force-push."

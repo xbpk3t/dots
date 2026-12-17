@@ -2,7 +2,7 @@
 
 [![NixOS](https://img.shields.io/badge/NixOS-5277C3?logo=nixos&logoColor=white)](https://nixos.org)
 [![pre-commit](https://github.com/xbpk3t/dots/actions/workflows/pre-commit.yml/badge.svg)](https://github.com/xbpk3t/dots/actions/workflows/pre-commit.yml)
-[![gate](https://github.com/xbpk3t/dots/actions/workflows/gate.yml/badge.svg)](https://github.com/xbpk3t/dots/actions/workflows/gate.yml)
+[![main](https://github.com/xbpk3t/dots/actions/workflows/main.yml/badge.svg)](https://github.com/xbpk3t/dots/actions/workflows/main.yml)
 
 ## Platform
 

@@ -1,0 +1,167 @@
+name: tf-apply
+
+# main 侧 infra 控制面：push main 且触及 infra 路径时 validate + auto apply；
+# 手动 dispatch 可选 plan / apply。每日 drift 在 maintenance.yml。
+# PR 只读 plan 在 tf-plan.yml；这里绝不在 pull_request 触发。
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - "hosts/**/meta.nix"
+      - "lib/fleet/**"
+      - "lib/meta/facts/globals.nix"
+      - "lib/meta/facts/infra-ports.nix"
+      - "lib/meta/facts/tailscale.nix"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/tf-plan.yml"
+      - ".github/workflows/tf-apply.yml"
+      - ".github/workflows/maintenance.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan / apply"
+        type: choice
+        options:
+          - plan
+          - apply
+        default: plan
+      stack:
+        description: "只处理单个 stack（仓库相对路径），或 all"
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: list stacks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      stacks: ${{ steps.stacks.outputs.stacks }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: stacks
+        uses: ./.github/actions/infra-stacks
+        with:
+          stack: ${{ inputs.stack }}
+
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run infra checks
+        # tf:check 会对每个 stack 各 init 一次；共享 plugin cache 后
+        # 同一个 provider 只下载一次。
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/opentofu-plugin-cache
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          nix develop .#infra --command task tf:check
+
+  plan:
+    name: plan ${{ matrix.stack }}
+    needs: [list, validate]
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'plan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: infra-plan-${{ matrix.stack }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.list.outputs.stacks) }}
+    env: &tofu-env
+      AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: tofu plan
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
+            set -euo pipefail
+            cd \"\$1\"
+            tofu init -reconfigure -input=false -no-color
+            tofu plan -input=false -no-color -lock-timeout=5m
+          " _ "${{ matrix.stack }}"
+
+  apply:
+    name: apply ${{ matrix.stack }}
+    needs: [list, validate]
+    # 默认不自动 apply：只有仓库变量 INFRA_AUTO_APPLY=true 才在 push main 自动 apply；
+    # workflow_dispatch 必须显式 mode=apply，且限制在 main ref（防止从分支推未合并 .tf）。
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && vars.INFRA_AUTO_APPLY == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: infra
+    concurrency:
+      group: infra-apply-${{ matrix.stack }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.list.outputs.stacks) }}
+    env: *tofu-env
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: tofu apply
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
+            set -euo pipefail
+            cd \"\$1\"
+            tofu init -reconfigure -input=false -no-color
+            tofu apply -auto-approve -input=false -no-color -lock-timeout=10m
+          " _ "${{ matrix.stack }}"

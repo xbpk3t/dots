@@ -1,0 +1,176 @@
+name: tf-plan
+
+# PR infra 门禁：只读 validate + tofu plan + always-on required `infra-gate`。
+# 无 paths 过滤：required check 必须在每个 PR 上报；changes job 判断是否触及
+# infra 相关路径，没碰则 gate 秒过、其余 job 跳过。
+# 不在此处 apply/drift：写操作在 tf-apply.yml，日常漂移在 maintenance.yml。
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tf-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: classify infra changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect infra changes
+        id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTOR" = "dependabot[bot]" ]; then
+            echo "infra=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_REF"
+          changed="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          infra=false
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              infra/*|hosts/*/meta.nix|lib/fleet/*|lib/meta/facts/globals.nix|lib/meta/facts/infra-ports.nix|lib/meta/facts/tailscale.nix|flake.nix|flake.lock|.github/workflows/tf-plan.yml|.github/workflows/tf-apply.yml|.github/workflows/maintenance.yml)
+                infra=true
+                break
+                ;;
+            esac
+          done <<< "$changed"
+          echo "infra=$infra" >> "$GITHUB_OUTPUT"
+          echo "infra changes detected: $infra"
+
+  stacks:
+    name: list infra stacks
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      stacks: ${{ steps.stacks.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: stacks
+        uses: ./.github/actions/infra-stacks
+        with:
+          stack: all
+
+  validate:
+    name: infra validate
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Run infra checks
+        # tf:check 会对每个 stack 各 init 一次；共享 plugin cache 后
+        # 同一个 provider 只下载一次。
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/opentofu-plugin-cache
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          nix develop .#infra --command task tf:check
+
+  plan:
+    name: plan ${{ matrix.stack }}
+    needs: [changes, stacks, validate]
+    if: >-
+      needs.changes.outputs.infra == 'true' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: infra-plan-${{ matrix.stack }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.stacks.outputs.stacks) }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: tofu plan
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
+            set -euo pipefail
+            cd \"\$1\"
+            tofu init -reconfigure -input=false -no-color
+            tofu plan -input=false -no-color -lock-timeout=5m
+          " _ "${{ matrix.stack }}"
+
+  infra-gate:
+    name: infra-gate
+    needs: [changes, plan]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate infra plan gate
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          INFRA: ${{ needs.changes.outputs.infra }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+        run: |
+          set -euo pipefail
+          if [ "${CHANGES_RESULT:-}" != "success" ]; then
+            echo "::error title=infra gate failed::change classification result is '${CHANGES_RESULT:-missing}'"
+            exit 1
+          fi
+          if [ "${INFRA:-false}" != "true" ]; then
+            echo "no infra changes; gate passed"
+            exit 0
+          fi
+          if [ "${PLAN_RESULT:-}" != "success" ]; then
+            echo "::error title=infra gate failed::infra plan result is '${PLAN_RESULT:-missing}'"
+            exit 1
+          fi
+          echo "infra plan OK"
