@@ -23,7 +23,7 @@ on:
           - audit
           - infra-drift
         default: all
-      inputs:
+      flake_inputs:
         description: "lockfile 刷新时可选的 flake input 名称（空格分隔，留空 = 全量）"
         required: false
         default: ""
@@ -67,7 +67,7 @@ jobs:
       - name: Update flake.lock (nix flake update)
         # 无参数 = 刷新全部输入；带参数 = 只刷新指定 input（workflow_dispatch 的 inputs）。
         env:
-          FLAKE_INPUTS: ${{ inputs.inputs }}
+          FLAKE_INPUTS: ${{ inputs.flake_inputs }}
         run: |
           set -euo pipefail
           if [ -n "$FLAKE_INPUTS" ]; then
@@ -128,11 +128,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh issue list --label flake-lock --state open --limit 20 --json number --jq '.[].number' |
-            while read -r n; do
-              [ -n "$n" ] || continue
-              gh issue close "$n" --comment "flake.lock 已无需更新，自动关闭。"
-            done
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu close-all \
+            --comment "flake.lock 已无需更新，自动关闭。"
 
   alert:
     name: reconcile flake-lock issue
@@ -154,6 +151,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Enable Nix cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
       - name: Reconcile failed update checks
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,52 +164,7 @@ jobs:
           ASSIGNEE: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          gh label create flake-lock --color FBCA04 --description "flake.lock 自动更新失败" 2>/dev/null || true
-
-          close_issues() {
-            gh issue list --label flake-lock --state open --limit 20 --json number --jq '.[].number' |
-              while read -r n; do
-                [ -n "$n" ] || continue
-                gh issue close "$n" --comment "flake.lock 更新已落地/已恢复，自动关闭。"
-              done
-          }
-
-          pr_number="$(gh pr list --head update_flake_lock_action --state open --limit 1 --json number --jq '.[0].number // empty')"
-          if [ -z "$pr_number" ]; then
-            close_issues
-            exit 0
-          fi
-
-          checks_json="$(gh pr checks "$pr_number" --json name,state,link 2>/dev/null || true)"
-          [ -n "$checks_json" ] || checks_json='[]'
-          checks_total="$(printf '%s' "$checks_json" | jq -r 'length')"
-          if [ "$checks_total" -eq 0 ]; then
-            echo "no checks reported yet; leave issue state unchanged"
-            exit 0
-          fi
-          failures="$(printf '%s' "$checks_json" | jq -r '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .state != "NEUTRAL" and .state != "PENDING" and .state != "QUEUED" and .state != "IN_PROGRESS" and .state != "WAITING" and .state != "EXPECTED") | "- \(.name): \(.state) (\(.link))"] | join("\n")')"
-          pending="$(printf '%s' "$checks_json" | jq -r '[.[] | select(.state == "PENDING" or .state == "QUEUED" or .state == "IN_PROGRESS" or .state == "WAITING" or .state == "EXPECTED")] | length')"
-
-          if [ -n "$failures" ]; then
-            body="$(printf 'bot PR #%s 的 required checks 失败：\n\n%s\n\n处理方式：上游恢复/修好 main 后，下一次每周六的定时运行会自动重试并合并；不需要手动关闭 PR。\n' "$pr_number" "$failures")"
-            issue_number="$(gh issue list --label flake-lock --state open --limit 1 --json number --jq '.[0].number // empty')"
-            if [ -n "$issue_number" ]; then
-              gh issue comment "$issue_number" --body "$body"
-            else
-              gh issue create \
-                --title "flake.lock update 失败（PR #$pr_number）" \
-                --body "$body" \
-                --label flake-lock \
-                --assignee "$ASSIGNEE"
-            fi
-            exit 0
-          fi
-
-          if [ "$pending" -gt 0 ]; then
-            echo "checks still pending; leave issue state unchanged"
-            exit 0
-          fi
-          close_issues
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
 
   drift:
     name: drift audit
@@ -232,55 +190,34 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@v15
 
       - name: Run drift audit
-        # 用 flake.lock 里的 nixpkgs，保证 CI 的 pnpm/check-jsonschema 与本地一致。
+        # 工具清单与本地 task nix:drift 同源（Taskfile.drift.yml）。
         run: |
-          nix shell --inputs-from . \
-            nixpkgs#nushell \
-            nixpkgs#ripgrep \
-            nixpkgs#curl \
-            nixpkgs#check-jsonschema \
-            nixpkgs#pnpm \
-            nixpkgs#coreutils \
-            -c nu .taskfile/.nu/drift/main.nu --out drift-out
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift
 
       - name: Job summary
-        run: cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+        run: |
+          if [ -f .drift/drift.md ]; then
+            cat .drift/drift.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: drift-report
-          path: drift-out/
+          path: .drift/
           retention-days: 30
 
       - name: Update rolling issue
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          hash="$(sed -n 's/.*<!-- reportHash: \([0-9a-f]*\) -->.*/\1/p' drift-out/drift.md | head -1)"
-          test -n "$hash"
-          gh label create config-drift --color 1D76DB --description "config drift audit" 2>/dev/null || true
-
-          issue="$(gh issue list --label config-drift --state open --limit 1 --json number --jq '.[0].number // empty')"
-          if [ -z "$issue" ]; then
-            gh issue create \
-              --title "config drift report" \
-              --body-file drift-out/drift.md \
-              --label config-drift \
-              --assignee "${{ github.repository_owner }}"
-            exit 0
-          fi
-
-          # reportHash 不变就不重复通知；变化时评论 + 更新 body。
-          if gh issue view "$issue" --json body --jq .body | grep -q "$hash"; then
-            echo "reportHash unchanged; no update"
-            exit 0
-          fi
-
-          gh issue comment "$issue" --body-file drift-out/drift.md
-          gh issue edit "$issue" --body-file drift-out/drift.md
+          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
 
   drift-guard:
     name: drift guard
@@ -303,16 +240,14 @@ jobs:
         # advisory：只扫未登记的字面量 unit，finding 写进报告；自身崩溃不打断其他审计。
         continue-on-error: true
         run: |
-          nix shell --inputs-from . \
-            nixpkgs#nushell \
-            nixpkgs#ripgrep \
-            -c nu .taskfile/.nu/drift/main.nu --guard --out drift-out
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift:guard
 
       - name: Job summary
         if: always()
         run: |
-          if [ -f drift-out/drift.md ]; then
-            cat drift-out/drift.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f .drift/drift.md ]; then
+            cat .drift/drift.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload report
@@ -320,7 +255,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: drift-guard-report
-          path: drift-out/
+          path: .drift/
           retention-days: 30
 
   closure-size:
@@ -342,7 +277,11 @@ jobs:
 
       - name: Check closure sizes
         # 每个已启用包自己的 closure（数据来自 cache.nixos.org narinfo，不构建）。
-        run: SIZE_SYSTEMS=all nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/nix/scripts/size.nu
+        env:
+          SIZE_SYSTEMS: all
+        run: |
+          set -euo pipefail
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:size
 
   gitleaks-history:
     name: gitleaks history
@@ -422,20 +361,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
       - name: Run infra checks
-        env:
-          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/opentofu-plugin-cache
-        run: |
-          set -euo pipefail
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          nix develop .#infra --command task tf:check
+        uses: ./.github/actions/infra-check
 
   infra-drift:
     name: drift ${{ matrix.stack }}
@@ -453,8 +380,8 @@ jobs:
       matrix:
         stack: ${{ fromJSON(needs.infra-list.outputs.stacks) }}
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
+      R2_ACCESS_KEY_ID: ${{ secrets.CF_R2_AK }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SK }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
       TF_IN_AUTOMATION: "1"
@@ -474,18 +401,5 @@ jobs:
       - name: tofu plan (drift)
         run: |
           set -euo pipefail
-          set +e
-          nix shell --inputs-from . nixpkgs#opentofu -c bash -c "
-            set -euo pipefail
-            cd \"\$1\"
-            tofu init -reconfigure -input=false -no-color
-            tofu plan -detailed-exitcode -input=false -no-color -lock-timeout=5m
-          " _ "${{ matrix.stack }}"
-          code=$?
-          set -e
-
-          case "$code" in
-            0) echo "no drift" ;;
-            2) echo "::error title=Drift detected::${{ matrix.stack }} has changes"; exit 1 ;;
-            *) exit "$code" ;;
-          esac
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
+            task tf:drift STACK="${{ matrix.stack }}"

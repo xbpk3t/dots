@@ -71,7 +71,7 @@ pnpm 的配置在 `home/base/langs/pnpm.nix`，用 `pkgs.formats.yaml` 生成
 ## CI 行为
 
 - workflow 永远 success，除非 audit 自身崩了；finding 是数据。
-- 三个出口：Job Summary、`drift-out/` artifact、rolling issue（label `config-drift`）。
+- 三个出口：Job Summary、`.drift/` artifact、rolling issue（label `config-drift`）。
 - 报告只有 Markdown；`reportHash` 写在 MD 里，issue 按它去重。
 - 报告按 A/B/C/D → coverage 分组；顶部有「需要动作」和「交给本地 agent / host」。
 - host-required probe 在报告里标 `skipped`，agent/host 跑完后按同一 finding ID 合并。

@@ -31,9 +31,8 @@ result
 result-*
 
 # drift audit artifacts
-# .drift/ = task nix:drift*; drift-out/ = CI workflow output.
+# task nix:drift* 与 maintenance.yml 共用输出目录
 /.drift/
-/drift-out/
 
 # For Taskfile checksum etc...
 # 使用 **/ 而非 / 前缀，因为 Taskfile 会在任意子目录（如 .taskfile/nix/、infra/ 等）
