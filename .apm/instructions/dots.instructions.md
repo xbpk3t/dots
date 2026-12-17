@@ -86,6 +86,12 @@ dots check                           # 校验 adr map + home 分类目录（对�
 - 模块树（`home/*`、`modules/{nixos,darwin,sm}`）用 `inputs.import-tree` 收集，不再使用聚合器 `default.nix`；非模块文件用 `_` 前缀或放在树外
 - `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容经节点 aspect + `den.batteries.host-aspects` 投影到 primary user
 
+### pkgs 打包
+
+- 打包/升级先读 `/zzz pack`；version/src/hash 走 `nvfetcher.toml`（`task nix:nvf`），不手改 `_sources/`。
+- 新包放 `pkgs/<name>/default.nix` 并在 `pkgs/default.nix` 注册，`passthru.absentFromNixpkgs` 必填。
+- 单包 eval/build 验证，再 `task nix:test`；不跑 `nix flake check`。
+
 ### 通用约定
 
 - 优先使用 `lib.mkDefault` 让值可被覆盖
