@@ -8,6 +8,9 @@
 let
   cfg = config.modules.AI.mcp;
 
+  # deja-vu: llm-agents 打包，两平台共用；替代 macOS 侧 Homebrew formula。
+  dejaVu = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
+
   # Hosted HTTP MCP 端点的单一来源：url / token 环境变量 / CC header 形式。
   # 共享 settings.servers 与 programs.claude-code.mcpServers 都从这里取值，
   # 避免同一 URL 在 Codex 与 Claude 两份配置里各写一遍。
@@ -136,6 +139,8 @@ assert lib.assertMsg (
     }
 
     (lib.mkIf cfg.enable {
+      home.packages = [ dejaVu ];
+
       # Codex 与 dsh 共用的 codex-flavor server 视图；eval 只在这里做一次。
       # 消费方依赖本文件已被 import（home/base/ai/default.nix 已保证）；单独
       # import codex.nix/dsh.nix 的 host 需要同时 import 本文件。
@@ -285,10 +290,9 @@ assert lib.assertMsg (
           # - install would write imperative ~/.claude.json and fight Nix.
           # No hooks (SessionStart/PreCompact/UserPromptSubmit): index refresh is manual
           #   `deja warmup` / `deja index`. Tool guidance comes from the MCP server instructions.
-          # Binary: Homebrew short-term. MCP spawn often lacks interactive PATH → abs path.
-          # Follow-up: package deja-vu in flake and switch command to ${pkgs...}/bin/deja.
-          deja = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-            command = "/opt/homebrew/bin/deja";
+          # 包由 llm-agents 提供（两平台同源）；MCP spawn 常缺交互 PATH，用绝对路径。
+          deja = {
+            command = "${dejaVu}/bin/deja";
             args = [ "mcp" ];
             type = "stdio";
             default_tools_approval_mode = "approve";
