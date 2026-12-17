@@ -18,13 +18,13 @@ in
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
     "home/base/os/shell/helix.nix"
-    "home/base/AI/apm.nix"
-    "home/base/AI/claude.nix"
+    "home/base/ai/apm.nix"
+    "home/base/ai/claude.nix"
     # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
     # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。
-    "home/base/AI/mcp.nix"
-    "home/base/AI/skills.nix"
-    "home/base/AI/dagu.nix"
+    "home/base/ai/mcp.nix"
+    "home/base/ai/skills.nix"
+    "home/base/ai/dagu.nix"
     "home/base/mw/db.nix"
     "home/base/os/docker/cntr.nix"
     "home/base/os/docker/lazydocker.nix"

@@ -87,8 +87,7 @@ in
       enable = true;
       libraries =
         (with pkgs; [
-          stdenv.cc.cc.lib
-          libgcc
+          stdenv.cc.cc.lib # 自带 libgcc 运行时（libstdc++/libgcc_s）
           glibc
           zlib
           openssl

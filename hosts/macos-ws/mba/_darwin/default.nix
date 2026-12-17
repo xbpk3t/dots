@@ -60,7 +60,7 @@ in
   # 之所以放在这里，因为不同host的launchd本就不同
   #
   # ——— [2026-08-18] 磁盘治理：根权限清理 ———
-  # 用户态清理（go-build / docker prune / var/folders / mole cleanup）走 dagu（home/base/AI/dagu/mac.yml，每月）；
+  # 用户态清理（go-build / docker prune / var/folders / mole cleanup）走 dagu（home/base/ai/dagu/mac.yml，每月）；
   # 这里只放需要 root 的系统内容（nix generations 裁剪）。
   launchd = {
     daemons = {

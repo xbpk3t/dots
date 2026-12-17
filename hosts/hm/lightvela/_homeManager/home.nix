@@ -22,15 +22,15 @@
 
     # host 的 modules.AI.* 开关需要这些 option 定义；不 import dagu
     # （它的顶层 config 引用在 standalone HM 里会触发 infinite recursion）。
-    "home/base/AI/apm.nix"
-    "home/base/AI/claude.nix"
-    "home/base/AI/dimcode.nix"
-    "home/base/AI/codex.nix"
-    "home/base/AI/dsh.nix"
-    "home/base/AI/mcp.nix"
-    "home/base/AI/ocr.nix"
-    "home/base/AI/opencode.nix"
-    "home/base/AI/skills.nix"
+    "home/base/ai/apm.nix"
+    "home/base/ai/claude.nix"
+    "home/base/ai/dimcode.nix"
+    "home/base/ai/codex.nix"
+    "home/base/ai/dsh.nix"
+    "home/base/ai/mcp.nix"
+    "home/base/ai/ocr.nix"
+    "home/base/ai/opencode.nix"
+    "home/base/ai/skills.nix"
   ]
   ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base/langs")) ];
 

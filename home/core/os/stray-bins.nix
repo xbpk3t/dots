@@ -34,6 +34,7 @@
 # 这里只做「机器可判定」的部分：目录里有哪个文件、是不是软链、软链指向哪。
 # 「这个命令该不该纳管」「这个文件是配置还是状态」需要人/LLM 判断，留给
 # nix-um 那类周期巡检，不硬编码进脚本。
+# NOTE: [2026-12-12] 这个仍需处理。不该放到 hm里，很明显这是个用来做check的。最干净的方案我觉得还是直接走 https://github.com/nix-community/preservation 或者做个 cron + taskfile + OTel上报prom。到时再说。总之这里问题很大。
 {
   config,
   lib,

@@ -133,7 +133,7 @@ in
     {
       # den defaults a home's pkgs to `inputs.nixpkgs.legacyPackages.<system>`,
       # which has NO custom overlays. Use mkPkgs (customPkgsOverlay +
-      # mcp-servers-nix + wowtype), since modules such as home/base/AI rely on
+      # mcp-servers-nix + wowtype), since modules such as home/base/ai rely on
       # the packages those overlays add.
       pkgs = lib.mkDefault (specialArgsLib.mkPkgs config.system);
 
