@@ -1,4 +1,4 @@
-# macOS 隐私 / Apple Intelligence / Siri / 第三方后台项。
+# macOS 隐私 / Apple Intelligence / Siri。
 #
 # 分两层：
 # 1. 普通用户 defaults（Siri、Apple Intelligence Report 等）。
@@ -10,6 +10,12 @@
 #    profile 生成到 /etc/dots/privacy.mobileconfig，需要用户在系统设置里批准：
 #      open /etc/dots/privacy.mobileconfig
 #    （重装/更新后需重新批准同 identifier 的 profile。）
+#
+# 注意：Full Disk Access 的 PPPC payload (`com.apple.TCC.configuration-profile-policy`)
+# 在 Apple schema 里是 allowmanualinstall=false（只能由 MDM 下发），不能放进手动安装的
+# profile。FDA 需在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 手动授予：
+#   Herdr Core (/Users/luck/.local/share/herdr-core/active/Herdr Core.app)
+#   Alfred 5 (/Applications/Alfred 5.app)
 {
   lib,
   ...
@@ -156,34 +162,6 @@ let
     }
   ];
 
-  # TCC（Full Disk Access）固定授权：Herdr Core 及其子进程（bash/claude）继承 FDA；
-  # Alfred 修复 Full Disk Access。CodeRequirement 取自 `codesign -d -r-`。
-  tccPayload = {
-    PayloadType = "com.apple.TCC.configuration-profile-policy";
-    PayloadVersion = 1;
-    PayloadIdentifier = "${profileId}.tcc";
-    PayloadUUID = "4B1ED8AA-5769-5CA7-8C5D-499D5B2C07DB";
-    PayloadDisplayName = "TCC (Full Disk Access)";
-    Services.SystemPolicyAllFiles = [
-      {
-        Identifier = "dev.herdr.core";
-        IdentifierType = "bundleID";
-        CodeRequirement = ''identifier "dev.herdr.core" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "2W9652Q7QR"'';
-        StaticCode = false;
-        Authorization = "Allow";
-        Comment = "Herdr Core (shell/claude inherit FDA)";
-      }
-      {
-        Identifier = "com.runningwithcrayons.Alfred";
-        IdentifierType = "bundleID";
-        CodeRequirement = ''anchor apple generic and identifier "com.runningwithcrayons.Alfred" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "XZZXE9SED4")'';
-        StaticCode = false;
-        Authorization = "Allow";
-        Comment = "Alfred 5";
-      }
-    ];
-  };
-
   mkForcedPayload = p: {
     PayloadType = "com.apple.ManagedClient.preferences";
     PayloadVersion = 1;
@@ -207,7 +185,7 @@ let
     PayloadIdentifier = profileId;
     PayloadUUID = "65982F86-0B9D-52E4-8E81-8B459AE66867";
     PayloadDisplayName = "dots privacy";
-    PayloadDescription = "Turns off Apple Intelligence, Siri and related background/privacy features, enforces Reduce Transparency / Reduce Motion, and grants Full Disk Access to Herdr Core and Alfred. Remove this profile to undo.";
+    PayloadDescription = "Turns off Apple Intelligence, Siri and related background/privacy features, and enforces Reduce Transparency / Reduce Motion. Remove this profile to undo.";
     PayloadOrganization = "dots";
     PayloadScope = "System";
     PayloadRemovalDisallowed = false;
@@ -222,7 +200,6 @@ let
         }
         // restrictions
       )
-      tccPayload
     ]
     ++ map mkForcedPayload forcedPreferences;
   };
