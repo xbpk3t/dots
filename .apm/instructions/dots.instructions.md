@@ -34,22 +34,6 @@ applyTo: "**"
 - `tailscale.hostname` 是 tailnet 设备名（MagicDNS label），不是 OS hostname。
 - 未知事实必须显式上报给人，不要猜。
 
-## ADR（架构决策）
-
-架构级改动（flake / lib / hosts / modules/sm / infra / .github/workflows）前，按 `.github/workspace/adr-map.yml` 找到对应 topic，再读取已发布 gh.yml 中的 record：
-
-```bash
-dots adr --from-path <path>          # 单个文件/目录，按 map 解析 L1 topic
-dots adr <topic>                     # 显式 topic；裸名默认 infra/nixos
-dots adr --list                      # 看 L1 topic 索引
-dots check                           # 校验 adr map + home 分类目录（对照已发布 gh.yml）
-```
-
-- ADR 里 当前文件注释 > git log > record；record 是**历史决策**，用来提供更多 context 和我的 prefs，不是结论；
-- 本次改动产生新决策或反向触发条件 → 在 docs repo 对应 topic 追加 record（date / tpc / des / url）。
-- 新增/移动架构目录 → 先更新 `.github/workspace/adr-map.yml` 并跑 `dots check`。
-- L1 之外的 home/services：用 `dots adr --pkg <nixpkgs名>`；普通包替换看 git log 即可。
-
 ## 代码规范与约定
 
 ### Nix 格式化
