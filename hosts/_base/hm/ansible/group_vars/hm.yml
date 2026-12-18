@@ -54,7 +54,7 @@ hm_ts_authkey_src: ""
 
 # Build egress comes from the PA's own mihomo TUN: no proxy env, no mirror
 # override. The one-time bootstrap before mihomo existed used the agt proxy
-# manually; see README.md.
+# manually.
 # Optional fallback for PAs with neither mihomo TUN nor direct GitHub/cache
 # access: set hm_build_proxy to an HTTP proxy; empty keeps the current behavior.
 hm_build_proxy: ""

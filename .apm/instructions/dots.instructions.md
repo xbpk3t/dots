@@ -42,8 +42,7 @@ applyTo: "**"
 
 ### lib
 
-- `lib/fleet/nodes.nix` 唯一遍历 `hosts/`；`lib/special-args.nix` 收口 pkgs/specialArgs 装配。
-- `lib/meta/` 按 `facts/` → `deriv/` → `tests/` 分层；facts 只放声明事实，测试统一 `lib/meta/tests/`（见 `lib/meta/README.md`）。
+- 细则见 `lib` instruction。
 
 ### modules
 
@@ -61,17 +60,17 @@ applyTo: "**"
 
 ### 通用规则
 
-- 禁止全量执行 `nix flake check` / `task nix:test:full` 等命令；日常评估用 `task nix:test`。
+- 禁止在任何 folder 下添加 `README.md`。如需添加该组件相关内容，且是rules相关，询问用户是否要添加到 `.apm/instructions` 相应文件里。
 
-### 安全边界
+### VPS 部署
 
-- 未经用户明确确认，不执行部署命令（`nix run .#deploy-rs`、`task nix:hm:apply` 等）。
-- 不自动 commit/push，等待用户确认。
-- `docs/` 由 docs monorepo 管理，dots 侧只读。
-- `AGENTS.md` 是生成物：改 `.apm/instructions/*.instructions.md`，跑 `apm compile`（只读校验 `apm compile --validate`）；不要改 `AGENTS.md`，不要建 `CLAUDE.md`。
+- NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push / deploy-rs，sm/hm/darwin 不走该链路。
+- `require-sigs = true` 不能关闭；签名私钥只在 dev niks3（sops），不下发开发机；手动补推必须经 niks3（服务端签名），`--no-check-sigs` 仅明确紧急时一次性用。
+- comin 暂停用 `comin suspend`，不要 `systemctl stop comin`；健康检查排障用 `--check`（直接跑会执行回滚）；comin 只 switch 不 boot，内核/initrd 变更需人工重启。
 
 ## 测试
 
+- 禁止全量执行 `nix flake check` 等命令；日常评估用 `task nix:test`。
 - 当前 host：`task nix:test`。
 - hm-only：`task nix:test:hm HOST=<node>`。
 - sm：`task nix:test:sm HOST=<node>`。
