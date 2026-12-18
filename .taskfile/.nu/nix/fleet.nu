@@ -12,7 +12,7 @@ in {
   deployRoutes = fleet.deployRoutes;
   singboxServers = fleet.singboxServers;
   nezha = fleet.nezha;
-  knownDevices = (import ./lib/globals.nix).tailnet.knownDevices;
+  knownDevices = (import ./lib/meta/facts/globals.nix).tailnet.knownDevices;
   checks = fleet.checks;
 }
 '
