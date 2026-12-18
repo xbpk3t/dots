@@ -339,7 +339,7 @@ def "main size" [
 
     if $failed {
         print ''
-        print -e 'size gate 失败。调整包清单，或改 .taskfile/nix/size-budgets.yaml。'
+        print -e 'size gate 失败。调整包清单，或改 taskfile/nix/size-budgets.yaml。'
         exit 1
     }
 }

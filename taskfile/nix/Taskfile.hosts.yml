@@ -2,7 +2,7 @@
 # 机器清单 / 元数据查询（跨平台）
 #
 # 数据源：lib/fleet（唯一 hosts/ 遍历点）+ flake-locked nixpkgs。
-# 求值逻辑集中在 .taskfile/nix/scripts/hosts.nu，Taskfile 只做薄封装。
+# 求值逻辑集中在 taskfile/nix/scripts/hosts.nu，Taskfile 只做薄封装。
 #
 # 目的（CHANGES-TODO T24）：活文档 = 命令实时生成 > 入库 md。
 # AGENTS.md 只写「跑哪个命令」，不贴会过期的表。

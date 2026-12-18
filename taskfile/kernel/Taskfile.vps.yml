@@ -23,14 +23,14 @@ version: "3"
 #    脚本不再支持 curl | sudo bash。
 #
 # Q: 怎么 lint？
-# A: task -t .taskfile/kernel/Taskfile.vps.yml lint
+# A: task -t taskfile/kernel/Taskfile.vps.yml lint
 #    nix-shell 提供 nushell / nufmt / nu-lint。
 #
 # 常用入口：
-#   task -t .taskfile/kernel/Taskfile.vps.yml default
-#   task -t .taskfile/kernel/Taskfile.vps.yml fresh
-#   task -t .taskfile/kernel/Taskfile.vps.yml lint
-#   sudo nu .taskfile/kernel/scripts/vps-check.nu --profile fresh
+#   task -t taskfile/kernel/Taskfile.vps.yml default
+#   task -t taskfile/kernel/Taskfile.vps.yml fresh
+#   task -t taskfile/kernel/Taskfile.vps.yml lint
+#   sudo nu taskfile/kernel/scripts/vps-check.nu --profile fresh
 
 vars:
   # ecs + installer 所需；nushell 是脚本解释器。
@@ -42,43 +42,43 @@ tasks:
     desc: "Managed NixOS: ecs check in nix-shell (stops/restores mihomo)"
     aliases: [quick, full] # compatibility: ecs-only now
     summary: |
-      task -t .taskfile/kernel/Taskfile.vps.yml default
-      task -t .taskfile/kernel/Taskfile.vps.yml default -- --out /root/vps-check
+      task -t taskfile/kernel/Taskfile.vps.yml default
+      task -t taskfile/kernel/Taskfile.vps.yml default -- --out /root/vps-check
     cmd: |
       nix-shell -p {{.NIX_DEPS}} --run 'sudo env PATH="$PATH" nu {{.SCRIPT}} --profile managed --stop-proxy {{.CLI_ARGS}}'
 
   no-proxy:
     desc: "Managed NixOS: do not stop mihomo; run with --allow-proxy (results may be invalid)"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml no-proxy"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml no-proxy"
     cmd: |
       nix-shell -p {{.NIX_DEPS}} --run 'sudo env PATH="$PATH" nu {{.SCRIPT}} --profile managed --allow-proxy {{.CLI_ARGS}}'
 
   direct:
     desc: "Managed NixOS: run without nix-shell (deps must already be in root PATH)"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml direct"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml direct"
     cmd: |
       sudo env PATH="$PATH" nu {{.SCRIPT}} --profile managed {{.CLI_ARGS}}
 
   fresh:
     desc: "Fresh VPS: nushell must be installed; auto-install ecs deps"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml fresh"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml fresh"
     cmd: |
       sudo env PATH="$PATH" nu {{.SCRIPT}} --profile fresh {{.CLI_ARGS}}
 
   no-deps:
     desc: "Compatibility alias: managed run with --no-install (managed never installs anyway)"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml no-deps"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml no-deps"
     cmd: |
       nix-shell -p {{.NIX_DEPS}} --run 'sudo env PATH="$PATH" nu {{.SCRIPT}} --profile managed --stop-proxy --no-install {{.CLI_ARGS}}'
 
   out-local:
     desc: "Managed NixOS: write reports under ./.reports"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml out-local"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml out-local"
     cmd: |
       nix-shell -p {{.NIX_DEPS}} --run 'sudo env PATH="$PATH" nu {{.SCRIPT}} --profile managed --stop-proxy --out ./.reports {{.CLI_ARGS}}'
 
   lint:
     desc: "Nushell syntax, format, and correctness lint (nufmt + nu-lint)"
-    summary: "task -t .taskfile/kernel/Taskfile.vps.yml lint"
+    summary: "task -t taskfile/kernel/Taskfile.vps.yml lint"
     cmd: |
       nix-shell -p nushell nufmt nu-lint --run 'set -e; nu -c "source {{.SCRIPT}}"; nufmt --dry-run {{.SCRIPT}}; nu-lint check --only catch-runtime-failures,annotate-types {{.SCRIPT}}'

@@ -11,7 +11,7 @@ export def known-units [inventory: record]: nothing -> list<string> {
     | uniq
 }
 
-# 扫本地字面量 unit 定义。只扫 home/hosts/modules；不扫 .taskfile。
+# 扫本地字面量 unit 定义。只扫 home/hosts/modules；不扫 taskfile。
 export def scan-unit-definitions [roots: list<path>]: nothing -> list<record> {
     let patterns = [
         'systemd\.(user\.)?services\.(?<name>[A-Za-z0-9_"-]+)'

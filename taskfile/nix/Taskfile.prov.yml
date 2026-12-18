@@ -26,7 +26,7 @@ version: '3'
 
 vars:
   PROV_SCRIPT: "{{.TASKFILE_DIR}}/scripts/prov.nu"
-  # 新 host 骨架生成器，与刷机脚本同目录（都是 .taskfile/nix/scripts/）。
+  # 新 host 骨架生成器，与刷机脚本同目录（都是 taskfile/nix/scripts/）。
   NEW_HOST_SCRIPT: "{{.TASKFILE_DIR}}/scripts/new-host.nu"
   PHASES: '{{.PHASES | default ""}}'
   STAGED: '{{.STAGED | default "false"}}'

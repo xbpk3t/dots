@@ -26,12 +26,12 @@ tasks:
       - 'nix run .#android-rebuild -- import --serial "${SERIAL:-$(adb get-serialno)}"'
 
   update:
-    desc: 锁定 app 源到 .taskfile/nix/nix-android/apps.lock.json（不连手机）
+    desc: 锁定 app 源到 taskfile/nix/nix-android/apps.lock.json（不连手机）
     summary: "task -g nix:phone:update"
     dir: "{{.DROID_REPO_ROOT}}"
     cmds:
-      - 'nix run .#android-rebuild -- update --flake .#phone --lock .taskfile/nix/nix-android/apps.lock.json'
-      - 'git add .taskfile/nix/nix-android/apps.lock.json'
+      - 'nix run .#android-rebuild -- update --flake .#phone --lock taskfile/nix/nix-android/apps.lock.json'
+      - 'git add taskfile/nix/nix-android/apps.lock.json'
 
   build:
     desc: 本地构建 phone.nix manifest（不连手机）
