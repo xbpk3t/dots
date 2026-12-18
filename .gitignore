@@ -41,12 +41,13 @@ result-*
 **/.task/
 
 # 所有 logs/ 目录，递归匹配
-#（容器日志如 .cntr/*/logs/）
+#（容器日志如 home/base/os/docker/cntr/*/logs/）
+#（运行时挂载目录也在 ~/.cntr，不入库）
 **/logs/
 **/data/
 
 # caddy 运行时配置（证书 data/ 已由 **/data/ 覆盖；config/ 为运行时 caddy 配置）
-.cntr/caddy/config/
+home/base/os/docker/cntr/caddy/config/
 
 # ignore 本项目里所有 checksum folder
 # 主要针对 taskfile checksum
