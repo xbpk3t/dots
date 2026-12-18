@@ -39,4 +39,6 @@ dependencies:
         # 类似 sigma，但是可以作为日常开发中随时 teach skills使用（而非sigma 那种分阶段的完整教程），所以放到 global skills 里
         - socratic-tutor
 
+    - git: https://github.com/cursor/plugins.git
+
   claude:
