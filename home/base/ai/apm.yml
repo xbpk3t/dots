@@ -39,6 +39,52 @@ dependencies:
         # 类似 sigma，但是可以作为日常开发中随时 teach skills使用（而非sigma 那种分阶段的完整教程），所以放到 global skills 里
         - socratic-tutor
 
+    # cursor pstack 日常默认 loop（poteto-mode + 它路由的常用 skills）。
+    # 需 APM >= 0.42.0 才能按 path 下的技能目录筛选 skills；0.36.1 不识别会报 Not a valid APM package。
     - git: https://github.com/cursor/plugins.git
+      path: pstack/skills
+      skills:
+        # 日常默认入口：匹配 22 个 playbook 并把步骤路由给其它 skill；给目标和可判定的完成条件即可。
+        - poteto-mode
 
-  claude:
+        # 从 commit、PR 和记录回答「为什么这样设计/为什么改成这样」，给出带引用的动机与取舍。
+        - why
+
+        # 跨函数/模块边界前先定类型、签名和归属；复杂或争议设计会进一步走 arena。
+        - architect
+
+        # 同一 brief 并行起多个候选，读完选 base 并把其它候选的最佳部分合入；适合会锁死形状的设计。
+        - arena
+
+        # 把独立切片或覆盖矩阵分给多个并行 worker，收一份汇总报告；适合并行检查与覆盖。
+        - swarm
+
+        # 多路 adversary 尝试打破变更或设计，只保留能用运行复现且违背 intent 的 finding；不自动修。
+        - interrogate
+
+        # 去掉文字里的 AI 腔（套话、三点式、破折号、空泛总结等），保留原意和语气；主要适用于英文。
+        - unslop
+
+        # 用独立 Comment Sicko 视角审注释，删复述代码/防御性注释，保留确有必要且可解释的注释。
+        - no-comments
+
+        # 按 Diátaxis 文档类型 + Google/STE/Global English 规范写或审文档、README、PR 描述和 commit message。
+        - technical-writing
+
+        # 有便宜本地测试路径时先写失败的回归测试再修到通过；测试成本高或路径不清楚时跳过。
+        - tdd
+
+        # 开工前先用自己的话重述用户目标和问题；interrogate 对齐 intent 时也引用它。
+        - in-your-own-words
+
+
+
+    - git: https://github.com/humanlayer/skills.git
+      path: plugins
+      skills:
+        # rpi：按请求在独立会话里推进研究问题 / 设计讨论 / PRD / TDD / 实现，产物落在 .agents/artifacts。
+        - rpi/skills/rpi
+        # show-me：用简短 Mermaid、代码形状草图或聚焦 HTML 把当前话题讲清楚。
+        - show-me/skills/show-me
+        # design-control-loop：访谈式设计 agentic control loop（sensor/controller/actuator），产出本地可跑组件 + 定时 coding-agent workflow。
+        - design-control-loop/skills/design-control-loop

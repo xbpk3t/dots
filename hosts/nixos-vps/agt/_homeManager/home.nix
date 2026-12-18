@@ -21,11 +21,14 @@ in
   modules = {
     infra = {
       baseline.enable = true;
-      nix-tools.enable = true;
       helm.enable = true;
       cf.enable = true;
       rclone.enable = true;
       tailscale-token.enable = true;
+      nix-tools = {
+        enable = true;
+        packaging.enable = true;
+      };
     };
 
     mw.db.enable = true;

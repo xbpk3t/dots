@@ -58,5 +58,26 @@
             "url": "https://github.com/microsoft/apm/releases/download/v0.42.0/apm-linux-x86_64.tar.gz"
         },
         "version": "0.42.0"
+    },
+    "voltagent-subagents": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "voltagent-subagents",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "VoltAgent",
+            "repo": "awesome-claude-code-subagents",
+            "rev": "5983fe3b4ea2785335ac1712c4aa1ac4e13a8fa2",
+            "sha256": "sha256-7XpsETQwB/yVfgZpeUWKPlt8cVCsp6ypj4EVyC1aqZ4=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "5983fe3b4ea2785335ac1712c4aa1ac4e13a8fa2"
     }
 }
