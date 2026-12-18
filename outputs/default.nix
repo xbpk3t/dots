@@ -132,7 +132,6 @@ assert lib.assertMsg (
           lib
           mylib
           pkgs
-          system
           architectureOutput
           ;
         deployChecks = deployOutputs.deployChecksFor system;
