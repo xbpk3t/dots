@@ -24,7 +24,7 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 1. 必须调用 task 取数；不得估算或凭印象。
 2. 决策看 **Added**（marginal），不是 Closure；Closure 只做上下文。
-3. 阈值读 `.taskfile/nix/size-budgets.yaml` 的 `size-limit`；不得硬编码 300。
+3. 阈值读 `taskfile/nix/size-budgets.yaml` 的 `size-limit`；不得硬编码 300。
 4. 先查 `deny`；命中直接 `skip`。
 5. `Added <= limit` → `add`；`Added > limit` → `skip`。只有用户明确要求才 `add + allow`，并在 why 写明理由。
 6. `Closure > limit` 但 `Added <= limit` → `add`；若不在 `allow`，`budget_action: allow`（post gate 仍按 gross 检查），否则 `none`。

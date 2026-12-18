@@ -34,7 +34,7 @@
       network.enable = true;
       ssh.enable = true;
       # NOTE(size-gate): android-tools + scrcpy 在 darwin deny（合计 ~3 GiB，
-      # 见 .taskfile/nix/size-budgets.yaml）。需要 adb 时用 `nix shell nixpkgs#android-tools`。
+      # 见 taskfile/nix/size-budgets.yaml）。需要 adb 时用 `nix shell nixpkgs#android-tools`。
       android.enable = false;
       nh.enable = true;
       networking.enable = true;
@@ -139,7 +139,7 @@
       pandoc.enable = true;
       python.enable = true;
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
-      # .taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
+      # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
       rust.enable = false;
       treefmt.enable = true;
       ts.enable = true;

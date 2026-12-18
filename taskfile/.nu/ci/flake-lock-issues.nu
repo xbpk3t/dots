@@ -2,8 +2,8 @@
 
 # Reconcile the rolling `flake-lock` issue with the update-flake-lock PR state.
 #
-#   nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
-#   nu .taskfile/.nu/ci/flake-lock-issues.nu close-all --comment "..."
+#   nu taskfile/.nu/ci/flake-lock-issues.nu reconcile
+#   nu taskfile/.nu/ci/flake-lock-issues.nu close-all --comment "..."
 #
 # --dry-run executes read-only gh queries and prints mutating commands.
 

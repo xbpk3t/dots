@@ -12,10 +12,10 @@
 #   - 本地已有 nixos-anywhere 则直接调用，否则用 nix run 回退（--refresh 不锁版本）
 #
 # 用法:
-#   nu .taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --disk /dev/vda
-#   nu .taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --staged
-#   nu .taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --phases kexec
-#   nu .taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" \
+#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --disk /dev/vda
+#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --staged
+#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --phases kexec
+#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" \
 #     --age-key "$HOME/Library/Application Support/sops/age/keys.txt" --execute
 #
 # NA_ARGS 按空格拆分；值里含空格/引号时无法可靠传参，请避免。

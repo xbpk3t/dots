@@ -5,10 +5,10 @@ includes:
   tf:
     taskfile: ./infra/Taskfile.yml
   nix:
-    taskfile: ./.taskfile/nix/Taskfile.yml
+    taskfile: ./taskfile/nix/Taskfile.yml
   mac:
-    taskfile: ./.taskfile/mac/Taskfile.yml
+    taskfile: ./taskfile/mac/Taskfile.yml
   cntr:
-    taskfile: ./.taskfile/devops/Taskfile.cntr.yml
+    taskfile: ./taskfile/devops/Taskfile.cntr.yml
   pc:
-    taskfile: ./.taskfile/devops/Taskfile.pre-commit.yml
+    taskfile: ./taskfile/devops/Taskfile.pre-commit.yml

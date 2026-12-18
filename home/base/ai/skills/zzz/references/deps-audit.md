@@ -17,7 +17,7 @@ desc: 供应链加固审计；范围取 depsguard 支持面 ∩ dots 实际安�
 
 ### input
 
-- dots 仓库：`home/base/langs/`、`home/core/audit/`、`.github/`、`.taskfile/`
+- dots 仓库：`home/base/langs/`、`home/core/audit/`、`.github/`、`taskfile/`
 - 目标主机上实际安装的包管理器（版本与 effective config）
 - `https://github.com/arnica/depsguard` 的 README「What gets checked」与「Config file locations」
 
@@ -46,7 +46,7 @@ desc: 供应链加固审计；范围取 depsguard 支持面 ∩ dots 实际安�
 **gate:** 需要审计供应链加固面时；只改单点配置不需要本 prompt。
 
 1. 拉候选集，记下每条的最小版本与落点文件。
-2. 扫 dots 的真实安装面（`home/base/langs/`、`home/core/audit/`、`.taskfile/`、`.github/workflows/`），列出实际会执行的安装命令。
+2. 扫 dots 的真实安装面（`home/base/langs/`、`home/core/audit/`、`taskfile/`、`.github/workflows/`），列出实际会执行的安装命令。
 
 ### filter
 
