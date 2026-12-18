@@ -1,139 +1,79 @@
 ---
-description: Dots project rules for NixOS/nix-darwin/home-manager fleet management
+description: Dots project rules
 applyTo: "**"
 ---
 
 # Dots Project Rules
 
-项目架构与栈：见 `README.md`。
+> 本文档只规范 repo 骨架（flake.nix, hosts, lib, modules/home, secrets）；附加能力（pkgs、infra、cntr、taskfile、.github、skills 等）见各自 instruction。
+>
+> 改动严格保持本 repo 各模块现有 style；以下为无法从代码推断的骨架级硬约束。
 
-## what（fleet 事实读取）
+## what
 
-### 静态事实（声明 + 派生）
+骨架 = 改错会影响整仓求值、输出或部署主链的组件：
 
-- `task nix:hosts:json`
-- `task nix:hosts:md`：同一份数据的人可读摘要。
-- `task nix:hosts:show NODE=<host>`：单节点。
-- `task nix:hosts:peers`：声明节点 vs tailscale 实际 peer；按 tailnet 设备名比较
-  （`tailscale.hostname`，缺省等于节点名），`globals.tailnet.knownDevices`
-  里的手机等设备不算 undeclared。
+- `flake.nix` / `flake.lock` + `outputs/default.nix`：输入图与输出组装。
+- `hosts/` + `lib/fleet/` + `modules/den/`：host identity、节点发现、den 投影。
+- `modules/{nixos,darwin,sm}/`：能力模块（options + 实现）。
+- `home/`：home-manager 配置树。
+- `lib/`：fleet 视图/部署、meta 事实 SSOT、specialArgs 装配。
+- `secrets/` + `.sops.yaml`：sops-nix 密文。
 
-### 配置层事实（求值后）
+## rules
 
-- `nix eval --impure --json .#fleetFacts.<host>`：实际 enabled systemd units +
-  firewall。只读、惰性；darwin/sm 无对应 option 时为 null。
+### flake（inputs 维护）
 
-### 约定
-
-- `comments.notes` 非权威，agent 不得据此做决策。
-- `comments.online` 是人工快照，不是实时探针。
-- `comments.lifecycle`：`active` / `staging` / `retired`；`retired` 不参与部署。
-- `comments.hosting.form`：`physical` / `vm` / `pa`，与 `tailscale.role`
-  （网络加入能力）正交；VPS/WSL 都归 `vm`，厂商托管归 `pa`。
-- `comments.billing` 仅付费机；`hosting.provider` 是购买/托管渠道。
-- `tailscale.hostname` 是 tailnet 设备名（MagicDNS label），不是 OS hostname。
-- 未知事实必须显式上报给人，不要猜。
-
-## 代码规范与约定
-
-### Nix 格式化
-
-统一使用 nixfmt 格式化。保持一致性，不要在同一文件中混用风格。
-
-### flake.nix（inputs 维护）
-
-`inputs` 是供应链与 lock 漂移的主要面。改动时按以下规则：
+> `inputs` 是供应链与 lock 漂移的主要面。改动时按以下规则：
 
 1. **声明顺序**：框架（flake-parts / den / import-tree）→ 两个 nixpkgs → OS/HM 层（home-manager / darwin / determinate）→ 能力型 input。顺序无求值语义，只为让 follows 目标出现在上方。
 2. **两个 nixpkgs 不合并、不改名**：`nixpkgs`（nixos-unstable）是所有 host 的 pkgs 来源；`nixpkgs-unstable` 只给 Darwin 生态 flake 做 follows。上游分支不同，合并会换树。
 3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（rex、llm-agents、nix-unit）时不写，并在条目旁写一行原因。
 4. **新增 input 前先证明有用**：`grep -rn 'inputs.<name>'` 找到真实消费点；没有消费点的不加。同时确认上游是否为 flake（`flake = false` 只用于非 flake 源）。
 5. **删除 input 后**：跑 `nix flake lock`，确认 lock 无残留节点，再全仓 grep 确认无引用。
-6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/AI/apm.yml`）；本地 skills 走 ASN。不要再加 `flake = false` 的 skill source。
+6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/AI/apm.yml` → `~/.apm/apm.yml`，rebuild 后 `apm install -g`）；本地 skills 走 ASN（源在 `home/base/AI/skills/`，不手改生成链接）。不要再加 `flake = false` 的 skill source。
 7. **不主动 pin 版本**：`flake.lock` 已钉 rev；除非用户要求，不要在 `flake.nix` 写死 tag/版本号。
 
-### Nushell
+### hosts
 
-- 检查仓库内所有 Nushell 脚本：`task -g pc:hook -- nu-lint`。
+- `hosts/**/meta.nix` 是 host identity 唯一来源；`lib/fleet/nodes.nix` 自动派生节点，无需手动注册 flake outputs；`hosts/_base/` 不产生节点。
+- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容经节点 aspect + `den.batteries.host-aspects` 投影到 primary user。
+- 目录布局与 fleet 事实见 `hosts` instruction。
 
-### 模块设计原则
+### lib
 
-- `modules/nixos/{os,hardware,desktop,infra}` 中的能力型模块只定义 options 和实现本身，不要在角色包装中加 `enable = true`
-- 角色是否启用某能力，直接在 `hosts/<family>/<machine>/_<class>/default.nix` 中声明；自定义参数也直接在 host 层处理
-- 遇到容易与上游 NixOS 选项混淆的模块名时，命名要体现语义边界（如区分 systemd watchdog 与 `services.watchdogd`）
+- `lib/fleet/nodes.nix` 唯一遍历 `hosts/`；`lib/special-args.nix` 收口 pkgs/specialArgs 装配。
+- `lib/meta/` 按 `facts/` → `deriv/` → `tests/` 分层；facts 只放声明事实，测试统一 `lib/meta/tests/`（见 `lib/meta/README.md`）。
 
-### 目录约定
+### modules
 
-- `hosts/<family>/<machine>/`：每台机器的 identity，包含 `meta.nix`、den class 目录 `_nixos/`（或 `_darwin/`、`_systemManager/`）与 HM 目录 `_homeManager/`；OS 模块放 class 目录，HM 内容放 `_homeManager/`
-- `hosts/_base/<name>/`：类型层/家族层共享配置（system `default.nix` + `home.nix` + 默认 `disko.nix`/`hardware.nix`）
-- `pkgs/`：存放自己打包的 nix package
-- 模块树（`home/*`、`modules/{nixos,darwin,sm}`）用 `inputs.import-tree` 收集，不再使用聚合器 `default.nix`；非模块文件用 `_` 前缀或放在树外
-- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容经节点 aspect + `den.batteries.host-aspects` 投影到 primary user
+- 能力型模块只定义 options 和实现本身，不要在角色包装中加 `enable = true`；启用与参数在 host 层声明；易混名体现语义边界（如 systemd watchdog 与 `services.watchdogd`）。
+- 细则见 `modules` instruction。
 
-### pkgs 打包
+### home
 
-- 打包/升级先读 `/zzz pack`；version/src/hash 走 `nvfetcher.toml`（`task nix:nvf`），不手改 `_sources/`。
-- 新包放 `pkgs/<name>/default.nix` 并在 `pkgs/default.nix` 注册，`passthru.absentFromNixpkgs` 必填。
-- 单包 eval/build 验证，再 `task nix:test`；不跑 `nix flake check`。
+- 跨平台配置放 `home/base/`，平台特有放 `home/darwin/` 或 `home/nixos/`；macOS 用 nix-darwin，NixOS 用 nixosSystem，非 NixOS Debian 用 system-manager（sm 轨）；同一份 HM 配置在不同平台可用包集合可能不同。
 
-### 通用约定
+### secrets
 
-- 优先使用 `lib.mkDefault` 让值可被覆盖
-- 跨平台配置放 `home/base/`，平台特有放 `home/darwin/` 或 `home/nixos/`
+- `secrets/` 是 sops-nix 加密文件（age key），不要解密后明文提交；检查 diff 确认只有密文变更。
+- 编辑 / 查看：`task nix:sk:edit` / `task nix:sk:view`；`.sops.yaml` 定义按路径正则的加密规则。
 
-### infra / Terraform
+### 通用规则
 
-- 预览 / 应用 / 校验：`task tf:plan` / `task tf:apply` / `task tf:validate`。
-- `infra/facts.nix` 是唯一事实源；`generated.tf.json` 由 `terranix.nix` 生成，改完跑 `task tf:terranix`。
-- inventory 写到 `infra/.inventory/`，不要提交；详见 `infra/AGENTS.md`。
+- 禁止全量执行 `nix flake check` / `task nix:test:full` 等命令；日常评估用 `task nix:test`。
 
-### AI skills
+### 安全边界
 
-- 第三方 global skills 由 APM 全局 manifest 管理：`home/base/AI/apm.yml` → `~/.apm/apm.yml`；rebuild 后跑 `apm install -g` 同步。
-- 本地 skills 的源在 `home/base/AI/skills/`，通过 ASN 分发到 `~/.claude/skills`、`~/.codex/skills`；新增 skill 直接加目录 + `SKILL.md`，`enableAll = true` 会自动带上。
-- Dim plugin 直接打包 `home/base/AI/skills/`；不要手改这些生成链接。
+- 未经用户明确确认，不执行部署命令（`nix run .#deploy-rs`、`task nix:hm:apply` 等）。
+- 不自动 commit/push，等待用户确认。
+- `docs/` 由 docs monorepo 管理，dots 侧只读。
+- `AGENTS.md` 是生成物：改 `.apm/instructions/*.instructions.md`，跑 `apm compile`（只读校验 `apm compile --validate`）；不要改 `AGENTS.md`，不要建 `CLAUDE.md`。
 
-## 工作流与流程
-
-### Git worktree
-
-- 主 checkout 只留 main。
-- 新工作：`wt switch --create <branch>`。
-- 合并：`wt merge main`。
-
-### Flake 维护
-
-- 更新所有 inputs：`task nix:flake:update`。
-- 移除包后的清理：`task nix:flake:rm`。
-- 修改 input 后：`nix flake lock`，检查 `flake.lock` 变更。
-
-### 部署
-
-1. 先按 `### 测试` 验证当前 host。
-2. 确认 `flake.lock` 已提交。
-3. 按轨道部署：nixos/darwin 与 sm-vps 用 `nix run --impure .#deploy-rs -- --skip-checks .#<NODE> -- --impure`；hm-only PA 用 `task nix:hm:apply NODES=<node>`。三台 nixos-vps 已由 comin 自动收敛，无需手动部署
-
-### 测试
+## 测试
 
 - 当前 host：`task nix:test`。
 - hm-only：`task nix:test:hm HOST=<node>`。
 - sm：`task nix:test:sm HOST=<node>`。
+- 日常不跑 `nix flake check` / `task nix:test:full`（仅评估用 `task nix:test`；full 只给 CI 或 ≥16G 机器，本机 4G 会 OOM）。
 - nix-unit 单测与被测源码同目录（`lib/**/*-test.nix`）；`tests/` 只放跨层契约测试。
-- 例外：`lib/meta/` 按 `facts/` → `deriv/` → `tests/` 分层，测试统一放 `lib/meta/tests/`——目录本身就是依赖方向的文档，见 `lib/meta/README.md`。
-
-### 回滚
-
-`task nix:rollback`。
-
-## Claude 行为守则
-
-1. **先读 flake.nix**：任何涉及 Nix 配置的修改，先理解 `flake.nix` 的 inputs/outputs 结构
-2. **保守改动**：Nix 改动影响面广（可能影响多台机器），修改模块时考虑跨平台兼容性
-3. **不自动部署**：绝对不要在未经用户明确确认的情况下执行 `nix run .#deploy-rs`、`task nix:hm:apply` 或任何部署命令
-4. **不修改 docs/ 内容**：`docs/` 中的文档由 docs monorepo 管理，dots 侧只读
-5. **修改配置后运行检查**：`task nix:test`（hm-only/sm 用对应的 `nix:test:hm`/`nix:test:sm`）
-6. **不自动 commit/push**：等待用户确认后再提交
-7. **Linear 驱动开发**：开始任务前先检查是否有对应 Linear issue；较大任务先创建 issue 再开工。
-8. **issue 状态管理**：开始 → In Progress，阻塞 → comment 说明，完成 → Done + 总结。
-9. **分支命名**：`luc-{ISSUE_KEY}-{short-slug}`，PR 标题和 body 包含 issue key 触发自动关联。
-10. **AGENTS.md 是生成物**：改 `.apm/instructions/*.md`，跑 `apm compile`；不要改 `AGENTS.md`，不要建 `CLAUDE.md`。
