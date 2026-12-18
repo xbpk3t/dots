@@ -38,4 +38,15 @@
       sha256 = "sha256-LhIPAcAK72t4dPqtBVdMXbJIaYuVj/MSHOlPvZOTUSQ=";
     };
   };
+  voltagent-subagents = {
+    pname = "voltagent-subagents";
+    version = "5983fe3b4ea2785335ac1712c4aa1ac4e13a8fa2";
+    src = fetchFromGitHub {
+      owner = "VoltAgent";
+      repo = "awesome-claude-code-subagents";
+      rev = "5983fe3b4ea2785335ac1712c4aa1ac4e13a8fa2";
+      fetchSubmodules = false;
+      sha256 = "sha256-7XpsETQwB/yVfgZpeUWKPlt8cVCsp6ypj4EVyC1aqZ4=";
+    };
+  };
 }
