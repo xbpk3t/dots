@@ -13,7 +13,7 @@ let
     inherit (pkgs) lib;
   };
 
-  # nix-unit suites：统一在此装配（lib/meta 的套件在 tests/，见 lib/meta/README.md）。
+  # nix-unit suites：统一在此装配（lib/meta 的套件在 lib/meta/tests/，见 lib instruction）。
   nixUnitSuites = [
     (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
     (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
