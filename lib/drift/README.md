@@ -4,7 +4,7 @@
 
 - **事实源**：`inventory.nix`（手工维护，按 implementation 一条）。
 - **Nix 侧**：`detectors/*.nix`（纯 eval，nix-unit 测试）。
-- **runner**：`.taskfile/.nu/drift/main.nu`（Nushell，复用 `.taskfile/.nu/base`）。
+- **runner**：`taskfile/.nu/drift/main.nu`（Nushell，复用 `taskfile/.nu/base`）。
 - **CI**：`.github/workflows/maintenance.yml`（schedule，drift / drift-guard 均为周期 job）。
 
 ## 快速使用
@@ -35,7 +35,7 @@ Task 自带 `nix shell`，工具版本跟随 `flake.lock`。
 1. 在 `inventory.nix` 加一条，填 `kind` / `track` / `subject` / `source` / `status`。
 2. `accepted` 必须写 `reason`。
 3. service 填 `units`；config-file 填 `paths`。
-4. 跑 `nu .taskfile/.nu/test.nu`；nix-unit 由 CI 跑。
+4. 跑 `nu taskfile/.nu/test.nu`；nix-unit 由 CI 跑。
 
 ## A/B/C/D 分工
 

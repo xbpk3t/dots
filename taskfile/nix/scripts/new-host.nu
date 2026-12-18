@@ -5,7 +5,7 @@ use ../../.nu/mod.nu [assert-dir fail find-repo-root print-plan require-command 
 # 新 host 骨架生成器（CHANGES-TODO T15）。
 #
 #   task nix:prov:new-host FAMILY=<family> MACHINE=<machine> [BASE=<_base 名称>] [DRY_RUN=true]
-#   或：nu .taskfile/nix/scripts/new-host.nu <family> <machine> [--base <_base 名称>] [--dry-run]
+#   或：nu taskfile/nix/scripts/new-host.nu <family> <machine> [--base <_base 名称>] [--dry-run]
 #
 # 只做四件事：
 #   1. 校验 family / machine 匹配 [a-z0-9]+(-[a-z0-9]+)*（它们会拼成 hostname）

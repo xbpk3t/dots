@@ -215,7 +215,7 @@ def hints-managed [script_path: string]: nothing -> nothing {
         $run_line
         ''
         'Or use the Taskfile wrapper:'
-        '  task -t .taskfile/kernel/Taskfile.vps.yml default'
+        '  task -t taskfile/kernel/Taskfile.vps.yml default'
         ''
         'If GitHub/CDN is unreachable, pre-download goecs and add --goecs-bin <path>.'
     ]

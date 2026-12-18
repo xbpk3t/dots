@@ -101,7 +101,7 @@ tasks:
   #   apm install                        # 安装
   default:
     desc: 默认维护任务，收敛本地 instruction 产物和 APM 部署结果
-    summary: "task -t .taskfile/works/Taskfile.yml apm"
+    summary: "task -t taskfile/works/Taskfile.yml apm"
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]
     cmds:
@@ -118,7 +118,7 @@ tasks:
   # default 负责收敛结果，check 负责提前发现问题。
   check:
     desc: 只读检查 APM 解析、compile 输入和部署状态
-    summary: "task -t .taskfile/works/Taskfile.yml apm:check"
+    summary: "task -t taskfile/works/Taskfile.yml apm:check"
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]
     cmds:

@@ -57,7 +57,7 @@ tasks:
       SIZE_SYSTEMS=aarch64-darwin task nix:pkgs:size
       SIZE_HOST=<node> task nix:pkgs:size        # 只查一台
 
-      规则和名单在 .taskfile/nix/size-budgets.yaml：
+      规则和名单在 taskfile/nix/size-budgets.yaml：
         size-limit   单个包 closure 上限（MiB），两边共用
         allow*       已知超限、放过的包
         deny*        不许装的包（命中直接报错，错误里带实测 size）

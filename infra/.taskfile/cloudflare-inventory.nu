@@ -3,7 +3,7 @@
 # Cloudflare inventory — pull live state from Cloudflare API as a read-only snapshot.
 # Usage: nu cloudflare-inventory.nu [date_stamp] [--dry-run]
 
-use ../../.taskfile/.nu/mod.nu [
+use ../../taskfile/.nu/mod.nu [
     assert-under
     fail
     find-repo-root
