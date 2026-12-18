@@ -1,8 +1,6 @@
 rec {
   description = "NixOS for Me";
 
-  # input 的排序/follows/命名规则见 `.apm/instructions/dots.instructions.md` 的
-  # 「### flake.nix」。改这里前先读那一节。
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
 
