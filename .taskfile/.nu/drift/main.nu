@@ -1,5 +1,5 @@
 use ../base/mod.nu *
-use ../nix/eval.nu [nix-eval-json]
+use ../nix/pkgs.nu [load-inventory]
 use ./upstream.nu [a-findings]
 use ./guard.nu [guard-findings]
 use ./package.nu [package-findings]
@@ -7,10 +7,6 @@ use ./schema.nu [schema-findings]
 use ./ownership.nu [config-path-findings ownership-findings]
 use ./probe.nu [probe-findings]
 use ./report.nu [render-markdown]
-
-def load-inventory [root: path]: nothing -> record {
-    nix-eval-json 'import ./lib/drift/inventory.nix' --expression --cwd $root
-}
 
 def repo-rev [root: path]: nothing -> string {
     let res = (run-capture ['git' '-C' ($root | into string) 'rev-parse' '--short' 'HEAD'])

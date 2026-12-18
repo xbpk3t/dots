@@ -15,11 +15,24 @@ includes:
   phone: ./Taskfile.phone.yml
   rollback: ./Taskfile.rollback.yml
   sk: ./Taskfile.sops.yml
-  size: ./Taskfile.size.yml
+  pkgs: ./Taskfile.pkgs.yml
   test: ./Taskfile.test.yml
   vm: ./Taskfile.vm.yml
 
 tasks:
+  # 兼容旧入口；新入口为 nix:pkgs:size / nix:pkgs:candidate。
+  size:
+    desc: "兼容入口：task nix:pkgs:size"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - task: pkgs:size
+
+  "size:candidate":
+    desc: "兼容入口：task nix:pkgs:candidate"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - task: pkgs:candidate
+
   nvf:
     desc: "刷新 nvfetcher 管理的 pkgs source"
     # nvfetcher 由 hm 的 infra.nix-tools.packaging.enable 提供；未安装时 precondition

@@ -44,13 +44,6 @@ tasks:
     cmds:
       - nu "{{.HOSTS_SCRIPT}}" json
 
-  md:
-    desc: "全部节点元数据的 Markdown 摘要（给人看）"
-    summary: |
-      task nix:hosts:md
-    cmds:
-      - nu "{{.HOSTS_SCRIPT}}" md
-
   peers:
     desc: "对比声明节点与 tailscale 实际 peer，列出 undeclared"
     summary: |

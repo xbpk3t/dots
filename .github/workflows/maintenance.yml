@@ -281,7 +281,7 @@ jobs:
           SIZE_SYSTEMS: all
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:size
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:pkgs:size
 
   gitleaks-history:
     name: gitleaks history
