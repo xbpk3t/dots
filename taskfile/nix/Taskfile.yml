@@ -1,0 +1,43 @@
+---
+version: "3"
+
+includes:
+  flake: ./Taskfile.flake.yml
+  gc: ./Taskfile.gc.yml
+  hm: ./Taskfile.hm.yml
+  iso: ./Taskfile.iso.yml
+  hosts: ./Taskfile.hosts.yml
+  prov: ./Taskfile.prov.yml
+  container: ./Taskfile.container.yml
+  drift:
+    taskfile: ./Taskfile.drift.yml
+    flatten: true
+  phone: ./Taskfile.phone.yml
+  rollback: ./Taskfile.rollback.yml
+  sk: ./Taskfile.sops.yml
+  pkgs: ./Taskfile.pkgs.yml
+  test: ./Taskfile.test.yml
+  vm: ./Taskfile.vm.yml
+
+tasks:
+  # 兼容旧入口；新入口为 nix:pkgs:size / nix:pkgs:candidate。
+  size:
+    desc: "兼容入口：task nix:pkgs:size"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - task: pkgs:size
+
+  "size:candidate":
+    desc: "兼容入口：task nix:pkgs:candidate"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - task: pkgs:candidate
+
+  nvf:
+    desc: "刷新 nvfetcher 管理的 pkgs source"
+    # nvfetcher 由 hm 的 infra.nix-tools.packaging.enable 提供；未安装时 precondition
+    # 失败会中止整个 nix:flake:update，避免只更新了 flake inputs 而漏刷 pkgs/_sources。
+    preconditions:
+      - sh: command -v nvfetcher
+        msg: "nvfetcher 不在 PATH：先在 hm 打开 modules.infra.nix-tools.packaging.enable 并重建"
+    cmd: nvfetcher -c nvfetcher.toml -o pkgs/_sources

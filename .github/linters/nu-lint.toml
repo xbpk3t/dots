@@ -6,7 +6,7 @@
 # - typed flags validated by their callers
 #
 # These rules are disabled repo-wide; entry-point scripts under
-# .taskfile/nix/scripts are still kept warning-free.
+# taskfile/nix/scripts are still kept warning-free.
 [rules]
 default_empty_masks_missing = "off"
 check_typed_flag_before_use = "off"

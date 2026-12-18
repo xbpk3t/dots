@@ -77,7 +77,7 @@ in
       enable = mkEnableOption "Tailscale DERP server on this host";
 
       # 域名只来自 hostMeta.derper.domain（不按 hostName 派生）；
-      # TF DNS 由同一份 fleet metadata 生成，见 dns/README.md。
+      # TF DNS 由同一份 fleet metadata 生成。
       domain = mkOption {
         type = types.str;
         default = hostMeta.derper.domain or "";

@@ -9,7 +9,7 @@
 # 灵感来自 badele/nix-homelab 的 portRegistry（homelab/default.nix:708），
 # 但按本仓库的实际散点收窄了范围（CHANGES-TODO T25，Q8）：
 #
-#   ✅ 纳管：.cntr/*/compose.yml 的 host 端口、hosts/*/Caddyfile 的 upstream
+#   ✅ 纳管：home/base/os/docker/cntr/*/compose.yml 的 host 端口、hosts/*/Caddyfile 的 upstream
 #   ❌ 不纳管：
 #      - Caddy 监听口（:80 / :443 / :8082）—— 属于「服务自身身份」，不是 app 端口
 #      - singbox 协议口（8500 / 9443 / 10443 / 11443）—— 公网协议约定，在 lib/fleet/nodes.nix

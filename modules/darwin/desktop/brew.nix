@@ -40,8 +40,6 @@ in
         "mole"
         "dagu"
 
-        "vshulcz/tap/deja-vu"
-
         "vjeantet/tap/alerter"
         "mq"
 

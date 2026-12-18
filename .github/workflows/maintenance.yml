@@ -128,7 +128,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu close-all \
+          nix shell --inputs-from . nixpkgs#nushell -c nu taskfile/.nu/ci/flake-lock-issues.nu close-all \
             --comment "flake.lock 已无需更新，自动关闭。"
 
   alert:
@@ -164,7 +164,7 @@ jobs:
           ASSIGNEE: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
+          nix shell --inputs-from . nixpkgs#nushell -c nu taskfile/.nu/ci/flake-lock-issues.nu reconcile
 
   drift:
     name: drift audit
@@ -217,7 +217,7 @@ jobs:
           ASSIGNEE: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
+          nix shell --inputs-from . nixpkgs#nushell -c nu taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
 
   drift-guard:
     name: drift guard
@@ -281,7 +281,7 @@ jobs:
           SIZE_SYSTEMS: all
         run: |
           set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:size
+          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:pkgs:size
 
   gitleaks-history:
     name: gitleaks history

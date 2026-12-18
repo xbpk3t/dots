@@ -13,7 +13,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # NOTE(size-gate): kdeconnect-kde 在 linux deny（实测 1753 MiB，
-    # 见 .taskfile/nix/size-budgets.yaml）。手机联动改用其他方式，
+    # 见 taskfile/nix/size-budgets.yaml）。手机联动改用其他方式，
     # 需要时 `nix shell nixpkgs#kdeconnect-kde`。
     # 原配置：services.kdeconnect = { enable = true; indicator = true; };
 
