@@ -1,7 +1,7 @@
 # .cntr — Compose service inventory
 
 > **单一控制面：Docker Compose。**
-> Nix 只负责把 `.cntr` 分发到 `~/.cntr`（`home/core/works/devops/cntr.nix`），
+> Nix 只负责把 `home/base/os/docker/cntr` 分发到 `~/.cntr`（`home/base/os/docker/cntr.nix`），
 > 不管理容器生命周期。不要在这里引入 `virtualisation.oci-containers`，
 > 除非通过 LUC-515 的 5 项准入测试。
 
@@ -9,7 +9,7 @@
 
 ```bash
 # 在 dots 仓库内：task <name>
-# 在任意目录（VPS 日常）：task -g <name>（~/.taskfile 由 HM 分发）
+# 在任意目录（VPS 日常）：task -g <name>（~/taskfile 由 HM 分发）
 
 # 收敛所有 stack（幂等；先创建 edge 网络；单 stack 失败不阻断其他）
 task cntr:reconcile
@@ -21,7 +21,7 @@ task cntr:status
 task cntr:diff
 
 # 本地验证（不碰 ~/.cntr）
-CNTR_DIR=./.cntr CNTR_DRY_RUN=true task cntr:reconcile
+CNTR_DIR=home/base/os/docker/cntr CNTR_DRY_RUN=true task cntr:reconcile
 ```
 
 可用环境变量：
@@ -49,7 +49,7 @@ CNTR_DIR=./.cntr CNTR_DRY_RUN=true task cntr:reconcile
 | `watchtower` | containrrr/watchtower:latest | 无 | default | `docker.sock` | — | 自身不纳入 allowlist |
 | `golang` | 本地 dev sandbox（profiles） | 本地端口 | `golang_backend` | named volumes | — | 不纳入 reconcile（`CNTR_INCLUDE_DEV=true` 才包含） |
 
-> 2026-12-12 LLM stack 迁到 `.cntr/llm`，magpie 成为唯一网关；
+> 2026-12-12 LLM stack 迁到 `home/base/os/docker/cntr/llm`，magpie 成为唯一网关；
 > 域名 llm.lucc.dev、API key 不变，WebUI 与 `/v1` 同域。迁移前的 postgres
 > 数据卷单独删除（`cntr:reconcile` 不会删卷）。
 > 2026-11-16 移除 `cpamp`、`register-lite`（原因见 git history）。
@@ -61,8 +61,8 @@ CNTR_DIR=./.cntr CNTR_DRY_RUN=true task cntr:reconcile
 - **edge 网络没有 compose owner**：所有 stack 都写 `external: true`，仓库里没有
   `docker network create edge`。`cntr.nu` 会在每次 reconcile 前幂等创建。
 - **备份脚本**：`backup-pgsql.nu` 已无消费者（fleet 内已无 postgres）；
-  脚本保留在 `.cntr/` 供未来 stack 复用，cron 已从 dev host 移除。
-- **watchtower allowlist 是显式的**（`.cntr/watchtower/compose.yml`）：
+  脚本保留在 `home/base/os/docker/cntr/` 供未来 stack 复用，cron 已从 dev host 移除。
+- **watchtower allowlist 是显式的**（`home/base/os/docker/cntr/watchtower/compose.yml`）：
   `rsshub, openlist, magpie`。新增服务不会自动更新，
   必须显式加白名单。
 - **版本策略**：

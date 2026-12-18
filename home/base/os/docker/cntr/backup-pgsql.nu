@@ -19,7 +19,7 @@
 #   record, which is more reliable than `$env.LAST_EXIT_CODE`.
 # - `error make` over `print -e` + `exit`: callers can inspect with `try`/`catch`.
 
-use ../.taskfile/.nu/mod.nu [
+use ../../../../../taskfile/.nu/mod.nu [
     fail
     find-container
     print-plan
@@ -59,7 +59,7 @@ def get-project-config [
         fail $'invalid project name: "($project)"'
     }
 
-    let env_file = $'.cntr/($project)/.env'
+    let env_file = ($env.HOME | path join '.cntr' $project '.env')
     let container_name = if ($container | is-empty) {
         find-container $project --contains 'postgres'
     } else {
