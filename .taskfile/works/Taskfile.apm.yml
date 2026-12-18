@@ -188,3 +188,66 @@ tasks:
     cmds:
       - echo "==> Targets"
       - apm targets
+
+  # SkillSpector 离线扫描（--no-llm），工具走 uv tool 安装，不进 Nix：
+  #   uv tool install --python 3.13 skillspector
+  # 默认扫当前仓库的本地 skills；扫第三方部署件时显式传 TARGET。
+  scan:
+    desc: 用 SkillSpector 离线扫描 skills 安全风险
+    silent: true
+    summary: |
+      task -g apm:scan
+      task -g apm:scan TARGET=~/.claude/skills/security-audit
+      task -g apm:scan TARGET=home/base/AI/skills/zzz OUT=/tmp/zzz.sarif
+
+      默认 TARGET=home/base/AI/skills（相对当前目录），离线 --no-llm。
+      TARGET 可为单个 skill 目录，或直接包含多个 skill 的父目录；逐个扫描。
+      每个 skill 自动套用 {{.TASKFILE_DIR}}/skillspector-baselines/<name>.yaml（存在时）。
+      OUT 仅单 skill 目标有效，写 SARIF 报告；否则终端输出。
+      TARGET 含大目录（如 ~/.claude/skills 里的 gstack）时扫描会很久。
+    dir: '{{.USER_WORKING_DIR}}'
+    vars:
+      SCAN_TARGET: '{{.TARGET | default "home/base/AI/skills"}}'
+      SCAN_OUT: '{{.OUT | default ""}}'
+      BASELINE_DIR: '{{.TASKFILE_DIR}}/skillspector-baselines'
+      SKILLSPECTOR:
+        sh: command -v skillspector 2>/dev/null || printf '%s\n' "$HOME/.local/bin/skillspector"
+    preconditions:
+      - sh: 'test -x "{{.SKILLSPECTOR}}"'
+        msg: "skillspector 不存在；先运行: uv tool install --python 3.13 skillspector"
+      - sh: 'test -d "{{.SCAN_TARGET}}"'
+        msg: "TARGET 目录不存在: {{.SCAN_TARGET}}"
+    cmds:
+      - |
+        target="{{.SCAN_TARGET}}"
+        out="{{.SCAN_OUT}}"
+        if [ -f "$target/SKILL.md" ]; then
+          set -- "$target"
+          count=1
+        else
+          set -- "$target"/*/
+          count=0
+          for d in "$@"; do
+            [ -f "${d%/}/SKILL.md" ] && count=$((count + 1))
+          done
+        fi
+        if [ "$count" -eq 0 ]; then
+          echo "TARGET 下没有找到 SKILL.md: $target" >&2
+          exit 2
+        fi
+        if [ -n "$out" ] && [ "$count" -gt 1 ]; then
+          echo "OUT 仅支持单 skill 目标" >&2
+          exit 2
+        fi
+        status=0
+        for skill in "$@"; do
+          skill=${skill%/}
+          [ -f "$skill/SKILL.md" ] || continue
+          name=$(basename "$skill")
+          echo "==> $name"
+          set -- --no-llm
+          [ -n "$out" ] && set -- "$@" --format sarif --output "$out"
+          [ -f "{{.BASELINE_DIR}}/$name.yaml" ] && set -- "$@" --baseline "{{.BASELINE_DIR}}/$name.yaml"
+          "{{.SKILLSPECTOR}}" scan "$skill" "$@" || status=$?
+        done
+        exit "$status"
