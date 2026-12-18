@@ -1,18 +1,22 @@
 #!/usr/bin/env nu
 
-# Closure size gate.
+# nixpkgs 归属与 closure size。
 #
-# 量每个已启用包自己的 closure，和 size-budgets.yaml 比对。数据来自
+# absent / has：判断本地包或任意 attr 是否在 nixpkgs（纯求值，不构建）。
+# size：量每个已启用包自己的 closure，和 size-budgets.yaml 比对。数据来自
 # cache.nixos.org 的 narinfo（`nix path-info --store ... -S`），不下载、不构建。
 #
 # 只量 home.packages：systemPackages 是模块组合出来的（桌面环境一家就带进
 # 几十个 GNOME 包），不是「我加的包」，放进闸门只会制造噪音。
 #
-#   task nix:size                   当前平台
-#   SIZE_SYSTEMS=all task nix:size  两个平台
-#   SIZE_HOST=<node> task nix:size  只查一台
+#   task nix:pkgs:size                   当前平台
+#   SIZE_SYSTEMS=all task nix:pkgs:size  两个平台
+#   SIZE_HOST=<node> task nix:pkgs:size  只查一台
+#   task nix:pkgs:absent                 本地包收编检查
+#   task nix:pkgs:has PKGS="foo bar"     任意 attr 存在性
 
-use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv]
+use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv load-inventory]
+use ../../.nu/drift/package.nu [package-findings]
 use ../../.nu/nix/closure.nu [closure-paths sum-size added-size set-of pick-profile]
 
 const MiB = 1048576
@@ -184,7 +188,53 @@ def resolve-candidates [root: path, system: string, names: list<string>]: nothin
     }
 }
 
-def main [
+# Nushell 只有存在裸 main 时才把 "main <sub>" 注册为子命令。
+def main []: nothing -> nothing {
+    print -e '子命令：absent | has | size | candidate；或 task nix:pkgs'
+    exit 1
+}
+
+def "main absent" []: nothing -> nothing {
+    let root = (find-repo-root)
+    let findings = (package-findings $root (load-inventory $root))
+    if ($findings | is-empty) {
+        print 'inventory 中没有 kind = "package" 的条目'
+        return
+    }
+    for finding in $findings {
+        if $finding.status == 'candidate' {
+            print $'  ERROR  ($finding.detail)'
+        } else {
+            print $'  ok     ($finding.detail)'
+        }
+    }
+    if ($findings | where status == 'candidate' | is-not-empty) {
+        print ''
+        print -e 'absent 检查失败：本地打包的包已被 nixpkgs 收编——改用上游，或去掉 passthru.absentFromNixpkgs。'
+        exit 1
+    }
+}
+
+# 判断任意 attr 是否存在于 flake-locked nixpkgs；不存在的退出码非零。
+def "main has" [
+    ...pkgs: string # 一个或多个 nixpkgs attr（支持 python3Packages.foo）
+    --system (-s): string = '' # 缺省当前系统
+]: nothing -> nothing {
+    if ($pkgs | is-empty) {
+        error make { msg: '至少给一个包名：nu pkgs.nu has <pkg>...' }
+    }
+    let root = (find-repo-root)
+    let system = (if ($system | is-empty) { current-systems | first } else { $system })
+    let resolved = (resolve-candidates $root $system $pkgs)
+    for row in $resolved {
+        print $"($row.name): ($row.status)"
+    }
+    if ($resolved | where status != 'ok' | is-not-empty) {
+        exit 1
+    }
+}
+
+def "main size" [
     --systems (-s): string = '' # current | all | 逗号分隔；缺省读 SIZE_SYSTEMS
     --host (-H): string = '' # 只查一个 host；缺省读 SIZE_HOST
 ]: nothing -> nothing {
@@ -304,7 +354,7 @@ def "main candidate" [
     --profile (-p): string = '' # 缺省自动探测
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
-        error make { msg: '至少给一个包名：nu size.nu candidate <pkg>...' }
+        error make { msg: '至少给一个包名：nu pkgs.nu candidate <pkg>...' }
     }
 
     let root = (find-repo-root)

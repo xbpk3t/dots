@@ -14,9 +14,9 @@
 # 同一个名字同时出现在 allow 和 deny 里 = 配置矛盾，脚本会直接报错。
 #
 # 维护：
-#   task nix:size                     当前平台
-#   SIZE_SYSTEMS=all task nix:size    两个平台
-#   SIZE_HOST=<node> task nix:size    只查一台（4G 机器上唯一可用路径）
+#   task nix:pkgs:size                     当前平台
+#   SIZE_SYSTEMS=all task nix:pkgs:size    两个平台
+#   SIZE_HOST=<node> task nix:pkgs:size    只查一台（4G 机器上唯一可用路径）
 #
 # ⚠ 判断 allow 条目时看的是「独占成本」不是 gross：
 #   gross = 这个包自己的 closure 总大小，包含所有共享依赖

@@ -265,7 +265,7 @@ jobs:
         # 每个已启用包自己的 closure（数据来自 cache.nixos.org narinfo，不构建）。
         env:
           SIZE_SYSTEMS: all
-        run: task nix:size
+        run: task nix:pkgs:size
 
   gitleaks-history:
     name: gitleaks history

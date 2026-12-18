@@ -7,11 +7,11 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 ### is
 
-对一个或多个 nixpkgs 候选包调用 `task nix:size:candidate`，读取 JSON 三围，按 `size-budgets.yaml` 给出「是否加入」的裁决。只判断大小；不判断 license/upstream/重复，不改配置、不安装、不改 budgets。
+对一个或多个 nixpkgs 候选包调用 `task nix:pkgs:candidate`，读取 JSON 三围，按 `size-budgets.yaml` 给出「是否加入」的裁决。只判断大小；不判断 license/upstream/重复，不改配置、不安装、不改 budgets。
 
 ### is not
 
-不是「该不该用这个工具」（repo / tools-eval）；不是已安装包的审计（`task nix:size`）；不是 flake/NUR 包评估（只处理 nixpkgs attr）。
+不是「该不该用这个工具」（repo / tools-eval）；不是已安装包的审计（`task nix:pkgs:size`）；不是 flake/NUR 包评估（只处理 nixpkgs attr）。
 
 ### input
 
@@ -42,13 +42,13 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 ### gate
 
-**gate:** `task --list-all | grep -q nix:size:candidate`；不可用则停止，提示先落地 task。
+**gate:** `task --list-all | grep -q nix:pkgs:candidate`；不可用则停止，提示先落地 task。
 
 1. 确认在 dots 仓库根目录；读 `size-budgets.yaml` 的 `size-limit`、`deny`、`allow`。
 
 ### measure
 
-1. 调 `task nix:size:candidate PKGS="<pkgs>" [SYSTEM=<system>] [PROFILE=<profile>]`。
+1. 调 `task nix:pkgs:candidate PKGS="<pkgs>" [SYSTEM=<system>] [PROFILE=<profile>]`。
 2. 读 JSON；记录每个包的 `nar_bytes`、`closure_bytes`、`added_bytes`、`status`、`source`、baseline。
 
 ### judge
@@ -81,5 +81,5 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 ### hint
 
-- **If:** `verdict: add` 且 `budget_action: allow` → **Then:** 在 `size-budgets.yaml` 加 allow 注释，再跑 `task nix:size`。
+- **If:** `verdict: add` 且 `budget_action: allow` → **Then:** 在 `size-budgets.yaml` 加 allow 注释，再跑 `task nix:pkgs:size`。
 - **If:** `verdict: skip` 但确实要用 → **Then:** 考虑 `nix run nixpkgs#<pkg>` 按需，或换更轻的替代。
