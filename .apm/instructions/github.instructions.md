@@ -29,3 +29,4 @@ applyTo: ".github/**"
 
 - `.github/linters/*` 是 linter 配置单一来源：改规则同步 `.pre-commit-config.yaml`。禁止在 workflow 里另装/另配 linter。
 - 禁止 force-push `deploy` / `nixos-tested-*` 分支（只允许 fast-forward）。
+- 禁止把多条命令、分支或循环逻辑堆进 `run:`；实质操作单条命令可直写，但 Taskfile 已有同语义 task 时必须调用，组合逻辑须收敛为 task（先查重、无则新增）——`$GITHUB_OUTPUT` / `$GITHUB_STEP_SUMMARY` 读写、结果判断、环境装配等 GitHub 粘合除外。
