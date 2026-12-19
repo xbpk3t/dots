@@ -12,7 +12,7 @@ compilation:
 
 dependencies:
   apm:
-    - git: https://github.com/olafkfreund/nix-skills.git
+    - git: https://github.com/olafkfreund/nix-skills.git#main
       skills:
         - nix-workflow
         - nix-language
