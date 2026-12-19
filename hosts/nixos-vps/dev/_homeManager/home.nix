@@ -31,7 +31,6 @@ in
     "home/base/os/journalctl.nix"
     "home/base/os/taskfile.nix"
     "home/base/works/devops/gh.nix"
-    "home/base/works/devops/gh-dash.nix"
     "home/base/works/devops/lazygit.nix"
     "home/base/works/devops/worktrunk.nix"
     "home/base/works/devops/git-extras.nix"

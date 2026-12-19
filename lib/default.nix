@@ -7,6 +7,7 @@ let
   # 跨机拓扑 registry（node-keyed）
   fleet = import ./fleet { inherit lib; };
   kernelTuning = import ./kernel-tuning.nix { inherit lib; };
+  systemdHardening = import ./systemd-hardening.nix;
   desktopPowerProfile = import ./meta/facts/desktop-power-profile.nix { inherit lib; };
   hardwareProfile = import ./hardware-profile.nix { inherit lib; };
   nixCacheSettings = import ./nix-cache-settings.nix { inherit fleet; };
@@ -25,6 +26,7 @@ in
   inherit
     fleet
     kernelTuning
+    systemdHardening
     desktopPowerProfile
     hardwareProfile
     nixCacheSettings

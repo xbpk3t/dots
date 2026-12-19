@@ -31,7 +31,6 @@
     (mylib.relativeToRoot "home/core/works/devops/git.nix")
     (mylib.relativeToRoot "home/core/os/shell/ssh.nix")
     (mylib.relativeToRoot "home/base/works/devops/gh.nix")
-    (mylib.relativeToRoot "home/base/works/devops/gh-dash.nix")
     (mylib.relativeToRoot "home/base/os/journalctl.nix")
     (mylib.relativeToRoot "home/base/works/devops/lazygit.nix")
     (mylib.relativeToRoot "home/base/works/devops/worktrunk.nix")

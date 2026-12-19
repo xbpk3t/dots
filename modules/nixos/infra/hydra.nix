@@ -423,29 +423,17 @@ in
           ];
           requires = [ "hydra-init.service" ];
           wants = [ "hydra-server.service" ];
-          serviceConfig = {
+          serviceConfig = mylib.systemdHardening // {
             Type = "oneshot";
             RemainAfterExit = true;
             DynamicUser = true;
             LoadCredential = "admin-password:${config.sops.secrets.HYDRA_ADMIN_PASSWORD.path}";
             ExecStart = lib.getExe bootstrap;
             NoNewPrivileges = true;
-            ProtectSystem = "strict";
             ProtectHome = true;
             PrivateTmp = true;
             ProtectKernelTunables = true;
             ProtectKernelModules = true;
-            ProtectKernelLogs = true;
-            ProtectControlGroups = true;
-            ProtectClock = true;
-            ProtectHostname = true;
-            RestrictNamespaces = true;
-            RestrictRealtime = true;
-            RestrictSUIDSGID = true;
-            LockPersonality = true;
-            SystemCallArchitectures = "native";
-            CapabilityBoundingSet = "";
-            AmbientCapabilities = [ ];
             RestrictAddressFamilies = [
               "AF_INET"
               "AF_INET6"
@@ -477,28 +465,16 @@ in
           requires = [ "hydra-init.service" ];
           before = [ "hydra-bootstrap.service" ];
           path = [ config.services.hydra.package ];
-          serviceConfig = {
+          serviceConfig = mylib.systemdHardening // {
             Type = "oneshot";
             RemainAfterExit = true;
             User = "hydra";
             LoadCredential = "admin-password:${config.sops.secrets.HYDRA_ADMIN_PASSWORD.path}";
             NoNewPrivileges = true;
-            ProtectSystem = "strict";
             ProtectHome = true;
             PrivateTmp = true;
             ProtectKernelTunables = true;
             ProtectKernelModules = true;
-            ProtectKernelLogs = true;
-            ProtectControlGroups = true;
-            ProtectClock = true;
-            ProtectHostname = true;
-            RestrictNamespaces = true;
-            RestrictRealtime = true;
-            RestrictSUIDSGID = true;
-            LockPersonality = true;
-            SystemCallArchitectures = "native";
-            CapabilityBoundingSet = "";
-            AmbientCapabilities = [ ];
             RestrictAddressFamilies = [
               "AF_INET"
               "AF_INET6"

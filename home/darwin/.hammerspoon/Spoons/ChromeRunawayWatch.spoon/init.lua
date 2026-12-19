@@ -104,36 +104,23 @@ local function handleTrigger(item)
   local _, ok = hs.execute("kill -9 " .. pid)
   local duration = math.floor(obj.sustainedChecks * obj.checkInterval + 0.5)
   local cpu = math.floor(item.cpu + 0.5)
+  local detail = string.format("pid=%s cpu=%d%% sustained=%d checks (%ds)", pid, cpu, item.count, duration)
+  local label = string.format("PID %s, 持续 %d%% CPU %ds", pid, cpu, duration)
   if ok then
-    obj.logger.w(
-      string.format(
-        "killed runaway Chrome renderer pid=%s cpu=%d%% sustained=%d checks (%ds)",
-        pid,
-        cpu,
-        item.count,
-        duration
-      )
-    )
-    alerts.show(string.format("已终止 Chrome 失控标签页 (PID %s, 持续 %d%% CPU %ds)", pid, cpu, duration), 5)
+    obj.logger.w("killed runaway Chrome renderer " .. detail)
+    alerts.show("已终止 Chrome 失控标签页 (" .. label .. ")", 5)
   else
-    obj.logger.e(
-      string.format(
-        "failed to kill runaway Chrome renderer pid=%s cpu=%d%% sustained=%d checks (%ds)",
-        pid,
-        cpu,
-        item.count,
-        duration
-      )
-    )
-    alerts.error(
-      string.format("终止 Chrome 失控标签页失败 (PID %s, 持续 %d%% CPU %ds)", pid, cpu, duration),
-      5
-    )
+    obj.logger.e("failed to kill runaway Chrome renderer " .. detail)
+    alerts.error("终止 Chrome 失控标签页失败 (" .. label .. ")", 5)
   end
 end
 
 local function checkOnce()
   if not obj.enabled then
+    return
+  end
+  if not hs.application.get("Google Chrome") then
+    counts = {}
     return
   end
   local output, ok = hs.execute("LC_ALL=C ps -axo pid=,pcpu=,command=")
