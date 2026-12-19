@@ -392,24 +392,25 @@ assert lib.assertMsg (
         # CI 工具链：按能力拆最小 devShell，workflow 用
         # `nix develop .#ci-* --command printenv PATH | ... >> "$GITHUB_PATH"`
         # 把工具放进 job PATH，后续 step 直接 `task ...`（Taskfile 保持薄任务）。
+        # 用 mkShellNoCC 避免把 gcc/binutils 等 stdenv 编译器链拉进每个 CI job。
         # 清单来自 pkgs-views.nix 的 ci view；nushell 由 HM programs.nushell 管理、
         # 不入 facts，这里直接补上（CI runner 不跑 HM）。
-        ci-task = pkgs.mkShell {
+        ci-task = pkgs.mkShellNoCC {
           name = "dots-ci-task";
           packages = (mylib.ciTools { inherit pkgs; }).task;
         };
 
-        ci-size = pkgs.mkShell {
+        ci-size = pkgs.mkShellNoCC {
           name = "dots-ci-size";
           packages = (mylib.ciTools { inherit pkgs; }).task ++ [ pkgs.nushell ];
         };
 
-        ci-infra = pkgs.mkShell {
+        ci-infra = pkgs.mkShellNoCC {
           name = "dots-ci-infra";
           packages = (mylib.ciTools { inherit pkgs; }).infra;
         };
 
-        ci-check = pkgs.mkShell {
+        ci-check = pkgs.mkShellNoCC {
           name = "dots-ci-check";
           packages = (mylib.ciTools { inherit pkgs; }).check;
         };
