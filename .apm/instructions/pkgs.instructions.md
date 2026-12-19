@@ -15,7 +15,7 @@ applyTo: "pkgs/**"
 
 - 打包/升级先读 `zzz` skill 的 `pack` prompt。
 - 新 pkgs 放 `pkgs/<name>/default.nix` 并在 `pkgs/default.nix` 注册，`passthru.absentFromNixpkgs` 必填。
-- 单包 eval/build 验证，再 `task nix:test`；禁止 `nix flake check`。
+- 单包 eval/build 验证，再 `task nix:test`。
 - 必须用 `task nix:pkgs:absent` 判断本地包是否已被 nixpkgs 收编。
 
 ### must not

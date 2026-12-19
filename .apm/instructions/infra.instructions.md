@@ -21,8 +21,13 @@ applyTo: "infra/**"
 - 所有 stack 的 `terranix.nix` 是唯一手写源；`terraform fmt` / `tflint` / `terraform-ls` 不适用，用 `tofu validate` / `tofu plan` / `task tf:check` 验证。
 - R2 state bucket `luck-dotfiles-opentofu-state` 是 bootstrap resource，不放进任何 stack；改 `hosts/**/meta.nix` 或 `infra/facts.nix` 后重跑 `task tf:terranix`。
 - CI：PR 跑只读 `tf-plan`；merge main 默认不自动 apply（仅 `INFRA_AUTO_APPLY=true` 或手动 `workflow_dispatch`）；scheduled drift plan exit 2 表示漂移，先确认再 apply。
-- 所有权红线：`music.lucc.dev` 归 Workers stack，`docs/blog.lucc.dev` 归 docs repo，Email Routing catch-all 不纳管（MX/SPF/DKIM 在 DNS stack），同一 hostname 不得双写；KV 的 `__me-workers_sites_assets` 不纳管，D1/KV/R2 是 adopt-existing 首次应 `no-op plan`。
-- Tailnet：ACL 默认拒绝，必须按“先 tag/re-auth 再 deny”的两阶段切换；`deviceCapabilityTags` 只列当前 tailnet 设备；`tailscale up --force-reauth` 必须带 authkey；Tailscale SSH 已关闭（SSH 走 OpenSSH）。
+- 所有权红线：`music.lucc.dev` 归 Workers stack，`docs/blog.lucc.dev` 归 docs repo；同一 hostname 不得双写。
+- Email Routing catch-all 不纳管（MX/SPF/DKIM 在 DNS stack）。
+- KV 的 `__me-workers_sites_assets` 不纳管；D1/KV/R2 是 adopt-existing，首次应 `no-op plan`。
+- Tailnet ACL 默认拒绝，必须按“先 tag/re-auth 再 deny”的两阶段切换。
+- `deviceCapabilityTags` 只列当前 tailnet 设备。
+- `tailscale up --force-reauth` 必须带 authkey。
+- Tailscale SSH 已关闭（SSH 走 OpenSSH）。
 
 ### must not
 
