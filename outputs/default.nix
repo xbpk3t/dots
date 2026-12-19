@@ -400,6 +400,11 @@ assert lib.assertMsg (
           packages = (mylib.ciTools { inherit pkgs; }).task;
         };
 
+        ci-pc = pkgs.mkShellNoCC {
+          name = "dots-ci-pc";
+          packages = (mylib.ciTools { inherit pkgs; }).pc;
+        };
+
         ci-size = pkgs.mkShellNoCC {
           name = "dots-ci-size";
           packages = (mylib.ciTools { inherit pkgs; }).task ++ [ pkgs.nushell ];

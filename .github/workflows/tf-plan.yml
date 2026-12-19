@@ -130,7 +130,9 @@ jobs:
           shell: ci-infra
 
       - name: tofu plan
-        run: task tf:plan STACK="${{ matrix.stack }}" PLAN_FLAGS="-no-color -lock-timeout=5m"
+        env:
+          STACK: ${{ matrix.stack }}
+        run: task tf:plan STACK="$STACK" PLAN_FLAGS="-no-color -lock-timeout=5m"
 
   infra-gate:
     name: infra-gate

@@ -39,6 +39,8 @@ in
       enable = true;
       # workstation focus policy：与 VPS 的 DIRECT 策略相反，这里主动阻断。
       extraRules = [
+        # mac 更新要 direct：softwareupdated 经 TUN 代理会被拖慢
+        "DOMAIN-SUFFIX,apple.com,DIRECT"
         "DOMAIN-SUFFIX,zhihu.com,REJECT"
         "DOMAIN-SUFFIX,bilibili.com,REJECT"
       ];

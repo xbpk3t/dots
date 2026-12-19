@@ -22,10 +22,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Nix CI (ci-task)
+      - name: Setup Nix CI (ci-pc)
         uses: ./.github/actions/nix-ci
         with:
-          shell: ci-task
+          shell: ci-pc
 
       - name: Run pre-commit hooks and secret scan
         # 与本地 `.pre-commit-config.yaml` 完全同源：工具清单来自
