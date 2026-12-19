@@ -2,7 +2,7 @@ name: maintenance
 
 # 定时维护/审计唯一入口：
 # - 每日 03:47 UTC：infra drift
-# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / gitleaks 全历史 / flake.lock health
+# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / flake.lock health
 # - 周六 07:00 UTC：update-flake-lock 开 PR + auto-merge
 # - PR workflows 完成时（仅 update_flake_lock_action 分支）：flake-lock 失败 issue 对账
 # 不接 PR 门禁；写操作只在这里按计划/手动触发。
@@ -58,20 +58,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Nix CI
+      - name: Setup Nix CI (ci-task)
         uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
 
-      - name: Update flake.lock (nix flake update)
-        # 无参数 = 刷新全部输入；带参数 = 只刷新指定 input（workflow_dispatch 的 inputs）。
+      - name: Update flake.lock (task nix:flake:update)
+        # 无参数 = 刷新全部输入（含 nvfetcher 管的 pkgs source）；带参数 = 只刷新指定 input。
         env:
           FLAKE_INPUTS: ${{ inputs.flake_inputs }}
         run: |
           set -euo pipefail
           if [ -n "$FLAKE_INPUTS" ]; then
             read -r -a selected <<< "$FLAKE_INPUTS"
-            nix flake update "${selected[@]}"
+            for input in "${selected[@]}"; do
+              task nix:flake:update-input INPUT="$input"
+            done
           else
-            nix flake update
+            task nix:flake:update SHOW=0
           fi
 
       - name: Apply pre-commit autofixes
@@ -80,7 +84,7 @@ jobs:
         # 也会因 prek required check 变红而永远无法自动合并。
         # 非自动修复类的失败留给 PR CI 门禁；这里吞掉退出码只为了让
         # create-pull-request 能拿到（可能已修复的）工作区。
-        run: nix develop -c prek run --all-files --show-diff-on-failure || true
+        run: task pc || true
 
       - name: Open single PR
         id: cpr
@@ -93,10 +97,10 @@ jobs:
           token: ${{ secrets.UPDATE_FLAKE_LOCK_PAT }}
           branch: update_flake_lock_action
           delete-branch: true
-          commit-message: "flake.lock: Update inputs (with pre-commit autofixes)"
+          commit-message: "flake.lock: Update inputs (with nvfetcher and pre-commit autofixes)"
           title: "flake.lock: Update inputs"
           body: |
-            Automated by `nix flake update`（默认全量；workflow_dispatch 可传 `inputs` 做局部刷新）。
+            Automated by `task nix:flake:update`（nvfetcher + `nix flake update`；默认全量，workflow_dispatch 可传 `inputs` 做局部刷新）。
 
             - lock 升级若连带 formatter/linter 版本变化，pre-commit 自动修复会一并提交
             - 节奏：每周六 15:00 CST（07:00 UTC）自动触发，也可手动 workflow_dispatch
@@ -123,10 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu close-all \
-            --comment "flake.lock 已无需更新，自动关闭。"
+        run: task nix:flake:issues:close-all COMMENT="flake.lock 已无需更新，自动关闭。"
 
   alert:
     name: reconcile flake-lock issue
@@ -148,17 +149,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Nix CI
+      - name: Setup Nix CI (ci-task)
         uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
 
       - name: Reconcile failed update checks
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           ASSIGNEE: ${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
+        run: task nix:flake:issues:reconcile
 
   drift:
     name: drift audit
@@ -206,9 +207,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           ASSIGNEE: ${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#nushell -c nu .taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
+        run: task nix:drift:issue
 
   drift-guard:
     name: drift guard
@@ -267,27 +266,6 @@ jobs:
         env:
           SIZE_SYSTEMS: all
         run: task nix:size
-
-  gitleaks-history:
-    name: gitleaks history
-    if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
-      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup Nix CI
-        uses: ./.github/actions/nix-ci
-
-      - name: Scan full git history for secrets
-        run: |
-          nix develop -c gitleaks git --redact --no-banner --log-level warn \
-            -i .github/linters/.gitleaksignore .
 
   lockfile-health:
     name: flake.lock health

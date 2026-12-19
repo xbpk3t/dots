@@ -31,17 +31,17 @@ jobs:
       hosts: ${{ steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@v7
-      - name: Setup Nix CI
+      - name: Setup Nix CI (ci-task)
         uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
       - id: hosts
         name: Discover auto-deploy hosts
         # 与 hydraJobs 共用 host meta 的 deploy.auto 开关，新增自动部署节点
         # 不需要改本文件。
         run: |
           set -euo pipefail
-          hosts="$(nix eval --json .#deployRoutes \
-            --apply 'r: builtins.filter (n: (builtins.getAttr n r).auto or false) (builtins.attrNames r)')"
-          echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
+          echo "hosts=$(task nix:hosts:auto)" >> "$GITHUB_OUTPUT"
 
   diff:
     needs: hosts

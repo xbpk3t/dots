@@ -46,7 +46,8 @@ in
   # nushell 由 HM programs.nushell 管理、不在 facts；ci-size 在 outputs/default.nix 单独补。
   ci =
     let
-      task = g.os.taskfile.runner;
+      # CI task 壳同时带 prek / gitleaks：workflow 的 pc / secrets 步骤都经 task 调用。
+      task = g.os.taskfile.runner ++ g.works.cicd.pre-commit.runner ++ g.works.devops.git.security;
       infra = task ++ g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terramate;
     in
     {

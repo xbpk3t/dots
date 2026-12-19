@@ -27,21 +27,27 @@ tasks:
     desc: "全量 flake check —— 只给 CI / ≥16G 机器用，本机 4G 会 OOM"
     summary: |
       task nix:test:full
+      task nix:test:full SYSTEM=x86_64-linux FLAGS=--no-build
 
       ⚠ 这就是 AGENTS.md 里禁止在 4G 机器上跑的那条命令：它会唤醒 daemon
       下载全量依赖。CI 已在跑同一条（.github/workflows/flake-check.yml），
       日常请用 task nix:test。
+    vars:
+      SYSTEM: '{{.SYSTEM | default ""}}'
+      FLAGS: '{{.FLAGS | default ""}}'
     preconditions:
       # 内存门槛只在 Linux 成立：macOS 没有 /proc/meminfo，用 sysctl。
       # 16G = 16777216 kB（Linux）/ 17179869184 bytes（Darwin）。
+      # CI runner 的资源由 CI 负责，跳过本地内存门禁。
       - sh: |
+          if [ -n "${CI:-}" ]; then exit 0; fi
           if [ "{{OS}}" = darwin ]; then
             test "$(sysctl -n hw.memsize)" -ge 17179869184
           else
             test "$(grep MemTotal /proc/meminfo | tr -dc '0-9')" -ge 16777216
           fi
         msg: "本机内存 < 16G：nix flake check 会下载全量依赖并 OOM。用 CI，或改用 task nix:test。"
-    cmd: nix flake check --accept-flake-config
+    cmd: nix flake check --accept-flake-config {{if .SYSTEM}}--system {{.SYSTEM}}{{end}} {{.FLAGS}}
 
   hm:
     desc: "快速验证 hm-only host 的 Home Manager 配置（仅评估，不 build）"
