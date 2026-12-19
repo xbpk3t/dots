@@ -83,6 +83,14 @@ in
       ignore_whitespace = false;
       editor = editorMeta.command;
       leader = ";";
+      show_pr_checks = true;
+      # HM 安装路径下 `tuicr update` 本就会拒绝更新
+      no_update_check = true;
+
+      forge = {
+        # 与 gh-dash 的 Needs My Review 对齐；仅 GitHub 生效
+        pr_search = "review-requested:@me draft:false";
+      };
 
       # 导出正文（`y` / `:clip` / `--stdout` 共用，不影响 `:submit`）。
       # 默认 intro 是 "I reviewed your code and have the following comments..."，

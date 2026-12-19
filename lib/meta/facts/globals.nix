@@ -39,7 +39,7 @@
     editor = {
       command = "hx";
       desktopEntry = "Helix.desktop";
-      lazygitPreset = "helix";
+      lazygitPreset = "helix (hx)";
     };
   };
 
