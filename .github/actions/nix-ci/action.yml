@@ -1,0 +1,26 @@
+name: nix-ci
+description: Install Nix, enable Magic Nix Cache, and optionally expose a CI devShell on PATH
+
+inputs:
+  shell:
+    description: "CI devShell name (ci-task / ci-size / ci-infra / ci-check); empty = skip"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: DeterminateSystems/nix-installer-action@v23
+
+    # magic-nix-cache 只缓存 repo 本地构建产物；来自 cache.nixos.org 的上游包
+    # 每个 job 仍会重新下载（见其 upstream-cache 说明），不要指望第二次变快。
+    - name: Enable Nix cache
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+
+    - name: Put devShell tools on job PATH
+      if: inputs.shell != ''
+      shell: bash
+      run: |
+        nix develop ".#${{ inputs.shell }}" --command printenv PATH \
+          | tr ':' '\n' | grep '^/nix/store/' >> "$GITHUB_PATH"

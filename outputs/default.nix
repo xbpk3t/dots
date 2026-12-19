@@ -364,28 +364,55 @@ assert lib.assertMsg (
           nixUnitTests;
       };
 
-      # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
-      # 工具清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 pre-commit view（与 home.packages 共用，见
-      # home/base/works/devops/quality.nix），加/换 linter 只改一处。
-      # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
-      # 不含 docs-alfred（skx 等由 home module + flake input 独立提供）。
-      devShells.default = pkgs.mkShell {
-        name = "dots-dev";
-        packages = mylib.precommitTools { inherit pkgs; };
-      };
+      devShells = {
+        # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
+        # 工具清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 pre-commit view（与 home.packages 共用，见
+        # home/base/works/devops/quality.nix），加/换 linter 只改一处。
+        # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
+        # 不含 docs-alfred（skx 等由 home module + flake input 独立提供）。
+        default = pkgs.mkShell {
+          name = "dots-dev";
+          packages = mylib.precommitTools { inherit pkgs; };
+        };
 
-      # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
-      # 包清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 infra view（与 home/base/works/devops/tf.nix 共用）。
-      # 用法：`nix develop .#infra -c tofu version`。
-      devShells.infra = pkgs.mkShell {
-        name = "dots-infra";
-        packages = lib.concatLists (lib.attrValues (mylib.infraTools { inherit pkgs; }));
-        # terranix 在运行期 `import <nixpkgs> {}`；默认 NIX_PATH 是 flake
-        # registry 的 `flake:nixpkgs`（不随 flake.lock 固定）。这里指向本 flake
-        # 的 nixpkgs，保证 task tf:terranix 与 CI freshness 检查用同一份 lib。
-        shellHook = ''
-          export NIX_PATH="nixpkgs=${pkgs.path}"
-        '';
+        # infra 工具链：本地与 GitHub Actions 共用，避免 CI runner 上 ad-hoc 安装。
+        # 包清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 infra view（与 home/base/works/devops/tf.nix 共用）。
+        # 用法：`nix develop .#infra -c tofu version`。
+        infra = pkgs.mkShell {
+          name = "dots-infra";
+          packages = lib.concatLists (lib.attrValues (mylib.infraTools { inherit pkgs; }));
+          # terranix 在运行期 `import <nixpkgs> {}`；默认 NIX_PATH 是 flake
+          # registry 的 `flake:nixpkgs`（不随 flake.lock 固定）。这里指向本 flake
+          # 的 nixpkgs，保证 task tf:terranix 与 CI freshness 检查用同一份 lib。
+          shellHook = ''
+            export NIX_PATH="nixpkgs=${pkgs.path}"
+          '';
+        };
+
+        # CI 工具链：按能力拆最小 devShell，workflow 用
+        # `nix develop .#ci-* --command printenv PATH | ... >> "$GITHUB_PATH"`
+        # 把工具放进 job PATH，后续 step 直接 `task ...`（Taskfile 保持薄任务）。
+        # 清单来自 pkgs-views.nix 的 ci view；nushell 由 HM programs.nushell 管理、
+        # 不入 facts，这里直接补上（CI runner 不跑 HM）。
+        ci-task = pkgs.mkShell {
+          name = "dots-ci-task";
+          packages = (mylib.ciTools { inherit pkgs; }).task;
+        };
+
+        ci-size = pkgs.mkShell {
+          name = "dots-ci-size";
+          packages = (mylib.ciTools { inherit pkgs; }).task ++ [ pkgs.nushell ];
+        };
+
+        ci-infra = pkgs.mkShell {
+          name = "dots-ci-infra";
+          packages = (mylib.ciTools { inherit pkgs; }).infra;
+        };
+
+        ci-check = pkgs.mkShell {
+          name = "dots-ci-check";
+          packages = (mylib.ciTools { inherit pkgs; }).check;
+        };
       };
     };
 

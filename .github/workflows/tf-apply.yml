@@ -50,7 +50,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - id: stacks
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
+
+      - name: List infra stacks
+        id: stacks
         uses: ./.github/actions/infra-stacks
         with:
           stack: ${{ inputs.stack }}
@@ -64,6 +70,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Setup Nix CI (ci-check)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-check
 
       - name: Run infra checks
         uses: ./.github/actions/infra-check
@@ -94,17 +105,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-infra)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-infra
 
       - name: tofu plan
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
-            task tf:plan STACK="${{ matrix.stack }}" PLAN_FLAGS="-no-color -lock-timeout=5m"
+        run: task tf:plan STACK="${{ matrix.stack }}" PLAN_FLAGS="-no-color -lock-timeout=5m"
 
   apply:
     name: apply ${{ matrix.stack }}
@@ -132,14 +139,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-infra)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-infra
 
       - name: tofu apply
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
-            task tf:apply STACK="${{ matrix.stack }}" APPLY_FLAGS="-auto-approve -input=false -no-color -lock-timeout=10m"
+        run: task tf:apply STACK="${{ matrix.stack }}" APPLY_FLAGS="-auto-approve -input=false -no-color -lock-timeout=10m"

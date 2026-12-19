@@ -45,11 +45,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
 
       - name: Run flake checks
         # x86_64-linux 走完整构建：host-eval 用 builtins.seq 剥离 store context，

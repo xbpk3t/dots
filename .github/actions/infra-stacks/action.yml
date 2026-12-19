@@ -1,5 +1,5 @@
 name: infra-stacks
-description: List Terramate infra stacks as JSON for matrix jobs
+description: List Terramate infra stacks as JSON for matrix jobs (caller runs nix-ci first)
 
 inputs:
   stack:
@@ -15,12 +15,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Install Nix
-      uses: DeterminateSystems/nix-installer-action@v23
-
-    - name: Enable Nix cache
-      uses: DeterminateSystems/magic-nix-cache-action@v15
-
     - name: List Terramate stacks
       id: list
       shell: bash
@@ -29,6 +23,6 @@ runs:
       run: |
         set -euo pipefail
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
-        json="$(nix shell --inputs-from . nixpkgs#go-task -c task tf:stacks STACK="$INPUT_STACK")"
+        json="$(task tf:stacks STACK="$INPUT_STACK")"
         echo "stacks=$json" >> "$GITHUB_OUTPUT"
         printf 'selected stacks: %s\n' "$json"
