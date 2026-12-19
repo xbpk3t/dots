@@ -3,9 +3,9 @@ version: "3"
 
 includes:
   stack:
-    taskfile: ./.taskfile/Taskfile.stack.yml
+    taskfile: ./taskfile/Taskfile.stack.yml
   cf:
-    taskfile: ./.taskfile/Taskfile.cf.yml
+    taskfile: ./taskfile/Taskfile.cf.yml
 
 tasks:
   default:
@@ -32,7 +32,7 @@ tasks:
     cmds:
       - >-
         nix shell --inputs-from . nixpkgs#nushell nixpkgs#terramate
-        -c nu .taskfile/.nu/ci/infra-stacks.nu --stack "$STACK"
+        -c nu taskfile/.nu/ci/infra-stacks.nu --stack "$STACK"
 
   validate:
     desc: "对单个 infra stack 做本地校验"

@@ -29,9 +29,9 @@ in
     };
 
     home = {
-      # 分发 .cntr 目录（供 includes 解析到子 Taskfile）
+      # 分发 cntr compose 源目录（安装为 ~/.cntr，供 includes 解析到子 Taskfile）
       file.".cntr" = {
-        source = mylib.relativeToRoot ".cntr";
+        source = mylib.relativeToRoot "home/base/os/docker/cntr";
         recursive = true;
         force = true;
       };

@@ -90,11 +90,9 @@ in
             # [2026-06-12] 真正关闭内置 auto memory（之前只禁了 claude-mem 插件，未关内置 auto memory）
             autoMemoryEnabled = false;
 
-            # auto mode 保持启用。gateway 的安全分类器（deepseek-v4-flash）偶发不可用时
-            # 会报 "auto mode cannot determine the safety of Bash right now"；
-            # 需要从 Shift+Tab 循环中移除 auto 时，取消下一行注释。
-            # 默认权限模式见下方 permissions.defaultMode（工作站为 acceptEdits）。
-            # disableAutoMode = "disable";
+            # 禁用内置 auto 模式：gateway 安全分类器偶发不可用时
+            # 会报 "auto mode cannot determine the safety of Bash right now"。
+            disableAutoMode = "disable";
 
             # [2026-06-09] Agent View cache 优化：
             # 默认 bgIsolation = "worktree" 会把每个后台 session 放进独立 worktree，

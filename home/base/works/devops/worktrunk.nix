@@ -149,7 +149,8 @@ in
         gh pr create --fill
       '';
       # 在用完 wtpr （PR merge）之后用来删除worktree（如果直接整合进去的话，可能会误删当前 worktree）
-      wtc = "wt remove";
+      # --reap 清理 worktree 内遗留的 detached 进程，避免端口/文件句柄残留
+      wtc = "wt remove --reap";
     };
 
     programs.zsh.initContent = lib.mkAfter ''

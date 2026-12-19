@@ -21,11 +21,14 @@ in
   modules = {
     infra = {
       baseline.enable = true;
-      nix-tools.enable = true;
       helm.enable = true;
       cf.enable = true;
       rclone.enable = true;
       tailscale-token.enable = true;
+      nix-tools = {
+        enable = true;
+        packaging.enable = true;
+      };
     };
 
     mw.db.enable = true;
@@ -66,6 +69,16 @@ in
         permissionMode = "yolo";
       };
       skills.enable = true;
+
+      # 聚合机：定时从三台开发机拉取已索引会话；其余机器只需装 deja。
+      deja = {
+        enable = true;
+        sync.peers = [
+          "nixos-vps-dev"
+          "macos-ws-mba"
+          "hm-lightvela"
+        ];
+      };
 
       # 4G agent：把三个本地 stdio MCP 换成 hosted HTTP，保留工具但省掉
       # ~214M/会话的本地进程。默认仍是 stdio，其他 host 不受影响。
@@ -149,7 +162,7 @@ in
       };
       python.enable = true;
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
-      # .taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
+      # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
       rust.enable = false;
       treefmt.enable = true;
       ts.enable = true;

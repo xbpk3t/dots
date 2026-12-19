@@ -1,0 +1,39 @@
+---
+version: "3"
+
+includes:
+  flake: ./Taskfile.flake.yml
+  gc: ./Taskfile.gc.yml
+  hm: ./Taskfile.hm.yml
+  iso: ./Taskfile.iso.yml
+  hosts: ./Taskfile.hosts.yml
+  prov: ./Taskfile.prov.yml
+  container: ./Taskfile.container.yml
+  drift:
+    taskfile: ./Taskfile.drift.yml
+    flatten: true
+  phone: ./Taskfile.phone.yml
+  rollback: ./Taskfile.rollback.yml
+  sk: ./Taskfile.sops.yml
+  pkgs: ./Taskfile.pkgs.yml
+  test: ./Taskfile.test.yml
+  vm: ./Taskfile.vm.yml
+
+tasks:
+  # 兼容旧入口；新入口为 nix:pkgs:size / nix:pkgs:candidate。
+  size:
+    desc: "兼容入口：task nix:pkgs:size"
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - task: pkgs:size
+
+  nvf:
+    desc: "刷新 nvfetcher 管理的 pkgs source"
+    # nvfetcher 由 hm 的 infra.nix-tools.packaging.enable 提供；本地没装（如 CI）时
+    # 走 nix shell 取锁定的 nixpkgs，保证 nix:flake:update 自包含、不会漏刷 pkgs/_sources。
+    cmd: |
+      if command -v nvfetcher >/dev/null 2>&1; then
+        nvfetcher -c nvfetcher.toml -o pkgs/_sources
+      else
+        nix shell --inputs-from . nixpkgs#nvfetcher -c nvfetcher -c nvfetcher.toml -o pkgs/_sources
+      fi

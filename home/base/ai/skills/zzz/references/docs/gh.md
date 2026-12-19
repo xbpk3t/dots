@@ -5,9 +5,6 @@ desc: data/gh 2D mismatch 审计（只读）—— shelf plan + inner plan，覆
 
 ## task
 
-
-
-
 ### what
 
 ***以下是整个prompt的设计哲学（design philosophy），需要先结合 `data/gh` 深入理解整个哲学，再去实际执行。***
@@ -15,7 +12,6 @@ desc: data/gh 2D mismatch 审计（只读）—— shelf plan + inner plan，覆
 ---
 
 ***术语：***
-
 
 整个 `data/gh` 里的结构分为三层：
 
@@ -27,9 +23,7 @@ topic -> YAML 内容
 
 ```
 
-
 ---
-
 
 ***核心模型：***
 
@@ -97,13 +91,9 @@ AI / algo / langs，独立知识体，不属于 virt/network 纵轴。
 
 ```
 
-
-
 ### is
 
 只读审计 `data/gh`，输出 **shelf plan + inner plan**；不改文件。
-
-
 
 ## rules
 
@@ -154,7 +144,6 @@ test -f Taskfile.yml && test -d data/gh
 2. 逐个 topic 判断 (layer, domain)；检查是否放错 type/shelf；检查 canonical home。
 3. 输出 inner plan：按 shelf 分表，只列 action（move/merge/new type/new topic/rename/delete）；keep 不进表。允许新增，不强制塞回已有。
 4. theme 文件（如 infra/virt、infra/distr、os/shell）按 theme 自洽性判断，不按纯 layer 切。
-
 
 ### phase 4: report
 
@@ -209,7 +198,6 @@ docs-cli images check --images-dir ../docs-images/gh
 ```
 
 - data/gh 数据一致性处理
-
 
 ```bash
 data-cli check gh --include-hidden

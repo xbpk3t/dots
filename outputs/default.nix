@@ -96,77 +96,19 @@ let
     ];
   currentSystem = builtins.currentSystem or null;
 
-  # deploy-rs 的 deployChecks 只对“当前求值系统”运行。
-  # why: deploy-rs 的检查实现按 system 分发，跨系统强行求值没有收益，还会引入噪音。
-
-  # 仅收敛当前系统的 deploy nodes，供 deployChecks 使用。
-  deployCurrent = {
-    nodes = lib.filterAttrs (
-      name: _: (mylib.fleet.nodes.${name}.system or null) == currentSystem
-    ) deployNodes;
+  deployOutputs = import ./deploy.nix {
+    inherit
+      config
+      inputs
+      lib
+      mylib
+      currentSystem
+      ;
   };
 
-  # deploy-rs 节点：den 不管部署，所以这里仍由仓库构建。
-  # 与 Phase 3 之前不同的是：配置不再在这里构建，而是从 den 的输出里取。
-  #
-  # retired / 无 driver 的过滤由 lib/fleet 统一拥有（deployableNodes），
-  # 这里只筛出走 deploy-rs 的节点。
-  deployableNodes = lib.filterAttrs (
-    _: node: node.deployDriver == "deploy-rs"
-  ) mylib.fleet.deployableNodes;
-
-  deployNodes = lib.mapAttrs (
-    name: node:
-    mylib.fleet.mkDeployNode {
-      inherit name node;
-      deployLib = inputs."deploy-rs".lib.${node.system};
-      nixosConfiguration = config.flake.nixosConfigurations.${name} or null;
-      darwinConfiguration = config.flake.darwinConfigurations.${name} or null;
-      systemConfiguration = config.flake.systemConfigs.${name} or null;
-      homeConfiguration = config.flake.homeConfigurations.${name} or null;
-    }
-  ) deployableNodes;
-
-  # 配置层事实（求值后）：实际 enabled systemd units + firewall。
-  # 只读、惰性：访问 fleetFactsView.<host> 时才求值那一台。
-  # sm/darwin 没有对应 option 时返回 null，而不是让求值失败。
-  hostFacts =
-    cfg:
-    let
-      c = cfg.config;
-      enabledSystemdServices =
-        if (c ? systemd) && (c.systemd ? services) then
-          lib.attrNames (lib.filterAttrs (_: svc: svc.enable or true) c.systemd.services)
-        else
-          null;
-      firewall =
-        if (c ? networking) && (c.networking ? firewall) then
-          {
-            enable = c.networking.firewall.enable or null;
-            allowedTCPPorts = c.networking.firewall.allowedTCPPorts or [ ];
-            allowedUDPPorts = c.networking.firewall.allowedUDPPorts or [ ];
-            interfaces = lib.mapAttrs (_: iface: {
-              allowedTCPPorts = iface.allowedTCPPorts or [ ];
-              allowedUDPPorts = iface.allowedUDPPorts or [ ];
-            }) (c.networking.firewall.interfaces or { });
-          }
-        else
-          null;
-    in
-    {
-      schemaVersion = 1;
-      hostName = c.networking.hostName or null;
-      inherit enabledSystemdServices firewall;
-    };
-
-  # home 先合并，system/nixos/darwin 后覆盖：sm 节点同时有 systemConfig 和
-  # standalone home，二者同名，必须让系统层事实赢。
-  fleetFactsView = lib.mapAttrs (_: hostFacts) (
-    (config.flake.homeConfigurations or { })
-    // (config.flake.nixosConfigurations or { })
-    // (config.flake.systemConfigs or { })
-    // (config.flake.darwinConfigurations or { })
-  );
+  factOutputs = import ./facts.nix {
+    inherit config lib mylib;
+  };
 in
 assert lib.assertMsg (unsupportedNodes == [ ])
   "fleet: nodes declare unsupported systems: ${
@@ -184,111 +126,18 @@ assert lib.assertMsg (
       specialArgs = genSpecialArgs system mylib;
       inherit (specialArgs) pkgs;
       architectureOutput = architectureOutputs.${system};
-      libChecks = import ../tests {
-        inherit pkgs;
-        inherit (pkgs) lib;
+      checks = import ./checks.nix {
+        inherit
+          inputs
+          lib
+          mylib
+          pkgs
+          architectureOutput
+          ;
+        deployChecks = deployOutputs.deployChecksFor system;
+        missingOutputs = missingOutputsFor system;
       };
       ciTools = mylib.ciTools { inherit pkgs; };
-
-      # nix-unit suites：统一在此装配（lib/meta 的套件在 tests/，见 lib/meta/README.md）。
-      nixUnitSuites = [
-        (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
-        (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
-        (import ../lib/hardware-profile-test.nix { inherit (mylib) hardwareProfile; })
-        (import ../lib/meta/tests/desktop-power-profile-test.nix { inherit (mylib) desktopPowerProfile; })
-        (import ../lib/meta/tests/tailscale-test.nix { inherit lib; })
-        (import ../lib/mihomo/outbounds-test.nix { inherit lib; })
-        (import ../lib/drift/inventory-test.nix { drift = import ../lib/drift { inherit lib; }; })
-        (import ../lib/drift/detectors/package-absorption-test.nix { inherit lib; })
-        (import ../lib/meta/tests/pkgs-test.nix {
-          inherit pkgs lib;
-          inherit (mylib) pkgsMeta;
-        })
-        (import ../lib/meta/tests/pkgs-views-test.nix {
-          inherit pkgs lib;
-          inherit (mylib) pkgsMeta pkgsViews;
-        })
-        (import ../tests/core-baseline-test.nix { inherit lib; })
-      ];
-      nixUnitTests = builtins.foldl' (acc: suite: acc // suite) { } nixUnitSuites;
-      nixUnitTestCount = builtins.foldl' (
-        total: suite: total + builtins.length (builtins.attrNames suite)
-      ) 0 nixUnitSuites;
-
-      # deploy-rs 官方推荐把 deployChecks 接到 flake checks。
-      # 注意：这里只在当前 system 上启用，避免无意义的跨系统检查。
-      deployChecks =
-        if
-          currentSystem != null
-          && system == currentSystem
-          && builtins.hasAttr currentSystem inputs."deploy-rs".lib
-        then
-          inputs."deploy-rs".lib.${currentSystem}.deployChecks deployCurrent
-        else
-          { };
-
-      # Host evaluation 契约检查：保证当前 system 下注册的每个
-      # nixosConfigurations / darwinConfigurations 都能被完整求值。
-      #
-      # 为什么必须存在：
-      #   `nix flake check` 默认 *不会* 触发 `nixosConfigurations.*` 的求值；
-      #   它只检查 `checks.<system>.*` / `packages.<system>.*` / `apps.<system>.*`。
-      #   于是像 `home.stateVersion` 未定义、`home/base` 误注释这种问题，
-      #   只在 `nix run .#deploy-rs -- .#<host>` 真去 deploy 时才会爆，
-      #   构成了「绿色 CI + 红色 deploy」的盲区。
-      #
-      # 工作机制（轻量但严格）：
-      #   - `toString cfg.config.system.build.toplevel.drvPath` 触发 host
-      #     的完整 module evaluation（求 .drv hash 必须 eval 所有 option）。
-      #   - `toString` 同时 strip 掉 string context，导致 runCommand 看到的
-      #     是字面量 path，*不会* 把 toplevel 列为 build dependency。
-      #   - 结果：check 失败 ⇔ eval 失败；check pass *不* 触发 host build，
-      #     成本接近 0，但能挡住 stateVersion / option collision / 缺 import
-      #     等所有静态可发现的 deploy-time eval error。
-      #
-      # 命名约定：
-      #   `host-eval-<hostname>`，便于 `nix flake check` 输出中肉眼定位。
-      # 覆盖三类出口（S4 起含 sm 轨）：
-      #   - nixosConfigurations / darwinConfigurations：config.system.build.toplevel.drvPath
-      #   - systemConfigs（sm）：config.build.toplevel.drvPath
-      #   - homeConfigurations（standalone HM）：activationPackage.drvPath
-      # 注意：host-eval 只覆盖「当前求值 system」（architectureOutputs.${system}）。
-      #   例如 sm-vps-tc 是 x86_64-linux，它在 Darwin 上求值 flake check 时不会生成
-      #   host-eval-sm-vps-tc（只有 x86_64-linux 的 check 才会）。CI 若跑在 Darwin，
-      #   sm 轨的 eval 门禁不会触发——需在 x86_64-linux 的 job 上才有意义。
-      hostEvalChecks =
-        let
-          arch = architectureOutput;
-          allHosts = (arch.nixosConfigurations or { }) // (arch.darwinConfigurations or { });
-          allSystems = arch.systemConfigs or { };
-          allHomes = arch.homeConfigurations or { };
-          # builtins.seq 先把目标 drvPath 求值到 WHNF（这必须完整 eval 整个配置，
-          # 正是契约检查的核心），再返回固定字面量。
-          # Why: 若直接把 `drvPath`（带 store context）传给 runCommandLocal，会被当成
-          # build input 而真的去构建整台系统（nix flake check 每次构建上万 derivations）。
-          # seq 剥离 context → check 只做 eval，秒级完成；同理也不会残留 unused binding。
-          mkEvalCheck =
-            prefix: drvPath:
-            pkgs.runCommandLocal "${prefix}" { } (builtins.seq drvPath ''echo "eval-ok" > $out'');
-          mkHostEval =
-            name: cfg:
-            lib.nameValuePair "host-eval-${name}" (
-              mkEvalCheck "host-eval-${name}" cfg.config.system.build.toplevel.drvPath
-            );
-          # sm systemConfigs：config.build.toplevel（与 nixos 结构一致）
-          mkSystemEval =
-            name: cfg:
-            lib.nameValuePair "host-eval-${name}" (
-              mkEvalCheck "host-eval-${name}" cfg.config.build.toplevel.drvPath
-            );
-          # standalone HM：顶层 activationPackage（deploy-rs activate.home-manager 期望的结构）
-          mkHomeEval =
-            name: cfg:
-            lib.nameValuePair "hm-eval-${name}" (mkEvalCheck "hm-eval-${name}" cfg.activationPackage.drvPath);
-        in
-        (lib.mapAttrs' mkHostEval allHosts)
-        // (lib.mapAttrs' mkSystemEval allSystems)
-        // (lib.mapAttrs' mkHomeEval allHomes);
     in
     {
       # flake apps:
@@ -318,52 +167,8 @@ assert lib.assertMsg (
         android-rebuild = inputs.nix-android.packages.${system}.android-rebuild;
       };
 
-      # 注意：`checks` 是仓库默认质量闸门的统一入口。
-      # deploy-rs checks 负责 deployment safety，libChecks 负责仓库内的基础回归测试，
-      # hostEvalChecks 负责「flake 输出的每个 host 都能完整求值」的契约。
-      #
-      # output-names：den 的 flake 输出是自定义命名，`or { }` 会把「den 未产出 /
-      # 改名」静默变成空集。这里断言 fleet 期望的节点名都在产出里（按 system）。
-      #
-      # C 类（本地包收编）已迁到 lib/drift + CI，不再挂 checks：
-      # 见 lib/drift/detectors/package-absorption.nix 与 .github/workflows/maintenance.yml。
-      checks =
-        deployChecks
-        // libChecks
-        // hostEvalChecks
-        // lib.optionalAttrs (missingOutputsFor system != [ ]) {
-          "output-names" = throw ''
-            flake: den did not produce expected configuration outputs (or renamed them):
-            ${lib.concatStringsSep "\n" (missingOutputsFor system)}
-          '';
-        };
-
-      # nix-unit：lib 纯函数单测（*-test.nix；lib/meta 的放在 lib/meta/tests/），
-      # 由 nix-unit 的 flake-parts module 自动生成 checks.<system>.nix-unit，挂进 `nix flake check`。
-      # - `inputs`：把 flake 顶层 inputs 整组透传给 nix-unit 的运行期 re-eval。
-      #   Why: nix-unit 会在其 builder 的沙箱里重新求值 `self#tests.systems.<system>`，
-      #   未注入的 input 会被当作“需重新 fetch 的 flake”，而沙箱无网络 → 直接失败；
-      #   注入整组 inputs 就保证只在本机已 resolve 的 store 里取，零网络依赖。
-      # - `tests`：lib 纯函数/宿主不变量断言 suite（kernel-tuning、hardware-profile、fleet、tailscale、mihomo outbounds）.
-      # allowNetwork：仅注入顶层 inputs 还不够 —— 本仓是大 flake，含非顶层、也
-      # 不 follow nixpkgs 的间接 input（如 flake-parts 的子输入 nixpkgs-lib）。
-      # check 沙箱内重求值 `self` 需要它们，却无网（CI 上 `Could not resolve host: github.com`）。
-      # nix-unit 官方为“依赖 flake inputs 的测试”开的开关：使本 check 变为
-      # fixed-output derivation，构建沙箱内允许联网取缺失的间接 input。
-      nix-unit = {
-        allowNetwork = true;
-        inherit inputs;
-        # nix-unit 会静默忽略不以 `test` 开头的用例；`//` 合并同名会静默覆盖。
-        # 在装配处统一断言，避免“测试假绿/漏跑”。
-        tests =
-          assert lib.assertMsg (lib.all (name: lib.hasPrefix "test" name) (
-            builtins.attrNames nixUnitTests
-          )) "nix-unit: every test case name must start with 'test'";
-          assert lib.assertMsg (
-            builtins.length (builtins.attrNames nixUnitTests) == nixUnitTestCount
-          ) "nix-unit: duplicate test case name across suites";
-          nixUnitTests;
-      };
+      inherit (checks) checks;
+      inherit (checks) nix-unit;
 
       devShells = {
         # 开发环境：CI 与本地共享同一套工具，保证 pre-commit / linter 行为一致。
@@ -426,13 +231,13 @@ assert lib.assertMsg (
   flake = {
     # 跨 Nix / Terraform 共享的 infra facts，见 infra/facts.nix。
     # terranix stack 直接 import 该文件；这个 flake 输出只用于调试/查看。
-    infraFacts = import ../infra/facts.nix;
+    inherit (factOutputs) infraFacts;
 
     # nix-android: 手机配置只由 macOS（aarch64-darwin）作为 controller 驱动。
     androidConfigurations.phone = inputs.nix-android.lib.mkDevice {
       system = "aarch64-darwin";
-      modules = [ (mylib.relativeToRoot ".taskfile/nix/nix-android/phone.nix") ];
-      lockFile = mylib.relativeToRoot ".taskfile/nix/nix-android/apps.lock.json";
+      modules = [ (mylib.relativeToRoot "taskfile/nix/nix-android/phone.nix") ];
+      lockFile = mylib.relativeToRoot "taskfile/nix/nix-android/apps.lock.json";
     };
 
     # 配置输出（nixosConfigurations / darwinConfigurations / systemConfigs /
@@ -440,56 +245,16 @@ assert lib.assertMsg (
     # LUC-645 Phase 4: 本文件不再定义它们。
 
     # 部署路由事实：deploy-rs / sm / ansible-hm 三条 track 的节点列表来源。
-    deployRoutes = mylib.fleet.deployRoutes;
-    deploy = {
-      nodes = deployNodes;
-    };
-
-    # Hydra 构建目标：参与自动部署（deploy.auto）的 NixOS 主机。
-    #
-    # Why 一个 flake 级别的 hydraJobs 而不是每台一个 jobset：
-    #   Hydra 的 flake jobset 把 `hydraJobs` 的整个嵌套 attrset 当作 job tree，
-    #   所以新增 host 只需改 flake，不用动 Hydra 里的 jobset 定义。
-    #
-    # 为什么只收 deploy.auto 节点：这个 jobset 的唯一职责是给 per-host
-    # tested channel 做「构建成功」门禁（见 modules/nixos/infra/hydra.nix），
-    # 只有这些节点有 comin 消费分支。desktop 等节点收进来只会让 eval
-    # 在 stylix/KDE 的 IFD 上失败（Hydra 禁用 import-from-derivation），
-    # 且一个 worker 崩溃会拖垮整次 eval —— 实际上它们从未构建成功过。
-    #
-    # job 命名 `<system>.<host>`（博客方案）而不是裸 host 名：channel hook
-    # 用 job 名派生 per-host tested 分支并按 system 过滤，命名里带 system
-    # 让未来支持多架构构建时 hook 逻辑不用改。
-    #
-    # 只收 nixosConfigurations：sm / darwin / hm 不走这条链路。
-    hydraJobs =
-      lib.mapAttrs'
-        (
-          name: cfg:
-          let
-            system = cfg.config.nixpkgs.hostPlatform.system;
-          in
-          lib.nameValuePair "${system}.${name}" cfg.config.system.build.toplevel
-        )
-        (
-          lib.filterAttrs (name: _: (mylib.fleet.nodes.${name}.deploy or { }).auto or false) (
-            config.flake.nixosConfigurations or { }
-          )
-        );
+    inherit (deployOutputs) deployRoutes;
+    inherit (deployOutputs) deploy;
+    inherit (deployOutputs) hydraJobs;
 
     # 配置层事实（求值后）：实际 enabled systemd units + firewall。
     # 用 `nix eval --impure --json .#fleetFacts.<host>` 读取；只读、惰性。
-    fleetFacts = fleetFactsView;
+    inherit (factOutputs) fleetFacts;
 
     # 机读 fleet 清单（调试/外部消费）。
     # infra 的 DNS/Tailscale terranix 直接 import lib/fleet，不依赖这个输出。
-    fleetMetadata = {
-      derpNodes = lib.mapAttrs (_name: node: {
-        publicIpv4 = node.publicIpv4 or null;
-        domain = node.derper.domain;
-        dnsKey = node.derper.dnsKey or null;
-        dnsComment = node.derper.dnsComment or null;
-      }) mylib.fleet.derperNodes;
-    };
+    inherit (factOutputs) fleetMetadata;
   };
 }
