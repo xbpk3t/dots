@@ -15,7 +15,7 @@ includes: auto
 dependencies:
   apm:
 
-    - git: https://github.com/jackwener/opencli.git
+    - git: https://github.com/jackwener/opencli.git#main
       skills:
         - opencli-usage # 命令快速参考，用来插命令
         - opencli-browser # opencli browser 命令（驱动chrome做交互式操作）
@@ -24,13 +24,13 @@ dependencies:
     # [沉梦昂志 on X: "DeepSeek harness @tianyi 崔神主导的 project 里面有这样一个 skill https://t.co/r15B4Roq0r 整个开发过程每提交数个 PR 之后就会使用此方法进行一轮简化，累计删除了数十万行代码 我让 codex 将其 deepseek harness 特化部分去除后修改为 https://t.co/ADvXqorsv4" / X](https://x.com/XchenEvan/status/2089268107269529657)
     # [deepseek-harness/.agents/skills/dsh-find-simplifications/SKILL.md at master · deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/.agents/skills/dsh-find-simplifications/SKILL.md)
     # 尝试后发现这个搭配cc的simplify使用不错
-    - git: https://github.com/Yevanchen/reclaim-code-entropy.git
+    - git: https://github.com/Yevanchen/reclaim-code-entropy.git#main
       skills:
         - reclaim-code-entropy
 
     # Cloudflare 官方六阶段源码审计：覆盖账本→isolated hunter→fresh verifier 推翻→三种裁决→独立复核。
     # 触发描述由仓库内 SKILL.md frontmatter 原样提供，无需在 apm.yml 重写；显式要求 audit/pen-test 才跑全套，普通问题只走引导模式
-    - git: https://github.com/cloudflare/security-audit-skill.git
+    - git: https://github.com/cloudflare/security-audit-skill.git#main
       skills:
         - security-audit # 全仓漏洞审计；无沙箱不执行目标代码
 
@@ -41,7 +41,7 @@ dependencies:
 
     # cursor pstack 日常默认 loop（poteto-mode + 它路由的常用 skills）。
     # 需 APM >= 0.42.0 才能按 path 下的技能目录筛选 skills；0.36.1 不识别会报 Not a valid APM package。
-    - git: https://github.com/cursor/plugins.git
+    - git: https://github.com/cursor/plugins.git#main
       path: pstack/skills
       skills:
         # 日常默认入口：匹配 22 个 playbook 并把步骤路由给其它 skill；给目标和可判定的完成条件即可。
@@ -79,7 +79,7 @@ dependencies:
 
 
 
-    - git: https://github.com/humanlayer/skills.git
+    - git: https://github.com/humanlayer/skills.git#main
       path: plugins
       skills:
         # rpi：按请求在独立会话里推进研究问题 / 设计讨论 / PRD / TDD / 实现，产物落在 .agents/artifacts。
@@ -88,3 +88,7 @@ dependencies:
         - show-me/skills/show-me
         # design-control-loop：访谈式设计 agentic control loop（sensor/controller/actuator），产出本地可跑组件 + 定时 coding-agent workflow。
         - design-control-loop/skills/design-control-loop
+
+
+    # [mozi on X: "之前听到一个说法挺有意思的： Claude 会根据使用者的聪明程度，悄悄调整自己的聪明程度 实际上所有模型都会这样 背后的原理其实是「潜空间激活」，行家提问自带几个关键概念，就可以把模型深层的专家知识带活； 前段时间土豆姐 @poteto 分享的 Vibe Coding 要查字典、查词汇，也是这个道理" / X](https://x.com/lilililiMozi/status/2133590275226534247)
+    - git: https://github.com/liliMozi/pathfinder.git#main
