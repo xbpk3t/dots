@@ -8,34 +8,34 @@
 {
   apm-bin-aarch64-darwin = {
     pname = "apm-bin-aarch64-darwin";
-    version = "0.42.0";
+    version = "1.0.0";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v0.42.0/apm-darwin-arm64.tar.gz";
-      sha256 = "sha256-HKUMAx+C6ob54O5bYyj85mEylvWlhhtQ8WdBSAUBo2E=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-arm64.tar.gz";
+      sha256 = "sha256-Cv/Pe+8XHEclN0xrArT0jWappbJHxri0taKrYFtSZx8=";
     };
   };
   apm-bin-aarch64-linux = {
     pname = "apm-bin-aarch64-linux";
-    version = "0.42.0";
+    version = "1.0.0";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v0.42.0/apm-linux-arm64.tar.gz";
-      sha256 = "sha256-DJIF9zA5dXh07kEG4hKQxG5NT9Kz2PEYae9jDQ6T+dc=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-arm64.tar.gz";
+      sha256 = "sha256-xHm6MEfO5BbK4waJI51upO041eraOnv3HaLXa0TXwls=";
     };
   };
   apm-bin-x86_64-darwin = {
     pname = "apm-bin-x86_64-darwin";
-    version = "0.42.0";
+    version = "1.0.0";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v0.42.0/apm-darwin-x86_64.tar.gz";
-      sha256 = "sha256-kyFEh+OtUfp3Zewi7DY/vCqYB+I54Orag/zXi7yc3L8=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-x86_64.tar.gz";
+      sha256 = "sha256-q4+Uz7i7MIIaTS4G7y+p65zhNzTPOaMjt1OFWXC1rS8=";
     };
   };
   apm-bin-x86_64-linux = {
     pname = "apm-bin-x86_64-linux";
-    version = "0.42.0";
+    version = "1.0.0";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v0.42.0/apm-linux-x86_64.tar.gz";
-      sha256 = "sha256-LhIPAcAK72t4dPqtBVdMXbJIaYuVj/MSHOlPvZOTUSQ=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-x86_64.tar.gz";
+      sha256 = "sha256-GeQJEYnL1kTVW5NxqbX2tVpie5dNfKPFnRF26XnnpQ0=";
     };
   };
   voltagent-subagents = {
