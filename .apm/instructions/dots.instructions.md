@@ -31,23 +31,20 @@ applyTo: "**"
 3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（rex、llm-agents、nix-unit）时不写，并在条目旁写一行原因。
 4. **新增 input 前先证明有用**：`grep -rn 'inputs.<name>'` 找到真实消费点；没有消费点的不加。同时确认上游是否为 flake（`flake = false` 只用于非 flake 源）。
 5. **删除 input 后**：跑 `nix flake lock`，确认 lock 无残留节点，再全仓 grep 确认无引用。
-6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/ai/apm.yml` → `~/.apm/apm.yml`，rebuild 后 `apm install -g`）；本地 skills 走 ASN（源在 `home/base/ai/skills/`，不手改生成链接）。不要再加 `flake = false` 的 skill source。
+6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/ai/apm.yml` → `~/.apm/apm.yml`，rebuild 后 `apm install -g`）；本地 skills 查看 `.apm/instructions/skills.instructions.md`。不要再加 `flake = false` 的 skill source。
 7. **不主动 pin 版本**：`flake.lock` 已钉 rev；除非用户要求，不要在 `flake.nix` 写死 tag/版本号。
 
 ### hosts
 
-- `hosts/**/meta.nix` 是 host identity 唯一来源；`lib/fleet/nodes.nix` 自动派生节点，无需手动注册 flake outputs；`hosts/_base/` 不产生节点。
-- `den.users/den.hosts/den.homes/den.aspects` 由 `modules/den/{hosts,users,aspects}.nix` 生成；host 的 HM 内容经节点 aspect + `den.batteries.host-aspects` 投影到 primary user。
-- 目录布局与 fleet 事实见 `hosts` instruction。
+- 查看 `.apm/instructions/hosts.instructions.md`
 
 ### lib
 
-- 细则见 `lib` instruction。
+- 查看 `.apm/instructions/lib.instructions.md`
 
 ### modules
 
-- 能力型模块只定义 options 和实现本身，不要在角色包装中加 `enable = true`；启用与参数在 host 层声明；易混名体现语义边界（如 systemd watchdog 与 `services.watchdogd`）。
-- 细则见 `modules` instruction。
+- 查看 `.apm/instructions/modules.instructions.md`
 
 ### home
 
@@ -61,6 +58,8 @@ applyTo: "**"
 ### 通用规则
 
 - 禁止在任何 folder 下添加 `README.md`。如需添加该组件相关内容，且是rules相关，询问用户是否要添加到 `.apm/instructions` 相应文件里。
+- git 必须使用 worktree，禁止用 branch
+
 
 ### VPS 部署
 
@@ -68,11 +67,15 @@ applyTo: "**"
 - `require-sigs = true` 不能关闭；签名私钥只在 dev niks3（sops），不下发开发机；手动补推必须经 niks3（服务端签名），`--no-check-sigs` 仅明确紧急时一次性用。
 - comin 暂停用 `comin suspend`，不要 `systemctl stop comin`；健康检查排障用 `--check`（直接跑会执行回滚）；comin 只 switch 不 boot，内核/initrd 变更需人工重启。
 
-## 测试
+## workflow
 
-- 禁止全量执行 `nix flake check` 等命令；日常评估用 `task nix:test`。
-- 当前 host：`task nix:test`。
-- hm-only：`task nix:test:hm HOST=<node>`。
-- sm：`task nix:test:sm HOST=<node>`。
-- 日常不跑 `nix flake check` / `task nix:test:full`（仅评估用 `task nix:test`；full 只给 CI 或 ≥16G 机器，本机 4G 会 OOM）。
+### 测试
+
+```bash
+task nix:test                # 当前 host
+task nix:test:hm HOST=<node> # hm-only
+task nix:test:sm HOST=<node> # sm
+```
+
+- 禁止全量执行 `nix flake check` / `task nix:test:full`（仅评估用 `task nix:test`；full 只给 CI 或 ≥16G 机器，本机 4G 会 OOM）。
 - nix-unit 单测与被测源码同目录（`lib/**/*-test.nix`）；`tests/` 只放跨层契约测试。
