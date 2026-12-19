@@ -15,7 +15,8 @@
   models = {
     dsf = "deepseek-v4.1-flash";
     glm = "glm-5.3-flash";
-    gpt = "gpt-6.2-astra";
+    gpt = "gpt-6.3-astra";
+    gemini = "gemini-neon";
   };
 
   # LLM gateway origin：claude/codex/opencode/dsh/ocr 共用。
@@ -38,7 +39,7 @@
     editor = {
       command = "hx";
       desktopEntry = "Helix.desktop";
-      lazygitPreset = "helix";
+      lazygitPreset = "helix (hx)";
     };
   };
 

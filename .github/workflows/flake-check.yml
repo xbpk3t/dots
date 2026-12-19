@@ -45,11 +45,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
+          cache: true
 
       - name: Run flake checks
         # x86_64-linux 走完整构建：host-eval 用 builtins.seq 剥离 store context，
@@ -60,9 +60,9 @@ jobs:
         # 所以 main.yml 复用时不会顺带构建整机 closure。
         run: |
           if [ "${{ matrix.build }}" = "true" ]; then
-            nix flake check --system ${{ matrix.system }} --accept-flake-config
+            task nix:test:full SYSTEM=${{ matrix.system }}
           else
-            nix flake check --system ${{ matrix.system }} --no-build --accept-flake-config
+            task nix:test:full SYSTEM=${{ matrix.system }} FLAGS="--no-build"
           fi
 
 # closure-size、flake.lock 健康检查已移到 maintenance.yml（周期维护，不进 PR）。

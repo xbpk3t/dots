@@ -15,6 +15,7 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -37,6 +38,12 @@ in
     # shared 机不启用）；sops 模块在 shared 下 config 主体不求值，
     # 本 config 块在 enable=false 时整体不求值，安全。
     environment.systemPackages = [ pkgs.sing-box ];
+
+    users.users.sing-box = {
+      isSystemUser = true;
+      group = "sing-box";
+    };
+    users.groups.sing-box = { };
 
     # sops 模板：sing-box 配置运行时渲染（placeholder → 真实 secret）。
     # 依赖 modules/sm/sops.nix（基线 enable）。输出路径 = template.path。
@@ -91,8 +98,8 @@ in
         ];
       };
       owner = "root";
-      group = "root";
-      mode = "0400";
+      group = "sing-box";
+      mode = "0440";
     };
 
     # sops 模块在 shared 下 config 主体不求值；本 config 块仅在
@@ -106,19 +113,28 @@ in
         "sops-install-secrets.service"
       ];
       wants = [ "network-online.target" ];
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         Type = "simple";
+        User = "sing-box";
+        Group = "sing-box";
         ExecStart = "${pkgs.sing-box}/bin/sing-box run -c ${
           config.sops.templates."sing-box-config.json".path
         }";
         Restart = "on-failure";
         RestartSec = "10s";
-        # 与 sm 其他服务一致的最小加固
-        ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
         PrivateDevices = true;
         NoNewPrivileges = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+          "AF_NETLINK"
+        ];
+        UMask = "0077";
       };
     };
   };

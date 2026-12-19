@@ -7,6 +7,7 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -100,18 +101,22 @@ in
   config = lib.mkIf cfg.enable {
     systemd.services.healthchecks-ping = {
       description = "Ping Healthchecks.io dead-man switch";
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         Type = "oneshot";
         DynamicUser = true;
         LoadCredential = "ping-url:${cfg.urlFile}";
         ExecStart = "${pingScript}/bin/healthchecks-ping";
         NoNewPrivileges = true;
         PrivateTmp = true;
+        PrivateDevices = true;
         ProtectHome = true;
-        ProtectSystem = "strict";
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectProc = "invisible";
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"
+          "AF_UNIX"
         ];
       };
     };

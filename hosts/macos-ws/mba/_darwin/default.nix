@@ -39,6 +39,8 @@ in
       enable = true;
       # workstation focus policy：与 VPS 的 DIRECT 策略相反，这里主动阻断。
       extraRules = [
+        # mac 更新要 direct：softwareupdated 经 TUN 代理会被拖慢
+        "DOMAIN-SUFFIX,apple.com,DIRECT"
         "DOMAIN-SUFFIX,zhihu.com,REJECT"
         "DOMAIN-SUFFIX,bilibili.com,REJECT"
       ];
@@ -60,7 +62,7 @@ in
   # 之所以放在这里，因为不同host的launchd本就不同
   #
   # ——— [2026-08-18] 磁盘治理：根权限清理 ———
-  # 用户态清理（go-build / docker prune / var/folders / mole cleanup）走 dagu（home/base/AI/dagu/mac.yml，每月）；
+  # 用户态清理（go-build / docker prune / var/folders / mole cleanup）走 dagu（home/base/ai/dagu/mac.yml，每月）；
   # 这里只放需要 root 的系统内容（nix generations 裁剪）。
   launchd = {
     daemons = {

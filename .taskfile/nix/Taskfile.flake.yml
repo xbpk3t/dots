@@ -19,13 +19,20 @@ tasks:
 
   update:
     desc: "更新所有 flake 到最新版本，并查看更新内容"
-    summary: "task -g update"
+    summary: |
+      task -g update
+      SHOW=0 task -g update   # 跳过 nix flake show（CI 用）
+    vars:
+      SHOW: '{{.SHOW | default "1"}}'
     cmds:
       # 先把 nvfetcher 管的 pkgs source 一并刷新（version/src/hash 层），
       # 再更新 nix flake inputs，两者一起进同一次提交。
       - task: ::nix:nvf
       - nix flake update
-      - nix flake show
+      - |
+        if [ "{{.SHOW}}" = "1" ]; then
+          nix flake show
+        fi
 
 
   update-input:
@@ -37,3 +44,18 @@ tasks:
       - nix flake update "{{.INPUT}}"
     requires:
       vars: [INPUT]
+
+  issues:reconcile:
+    desc: "对账 flake.lock 更新 PR 的失败检查，维护失败 issue"
+    cmds:
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell
+        -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
+
+  issues:close-all:
+    desc: "关闭所有 flake-lock 失败 issue（无更新 PR 时）"
+    cmds:
+      - |
+        nix shell --inputs-from . nixpkgs#nushell -c nu \
+          .taskfile/.nu/ci/flake-lock-issues.nu close-all \
+          --comment "{{.COMMENT | default ""}}"

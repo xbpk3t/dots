@@ -10,3 +10,5 @@ includes:
     taskfile: ./.taskfile/mac/Taskfile.yml
   cntr:
     taskfile: ./.taskfile/devops/Taskfile.cntr.yml
+  pc:
+    taskfile: ./.taskfile/devops/Taskfile.pre-commit.yml

@@ -25,8 +25,10 @@ tasks:
       vars:
         - STACK
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
+    env:
+      STACK: '{{.STACK}}'
     preconditions:
-      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+      - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/homelab/cloudflare/lucc.dev/dns"
     cmds:
       # 只清理本地 provider 缓存，保留受版本控制的 .terraform.lock.hcl。
@@ -39,13 +41,16 @@ tasks:
     summary: |
       task tf:plan STACK=infra/stacks/homelab/cloudflare/account/d1
       task tf:plan TAG=cloudflare
+    env:
+      STACK: '{{.STACK | default ""}}'
+      TAG: '{{.TAG | default ""}}'
     cmds:
       - task: '{{if .STACK}}plan-stack{{else}}plan-tag{{end}}'
         vars:
           STACK: "{{.STACK}}"
           TAG: "{{.TAG}}"
     preconditions:
-      - sh: test -n "{{.STACK}}{{.TAG}}"
+      - sh: test -n "$STACK$TAG"
         msg: "必须提供 STACK 或 TAG；STACK 适合日常维护，TAG 适合批量巡检"
 
   plan-stack:
@@ -57,20 +62,21 @@ tasks:
       PLAN_FLAGS: '{{.PLAN_FLAGS | default ""}}'
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
-      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+      - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径"
       - sh: test -n "${R2_ACCESS_KEY_ID:-}"
         msg: "plan 需要 Cloudflare R2 backend 凭据，请提供 R2_ACCESS_KEY_ID"
       - sh: test -n "${R2_SECRET_ACCESS_KEY:-}"
         msg: "plan 需要 Cloudflare R2 backend 凭据，请提供 R2_SECRET_ACCESS_KEY"
       - sh: |
-          case "{{.STACK}}" in
+          case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
             *) true ;;
           esac
         msg: "plan 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
     env:
+      STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
@@ -88,20 +94,21 @@ tasks:
         - STACK
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
-      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+      - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径"
       - sh: test -n "${R2_ACCESS_KEY_ID:-}"
         msg: "drift 需要 Cloudflare R2 backend 凭据，请提供 R2_ACCESS_KEY_ID"
       - sh: test -n "${R2_SECRET_ACCESS_KEY:-}"
         msg: "drift 需要 Cloudflare R2 backend 凭据，请提供 R2_SECRET_ACCESS_KEY"
       - sh: |
-          case "{{.STACK}}" in
+          case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
             *) true ;;
           esac
         msg: "drift 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
     env:
+      STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
@@ -114,7 +121,7 @@ tasks:
         code=$?
         case "$code" in
           0) echo "no drift" ;;
-          2) echo "drift detected in {{.STACK}}" >&2; exit 1 ;;
+          2) echo "drift detected in $STACK" >&2; exit 1 ;;
           *) exit "$code" ;;
         esac
 
@@ -154,20 +161,21 @@ tasks:
       APPLY_FLAGS: '{{.APPLY_FLAGS | default ""}}'
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
-      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+      - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径"
       - sh: test -n "${R2_ACCESS_KEY_ID:-}"
         msg: "apply 需要 Cloudflare R2 backend 凭据，请提供 R2_ACCESS_KEY_ID"
       - sh: test -n "${R2_SECRET_ACCESS_KEY:-}"
         msg: "apply 需要 Cloudflare R2 backend 凭据，请提供 R2_SECRET_ACCESS_KEY"
       - sh: |
-          case "{{.STACK}}" in
+          case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
             *) true ;;
           esac
         msg: "apply 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
     env:
+      STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
@@ -186,13 +194,14 @@ tasks:
         - ADDRESS
     dir: "{{.USER_WORKING_DIR}}/{{.STACK}}"
     preconditions:
-      - sh: test -d "{{.USER_WORKING_DIR}}/{{.STACK}}"
+      - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径"
       - sh: test -n "${R2_ACCESS_KEY_ID:-}"
         msg: "state-rm 需要 Cloudflare R2 backend 凭据，请提供 R2_ACCESS_KEY_ID"
       - sh: test -n "${R2_SECRET_ACCESS_KEY:-}"
         msg: "state-rm 需要 Cloudflare R2 backend 凭据，请提供 R2_SECRET_ACCESS_KEY"
     env:
+      STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
     cmds:

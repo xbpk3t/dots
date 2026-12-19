@@ -1231,12 +1231,11 @@ in
     #  git = pkgs.yaziPlugins.git; 是显式赋值（等价展开：git = (pkgs.yaziPlugins).git;），不需要 inherit 语法糖。inherit (pkgs.yaziPlugins) git; 只是把同名字段搬过来的简写。两者作用相同，只是写法不同。
     # 另外，注意 plugins = pkgs.yaziPlugins 意味着直接import进来上面所有plugins (但是部分plugin会有兼容性问题（比如说 mactag 只支持darwin，无法在linux下使用），所以不建议这么配置)
     plugins = {
-      # Ensure git.yazi is always present for inline status and blame info
-      # git = pkgs.yaziPlugins.git;
-
-      # lazygit = pkgs.yaziPlugins.lazygit;
-      # full-border = pkgs.yaziPlugins.full-border;
-      # smart-enter = pkgs.yaziPlugins.smart-enter;
+      # 以下四个被 initLua / keymap 引用，必须安装否则 require/plugin 调用失败
+      git = pkgs.yaziPlugins.git;
+      lazygit = pkgs.yaziPlugins.lazygit;
+      full-border = pkgs.yaziPlugins.full-border;
+      smart-enter = pkgs.yaziPlugins.smart-enter;
       # duckdb = pkgs.yaziPlugins.duckdb;
 
       # 之所以使用 system-clipboard.yazi

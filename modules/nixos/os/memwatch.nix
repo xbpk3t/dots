@@ -8,6 +8,7 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -46,15 +47,18 @@ in
         pkgs.coreutils
         pkgs.gawk
       ];
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         Type = "simple";
         Restart = "always";
         RestartSec = 10;
         Nice = 10;
-        ProtectSystem = "strict";
+        DynamicUser = true;
         ProtectHome = true;
         PrivateTmp = true;
+        PrivateDevices = true;
         NoNewPrivileges = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
         RestrictAddressFamilies = [ "AF_UNIX" ];
       };
 

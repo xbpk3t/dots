@@ -60,8 +60,6 @@ CNTR_DIR=./.cntr CNTR_DRY_RUN=true task cntr:reconcile
 
 - **edge 网络没有 compose owner**：所有 stack 都写 `external: true`，仓库里没有
   `docker network create edge`。`cntr.nu` 会在每次 reconcile 前幂等创建。
-- **备份脚本**：`backup-pgsql.nu` 已无消费者（fleet 内已无 postgres）；
-  脚本保留在 `.cntr/` 供未来 stack 复用，cron 已从 dev host 移除。
 - **watchtower allowlist 是显式的**（`.cntr/watchtower/compose.yml`）：
   `rsshub, openlist, magpie`。新增服务不会自动更新，
   必须显式加白名单。

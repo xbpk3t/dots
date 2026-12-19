@@ -7,6 +7,7 @@ let
   # 跨机拓扑 registry（node-keyed）
   fleet = import ./fleet { inherit lib; };
   kernelTuning = import ./kernel-tuning.nix { inherit lib; };
+  systemdHardening = import ./systemd-hardening.nix;
   desktopPowerProfile = import ./meta/facts/desktop-power-profile.nix { inherit lib; };
   hardwareProfile = import ./hardware-profile.nix { inherit lib; };
   nixCacheSettings = import ./nix-cache-settings.nix { inherit fleet; };
@@ -16,6 +17,7 @@ let
   pkgsViews = import ./meta/deriv/pkgs-views.nix;
   precommitTools = args: (pkgsViews args).precommit;
   infraTools = args: (pkgsViews args).infra;
+  ciTools = args: (pkgsViews args).ci;
 
   # use path relative to the root of the project
   relativeToRoot = lib.path.append ../.;
@@ -24,6 +26,7 @@ in
   inherit
     fleet
     kernelTuning
+    systemdHardening
     desktopPowerProfile
     hardwareProfile
     nixCacheSettings
@@ -31,6 +34,7 @@ in
     pkgsViews
     precommitTools
     infraTools
+    ciTools
     relativeToRoot
     ;
 }
