@@ -1,0 +1,35 @@
+name: nix-ci
+description: Install Nix, optionally enable Magic Nix Cache, and optionally expose a CI devShell on PATH
+
+inputs:
+  shell:
+    description: "CI devShell name (ci-task / ci-pc / ci-size / ci-infra / ci-check); empty = skip"
+    required: false
+    default: ""
+  cache:
+    description: "Enable magic-nix-cache (only for jobs that build repo derivations); default off to avoid GHA cache rate limits"
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: DeterminateSystems/nix-installer-action@v23
+
+    # magic-nix-cache 默认关闭：matrix 并行 job 大量上传 store path 会触发
+    # GitHub Actions Cache 限流（ResourceExhausted / HTTP 418）；只有可能构建
+    # repo 衍生包的 job（如 flake-check）显式开启。use-flakehub 关闭，避免
+    # 无 FlakeHub token 时每个 job 打印 ##[error]。
+    - name: Enable Nix cache
+      if: inputs.cache == 'true'
+      uses: DeterminateSystems/magic-nix-cache-action@v15
+      with:
+        use-flakehub: "disabled"
+
+    - name: Put devShell tools on job PATH
+      if: inputs.shell != ''
+      shell: bash
+      run: |
+        nix develop ".#${{ inputs.shell }}" --command printenv PATH \
+          | tr ':' '\n' | grep '^/nix/store/' >> "$GITHUB_PATH"

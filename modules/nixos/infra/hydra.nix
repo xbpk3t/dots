@@ -423,11 +423,22 @@ in
           ];
           requires = [ "hydra-init.service" ];
           wants = [ "hydra-server.service" ];
-          serviceConfig = {
+          serviceConfig = mylib.systemdHardening // {
             Type = "oneshot";
             RemainAfterExit = true;
+            DynamicUser = true;
             LoadCredential = "admin-password:${config.sops.secrets.HYDRA_ADMIN_PASSWORD.path}";
             ExecStart = lib.getExe bootstrap;
+            NoNewPrivileges = true;
+            ProtectHome = true;
+            PrivateTmp = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+              "AF_UNIX"
+            ];
           };
         };
 
@@ -454,11 +465,21 @@ in
           requires = [ "hydra-init.service" ];
           before = [ "hydra-bootstrap.service" ];
           path = [ config.services.hydra.package ];
-          serviceConfig = {
+          serviceConfig = mylib.systemdHardening // {
             Type = "oneshot";
             RemainAfterExit = true;
             User = "hydra";
             LoadCredential = "admin-password:${config.sops.secrets.HYDRA_ADMIN_PASSWORD.path}";
+            NoNewPrivileges = true;
+            ProtectHome = true;
+            PrivateTmp = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+              "AF_UNIX"
+            ];
           };
           script = ''
             # 已存在时 hydra-create-user 会更新密码与角色，重复执行安全。

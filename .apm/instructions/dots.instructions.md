@@ -65,7 +65,7 @@ dots check                           # 校验 adr map + home 分类目录（对�
 3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（rex、llm-agents、nix-unit）时不写，并在条目旁写一行原因。
 4. **新增 input 前先证明有用**：`grep -rn 'inputs.<name>'` 找到真实消费点；没有消费点的不加。同时确认上游是否为 flake（`flake = false` 只用于非 flake 源）。
 5. **删除 input 后**：跑 `nix flake lock`，确认 lock 无残留节点，再全仓 grep 确认无引用。
-6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/AI/apm.yml`）；本地 skills 走 ASN。不要再加 `flake = false` 的 skill source。
+6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/ai/apm.yml`）；本地 skills 走 ASN。不要再加 `flake = false` 的 skill source。
 7. **不主动 pin 版本**：`flake.lock` 已钉 rev；除非用户要求，不要在 `flake.nix` 写死 tag/版本号。
 
 ### Nushell
@@ -99,9 +99,9 @@ dots check                           # 校验 adr map + home 分类目录（对�
 
 ### AI skills
 
-- 第三方 global skills 由 APM 全局 manifest 管理：`home/base/AI/apm.yml` → `~/.apm/apm.yml`；rebuild 后跑 `apm install -g` 同步。
-- 本地 skills 的源在 `home/base/AI/skills/`，通过 ASN 分发到 `~/.claude/skills`、`~/.codex/skills`；新增 skill 直接加目录 + `SKILL.md`，`enableAll = true` 会自动带上。
-- Dim plugin 直接打包 `home/base/AI/skills/`；不要手改这些生成链接。
+- 第三方 global skills 由 APM 全局 manifest 管理：`home/base/ai/apm.yml` → `~/.apm/apm.yml`；rebuild 后跑 `apm install -g` 同步。
+- 本地 skills 的源在 `home/base/ai/skills/`，通过 ASN 分发到 `~/.claude/skills`、`~/.codex/skills`；新增 skill 直接加目录 + `SKILL.md`，`enableAll = true` 会自动带上。
+- Dim plugin 直接打包 `home/base/ai/skills/`；不要手改这些生成链接。
 
 ## 工作流与流程
 

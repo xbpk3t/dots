@@ -22,27 +22,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
+      - name: Setup Nix CI (ci-pc)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-pc
 
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
-      - name: Run pre-commit hooks
-        # 与本地 `.pre-commit-config.yaml` 完全同源：devShell 工具清单来自
+      - name: Run pre-commit hooks and secret scan
+        # 与本地 `.pre-commit-config.yaml` 完全同源：工具清单来自
         # lib/meta/facts/pkgs.nix + lib/meta/deriv/pkgs-views.nix（本地 home-manager 也引用同一份）。
         # runner 用 prek（pre-commit 的 Rust 重写，同一份配置，单二进制）。
         # 注意：CI 默认只跑 `pre-commit` stage 的 hooks；commit-msg / pre-push
         # stage（commitizen 等）不属于文件级 lint，需要时另行显式触发。
-        run: nix develop -c prek run --all-files --show-diff-on-failure
-
-      - name: Scan PR commits for secrets
+        # PR commit range 的 secrets 扫描由 pc task 的 GITLEAKS_RANGE 附带完成
+        # （hook 里的 gitleaks 只扫 staged，CI checkout 下扫不到东西）。
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin "$BASE_REF"
-          nix develop -c gitleaks git --redact --no-banner --log-level warn \
-            -i .github/linters/.gitleaksignore \
-            --log-opts="origin/${BASE_REF}..HEAD" .
-        # 全历史扫描在 maintenance.yml 的 gitleaks-history job 里按周跑。
+          task pc GITLEAKS_RANGE="origin/${BASE_REF}..HEAD"

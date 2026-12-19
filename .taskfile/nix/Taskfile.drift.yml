@@ -49,3 +49,11 @@ tasks:
       - >-
         nix shell --inputs-from . nixpkgs#nushell nixpkgs#ripgrep nixpkgs#coreutils
         -c nu "{{.DRIFT_SCRIPT}}" --host --root "{{.DRIFT_ROOT}}" --out "{{.DRIFT_OUT}}"
+
+  drift:issue:
+    desc: "把 drift 报告更新到滚动 issue"
+    cmds:
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell
+        -c nu "{{.DRIFT_ROOT}}/.taskfile/.nu/ci/drift-issue.nu"
+        --report "{{.DRIFT_OUT}}/drift.md"

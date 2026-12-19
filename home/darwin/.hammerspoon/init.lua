@@ -17,48 +17,36 @@ local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 local _timers = _G.__hs_timers or {}
 _G.__hs_timers = _timers
 
+-- 统一加载/启动 Spoon：失败时弹 alert + 打印，避免每个 Spoon 重复同一段 pcall。
+local function loadSpoon(name, onLoad)
+  local ok, err = pcall(function()
+    hs.loadSpoon(name)
+    if onLoad then
+      onLoad()
+    end
+    spoon[name]:start()
+  end)
+  if not ok then
+    alerts.error(name .. " 加载失败")
+    print(name .. " 错误:", err)
+  end
+end
+
 -- ========================================
 -- 加载 Spoons
 -- ========================================
 
 -- 音频控制 Spoon
-local success1, err1 = pcall(function()
-  hs.loadSpoon("AudioControl")
-  spoon.AudioControl:start()
-end)
-if not success1 then
-  alerts.error("AudioControl 加载失败")
-  print("AudioControl 错误:", err1)
-end
+loadSpoon("AudioControl")
 
 -- 麦克风守卫：阻止蓝牙耳机被设为默认输入（避免 WeType/会议触发 HFP 音质）
-local successMicGuard, errMicGuard = pcall(function()
-  hs.loadSpoon("MicGuard")
-  spoon.MicGuard:start()
-end)
-if not successMicGuard then
-  alerts.error("MicGuard 加载失败")
-  print("MicGuard 错误:", errMicGuard)
-end
+loadSpoon("MicGuard")
 
-local success2, err2 = pcall(function()
-  hs.loadSpoon("ChromeTabLimit")
+loadSpoon("ChromeTabLimit", function()
   alerts.success("ChromeTabLimit 加载成功")
-  spoon.ChromeTabLimit:start()
 end)
-if not success2 then
-  alerts.error("ChromeTabLimit 加载失败")
-  print("ChromeTabLimit 错误:", err2)
-end
 
-local successHerdrLimit, errHerdrLimit = pcall(function()
-  hs.loadSpoon("HerdrLimit")
-  spoon.HerdrLimit:start()
-end)
-if not successHerdrLimit then
-  alerts.error("HerdrLimit 加载失败")
-  print("HerdrLimit 错误:", errHerdrLimit)
-end
+loadSpoon("HerdrLimit")
 
 -- 共享节拍：Chrome 先、HerdrLimit 后 → 同相位、同 duration、堆叠顺序固定
 local successLimitCoord, errLimitCoord = pcall(function()
@@ -91,24 +79,13 @@ if not successLimitCoord then
   print("limit coordinator 错误:", errLimitCoord)
 end
 
-local success3, err3 = pcall(function()
-  hs.loadSpoon("HearingToggle")
-  spoon.HearingToggle:start()
-end)
-if not success3 then
-  alerts.error("HearingToggle 加载失败")
-  print("HearingToggle 错误:", err3)
-end
+-- Chrome 失控 renderer 进程 watchdog
+loadSpoon("ChromeRunawayWatch")
+
+loadSpoon("HearingToggle")
 
 -- CASK Hotkeys Spoon（app 启动 / 窗口管理 / Chrome tab link）
-local success4, err4 = pcall(function()
-  hs.loadSpoon("Hotkeys")
-  spoon.Hotkeys:start()
-end)
-if not success4 then
-  alerts.error("Hotkeys 加载失败")
-  print("Hotkeys 错误:", err4)
-end
+loadSpoon("Hotkeys")
 
 -- ========================================
 -- 系统功能

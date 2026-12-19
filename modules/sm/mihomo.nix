@@ -98,11 +98,25 @@ in
           "sops-install-secrets.service"
         ];
         wants = [ "network-online.target" ];
-        serviceConfig = {
+        serviceConfig = mylib.systemdHardening // {
           Type = "simple";
           User = "mihomo";
           Group = "mihomo";
           DynamicUser = false;
+          # TUN 需要 CAP_NET_ADMIN；与 NixOS 上游 mihomo 模块的 tunMode 一致。
+          AmbientCapabilities = [ "CAP_NET_ADMIN" ];
+          CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
+          # TUN 需要 /dev/net/tun，不能开 PrivateDevices。
+          ReadWritePaths = [ "/var/lib/mihomo" ];
+          ProtectHome = true;
+          PrivateTmp = true;
+          NoNewPrivileges = true;
+          RestrictAddressFamilies = [
+            "AF_INET"
+            "AF_INET6"
+            "AF_UNIX"
+            "AF_NETLINK"
+          ];
           # mihomo 默认写 $HOME/.config/mihomo；系统用户 HOME=/var/empty 不可写，
           # 设 HOME 到 /var/lib/mihomo（tmpfiles 已建，可写）。
           # mihomo 只允许 homedir + SAFE_PATHS 作为 external-ui/provider 源；
@@ -110,7 +124,12 @@ in
           # 注意：systemd Environment 是 key=value 对，多个用多个 entry。
           Environment = [
             "HOME=/var/lib/mihomo"
-            "SAFE_PATHS=${pkgs.zashboard}:/run/secrets/rendered"
+            "SAFE_PATHS=${pkgs.zashboard}:/run/secrets/rendered:/var/lib/mihomo"
+          ];
+          ExecStartPre = [
+            # GEOIP,CN 规则需要 Country.mmdb；用 nixpkgs 的 DB-IP 数据，
+            # 避免 mihomo 启动时联网下载（VPS 还没代理）。
+            "${pkgs.coreutils}/bin/install -Dm644 ${pkgs.dbip-country-lite.mmdb} /var/lib/mihomo/Country.mmdb"
           ];
           ExecStart = "${pkgs.mihomo}/bin/mihomo -d /var/lib/mihomo -f /run/secrets/rendered/mihomo-client.yaml";
           Restart = "on-failure";

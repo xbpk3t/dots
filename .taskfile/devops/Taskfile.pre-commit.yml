@@ -54,9 +54,22 @@ tasks:
     desc: 运行当前仓库所有 Prek hooks
     summary: |
       task -g pc
+      task -g pc GITLEAKS_RANGE=origin/main..HEAD
 
       在调用目录执行 `prek run --all-files`，用于检查当前仓库全部已跟踪文件。
-    cmd: prek run --all-files
+      传入 GITLEAKS_RANGE 时额外扫描该 commit range 的 secrets（CI PR 用）。
+    env:
+      GITLEAKS_RANGE: '{{.GITLEAKS_RANGE | default ""}}'
+    cmd: |
+      set -uo pipefail
+      status=0
+      if [ -n "$GITLEAKS_RANGE" ]; then
+        gitleaks git --redact --no-banner --log-level warn \
+          -i .github/linters/.gitleaksignore \
+          --log-opts="$GITLEAKS_RANGE" . || status=$?
+      fi
+      prek run --all-files --show-diff-on-failure || status=$?
+      exit "$status"
     dir: '{{.USER_WORKING_DIR}}'
     interactive: true
 

@@ -25,7 +25,7 @@
       "dagu-scheduler"
       "dagu-web"
     ];
-    source = "home/base/AI/dagu.nix";
+    source = "home/base/ai/dagu.nix";
     status = "accepted";
     reason = "no HM module; custom session env and DAG paths";
   };

@@ -6,6 +6,7 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -29,10 +30,17 @@ in
       enable = true;
       description = "Generate fleet status JSON from tailscale";
       wantedBy = [ "system-manager.target" ];
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         Type = "oneshot";
         User = "root";
         StateDirectory = "status-page";
+        NoNewPrivileges = true;
+        ProtectHome = true;
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        RestrictAddressFamilies = [ "AF_UNIX" ];
         ExecStart = pkgs.writeScript "gen-fleet-status" ''
           #!${pkgs.bash}/bin/bash
           set -euo pipefail

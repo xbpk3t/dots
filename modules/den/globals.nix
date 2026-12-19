@@ -27,6 +27,7 @@ let
             dsf = lib.mkOption { type = lib.types.str; };
             glm = lib.mkOption { type = lib.types.str; };
             gpt = lib.mkOption { type = lib.types.str; };
+            gemini = lib.mkOption { type = lib.types.str; };
           };
         };
       };

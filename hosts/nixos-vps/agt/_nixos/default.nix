@@ -114,11 +114,24 @@ in
       # 约 35M；256M 上限足够反代多个服务，同时限制异常流量拖垮 4G 整机。
       # OOMScoreAdjust 让内核 OOM killer 优先选其他进程；Restart=always
       # 覆盖 nixpkgs caddy 模块默认的 on-failure，clean exit 也自动拉起。
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         MemoryHigh = "192M";
         MemoryMax = "256M";
         OOMScoreAdjust = -500;
         Restart = lib.mkForce "always";
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
+        AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
+        SystemCallFilter = [
+          "@system-service"
+          "~@privileged"
+        ];
       };
     };
 
