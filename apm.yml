@@ -1,6 +1,6 @@
 name: dots
 version: 0.1.0
-description: APM manifest for dots
+description: APM manifest for dots (NixOS/nix-darwin/home-manager fleet management)
 author: luck
 license: MIT
 targets:

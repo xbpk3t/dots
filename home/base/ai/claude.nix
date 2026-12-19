@@ -90,6 +90,8 @@ in
             # [2026-06-12] 真正关闭内置 auto memory（之前只禁了 claude-mem 插件，未关内置 auto memory）
             autoMemoryEnabled = false;
 
+            # 禁用内置 auto 模式：gateway 安全分类器偶发不可用时
+            # 会报 "auto mode cannot determine the safety of Bash right now"。
             disableAutoMode = "disable";
 
             # [2026-06-09] Agent View cache 优化：

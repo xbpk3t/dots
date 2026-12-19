@@ -14,7 +14,7 @@ export def closure-paths [graph: record, root: string]: nothing -> list<string> 
             $seen = ($seen | insert $v true)
             let info = ($graph | get -o $v | default {})
             let refs = ($info | get -o references | default [])
-            $stack = ($stack ++ $refs)
+            if ($refs | is-not-empty) { $stack = ($stack ++ $refs) }
         }
     }
     $seen | columns

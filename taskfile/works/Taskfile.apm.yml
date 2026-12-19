@@ -223,30 +223,49 @@ tasks:
       BASELINE_DIR: '{{.TASKFILE_DIR}}/skillspector-baselines'
       SKILLSPECTOR:
         sh: command -v skillspector 2>/dev/null || printf '%s\n' "$HOME/.local/bin/skillspector"
+    # 经 env 传给 shell：TARGET/OUT 含引号或 $(...) 时不会被 shell 插值执行。
+    env:
+      SCAN_TARGET: '{{.SCAN_TARGET}}'
+      SCAN_OUT: '{{.SCAN_OUT}}'
+      BASELINE_DIR: '{{.BASELINE_DIR}}'
+      SKILLSPECTOR: '{{.SKILLSPECTOR}}'
     preconditions:
-      - sh: 'test -x "{{.SKILLSPECTOR}}"'
+      - sh: 'test -x "$SKILLSPECTOR"'
         msg: "skillspector 不存在；先运行: uv tool install --python 3.13 skillspector"
-      - sh: 'test -d "{{.SCAN_TARGET}}"'
+      - sh: 'test -d "$SCAN_TARGET"'
         msg: "TARGET 目录不存在: {{.SCAN_TARGET}}"
     cmds:
       - |
-        target="{{.SCAN_TARGET}}"
-        out="{{.SCAN_OUT}}"
-        if [ -f "$target/SKILL.md" ]; then
-          set -- "$target"
+        scan_skill() {
+          skill=$1
+          name=$(basename "$skill")
+          echo "==> $name"
+          set -- --no-llm
+          if [ -n "$SCAN_OUT" ]; then
+            set -- "$@" --format sarif --output "$SCAN_OUT"
+          fi
+          if [ -f "$BASELINE_DIR/$name.yaml" ]; then
+            set -- "$@" --baseline "$BASELINE_DIR/$name.yaml"
+          fi
+          "$SKILLSPECTOR" scan "$skill" "$@" || status=$?
+        }
+        if [ -f "$SCAN_TARGET/SKILL.md" ]; then
+          set -- "$SCAN_TARGET"
           count=1
         else
-          set -- "$target"/*/
+          set -- "$SCAN_TARGET"/*/
           count=0
           for d in "$@"; do
-            [ -f "${d%/}/SKILL.md" ] && count=$((count + 1))
+            if [ -f "${d%/}/SKILL.md" ]; then
+              count=$((count + 1))
+            fi
           done
         fi
         if [ "$count" -eq 0 ]; then
-          echo "TARGET 下没有找到 SKILL.md: $target" >&2
+          echo "TARGET 下没有找到 SKILL.md: $SCAN_TARGET" >&2
           exit 2
         fi
-        if [ -n "$out" ] && [ "$count" -gt 1 ]; then
+        if [ -n "$SCAN_OUT" ] && [ "$count" -gt 1 ]; then
           echo "OUT 仅支持单 skill 目标" >&2
           exit 2
         fi
@@ -254,11 +273,6 @@ tasks:
         for skill in "$@"; do
           skill=${skill%/}
           [ -f "$skill/SKILL.md" ] || continue
-          name=$(basename "$skill")
-          echo "==> $name"
-          set -- --no-llm
-          [ -n "$out" ] && set -- "$@" --format sarif --output "$out"
-          [ -f "{{.BASELINE_DIR}}/$name.yaml" ] && set -- "$@" --baseline "{{.BASELINE_DIR}}/$name.yaml"
-          "{{.SKILLSPECTOR}}" scan "$skill" "$@" || status=$?
+          scan_skill "$skill"
         done
         exit "$status"

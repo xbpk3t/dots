@@ -5,7 +5,6 @@
 #   nu hosts.nu list
 #   nu hosts.nu show <node>
 #   nu hosts.nu json
-#   nu hosts.nu md
 #   nu hosts.nu peers
 #
 # 求值使用 flake-locked nixpkgs（flake.inputs.nixpkgs.lib），不依赖 NIX_PATH，
@@ -23,7 +22,7 @@ def sorted-json []: record -> string {
 }
 
 def main [] {
-    print 'usage: nu hosts.nu <list|show <node>|json|md|peers>'
+    print 'usage: nu hosts.nu <list|show <node>|json|peers>'
 }
 
 def "main list" []: nothing -> nothing {
@@ -51,35 +50,6 @@ def "main json" []: nothing -> string {
         knownDevices: $fleet.knownDevices
         checks: $fleet.checks
     } | sorted-json
-}
-
-def "main md" []: nothing -> string {
-    let fleet = (load-fleet (find-repo-root))
-    let rows = (
-        $fleet.nodes
-        | transpose name node
-        | each {|row|
-            let comments = ($row.node | get -o comments | default {})
-            let hosting = ($comments | get -o hosting | default {})
-            let billing = ($comments | get -o billing | default {})
-            let route = ($fleet.deployRoutes | get -o $row.name | default {})
-            {
-                Host: $row.name
-                Form: ($hosting | get -o form | default '-')
-                Lifecycle: ($comments | get -o lifecycle | default 'active')
-                Online: ($comments | get -o online | default null)
-                Owner: ($comments | get -o owner | default '-')
-                Provider: ($hosting | get -o provider | default '-')
-                Deploy: ($route | get -o driver | default '-')
-                # `deploy.auto` 是「该节点参与自动部署」的唯一声明点，
-                # 它直接决定该机的 `modules.infra.comin.enable`；
-                # 在面板里露出来，声明是否生效就不必去翻 meta。
-                Auto: ($route | get -o auto | default false)
-                "Billing end": ($billing | get -o endDate | default '-')
-            }
-        }
-    )
-    $rows | to md
 }
 
 # 声明节点 vs tailscale 实际 peer。
