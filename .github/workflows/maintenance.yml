@@ -2,7 +2,7 @@ name: maintenance
 
 # 定时维护/审计唯一入口：
 # - 每日 03:47 UTC：infra drift
-# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / flake.lock health
+# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / gitleaks 全历史 / flake.lock health
 # - 周六 07:00 UTC：update-flake-lock 开 PR + auto-merge
 # - PR workflows 完成时（仅 update_flake_lock_action 分支）：flake-lock 失败 issue 对账
 # 不接 PR 门禁；写操作只在这里按计划/手动触发。
@@ -58,10 +58,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Nix CI (ci-task)
+      - name: Setup Nix CI (ci-pc)
         uses: ./.github/actions/nix-ci
         with:
-          shell: ci-task
+          shell: ci-pc
 
       - name: Update flake.lock (task nix:flake:update)
         # 无参数 = 刷新全部输入（含 nvfetcher 管的 pkgs source）；带参数 = 只刷新指定 input。
@@ -267,6 +267,29 @@ jobs:
           SIZE_SYSTEMS: all
         run: task nix:size
 
+  gitleaks-history:
+    name: gitleaks history
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.task == 'all' || inputs.task == 'audit'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
+
+      - name: Scan full git history for secrets
+        run: |
+          gitleaks git --redact --no-banner --log-level warn \
+            -i .github/linters/.gitleaksignore .
+
   lockfile-health:
     name: flake.lock health
     if: >-
@@ -368,4 +391,6 @@ jobs:
           shell: ci-infra
 
       - name: tofu plan (drift)
-        run: task tf:drift STACK="${{ matrix.stack }}"
+        env:
+          STACK: ${{ matrix.stack }}
+        run: task tf:drift STACK="$STACK"

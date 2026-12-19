@@ -136,12 +136,6 @@
         };
         keybindings.prs = [
           {
-            # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
-            key = "I";
-            name = "review in tuicr";
-            command = "cd {{.RepoPath}} && tuicr pr {{.PrNumber}}";
-          }
-          {
             key = "z";
             name = "open in lazygit";
             command = "cd {{.RepoPath}} && lazygit";
@@ -162,6 +156,14 @@
             key = "Y";
             name = "copy PR URL";
             command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
+          }
+        ]
+        ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
+          {
+            # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
+            key = "I";
+            name = "review in tuicr";
+            command = "cd {{.RepoPath}} && tuicr pr {{.PrNumber}}";
           }
         ];
         keybindings.issues = [

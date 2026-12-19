@@ -6,10 +6,9 @@
 { pkgs }:
 let
   g = import ../facts/pkgs.nix { inherit pkgs; };
-in
-{
+
   # CI devShell（outputs/default.nix 的 devShells.default）+ 本地 pre-commit 工具集。
-  precommit =
+  precommitTools =
     g.works.cicd.pre-commit.runner
     ++ g.works.cicd.pre-commit.formatter
     ++ g.works.cicd.gh-actions.lint
@@ -32,6 +31,9 @@ in
     ++ g.os.zsh.lint
     ++ g.os.shell-tools.lint
     ++ g.os.shell-tools.format;
+in
+{
+  precommit = precommitTools;
 
   # devShells.infra + home/base/works/devops/tf.nix 共用。
   infra = {
@@ -48,10 +50,12 @@ in
     let
       # CI task 壳同时带 prek / gitleaks：workflow 的 pc / secrets 步骤都经 task 调用。
       task = g.os.taskfile.runner ++ g.works.cicd.pre-commit.runner ++ g.works.devops.git.security;
+      # pre-commit job 跑 prek --all-files，需要 devShell.default 的完整 hook 工具集。
+      pc = g.os.taskfile.runner ++ precommitTools;
       infra = task ++ g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terramate;
     in
     {
-      inherit task infra;
+      inherit task pc infra;
       check = infra ++ g.works.cicd.gh-actions.lint;
     };
 }

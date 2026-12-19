@@ -3,7 +3,7 @@ description: Install Nix, optionally enable Magic Nix Cache, and optionally expo
 
 inputs:
   shell:
-    description: "CI devShell name (ci-task / ci-size / ci-infra / ci-check); empty = skip"
+    description: "CI devShell name (ci-task / ci-pc / ci-size / ci-infra / ci-check); empty = skip"
     required: false
     default: ""
   cache:

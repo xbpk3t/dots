@@ -228,9 +228,6 @@ let
       # llm.lucc.dev 的 A 是 100.x，靠 IP-CIDR,100.64/10,DIRECT 走 tailnet。
       "DOMAIN-SUFFIX,lucc.dev,DIRECT"
 
-      # mac 更新要 direct：softwareupdated 经 TUN 代理会被拖慢
-      "DOMAIN-SUFFIX,apple.com,DIRECT"
-
       # 必须代理的站点（统一走 Manual，由用户在 UI 上选 Self/Wild/Auto）
       "DOMAIN-SUFFIX,openai.com,Manual"
       "DOMAIN-SUFFIX,chatgpt.com,Manual"

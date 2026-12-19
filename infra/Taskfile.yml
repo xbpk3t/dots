@@ -25,12 +25,14 @@ tasks:
       task tf:stacks STACK=infra/stacks/homelab/cloudflare/account/d1
     vars:
       STACK: '{{.STACK | default "all"}}'
+    env:
+      STACK: '{{.STACK}}'
     silent: true
     dir: "{{.TASKFILE_DIR}}/.."
     cmds:
       - >-
         nix shell --inputs-from . nixpkgs#nushell nixpkgs#terramate
-        -c nu .taskfile/.nu/ci/infra-stacks.nu --stack "{{.STACK}}"
+        -c nu .taskfile/.nu/ci/infra-stacks.nu --stack "$STACK"
 
   validate:
     desc: "对单个 infra stack 做本地校验"

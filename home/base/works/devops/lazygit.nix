@@ -104,6 +104,8 @@ in
             output = "terminal";
           }
           # tuicr 用 I：R 在内建里是 Reword with editor，自定义绑定会覆盖它
+        ]
+        ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
           {
             key = "I";
             context = "files";
