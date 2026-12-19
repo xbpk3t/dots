@@ -13,11 +13,11 @@ dir: '{{.APM_PROJECT_DIR}}'
 #
 # 日常 workflow:
 #   task apm          → 日常维护入口: info → compile → update → prune → install
-#   task apm:check    → 只读问诊入口: info → compile validate → audit
+#   task apm:check    → 只读问诊入口: info → compile validate → audit → agnix
 #
 # 设计约定:
 #   - default 的职责不是“只装依赖”，而是把这个仓库自己维护的 instruction 和 APM 管理的部署结果一起收敛到最新
-#   - check 的职责不是“替 default 做一遍”，而是只看信号，回答“现在 source / compile / audit 这几层健不健康”
+#   - check 的职责不是“替 default 做一遍”，而是只看信号，回答“现在 source / compile / audit / agent 配置 这几层健不健康”
 #
 # 以下临时查询/操作直接用 CLI 更方便:
 #   apm search <query>    搜索 marketplace
@@ -31,7 +31,7 @@ dir: '{{.APM_PROJECT_DIR}}'
 #- apm install                                   # 按 manifest 安装依赖
 #- apm install --frozen                          # 按 lockfile 冻结安装（新机器首选）
 #- task works:apm                                # 收敛流: info → compile → update → prune → install
-#- task works:apm:check                          # 只读问诊: info → compile --validate → audit --ci
+#- task works:apm:check                          # 只读问诊: info → compile --validate → audit --ci → agnix
 
 # 查看与审计
 #- apm deps list                                 # 查看当前依赖
@@ -111,13 +111,13 @@ tasks:
       - task: _prune
       - task: _install
 
-  # check 是独立的只读入口，用来看 compile/audit 等诊断信号。
+  # check 是独立的只读入口，用来看 compile/audit/agnix 等诊断信号。
   # 它不刷新 lockfile，也不写入 runtime 输出目录。
-  # 作为只读检查入口：info -> compile --validate -> audit --ci
+  # 作为只读检查入口：info -> compile --validate -> audit --ci -> agnix
   # 这里故意不用真正的 apm compile，因为“能不能生成产物”和“这次要不要真的写产物”是两件不同的事。
   # default 负责收敛结果，check 负责提前发现问题。
   check:
-    desc: 只读检查 APM 解析、compile 输入和部署状态
+    desc: 只读检查 APM 解析、compile 输入、部署状态和 agent 配置
     summary: "task -t taskfile/works/Taskfile.yml apm:check"
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]
@@ -125,6 +125,7 @@ tasks:
       - task: _info
       - task: _compile_validate
       - task: _audit
+      - task: _agnix
 
   _check:
     internal: true
@@ -169,6 +170,16 @@ tasks:
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]
     cmd: apm audit --ci
+
+  _agnix:
+    desc: 用 agnix 扫描全仓 agent 配置
+    internal: true
+    dir: '{{.APM_PROJECT_DIR}}'
+    deps: [_check]
+    preconditions:
+      - sh: command -v npx >/dev/null
+        msg: npx 不存在（需要 Node.js）
+    cmd: npx -y @avifen/agnix .
 
   # 为什么这里需要 prune：
   # APM 当前是 copy 语义，不是 symlink 语义。
