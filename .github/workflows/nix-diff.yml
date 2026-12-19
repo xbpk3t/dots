@@ -31,7 +31,8 @@ jobs:
       hosts: ${{ steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
       - id: hosts
         name: Discover auto-deploy hosts
         # 与 hydraJobs 共用 host meta 的 deploy.auto 开关，新增自动部署节点
@@ -55,7 +56,8 @@ jobs:
         host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
       # 默认只比 .drv（不构建）；要看 closure size 和 systemPackages 高亮
       # 再加 build: true，代价是两边 toplevel 都要构建。
       - uses: natsukium/nix-diff-action@v1.2.1

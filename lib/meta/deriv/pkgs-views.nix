@@ -41,4 +41,16 @@ in
     # 只进 devShell / CI、不装进 home profile 的工具（CI 用 `nix develop .#infra --command task ...`）。
     ci = g.langs.yaml.json ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
   };
+
+  # CI devShells（outputs/default.nix 的 devShells.ci-*）：按能力拆最小工具集。
+  # nushell 由 HM programs.nushell 管理、不在 facts；ci-size 在 outputs/default.nix 单独补。
+  ci =
+    let
+      task = g.os.taskfile.runner;
+      infra = task ++ g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terramate;
+    in
+    {
+      inherit task infra;
+      check = infra ++ g.works.cicd.gh-actions.lint;
+    };
 }

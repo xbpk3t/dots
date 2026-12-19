@@ -58,11 +58,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
 
       - name: Update flake.lock (nix flake update)
         # 无参数 = 刷新全部输入；带参数 = 只刷新指定 input（workflow_dispatch 的 inputs）。
@@ -151,11 +148,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
 
       - name: Reconcile failed update checks
         env:
@@ -183,17 +177,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
 
       - name: Run drift audit
         # 工具清单与本地 task nix:drift 同源（Taskfile.drift.yml）。
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift
+        run: task nix:drift
 
       - name: Job summary
         if: always()
@@ -230,18 +221,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
 
       - name: Run drift guard
         # advisory：只扫未登记的字面量 unit，finding 写进报告；自身崩溃不打断其他审计。
         continue-on-error: true
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task -c task nix:drift:guard
+        run: task nix:drift:guard
 
       - name: Job summary
         if: always()
@@ -269,19 +257,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-size)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-size
 
       - name: Check closure sizes
         # 每个已启用包自己的 closure（数据来自 cache.nixos.org narinfo，不构建）。
         env:
           SIZE_SYSTEMS: all
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#nushell -c task nix:size
+        run: task nix:size
 
   gitleaks-history:
     name: gitleaks history
@@ -296,11 +281,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
 
       - name: Scan full git history for secrets
         run: |
@@ -318,8 +300,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
+      - name: Setup Nix CI
+        uses: ./.github/actions/nix-ci
 
       - name: Check flake.lock health
         # flake-checker：只读检查两个 nixpkgs 输入的锁文件健康（非阻断，默认 exit 0）。
@@ -343,7 +325,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: stacks
+      - name: Setup Nix CI (ci-task)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-task
+      - name: List infra stacks
+        id: stacks
         uses: ./.github/actions/infra-stacks
         with:
           stack: ${{ inputs.stack }}
@@ -360,6 +347,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Setup Nix CI (ci-check)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-check
 
       - name: Run infra checks
         uses: ./.github/actions/infra-check
@@ -392,14 +384,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Enable Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Setup Nix CI (ci-infra)
+        uses: ./.github/actions/nix-ci
+        with:
+          shell: ci-infra
 
       - name: tofu plan (drift)
-        run: |
-          set -euo pipefail
-          nix shell --inputs-from . nixpkgs#go-task nixpkgs#opentofu -c \
-            task tf:drift STACK="${{ matrix.stack }}"
+        run: task tf:drift STACK="${{ matrix.stack }}"
