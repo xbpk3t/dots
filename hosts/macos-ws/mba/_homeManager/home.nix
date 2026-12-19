@@ -126,6 +126,7 @@
       };
 
       skills.enable = true;
+      deja.enable = true;
       # isDesktop 在 darwin 上默认就是 true（mcp.nix），无需显式声明。
     };
 

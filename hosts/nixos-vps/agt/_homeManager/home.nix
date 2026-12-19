@@ -70,6 +70,16 @@ in
       };
       skills.enable = true;
 
+      # 聚合机：定时从三台开发机拉取已索引会话；其余机器只需装 deja。
+      deja = {
+        enable = true;
+        sync.peers = [
+          "nixos-vps-dev"
+          "macos-ws-mba"
+          "hm-lightvela"
+        ];
+      };
+
       # 4G agent：把三个本地 stdio MCP 换成 hosted HTTP，保留工具但省掉
       # ~214M/会话的本地进程。默认仍是 stdio，其他 host 不受影响。
       mcp.httpServers = [

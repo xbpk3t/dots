@@ -28,6 +28,7 @@
     "home/base/ai/codex.nix"
     "home/base/ai/dsh.nix"
     "home/base/ai/mcp.nix"
+    "home/base/ai/deja.nix"
     "home/base/ai/ocr.nix"
     "home/base/ai/opencode.nix"
     "home/base/ai/skills.nix"
@@ -135,6 +136,7 @@
         permissionMode = "yolo";
       };
       skills.enable = true;
+      deja.enable = true;
       mcp.isDesktop = false;
     };
   };

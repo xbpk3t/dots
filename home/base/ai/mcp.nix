@@ -62,6 +62,7 @@ let
   noMcp = [
     "apm"
     "dagu"
+    "deja"
     "dimcode"
     "mcp"
     "ocr"
@@ -139,7 +140,6 @@ assert lib.assertMsg (
     }
 
     (lib.mkIf cfg.enable {
-      home.packages = [ dejaVu ];
 
       # Codex 与 dsh 共用的 codex-flavor server 视图；eval 只在这里做一次。
       # 消费方依赖本文件已被 import（home/base/ai/default.nix 已保证）；单独
@@ -289,7 +289,7 @@ assert lib.assertMsg (
           # - HM owns MCP via mcp-servers-nix + programs.claude-code.enableMcpIntegration;
           # - install would write imperative ~/.claude.json and fight Nix.
           # No hooks (SessionStart/PreCompact/UserPromptSubmit): index refresh is manual
-          #   `deja warmup` / `deja index`. Tool guidance comes from the MCP server instructions.
+          #   `deja index`. Tool guidance comes from the MCP server instructions.
           # 包由 llm-agents 提供（两平台同源）；MCP spawn 常缺交互 PATH，用绝对路径。
           deja = {
             command = "${dejaVu}/bin/deja";
