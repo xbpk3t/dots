@@ -62,8 +62,12 @@ in
     #
     # 注意这里 lib.mkForce，因为如果不mkForce 仍然会按照默认 空字符串 赋值，导致该配置无效
     #
-    # 让 sops-install-secrets 的 LaunchAgent 拿到可用 PATH（需要 getconf）
-    environment.PATH = lib.mkForce "/usr/bin:/bin:/usr/sbin:/sbin:/run/current-system/sw/bin:/etc/profiles/per-user/${username}/bin";
+    # 让 sops-install-secrets 的 LaunchAgent 拿到可用 PATH（需要 getconf）。
+    # NixOS 系统配置不设：userborn 启用后 sops 走 systemd service
+    # （useSystemdActivation），与 systemd 默认服务 PATH 冲突；用默认 PATH 即可。
+    environment = lib.optionalAttrs (!isNixOS) {
+      PATH = lib.mkForce "/usr/bin:/bin:/usr/sbin:/sbin:/run/current-system/sw/bin:/etc/profiles/per-user/${username}/bin";
+    };
 
     secrets = {
       # Me

@@ -38,6 +38,12 @@ in
     # 本 config 块在 enable=false 时整体不求值，安全。
     environment.systemPackages = [ pkgs.sing-box ];
 
+    users.users.sing-box = {
+      isSystemUser = true;
+      group = "sing-box";
+    };
+    users.groups.sing-box = { };
+
     # sops 模板：sing-box 配置运行时渲染（placeholder → 真实 secret）。
     # 依赖 modules/sm/sops.nix（基线 enable）。输出路径 = template.path。
     sops.templates."sing-box-config.json" = {
@@ -91,8 +97,8 @@ in
         ];
       };
       owner = "root";
-      group = "root";
-      mode = "0400";
+      group = "sing-box";
+      mode = "0440";
     };
 
     # sops 模块在 shared 下 config 主体不求值；本 config 块仅在
@@ -108,6 +114,8 @@ in
       wants = [ "network-online.target" ];
       serviceConfig = {
         Type = "simple";
+        User = "sing-box";
+        Group = "sing-box";
         ExecStart = "${pkgs.sing-box}/bin/sing-box run -c ${
           config.sops.templates."sing-box-config.json".path
         }";
@@ -119,6 +127,26 @@ in
         PrivateTmp = true;
         PrivateDevices = true;
         NoNewPrivileges = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectKernelLogs = true;
+        ProtectControlGroups = true;
+        ProtectClock = true;
+        ProtectHostname = true;
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
+        SystemCallArchitectures = "native";
+        CapabilityBoundingSet = "";
+        AmbientCapabilities = [ ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+          "AF_NETLINK"
+        ];
+        UMask = "0077";
       };
     };
   };

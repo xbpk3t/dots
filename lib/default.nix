@@ -16,6 +16,7 @@ let
   pkgsViews = import ./meta/deriv/pkgs-views.nix;
   precommitTools = args: (pkgsViews args).precommit;
   infraTools = args: (pkgsViews args).infra;
+  ciTools = args: (pkgsViews args).ci;
 
   # use path relative to the root of the project
   relativeToRoot = lib.path.append ../.;
@@ -31,6 +32,7 @@ in
     pkgsViews
     precommitTools
     infraTools
+    ciTools
     relativeToRoot
     ;
 }

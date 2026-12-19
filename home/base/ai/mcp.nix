@@ -137,7 +137,7 @@ assert lib.assertMsg (
 
     (lib.mkIf cfg.enable {
       # Codex 与 dsh 共用的 codex-flavor server 视图；eval 只在这里做一次。
-      # 消费方依赖本文件已被 import（home/base/AI/default.nix 已保证）；单独
+      # 消费方依赖本文件已被 import（home/base/ai/default.nix 已保证）；单独
       # import codex.nix/dsh.nix 的 host 需要同时 import 本文件。
       modules.AI.mcp.codexServers =
         (inputs.mcp-servers-nix.lib.evalModule pkgs {

@@ -35,7 +35,7 @@
 #
 # 保留的只有 `[export]` 配置：把 intro 换成给 agent 的处理指令，让 `y` 出来的
 # 文本自带“行号可能漂移”的提醒。协议说明在 zzz prompt：
-#   home/base/AI/skills/zzz/references/tuicr.md（`/zzz tuicr`）
+#   home/base/ai/skills/zzz/references/tuicr.md（`/zzz tuicr`）
 #
 # 如果以后确实要自动推送：注意第 2 条（必须 `:wq` 语义），以及 `tuicr review
 # list --repo .` 在子目录返回 `[]`（实测），agent 从子目录运行时会拿不到 slug。

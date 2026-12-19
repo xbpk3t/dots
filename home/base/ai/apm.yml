@@ -45,5 +45,9 @@ dependencies:
       skills:
         - security-audit # 全仓漏洞审计；无沙箱不执行目标代码
 
+    - git: https://github.com/janestreet/agent_skills
+      skills:
+        # 类似 sigma，但是可以作为日常开发中随时 teach skills使用（而非sigma 那种分阶段的完整教程），所以放到 global skills 里
+        - socratic-tutor
 
   claude:

@@ -51,4 +51,4 @@ tasks:
     internal: true
     desc: mole cleanup（用户级缓存/残骸，无 TTY 自动非交互模式）
     cmds:
-      - mole cleanup
+      - mo clean

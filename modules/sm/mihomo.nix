@@ -103,6 +103,30 @@ in
           User = "mihomo";
           Group = "mihomo";
           DynamicUser = false;
+          # TUN 需要 CAP_NET_ADMIN；与 NixOS 上游 mihomo 模块的 tunMode 一致。
+          AmbientCapabilities = [ "CAP_NET_ADMIN" ];
+          CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
+          # TUN 需要 /dev/net/tun，不能开 PrivateDevices。
+          ProtectSystem = "strict";
+          ReadWritePaths = [ "/var/lib/mihomo" ];
+          ProtectHome = true;
+          PrivateTmp = true;
+          NoNewPrivileges = true;
+          ProtectKernelLogs = true;
+          ProtectControlGroups = true;
+          ProtectClock = true;
+          ProtectHostname = true;
+          RestrictNamespaces = true;
+          RestrictRealtime = true;
+          RestrictSUIDSGID = true;
+          LockPersonality = true;
+          SystemCallArchitectures = "native";
+          RestrictAddressFamilies = [
+            "AF_INET"
+            "AF_INET6"
+            "AF_UNIX"
+            "AF_NETLINK"
+          ];
           # mihomo 默认写 $HOME/.config/mihomo；系统用户 HOME=/var/empty 不可写，
           # 设 HOME 到 /var/lib/mihomo（tmpfiles 已建，可写）。
           # mihomo 只允许 homedir + SAFE_PATHS 作为 external-ui/provider 源；

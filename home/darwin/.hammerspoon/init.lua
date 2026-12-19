@@ -91,6 +91,16 @@ if not successLimitCoord then
   print("limit coordinator 错误:", errLimitCoord)
 end
 
+-- Chrome 失控 renderer 进程 watchdog
+local successRunawayWatch, errRunawayWatch = pcall(function()
+  hs.loadSpoon("ChromeRunawayWatch")
+  spoon.ChromeRunawayWatch:start()
+end)
+if not successRunawayWatch then
+  alerts.error("ChromeRunawayWatch 加载失败")
+  print("ChromeRunawayWatch 错误:", errRunawayWatch)
+end
+
 local success3, err3 = pcall(function()
   hs.loadSpoon("HearingToggle")
   spoon.HearingToggle:start()
