@@ -98,7 +98,7 @@ in
           "sops-install-secrets.service"
         ];
         wants = [ "network-online.target" ];
-        serviceConfig = {
+        serviceConfig = mylib.systemdHardening // {
           Type = "simple";
           User = "mihomo";
           Group = "mihomo";
@@ -107,20 +107,10 @@ in
           AmbientCapabilities = [ "CAP_NET_ADMIN" ];
           CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
           # TUN 需要 /dev/net/tun，不能开 PrivateDevices。
-          ProtectSystem = "strict";
           ReadWritePaths = [ "/var/lib/mihomo" ];
           ProtectHome = true;
           PrivateTmp = true;
           NoNewPrivileges = true;
-          ProtectKernelLogs = true;
-          ProtectControlGroups = true;
-          ProtectClock = true;
-          ProtectHostname = true;
-          RestrictNamespaces = true;
-          RestrictRealtime = true;
-          RestrictSUIDSGID = true;
-          LockPersonality = true;
-          SystemCallArchitectures = "native";
           RestrictAddressFamilies = [
             "AF_INET"
             "AF_INET6"
@@ -137,7 +127,6 @@ in
             "SAFE_PATHS=${pkgs.zashboard}:/run/secrets/rendered:/var/lib/mihomo"
           ];
           ExecStartPre = [
-            "${pkgs.coreutils}/bin/mkdir -p /var/lib/mihomo/providers"
             # GEOIP,CN 规则需要 Country.mmdb；用 nixpkgs 的 DB-IP 数据，
             # 避免 mihomo 启动时联网下载（VPS 还没代理）。
             "${pkgs.coreutils}/bin/install -Dm644 ${pkgs.dbip-country-lite.mmdb} /var/lib/mihomo/Country.mmdb"

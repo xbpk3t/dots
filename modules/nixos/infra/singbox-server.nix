@@ -2,6 +2,7 @@
   config,
   hostMeta,
   lib,
+  mylib,
   userMeta,
   ...
 }:
@@ -71,25 +72,13 @@ in
     systemd.services.sing-box = {
       after = acmeServices;
       wants = acmeServices;
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         NoNewPrivileges = true;
         PrivateTmp = true;
         PrivateDevices = true;
-        ProtectSystem = "strict";
         ProtectHome = true;
         ProtectKernelTunables = true;
         ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        LockPersonality = true;
-        SystemCallArchitectures = "native";
-        CapabilityBoundingSet = "";
-        AmbientCapabilities = [ ];
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"

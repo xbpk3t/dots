@@ -58,10 +58,8 @@ tasks:
 
       在调用目录执行 `prek run --all-files`，用于检查当前仓库全部已跟踪文件。
       传入 GITLEAKS_RANGE 时额外扫描该 commit range 的 secrets（CI PR 用）。
-    vars:
-      GITLEAKS_RANGE: '{{.GITLEAKS_RANGE | default ""}}'
     env:
-      GITLEAKS_RANGE: '{{.GITLEAKS_RANGE}}'
+      GITLEAKS_RANGE: '{{.GITLEAKS_RANGE | default ""}}'
     cmd: |
       set -uo pipefail
       status=0

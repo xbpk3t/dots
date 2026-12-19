@@ -15,6 +15,7 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -112,7 +113,7 @@ in
         "sops-install-secrets.service"
       ];
       wants = [ "network-online.target" ];
-      serviceConfig = {
+      serviceConfig = mylib.systemdHardening // {
         Type = "simple";
         User = "sing-box";
         Group = "sing-box";
@@ -121,25 +122,12 @@ in
         }";
         Restart = "on-failure";
         RestartSec = "10s";
-        # 与 sm 其他服务一致的最小加固
-        ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
         PrivateDevices = true;
         NoNewPrivileges = true;
         ProtectKernelTunables = true;
         ProtectKernelModules = true;
-        ProtectKernelLogs = true;
-        ProtectControlGroups = true;
-        ProtectClock = true;
-        ProtectHostname = true;
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        LockPersonality = true;
-        SystemCallArchitectures = "native";
-        CapabilityBoundingSet = "";
-        AmbientCapabilities = [ ];
         RestrictAddressFamilies = [
           "AF_INET"
           "AF_INET6"

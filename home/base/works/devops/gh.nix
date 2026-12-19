@@ -66,6 +66,8 @@ let
   };
 in
 {
+  imports = [ ./gh-dash.nix ];
+
   options.modules.devops.gh.enable = lib.mkEnableOption "GitHub CLI (gh) + extensions + token env";
 
   config = lib.mkIf cfg.enable {

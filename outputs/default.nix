@@ -188,6 +188,7 @@ assert lib.assertMsg (
         inherit pkgs;
         inherit (pkgs) lib;
       };
+      ciTools = mylib.ciTools { inherit pkgs; };
 
       # nix-unit suites：统一在此装配（lib/meta 的套件在 tests/，见 lib/meta/README.md）。
       nixUnitSuites = [
@@ -397,27 +398,27 @@ assert lib.assertMsg (
         # 不入 facts，这里直接补上（CI runner 不跑 HM）。
         ci-task = pkgs.mkShellNoCC {
           name = "dots-ci-task";
-          packages = (mylib.ciTools { inherit pkgs; }).task;
+          packages = ciTools.task;
         };
 
         ci-pc = pkgs.mkShellNoCC {
           name = "dots-ci-pc";
-          packages = (mylib.ciTools { inherit pkgs; }).pc;
+          packages = ciTools.pc;
         };
 
         ci-size = pkgs.mkShellNoCC {
           name = "dots-ci-size";
-          packages = (mylib.ciTools { inherit pkgs; }).task ++ [ pkgs.nushell ];
+          packages = ciTools.task ++ [ pkgs.nushell ];
         };
 
         ci-infra = pkgs.mkShellNoCC {
           name = "dots-ci-infra";
-          packages = (mylib.ciTools { inherit pkgs; }).infra;
+          packages = ciTools.infra;
         };
 
         ci-check = pkgs.mkShellNoCC {
           name = "dots-ci-check";
-          packages = (mylib.ciTools { inherit pkgs; }).check;
+          packages = ciTools.check;
         };
       };
     };
