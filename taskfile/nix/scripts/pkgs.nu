@@ -15,7 +15,7 @@
 #   task nix:pkgs:absent                 本地包收编检查
 #   task nix:pkgs:has PKGS="foo bar"     任意 attr 存在性
 
-use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv load-inventory]
+use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv load-inventory fail]
 use ../../.nu/drift/package.nu [package-findings]
 use ../../.nu/nix/closure.nu [closure-paths sum-size added-size set-of pick-profile]
 
@@ -140,32 +140,57 @@ def detect-profile []: nothing -> string {
     ]
 }
 
-# 取 closure 图：优先 cache（不下载/不构建），失败再试本地。
-# 返回 { graph, source }；graph 是 path -> { narSize, references }。
+# 取 closure 图：优先 cache（不下载/不构建），失败再试本地；--local-first 反序。
+# 返回 { graph, source }；graph 是 path -> { narSize, references }，键即完整闭包。
 # 锁 --json-format 1：键是完整 store path，且避开无格式参数的弃用警告。
-def fetch-graph [paths: list<string>]: nothing -> record {
+def fetch-graph [paths: list<string>, --local-first]: nothing -> record {
     let cache = ($env.SIZE_CACHE? | default 'https://cache.nixos.org')
-    let cached = (run-capture (['nix' 'path-info' '--store' $cache '-r' '--json' '--json-format' '1'] | append $paths))
-    if $cached.exit_code == 0 {
-        return { graph: ($cached.stdout | from json), source: 'cache' }
+    let local = ['nix' 'path-info' '-r' '--json' '--json-format' '1']
+    let cached = ['nix' 'path-info' '--store' $cache '-r' '--json' '--json-format' '1']
+    let attempts = if $local_first {
+        [
+            { label: 'local', cmd: $local }
+            { label: 'cache', cmd: $cached }
+        ]
+    } else {
+        [
+            { label: 'cache', cmd: $cached }
+            { label: 'local', cmd: $local }
+        ]
     }
-    let local = (run-capture (['nix' 'path-info' '-r' '--json' '--json-format' '1'] | append $paths))
-    if $local.exit_code == 0 {
-        return { graph: ($local.stdout | from json), source: 'local' }
+    for attempt in $attempts {
+        let res = (run-capture ($attempt.cmd | append $paths))
+        if $res.exit_code == 0 {
+            return { graph: ($res.stdout | from json), source: $attempt.label }
+        }
     }
     { graph: {}, source: 'none' }
 }
 
 # 用仓库锁定的 nixpkgs 解析候选（不是 registry）；支持 `python3Packages.foo`。
-def resolve-candidates [root: path, system: string, names: list<string>]: nothing -> list {
+# --existence 只查 attr 是否存在，不 force 包 derivation。
+def resolve-candidates [
+    root: path
+    system: string
+    names: list<string>
+    --existence
+]: nothing -> list {
     let expr = '
     let
       root = builtins.getEnv "SIZE_ROOT";
       system = builtins.getEnv "SIZE_SYSTEM";
       names = builtins.fromJSON (builtins.getEnv "SIZE_PKGS");
+      existenceOnly = builtins.getEnv "SIZE_EXISTENCE" == "1";
       f = builtins.getFlake root;
       lib = f.inputs.nixpkgs.lib;
       pkgs = f.inputs.nixpkgs.legacyPackages.${system};
+      exists = name:
+        let
+          r = builtins.tryEval (lib.hasAttrByPath (lib.splitString "." name) pkgs);
+        in
+          if !r.success then { name = name; status = "eval_failed"; }
+          else if r.value then { name = name; status = "ok"; }
+          else { name = name; status = "not_found"; };
       resolve = name:
         let
           r = builtins.tryEval (
@@ -181,12 +206,13 @@ def resolve-candidates [root: path, system: string, names: list<string>]: nothin
           else if r.value == null then { name = name; status = "not_found"; }
           else r.value // { name = name; status = "ok"; };
     in
-      map resolve names
+      map (if existenceOnly then exists else resolve) names
     '
     with-env {
         SIZE_ROOT: ($root | into string)
         SIZE_SYSTEM: $system
         SIZE_PKGS: ($names | to json --raw)
+        SIZE_EXISTENCE: (if $existence { "1" } else { "0" })
     } {
         nix-eval-json $expr --expression --cwd $root
     }
@@ -225,14 +251,11 @@ def "main has" [
     --system (-s): string = '' # 缺省当前系统
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
-        error make {
-            msg: '至少给一个包名：nu pkgs.nu has <pkg>...'
-            label: { text: '至少给一个包名', span: (metadata $pkgs).span }
-        }
+        fail '至少给一个包名：nu pkgs.nu has <pkg>...'
     }
     let root = (find-repo-root)
     let system = (if ($system | is-empty) { current-systems | first } else { $system })
-    let resolved = (resolve-candidates $root $system $pkgs)
+    let resolved = (resolve-candidates $root $system $pkgs --existence)
     for row in $resolved {
         print $"($row.name): ($row.status)"
     }
@@ -361,10 +384,7 @@ def "main candidate" [
     --profile (-p): string = '' # 缺省自动探测
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
-        error make {
-            msg: '至少给一个包名：nu pkgs.nu candidate <pkg>...'
-            label: { text: '至少给一个包名', span: (metadata $pkgs).span }
-        }
+        fail '至少给一个包名：nu pkgs.nu candidate <pkg>...'
     }
 
     let root = (find-repo-root)
@@ -372,54 +392,27 @@ def "main candidate" [
     let profile = (if ($profile | is-empty) { detect-profile } else { $profile })
     let resolved = (resolve-candidates $root $system $pkgs)
 
-    let base = (if ($profile | is-empty) { { graph: {}, source: 'none' } } else { fetch-graph [$profile] })
-    let base_root = (if ($profile | is-empty) { '' } else {
-        let info = (run-capture ['nix' 'path-info' '--json' '--json-format' '1' $profile])
-        if $info.exit_code == 0 { $info.stdout | from json | columns | first } else { '' }
-    })
-    let base_set = (if (($base_root | is-empty) or ($base.graph | is-empty)) { {} } else {
-        set-of (closure-paths $base.graph $base_root)
-    })
+    let base = (if ($profile | is-empty) { { graph: {}, source: 'none' } } else { fetch-graph [$profile] --local-first })
+    let base_set = (if ($base.graph | is-empty) { {} } else { set-of ($base.graph | columns) })
 
+    let empty = { nar_bytes: null, closure_bytes: null, added_bytes: null, source: 'none' }
     let rows = ($resolved | each {|r|
+        let row = { requested: $r.name, attr: ($r | get -o pname | default $r.name) }
         if $r.status != 'ok' {
-            {
-                requested: $r.name
-                attr: $r.name
-                status: $r.status
-                nar_bytes: null
-                closure_bytes: null
-                added_bytes: null
-                source: 'none'
-            }
+            $row | merge { status: $r.status } | merge $empty
         } else {
-            let cand = (fetch-graph [$r.storePath])
             let in_base = (($base_set | get -o $r.storePath) != null)
-            let graph = (if ($cand.source == 'none' and $in_base) { $base.graph } else { $cand.graph })
-            let source = (if ($cand.source == 'none' and $in_base) { 'baseline' } else { $cand.source })
-            if ($graph | is-empty) {
-                {
-                    requested: $r.name
-                    attr: $r.pname
-                    status: 'unknown'
-                    nar_bytes: null
-                    closure_bytes: null
-                    added_bytes: null
-                    source: 'none'
-                }
+            let cand = (if $in_base { { graph: $base.graph, source: 'baseline' } } else { fetch-graph [$r.storePath] })
+            if ($cand.graph | is-empty) {
+                $row | merge { status: 'unknown' } | merge $empty
             } else {
-                let cpaths = (closure-paths $graph $r.storePath)
-                let nar = ($graph | get -o $r.storePath | default {} | get -o narSize)
-                let closure = (sum-size $graph $cpaths)
-                let added = (added-size $graph $cpaths $base_set)
-                {
-                    requested: $r.name
-                    attr: $r.pname
+                let cpaths = (if $in_base { closure-paths $base.graph $r.storePath } else { $cand.graph | columns })
+                $row | merge {
                     status: (if $in_base { 'already_installed' } else { 'ok' })
-                    nar_bytes: $nar
-                    closure_bytes: $closure
-                    added_bytes: $added
-                    source: $source
+                    nar_bytes: ($cand.graph | get -o $r.storePath | default {} | get -o narSize)
+                    closure_bytes: (sum-size $cand.graph $cpaths)
+                    added_bytes: (added-size $cand.graph $cpaths $base_set)
+                    source: $cand.source
                 }
             }
         }

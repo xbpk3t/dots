@@ -14,7 +14,7 @@ tasks:
       - 默认跳过 golang（本地 dev sandbox）；CNTR_INCLUDE_DEV=true 可包含。
 
       环境变量（Task 的 included vars 会遮蔽 CLI 变量，因此统一走 env）：
-      - CNTR_DIR: compose 根目录，默认 ~/.cntr；可传 ./.cntr 做本地验证。
+      - CNTR_DIR: compose 根目录，默认 ~/.cntr；可传 home/base/os/docker/cntr 做本地验证。
       - CNTR_ENV_FILE: sops 渲染的 env 文件，默认 ~/.config/cntr/env（存在才使用）。
       - CNTR_DRY_RUN=true: 只打印将执行的命令。
       - CNTR_INCLUDE_DEV=true: 包含 golang。

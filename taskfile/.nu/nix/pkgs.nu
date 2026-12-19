@@ -1,4 +1,3 @@
-use ../base/core.nu [fail]
 use ./eval.nu [nix-eval-json]
 
 # 读取 drift inventory（唯一事实源）；absent 检查与 drift C 类共用。
@@ -21,18 +20,9 @@ export def package-absorption [root: path, inventory: record]: nothing -> record
     if ($markers | is-empty) {
         return { landed: [], ok: true }
     }
-    for name in $markers {
-        if not ($name =~ '^[A-Za-z0-9_.+-]+$') {
-            fail $"invalid package marker: ($name)"
-        }
-    }
-    let candidates = (
-        $markers
-        | each {|name| $"\"($name)\" = pkgs.\"($name)\";" }
-        | str join " "
-    )
     let expr = '
 let
+  markers = builtins.fromJSON (builtins.getEnv "SIZE_MARKERS");
   f = builtins.getFlake (toString ./.);
   system = "x86_64-linux";
   pkgs = (import ./lib/special-args.nix {
@@ -40,12 +30,17 @@ let
     globals = import ./lib/meta/facts/globals.nix;
   }).mkPkgsFrom f.inputs.nixpkgs system;
   upstream = f.inputs.nixpkgs.legacyPackages.${system};
+  candidates = builtins.listToAttrs (map (name: {
+    inherit name;
+    value = builtins.getAttr name pkgs;
+  }) markers);
 in
 import ./lib/drift/detectors/package-absorption.nix {
   lib = pkgs.lib;
-  candidates = { ' + $candidates + ' };
-  inherit upstream;
+  inherit candidates upstream;
 }
 '
-    nix-eval-json $expr --expression --cwd $root
+    with-env { SIZE_MARKERS: ($markers | to json --raw) } {
+        nix-eval-json $expr --expression --cwd $root
+    }
 }
