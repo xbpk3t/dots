@@ -209,16 +209,16 @@ tasks:
     summary: |
       task -g apm:scan
       task -g apm:scan TARGET=~/.claude/skills/security-audit
-      task -g apm:scan TARGET=home/base/AI/skills/zzz OUT=/tmp/zzz.sarif
+      task -g apm:scan TARGET=home/base/ai/skills/zzz OUT=/tmp/zzz.sarif
 
-      默认 TARGET=home/base/AI/skills（相对当前目录），离线 --no-llm。
+      默认 TARGET=home/base/ai/skills（相对当前目录），离线 --no-llm。
       TARGET 可为单个 skill 目录，或直接包含多个 skill 的父目录；逐个扫描。
       每个 skill 自动套用 {{.TASKFILE_DIR}}/skillspector-baselines/<name>.yaml（存在时）。
       OUT 仅单 skill 目标有效，写 SARIF 报告；否则终端输出。
       TARGET 含大目录（如 ~/.claude/skills 里的 gstack）时扫描会很久。
     dir: '{{.USER_WORKING_DIR}}'
     vars:
-      SCAN_TARGET: '{{.TARGET | default "home/base/AI/skills"}}'
+      SCAN_TARGET: '{{.TARGET | default "home/base/ai/skills"}}'
       SCAN_OUT: '{{.OUT | default ""}}'
       BASELINE_DIR: '{{.TASKFILE_DIR}}/skillspector-baselines'
       SKILLSPECTOR:

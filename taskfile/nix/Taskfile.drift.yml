@@ -55,5 +55,5 @@ tasks:
     cmds:
       - >-
         nix shell --inputs-from . nixpkgs#nushell
-        -c nu "{{.DRIFT_ROOT}}/.taskfile/.nu/ci/drift-issue.nu"
+        -c nu "{{.DRIFT_ROOT}}/taskfile/.nu/ci/drift-issue.nu"
         --report "{{.DRIFT_OUT}}/drift.md"

@@ -50,12 +50,12 @@ tasks:
     cmds:
       - >-
         nix shell --inputs-from . nixpkgs#nushell
-        -c nu .taskfile/.nu/ci/flake-lock-issues.nu reconcile
+        -c nu taskfile/.nu/ci/flake-lock-issues.nu reconcile
 
   issues:close-all:
     desc: "关闭所有 flake-lock 失败 issue（无更新 PR 时）"
     cmds:
       - |
         nix shell --inputs-from . nixpkgs#nushell -c nu \
-          .taskfile/.nu/ci/flake-lock-issues.nu close-all \
+          taskfile/.nu/ci/flake-lock-issues.nu close-all \
           --comment "{{.COMMENT | default ""}}"
