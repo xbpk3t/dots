@@ -32,11 +32,16 @@ assert equal (added-size $graph $paths (set-of [])) 100
 assert equal (sum-size $graph ["/s/missing"]) 0
 
 # 只有 symlink 才算 profile；目录被跳过。
-let tmp = (mktemp -d)
-let link = ($tmp | path join 'profile')
-ln -s /nix/store $link
-assert equal (pick-profile [$tmp $link]) $link
-assert equal (pick-profile [$tmp]) ''
-rm -rf $tmp
+let tmp = (^mktemp -d | str trim)
+try {
+    let target = ($tmp | path join 'real')
+    mkdir $target
+    let link = ($tmp | path join 'profile')
+    ln -s $target $link
+    assert equal (pick-profile [$tmp $link]) $link
+    assert equal (pick-profile [$tmp]) ''
+} finally {
+    rm -rf $tmp
+}
 
 print 'closure-test: ok'

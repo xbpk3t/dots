@@ -128,7 +128,11 @@ def query-size [path: string, cache: string]: nothing -> record {
 def detect-profile []: nothing -> string {
     let home = ($env.HOME? | default '')
     # USER 缺失时用 id -un，否则会跳过 NixOS 的 HM profile、退到近乎空的 ~/.nix-profile。
-    let user = (if ($env.USER? | is-empty) { ^id -un | str trim } else { $env.USER })
+    let user = (
+        if ($env.USER? | is-empty) {
+            try { ^id -un | str trim } catch { '' }
+        } else { $env.USER }
+    )
     pick-profile [
         $"/etc/profiles/per-user/($user)"
         $"($home)/.nix-profile"
@@ -221,7 +225,10 @@ def "main has" [
     --system (-s): string = '' # 缺省当前系统
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
-        error make { msg: '至少给一个包名：nu pkgs.nu has <pkg>...' }
+        error make {
+            msg: '至少给一个包名：nu pkgs.nu has <pkg>...'
+            label: { text: '至少给一个包名', span: (metadata $pkgs).span }
+        }
     }
     let root = (find-repo-root)
     let system = (if ($system | is-empty) { current-systems | first } else { $system })
@@ -354,7 +361,10 @@ def "main candidate" [
     --profile (-p): string = '' # 缺省自动探测
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
-        error make { msg: '至少给一个包名：nu pkgs.nu candidate <pkg>...' }
+        error make {
+            msg: '至少给一个包名：nu pkgs.nu candidate <pkg>...'
+            label: { text: '至少给一个包名', span: (metadata $pkgs).span }
+        }
     }
 
     let root = (find-repo-root)

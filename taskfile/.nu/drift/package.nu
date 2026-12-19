@@ -15,7 +15,7 @@ export def package-findings [root: path, inventory: record]: nothing -> list<rec
             category: "C"
             subject: $entry.subject
             track: "nixpkgs"
-            source: $entry.source
+            source: ($entry | get -o source | default "")
             status: (if $is_landed { "candidate" } else { "pass" })
             coverage: (if $is_landed { "absorbed" } else { "absent" })
             detail: (

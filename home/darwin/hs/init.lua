@@ -12,7 +12,7 @@ local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 
 -- 持久 timer 容器引用，防止 Lua GC 回收 doEvery 创建的 timer。
 -- 必须挂到全局 _G：chunk-local 表在 init.lua 返回后会失去引用被回收，
--- 导致 doEvery 创建的 timer 跟着失效（早期“语义参考”因此永不触发，两个 limit 一起哑）。
+-- 导致 doEvery 创建的 timer 跟着失效（ChromeTabLimit 自检因此永不触发）。
 -- 每次 reload 复用同一张全局表。
 local _timers = _G.__hs_timers or {}
 _G.__hs_timers = _timers
@@ -39,34 +39,20 @@ end
 -- 音频控制 Spoon
 loadSpoon("AudioControl")
 
--- 麦克风守卫：阻止蓝牙耳机被设为默认输入（避免 WeType/会议触发 HFP 音质）
-loadSpoon("MicGuard")
-
 loadSpoon("ChromeTabLimit", function()
   alerts.success("ChromeTabLimit 加载成功")
 end)
 
-loadSpoon("HerdrLimit")
-
--- 共享节拍：Chrome 先、HerdrLimit 后 → 同相位、同 duration、堆叠顺序固定
+-- 共享节拍：驱动 ChromeTabLimit 定时自检
 local successLimitCoord, errLimitCoord = pcall(function()
   local limits = dofile(hs.configdir .. "/Spoons/shared_limit_alerts.lua")
   local function tickLimitSpoons()
-    -- 每个 spoon 单独 pcall 隔离：一个抛错不拖垮另一/整条链
     if spoon.ChromeTabLimit then
       local ok, e = pcall(function()
         spoon.ChromeTabLimit:checkNow()
       end)
       if not ok then
         hs.logger.new("init").e("ChromeTabLimit tick 错误: " .. tostring(e))
-      end
-    end
-    if spoon.HerdrLimit then
-      local ok, e = pcall(function()
-        spoon.HerdrLimit:checkNow()
-      end)
-      if not ok then
-        hs.logger.new("init").e("HerdrLimit tick 错误: " .. tostring(e))
       end
     end
   end

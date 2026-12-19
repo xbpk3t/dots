@@ -17,7 +17,6 @@ applyTo: "hosts/**"
 ### 静态事实（hosts fleet）
 
 - `task nix:hosts:json`
-- `task nix:hosts:md`：同一份数据的人可读摘要。
 - `task nix:hosts:show NODE=<host>`：单节点。
 - `task nix:hosts:peers`：声明节点 vs tailscale 实际 peer；按 tailnet 设备名比较
   （`tailscale.hostname`，缺省等于节点名），`globals.tailnet.knownDevices`
