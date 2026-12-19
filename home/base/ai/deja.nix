@@ -13,14 +13,18 @@ let
 
   # 聚合机从各开发机拉取已索引会话（远端 export 自带 Ensure，会顺带刷新索引）。
   # 单台失败只记 stderr，不阻塞其余机器；systemd/launchd 按退出码记失败。
-  dejaSync = pkgs.writeShellScript "deja-sync" ''
-    set -u
-    failed=0
-    for host in ${lib.escapeShellArgs cfg.sync.peers}; do
-      ${lib.escapeShellArg "${dejaVu}/bin/deja"} sync ssh "$host" --pull || failed=1
-    done
-    exit "$failed"
-  '';
+  dejaSync = pkgs.writeShellApplication {
+    name = "deja-sync";
+    runtimeInputs = [ dejaVu ];
+    text = ''
+      failed=0
+      for host in ${lib.escapeShellArgs cfg.sync.peers}; do
+        deja sync ssh "$host" --pull || failed=1
+      done
+      exit "$failed"
+    '';
+  };
+  syncEnabled = cfg.enable && cfg.sync.peers != [ ];
 in
 {
   options.modules.AI.deja = {
@@ -48,14 +52,14 @@ in
 
     # 条件里把 sync.peers 放 pkgs 之前：standalone HM 且未配 peers 时短路，不触发
     # `_module.args.pkgs` 递归（config 定义阶段不能 force pkgs）。
-    (lib.mkIf (cfg.enable && cfg.sync.peers != [ ] && pkgs.stdenv.hostPlatform.isDarwin) {
+    (lib.mkIf (syncEnabled && pkgs.stdenv.hostPlatform.isDarwin) {
       # 路径/标签与 `deja install sync-timer` 一致，`deja doctor` 能识别。
       launchd.agents."com.deja-vu.sync" = {
         enable = true;
         domain = "user";
         config = {
           Label = "com.deja-vu.sync";
-          ProgramArguments = [ "${dejaSync}" ];
+          ProgramArguments = [ (lib.getExe dejaSync) ];
           StartInterval = 1800;
           RunAtLoad = false;
           ProcessType = "Background";
@@ -63,12 +67,12 @@ in
       };
     })
 
-    (lib.mkIf (cfg.enable && cfg.sync.peers != [ ] && pkgs.stdenv.hostPlatform.isLinux) {
+    (lib.mkIf (syncEnabled && pkgs.stdenv.hostPlatform.isLinux) {
       systemd.user.services.deja-sync = {
         Unit.Description = "deja: pull session memory from peers";
         Service = {
           Type = "oneshot";
-          ExecStart = "${dejaSync}";
+          ExecStart = lib.getExe dejaSync;
         };
       };
 

@@ -48,7 +48,7 @@ let
       { };
 in
 {
-  inherit deployNodes deployChecksFor;
+  inherit deployChecksFor;
 
   # 部署路由事实：deploy-rs / sm / ansible-hm 三条 track 的节点列表来源。
   deployRoutes = mylib.fleet.deployRoutes;

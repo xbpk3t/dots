@@ -7,7 +7,7 @@ desc: Grill me 对齐入口；先对齐再 PLAN/写码
 
 ### is
 
-Grill me 对齐入口：深入探索，把想法和 dealbreaker 列出来，之后进入 choose mode，提出 recommend 项让用户直接选择。
+Grill me 对齐入口：深入探索，把想法和 dealbreaker 列出来，之后进入 `Select Menu / Multi-select Menu`，提出 `recommend 项` 让用户直接选择；如果有changes，还需要给 `Select Menu` 的各item展示 changes preview 。
 
 ### is not
 
@@ -52,20 +52,3 @@ Grill me 对齐入口：深入探索，把想法和 dealbreaker 列出来，之�
 ## output
 
 **交付：** 对比表 + 推荐 + 反向条件 + 后续行动。
-
-### template
-
-```markdown
-### comparison
-| option | when to use | core advantage | risk / cost |
-|--------|-------------|----------------|-------------|
-| A: <option> | <scenario> | <advantage> | <risk> |
-| B: <option> | <scenario> | <advantage> | <risk> |
-
-### recommendation
-👉 **recommend A/B**, reason: <one sentence>
-reverse condition: <when to choose the other>
-
----
-choose: (A/B/other)
-```

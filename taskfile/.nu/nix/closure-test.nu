@@ -1,4 +1,5 @@
 use std/assert
+use ../base/mod.nu [with-temp-dir]
 use ./closure.nu [closure-paths sum-size added-size set-of pick-profile]
 
 # a -> b, c; b -> d; c -> d
@@ -32,16 +33,13 @@ assert equal (added-size $graph $paths (set-of [])) 100
 assert equal (sum-size $graph ["/s/missing"]) 0
 
 # 只有 symlink 才算 profile；目录被跳过。
-let tmp = (^mktemp -d | str trim)
-try {
+with-temp-dir {|tmp|
     let target = ($tmp | path join 'real')
     mkdir $target
     let link = ($tmp | path join 'profile')
     ln -s $target $link
     assert equal (pick-profile [$tmp $link]) $link
     assert equal (pick-profile [$tmp]) ''
-} finally {
-    rm -rf $tmp
 }
 
 print 'closure-test: ok'

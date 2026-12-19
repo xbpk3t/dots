@@ -1,9 +1,10 @@
-# 候选包的三围计算（纯函数，便于测试）。
+# 候选包节点大小计算（纯函数，便于测试）。
 #
 # graph 形如 { "<store path>": { narSize: <int>, references: [<store path>] } }，
-# 与 `nix path-info -r --json --json-format 1` 的输出一致。
+# 与 `nix path-info -r --json --json-format 1` 的输出一致；键即完整闭包。
 
 # 从 root 沿 references 展开闭包（含 root 自身）。
+# 仅用于 baseline 图：baseline 的 -r 以 profile 为根，查其中已安装包的子闭包时用。
 export def closure-paths [graph: record, root: string]: nothing -> list<string> {
     mut seen = {}
     mut stack = [$root]
@@ -35,9 +36,9 @@ export def added-size [graph: record, paths: list<string>, baseline: record]: no
     sum-size $graph ($paths | where {|p| ($baseline | get -o $p) == null })
 }
 
-# 把路径列表转成 path -> true 的集合，供 added-size 查询。
+# 把路径列表转成 path -> 成员列表 的映射，供 added-size 查询。
 export def set-of [paths: list<string>]: nothing -> record {
-    $paths | reduce --fold {} {|p, acc| $acc | insert $p true }
+    $paths | group-by {|p| $p }
 }
 
 # 从候选里挑第一个 symlink 作为 profile；目录不算（空 USER 会拼出目录）。
