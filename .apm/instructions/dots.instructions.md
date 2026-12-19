@@ -31,7 +31,7 @@ applyTo: "**"
 3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（rex、llm-agents、nix-unit）时不写，并在条目旁写一行原因。
 4. **新增 input 前先证明有用**：`grep -rn 'inputs.<name>'` 找到真实消费点；没有消费点的不加。同时确认上游是否为 flake（`flake = false` 只用于非 flake 源）。
 5. **删除 input 后**：跑 `nix flake lock`，确认 lock 无残留节点，再全仓 grep 确认无引用。
-6. **第三方 skills 不进 flake**：走 APM 全局 manifest（`home/base/ai/apm.yml` → `~/.apm/apm.yml`，rebuild 后 `apm install -g`）；本地 skills 查看 `.apm/instructions/skills.instructions.md`。不要再加 `flake = false` 的 skill source。
+6. **第三方 skills 不进 flake**：走 APM（见 `.apm/instructions/skills.instructions.md`）；不要再加 `flake = false` 的 skill source。
 7. **不主动 pin 版本**：`flake.lock` 已钉 rev；除非用户要求，不要在 `flake.nix` 写死 tag/版本号。
 
 ### hosts
@@ -59,6 +59,7 @@ applyTo: "**"
 
 - 禁止在任何 folder 下添加 `README.md`。如需添加该组件相关内容，且是rules相关，询问用户是否要添加到 `.apm/instructions` 相应文件里。
 - git 必须使用 worktree，禁止用 branch
+- 修改 Nix 文件后，交付前需跑 `statix check` 并 pass 再交付。
 
 
 ### VPS 部署
@@ -78,4 +79,6 @@ task nix:test:sm HOST=<node> # sm
 ```
 
 - 禁止全量执行 `nix flake check` / `task nix:test:full`（仅评估用 `task nix:test`；full 只给 CI 或 ≥16G 机器，本机 4G 会 OOM）。
+- 修改 Nix 配置后，交付前需跑 `task nix:test`；单包 eval/build 不算验证。
+- 改 `flake.nix` / 共享 den 接线后，覆盖受影响各轨（如 `EVAL_HOST=<host> task nix:test`，跨 OS 加 `EVAL_CONFIG_TYPE=darwinConfigurations`；hm/sm 用上面对应命令）；单独 eval 用单次 `nix eval --impure .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`，不要全量或循环 eval。
 - nix-unit 单测与被测源码同目录（`lib/**/*-test.nix`）；`tests/` 只放跨层契约测试。
