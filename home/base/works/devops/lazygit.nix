@@ -34,8 +34,9 @@ in
 
               # side-by-side viewer
               # --paging=never 是必需的，确保 delta 不自行分页（lazygit 会处理）
-              # 注意这里使用 catppuccin theme，因为 stylix 生成的不太好看
-              command = "delta -s --paging=never --line-numbers --dark";
+              # colorScheme 由 lazygit 按终端背景传入 dark/light
+              # 未加 --hyperlinks：必须 mouseEvents=true 才能点击跳转
+              command = "delta -s --paging=never --line-numbers --{{colorScheme}}";
             }
           ];
           disableForcePushing = true;
@@ -60,9 +61,20 @@ in
           files = {
             stashAllChanges = "<c-a>"; # instead of just 's' which I typod for 'c'
           };
+          commits = {
+            # 默认 <c-r> 与 universal.edit 冲突，且 initial binding 优先级更高
+            resetCherryPick = "<c-x>";
+          };
           universal = {
-            prevItem = "e";
-            nextItem = "n";
+            # 保留方向键翻列表；e/n 与默认 k/j（legacy alt 合并）并存
+            prevItem = [
+              "e"
+              "<up>"
+            ];
+            nextItem = [
+              "n"
+              "<down>"
+            ];
             scrollUpMain = "<up>"; # main panel scroll up
             scrollDownMain = "<down>"; # main panel scroll down
             nextMatch = "j";
@@ -72,30 +84,35 @@ in
           };
         };
         customCommands = [
-          {
-            key = "H";
-            context = "commits";
-            # or use "y u" to copy the url
-            command = "gh browse {{.SelectedLocalCommit.Hash}}";
-          }
           # 新增：绑定 wt step commit 到 files 面板
           {
-            key = "C"; # 选用大写 C 避免与原生快捷键冲突
+            # 有意覆盖内建 C（Commit changes using git editor）；c/w 仍保留原生提交
+            key = "C";
             context = "files";
             command = "wt step commit";
             output = "terminal"; # 必须为 terminal 以便进入 wt 的交互式命令行
             loadingText = "Launching wt commit wizard...";
             description = "Run wt step commit for staged changes";
           }
+          # 内建 z/Z 只覆盖 reflog 的 checkout/commit/rebase；ugit 可撤销
+          # branch 删除、stash drop、merge、cherry-pick、push 等
           {
-            key = "R";
+            key = "U";
+            context = "global";
+            command = "ugit";
+            description = "undo git operations with ugit";
+            output = "terminal";
+          }
+          # tuicr 用 I：R 在内建里是 Reword with editor，自定义绑定会覆盖它
+          {
+            key = "I";
             context = "files";
-            command = "tuicr -w";
-            description = "review uncommitted changes in tuicr";
+            command = "tuicr -w -p {{.SelectedFile.Name | quote}}";
+            description = "review selected file's changes in tuicr";
             output = "terminal";
           }
           {
-            key = "R";
+            key = "I";
             context = "commits, subCommits";
             command = "tuicr -r {{.SelectedCommitRange.From}}^..{{.SelectedCommitRange.To}}";
             description = "review selected commits in tuicr";
