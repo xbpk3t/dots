@@ -127,6 +127,7 @@
         schedulerPort = 0;
       };
       skills.enable = true;
+      deja.enable = true;
       mcp.isDesktop = true;
     };
 

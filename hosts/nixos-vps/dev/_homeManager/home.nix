@@ -23,6 +23,7 @@ in
     # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
     # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。
     "home/base/ai/mcp.nix"
+    "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
     "home/base/mw/db.nix"
@@ -71,6 +72,7 @@ in
     AI = {
       apm.enable = true;
       claude.enable = true;
+      deja.enable = true;
       skills.enable = true;
       dagu = {
         enable = true;
