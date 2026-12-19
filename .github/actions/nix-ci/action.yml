@@ -1,11 +1,15 @@
 name: nix-ci
-description: Install Nix, enable Magic Nix Cache, and optionally expose a CI devShell on PATH
+description: Install Nix, optionally enable Magic Nix Cache, and optionally expose a CI devShell on PATH
 
 inputs:
   shell:
     description: "CI devShell name (ci-task / ci-size / ci-infra / ci-check); empty = skip"
     required: false
     default: ""
+  cache:
+    description: "Enable magic-nix-cache (only for jobs that build repo derivations); default off to avoid GHA cache rate limits"
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -13,10 +17,15 @@ runs:
     - name: Install Nix
       uses: DeterminateSystems/nix-installer-action@v23
 
-    # magic-nix-cache 只缓存 repo 本地构建产物；来自 cache.nixos.org 的上游包
-    # 每个 job 仍会重新下载（见其 upstream-cache 说明），不要指望第二次变快。
+    # magic-nix-cache 默认关闭：matrix 并行 job 大量上传 store path 会触发
+    # GitHub Actions Cache 限流（ResourceExhausted / HTTP 418）；只有可能构建
+    # repo 衍生包的 job（如 flake-check）显式开启。use-flakehub 关闭，避免
+    # 无 FlakeHub token 时每个 job 打印 ##[error]。
     - name: Enable Nix cache
+      if: inputs.cache == 'true'
       uses: DeterminateSystems/magic-nix-cache-action@v15
+      with:
+        use-flakehub: "disabled"
 
     - name: Put devShell tools on job PATH
       if: inputs.shell != ''

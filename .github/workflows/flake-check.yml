@@ -47,6 +47,8 @@ jobs:
 
       - name: Setup Nix CI
         uses: ./.github/actions/nix-ci
+        with:
+          cache: true
 
       - name: Run flake checks
         # x86_64-linux 走完整构建：host-eval 用 builtins.seq 剥离 store context，
