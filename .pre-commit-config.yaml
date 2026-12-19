@@ -154,7 +154,7 @@ repos:
     hooks:
       - id: gitleaks
         name: Scan Secrets
-        # Local commit only scans staged changes; full history runs in CI.
+        # Local commit only scans staged changes; CI PR range scan runs via `task pc GITLEAKS_RANGE=...`.
         # ignore 文件在 .github/linters/：gitleaks 默认只看仓库根，-i 显式指路。
         entry: gitleaks git --staged --redact --no-banner --log-level warn -i .github/linters/.gitleaksignore .
         language: system
