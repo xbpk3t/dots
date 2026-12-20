@@ -35,6 +35,9 @@
     # PATH 使用 home.sessionPath（由 zsh 模块在 .zprofile 中加载，避免系统 PATH 覆盖问题）
     # 参考 home-manager PR #9356（已合并，修复了 #2991）
     sessionPath = [
+      # 用户/安装器写入的 bin（first-contact 的 herdr wrapper、macOS herdr-core bundle 的 hc 等）。
+      # 放最前：~/.nix-profile 里的同名包不能 shadow 掉 socket-aware wrapper。
+      "$HOME/.local/bin"
       # HM 用户 profile bin：非 NixOS 机器（sm 轨）上系统 PATH 不含 ~/.nix-profile/bin，
       # 不加则 HM 装的工具（fzf/zsh 插件等）登录后不可用（Phase 8 真机坑）。
       "$HOME/.nix-profile/bin"

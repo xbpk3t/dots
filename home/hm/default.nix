@@ -1,5 +1,4 @@
 {
-  config,
   hostMeta,
   lib,
   mylib,
@@ -43,10 +42,6 @@
   home = {
     # 平台用户是 root；define-user 的默认 home.username 会让位给这个覆盖。
     username = lib.mkForce hostMeta.ssh.user;
-
-    # first-contact writes ~/.local/bin wrappers; HM owns PATH so no shell rc
-    # append is needed.
-    sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
     # Fresh vendor PAs often ship a platform .bashrc/.profile. Back them up
     # instead of failing the first activation with "would be clobbered".
