@@ -383,8 +383,8 @@ in
           "mcp__plugin_hm_context7__*"
           # deepwiki 插件：公开 repo wiki 知识访问
           "mcp__plugin_hm_deepwiki__*"
-          # tavily：通用网页搜索（hosted HTTP，避免每次搜索弹审批）
-          "mcp__plugin_hm_tavily__*"
+          # magpie-web-search：通用网页搜索 + 抓取（Magpie 搜索源集中管理）
+          "mcp__plugin_hm_magpie-web-search__*"
           # deja-vu：跨 harness session 检索（mcp.nix 注册；HM 集成后的前缀）
           "mcp__plugin_hm_deja__*"
         ];
