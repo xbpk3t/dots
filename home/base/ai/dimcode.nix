@@ -109,17 +109,17 @@ in
     mcpServers = mkOption {
       type = types.attrsOf types.attrs;
       default = {
-        # 与 mcp.nix 的 hostedServers 对齐（那边是 mcp-servers-nix flavor，
+        # 与 mcp.nix 的共享搜索层对齐（那边是 mcp-servers-nix flavor，
         # dim 吃标准 mcpServers 文档，只能各写一份）。
         context7 = {
           type = "http";
           url = "https://mcp.context7.com/mcp";
           headers.CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
         };
-        tavily = {
+        "magpie-web-search" = {
           type = "http";
-          url = "https://mcp.tavily.com/mcp/";
-          headers.Authorization = "Bearer \${TAVILY_API_KEY}";
+          url = "${globals.llmGateway}/mcp/magpie/web-search";
+          headers.Authorization = "Bearer \${LLM_GATEWAY}";
         };
         # linear 不在 mcp.nix 的 hostedServers 里（那里只给 Claude Code 单独
         # 覆盖），dim 这份必须自己写，否则 dim 完全看不到 linear。

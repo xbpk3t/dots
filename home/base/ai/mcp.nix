@@ -1,5 +1,6 @@
 {
   config,
+  globals,
   inputs,
   lib,
   pkgs,
@@ -25,11 +26,6 @@ let
       tokenEnv = "CONTEXT7_API_KEY";
       claudeHeaders.CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
     };
-    tavily = {
-      url = "https://mcp.tavily.com/mcp/";
-      tokenEnv = "TAVILY_API_KEY";
-      claudeHeaders.Authorization = "Bearer \${TAVILY_API_KEY}";
-    };
   };
   # stdio MCP：server 名 → (环境变量, sops secret)。host 未 opt-in HTTP 时使用。
   # key 走 passwordCommand（进程启动时注入），不依赖 shell 是否导出，
@@ -43,11 +39,10 @@ let
       env = "CONTEXT7_API_KEY";
       secret = "API_CONTEXT7";
     };
-    tavily = {
-      env = "TAVILY_API_KEY";
-      secret = "API_TAVILY";
-    };
   };
+  # Magpie 自带的 web-search MCP（web_search + web_fetch），永远走远端 HTTP。
+  # 搜索源（tavily → exa → keenable）配置在 Magpie 的 /config 卷里，不在 Nix 中。
+  magpieSearchUrl = "${globals.llmGateway}/mcp/magpie/web-search";
   isHttp = name: builtins.elem name cfg.httpServers;
 
   # 穷尽性分类：modules.AI 下每个声明出来的子模块，要么明确消费共享 MCP
@@ -163,6 +158,12 @@ assert lib.assertMsg (
             url = "https://mcp.linear.app/mcp";
             headers.Authorization = "Bearer \${LINEAR_API_KEY}";
           };
+          # Magpie web-search MCP：auth 用 gateway key（LLM_GATEWAY，shell sessionVariables）。
+          "magpie-web-search" = lib.mkIf config.modules.AI.claude.enable {
+            type = "http";
+            url = magpieSearchUrl;
+            headers.Authorization = "Bearer \${LLM_GATEWAY}";
+          };
         }
         # Hosted HTTP variants for Claude Code. CC expands ${VAR} in headers;
         # shared settings.servers deliberately has no headers to avoid Codex's
@@ -235,17 +236,15 @@ assert lib.assertMsg (
             bearer_token_env_var = hostedServers.context7.tokenEnv;
           };
 
-          # Tavily 通用搜索：Codex/dsh 用 default_tools_approval_mode 免审批；
-          # Claude Code 由 claude.nix 的 mcp__plugin_hm_tavily__* allow 规则放行
-          # （CC 的 MCP 配置没有 default_tools_approval_mode 字段）。
-          # 默认 stdio；host opt in 后走 hosted HTTP。
-          tavily = {
-            default_tools_approval_mode = "approve";
-          }
-          // lib.optionalAttrs (isHttp "tavily") {
+          # Magpie 自带 web-search MCP：web_search + web_fetch 两个工具，搜索源
+          # 在其 Settings › Models › Web search（当前配置 tavily → exa → keenable）。
+          # 永远走远端 HTTP；Codex/dsh 用 bearer_token_env_var（LLM_GATEWAY = gateway key），
+          # Claude Code 由上面的 programs.claude-code.mcpServers 覆盖 headers。
+          "magpie-web-search" = {
             type = "http";
-            inherit (hostedServers.tavily) url;
-            bearer_token_env_var = hostedServers.tavily.tokenEnv;
+            url = magpieSearchUrl;
+            bearer_token_env_var = "LLM_GATEWAY";
+            default_tools_approval_mode = "approve";
           };
 
           # https://linear.app/docs/mcp

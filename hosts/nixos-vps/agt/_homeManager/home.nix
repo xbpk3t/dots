@@ -80,12 +80,12 @@ in
         ];
       };
 
-      # 4G agent：把三个本地 stdio MCP 换成 hosted HTTP，保留工具但省掉
+      # 4G agent：把本地 stdio MCP 换成 hosted HTTP，保留工具但省掉
       # ~214M/会话的本地进程。默认仍是 stdio，其他 host 不受影响。
+      # magpie-web-search 在 mcp.nix 里本来就是远端 HTTP，不需要 opt in。
       mcp.httpServers = [
         "github"
         "context7"
-        "tavily"
       ];
       dagu = {
         enable = true;
