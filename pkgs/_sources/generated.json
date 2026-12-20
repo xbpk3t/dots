@@ -58,5 +58,35 @@
             "url": "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-x86_64.tar.gz"
         },
         "version": "1.0.0"
+    },
+    "opencli": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "opencli",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-QQkedAOxgKGrWstVkKA4bHGeVWW3bpijjDkTB0WXzrY=",
+            "type": "url",
+            "url": "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.1.0.tgz"
+        },
+        "version": "2.1.0"
+    },
+    "opencli-lock": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "opencli-lock",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-mVcCVjuiKAwVMDK4vYitr7ihFQh9zXIL3u3rhwt3D08=",
+            "type": "url",
+            "url": "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.1.0/package-lock.json"
+        },
+        "version": "2.1.0"
     }
 }

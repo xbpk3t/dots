@@ -35,3 +35,17 @@ src.github = "microsoft/apm"
 src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/microsoft/apm/releases/download/v$ver/apm-darwin-x86_64.tar.gz"
+
+# opencli: npm 预构建包（dist/ 已随包发布），GitHub tag 与 npm 版本一致。
+# lockfile 只存在于 GitHub tag，单独抓一份给 buildNpmPackage 校验 npmDepsHash。
+[opencli]
+src.github = "jackwener/OpenCLI"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://registry.npmjs.org/@jackwener/opencli/-/opencli-$ver.tgz"
+
+[opencli-lock]
+src.github = "jackwener/OpenCLI"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v$ver/package-lock.json"

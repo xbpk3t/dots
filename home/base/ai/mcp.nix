@@ -61,6 +61,7 @@ let
     "dimcode"
     "mcp"
     "ocr"
+    "opencli"
     "skills"
   ];
   # 当前求值里实际声明出来的 modules.AI.* 子模块。

@@ -38,4 +38,20 @@
       sha256 = "sha256-GeQJEYnL1kTVW5NxqbX2tVpie5dNfKPFnRF26XnnpQ0=";
     };
   };
+  opencli = {
+    pname = "opencli";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.1.0.tgz";
+      sha256 = "sha256-QQkedAOxgKGrWstVkKA4bHGeVWW3bpijjDkTB0WXzrY=";
+    };
+  };
+  opencli-lock = {
+    pname = "opencli-lock";
+    version = "2.1.0";
+    src = fetchurl {
+      url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.1.0/package-lock.json";
+      sha256 = "sha256-mVcCVjuiKAwVMDK4vYitr7ihFQh9zXIL3u3rhwt3D08=";
+    };
+  };
 }

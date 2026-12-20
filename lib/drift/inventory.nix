@@ -186,4 +186,14 @@
     status = "candidate";
     reason = "upstream publishes an npm alpha; local package kept until nixpkgs lands it";
   };
+
+  opencli-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "opencli";
+    marker = "opencli";
+    source = "pkgs/opencli/default.nix";
+    status = "candidate";
+    reason = "upstream publishes an npm package; local package kept until nixpkgs lands it";
+  };
 }

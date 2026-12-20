@@ -119,6 +119,9 @@
       # schedule 在 SQLite 里，见 home/base/ai/dimcode.nix 底部注释。
       dimcode.enable = true;
 
+      # OpenCLI：浏览器自动化 CLI；Chrome 扩展仍需从 Web Store / release zip 手动装。
+      opencli.enable = true;
+
       dagu = {
         enable = true;
         # 单机只需要月历 DAG，不需要把健康检查端口暴露到所有接口。
