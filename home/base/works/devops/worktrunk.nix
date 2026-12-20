@@ -26,28 +26,18 @@ in
       # 注意：{{ branch | sanitize }} 会把 "/" 转成 "-"，防止路径非法
       worktree-path = "{{ repo_path }}/.worktrees/{{ branch | sanitize }}";
 
-      # [post-create] → [post-start]：新版 hook 体系 post-create 已废弃；post-start 后台运行，失败不阻塞 wt switch
-      post-start = {
-        # 创建新 worktree 后在后台复制 ignored 文件；失败不会阻塞 wt switch
-        copy = "wt step copy-ignored";
-        # APM 是 copy 语义的生成物（AGENTS.md / .claude 等），新 worktree 需要
-        # 重新生成才能让 agent 读到最新规则；--clean 顺带清掉旧 target 的 CLAUDE.md。
-        apm = "apm compile --clean";
-      };
+      # post-start（wt step copy-ignored）已停用：不把 main 的 ignored 文件复制到新 worktree。
+      # 代价：新 worktree 没有 main 里 apm install 出来的项目级 skills（.claude/skills 等），
+      # 需要时在 worktree 里手动 `apm install`。
+      # 如重新启用 copy，需在 step.copy-ignored.exclude 加 AGENTS.md/CLAUDE.md，避免与 compile 并发覆盖。
+      # post-start = "wt step copy-ignored";
 
-      step = {
-        copy-ignored = {
-          # 避免复制临时图片、缓存、构建产物等不稳定/易缺失的文件
-          exclude = [
-            "docs-images/.temp/"
-            ".cache/"
-            ".turbo/"
-            ".next/"
-            "dist/"
-            "build/"
-          ];
-        };
-      };
+      # post-switch 在每次 switch（新建、切已有 worktree、切 main）后于目标 worktree 触发
+      # 每个 checkout 的 AGENTS.md / CLAUDE.md 从自己的 .apm/instructions 重新生成
+      post-switch = "apm compile --clean";
+
+      # post-merge 在目标分支 worktree（通常是 main）触发，merge 后刷新 main 的生成物
+      post-merge = "apm compile --clean";
 
       commit = {
         # all默认：git add -A（所有变化，包括 untracked）

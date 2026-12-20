@@ -13,6 +13,8 @@
 **/CLAUDE.md
 **/AGENTS.md
 .codegraph/
+# apm install 自动生成的 linguist 标记（只指向上面这些 ignored 目录，无跟踪意义）
+/.gitattributes
 
 # Nix store paths
 /store/
