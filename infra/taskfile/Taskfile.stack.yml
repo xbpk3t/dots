@@ -72,15 +72,17 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
             *) true ;;
           esac
-        msg: "plan 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
+        msg: "plan 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
     cmds:
       - tofu init -reconfigure -input=false
       - tofu plan -input=false {{.PLAN_FLAGS}}
@@ -104,15 +106,17 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
             *) true ;;
           esac
-        msg: "drift 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
+        msg: "drift 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
     cmds:
       - tofu init -reconfigure -input=false
       - |
@@ -140,12 +144,14 @@ tasks:
           stacks="$(terramate list --tags "{{.TAG}}")"
           case "$stacks" in */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" || exit 1 ;; esac
           case "$stacks" in */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" || exit 1 ;; esac
-        msg: "plan TAG 需要所选 stacks 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
+          case "$stacks" in */github/*) test -n "${GITHUB_TOKEN:-}" || exit 1 ;; esac
+        msg: "plan TAG 需要所选 stacks 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
     env:
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
     cmds:
       - terramate run --tags "{{.TAG}}" -- tofu init -reconfigure -input=false
       - terramate run --tags "{{.TAG}}" -- tofu plan -input=false
@@ -171,15 +177,17 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
             *) true ;;
           esac
-        msg: "apply 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN 或 TAILSCALE_API_KEY"
+        msg: "apply 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
     cmds:
       - tofu init -reconfigure -input=false
       - tofu apply {{.APPLY_FLAGS}}
