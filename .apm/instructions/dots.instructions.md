@@ -80,5 +80,6 @@ task nix:test:sm HOST=<node> # sm
 
 - 禁止全量执行 `nix flake check` / `task nix:test:full`（仅评估用 `task nix:test`；full 只给 CI 或 ≥16G 机器，本机 4G 会 OOM）。
 - 修改 Nix 配置后，交付前需跑 `task nix:test`；单包 eval/build 不算验证。
-- 改 `flake.nix` / 共享 den 接线后，覆盖受影响各轨（如 `EVAL_HOST=<host> task nix:test`，跨 OS 加 `EVAL_CONFIG_TYPE=darwinConfigurations`；hm/sm 用上面对应命令）；单独 eval 用单次 `nix eval --impure .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`，不要全量或循环 eval。
+- 改 `flake.nix` / 共享 den 接线后，覆盖受影响各轨（如 `EVAL_HOST=<host> task nix:test`，跨 OS 加 `EVAL_CONFIG_TYPE=darwinConfigurations`；hm/sm 用上面对应命令）。
+- 禁止操作：`nix search`、直接 `nix eval`/`nix build` `nixpkgs#...`、`nix flake show`、全量或循环 eval；单独 eval 仅限单次 `nix eval --impure .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath`。
 - nix-unit 单测与被测源码同目录（`lib/**/*-test.nix`）；`tests/` 只放跨层契约测试。
