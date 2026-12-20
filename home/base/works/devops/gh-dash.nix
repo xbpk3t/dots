@@ -8,6 +8,38 @@
   lib,
   ...
 }:
+let
+  # stylix 没有 gh-dash target；用 base16 palette 生成 theme.colors，
+  # 跟随 stylix.nix 的 base16Scheme；headless 主机保持 gh-dash 默认 ANSI 色。
+  stylixOn = config.modules.desktop.stylix.enable or false;
+  stylixThemeColors =
+    colors: with colors; {
+      text = {
+        primary = base05;
+        secondary = base07;
+        inverted = base00;
+        faint = base04;
+        warning = base0A;
+        success = base0B;
+        error = base08;
+        actor = base07;
+      };
+      background.selected = base02;
+      border = {
+        primary = base04;
+        secondary = base03;
+        faint = base02;
+      };
+      icon = {
+        newcontributor = base0C;
+        contributor = base0B;
+        collaborator = base0A;
+        member = base0D;
+        owner = base0E;
+        unknownrole = base04;
+      };
+    };
+in
 {
   config = lib.mkIf config.modules.devops.gh.enable {
     programs.gh-dash = {
@@ -29,6 +61,14 @@
             title = "Involved";
             filters = "is:open involves:@me -author:@me";
           }
+          {
+            title = "Assigned";
+            filters = "is:open assignee:@me";
+          }
+          {
+            title = "Dots";
+            filters = "is:open repo:xbpk3t/dots";
+          }
         ];
         issuesSections = [
           {
@@ -43,8 +83,24 @@
             title = "Involved";
             filters = "is:open involves:@me -author:@me";
           }
+          {
+            title = "Recent";
+            filters = "is:open updated:>={{ nowModify \"-2w\" }} sort:updated-desc";
+          }
+          {
+            title = "Triage";
+            filters = "is:open no:assignee sort:updated-desc";
+          }
+          {
+            title = "Docs";
+            filters = "is:open repo:xbpk3t/docs sort:updated-desc";
+          }
         ];
         notificationsSections = [
+          {
+            title = "Unread";
+            filters = "is:unread";
+          }
           {
             title = "All";
             filters = "";
@@ -134,61 +190,76 @@
           };
           refetchIntervalMinutes = 30;
         };
-        keybindings.prs = [
-          {
-            key = "z";
-            name = "open in lazygit";
-            command = "cd {{.RepoPath}} && lazygit";
-          }
-          {
-            key = "T";
-            name = "worktree + lazygit";
-            command = "cd {{.RepoPath}} && wt switch pr:{{.PrNumber}} -x lazygit";
-          }
-          # gh-dash 4.27 的 y/Y 走 atotto/clipboard，远程无 xclip 会报错；
-          # TODO(gh-dash #559 / PR #786): oscClipboard 进 nixpkgs 后改用 native 配置并删除本块覆盖
-          {
-            key = "y";
-            name = "copy PR number";
-            command = "printf '%s' '{{.PrNumber}}' | gh-clip-copy";
-          }
-          {
-            key = "Y";
-            name = "copy PR URL";
-            command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
-          }
-        ]
-        ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
-          {
-            # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
-            key = "I";
-            name = "review in tuicr";
-            command = "cd {{.RepoPath}} && tuicr pr {{.PrNumber}}";
-          }
-        ];
-        keybindings.issues = [
-          {
-            key = "y";
-            name = "copy issue number";
-            command = "printf '%s' '{{.IssueNumber}}' | gh-clip-copy";
-          }
-          {
-            key = "Y";
-            name = "copy issue URL";
-            command = "printf '%s' 'https://github.com/{{.RepoName}}/issues/{{.IssueNumber}}' | gh-clip-copy";
-          }
-        ];
+        keybindings = {
+          universal = [
+            {
+              key = "z";
+              name = "open in lazygit";
+              command = "cd {{.RepoPath}} && lazygit";
+            }
+          ];
+          prs = [
+            {
+              key = "T";
+              name = "worktree + lazygit";
+              command = "cd {{.RepoPath}} && wt switch pr:{{.PrNumber}} -x lazygit";
+            }
+            # gh-dash 4.27 的 y/Y 走 atotto/clipboard，远程无 xclip 会报错；
+            # TODO(gh-dash #559 / PR #786): oscClipboard 进 nixpkgs 后改用 native 配置并删除本块覆盖
+            {
+              key = "y";
+              name = "copy PR number";
+              command = "printf '%s' '{{.PrNumber}}' | gh-clip-copy";
+            }
+            {
+              key = "Y";
+              name = "copy PR URL";
+              command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
+            }
+          ]
+          ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
+            {
+              # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
+              key = "I";
+              name = "review in tuicr";
+              command = "cd {{.RepoPath}} && tuicr pr {{.PrNumber}}";
+            }
+          ];
+          issues = [
+            {
+              key = "N";
+              name = "new issue";
+              command = "gh issue create --repo {{.RepoName}}";
+            }
+            {
+              key = "y";
+              name = "copy issue number";
+              command = "printf '%s' '{{.IssueNumber}}' | gh-clip-copy";
+            }
+            {
+              key = "Y";
+              name = "copy issue URL";
+              command = "printf '%s' 'https://github.com/{{.RepoName}}/issues/{{.IssueNumber}}' | gh-clip-copy";
+            }
+          ];
+        };
         # wildcard 同时服务内置 checkout（会展开 ~）和自定义命令（shell 展开 ~）
         repoPaths = {
           "xbpk3t/*" = "~/Desktop/*";
           "xbpk3t/amp-poc-sandbox" = "~/amp-poc/sandbox";
         };
-        theme.ui = {
-          sectionsShowCount = true;
-          table = {
-            showSeparator = true;
-            compact = false;
+        # NOTE: 如果以后 stylix 上游加了 stylix.targets.gh-dash，可以换成官方 target。
+        theme = {
+          ui = {
+            sectionsShowCount = true;
+            table = {
+              showSeparator = true;
+              compact = false;
+            };
           };
+        }
+        // lib.optionalAttrs stylixOn {
+          colors = stylixThemeColors config.lib.stylix.colors.withHashtag;
         };
         # gh-dash 对精确值 "delta" 会补 --paging always
         pager.diff = "delta";
