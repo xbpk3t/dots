@@ -1,0 +1,100 @@
+{
+  "import": [
+    {
+      "id": "dots:20791042",
+      "to": "github_repository_ruleset.main"
+    }
+  ],
+  "provider": {
+    "github": {}
+  },
+  "resource": {
+    "github_repository_ruleset": {
+      "main": {
+        "bypass_actors": [
+          {
+            "actor_id": 5,
+            "actor_type": "RepositoryRole",
+            "bypass_mode": "always"
+          }
+        ],
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "enforcement": "active",
+        "name": "main",
+        "repository": "dots",
+        "rules": {
+          "deletion": true,
+          "non_fast_forward": true,
+          "pull_request": {
+            "allowed_merge_methods": [
+              "merge",
+              "squash",
+              "rebase"
+            ],
+            "dismiss_stale_reviews_on_push": false,
+            "require_code_owner_review": false,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": false
+          },
+          "required_status_checks": {
+            "do_not_enforce_on_create": false,
+            "required_check": [
+              {
+                "context": "pre-commit",
+                "integration_id": 15368
+              },
+              {
+                "context": "infra-gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "flake-check (x86_64-linux)",
+                "integration_id": 15368
+              },
+              {
+                "context": "flake-check (aarch64-darwin)",
+                "integration_id": 15368
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          }
+        },
+        "target": "branch"
+      }
+    }
+  },
+  "terraform": {
+    "backend": {
+      "s3": {
+        "bucket": "luck-dotfiles-opentofu-state",
+        "endpoints": {
+          "s3": "https://96540bd100b82adba941163704660c31.r2.cloudflarestorage.com"
+        },
+        "key": "homelab/github/dots/terraform.tfstate",
+        "region": "auto",
+        "skip_credentials_validation": true,
+        "skip_metadata_api_check": true,
+        "skip_region_validation": true,
+        "skip_requesting_account_id": true,
+        "skip_s3_checksum": true,
+        "use_lockfile": true,
+        "use_path_style": true
+      }
+    },
+    "required_providers": {
+      "github": {
+        "source": "integrations/github",
+        "version": "~> 6.12"
+      }
+    },
+    "required_version": ">= 1.10.0"
+  }
+}

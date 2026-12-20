@@ -59,7 +59,7 @@ applyTo: "**"
 
 - 禁止在任何 folder 下添加 `README.md`。如需添加该组件相关内容，且是rules相关，询问用户是否要添加到 `.apm/instructions` 相应文件里。
 - git 必须使用 worktree，禁止用 branch
-- 修改 Nix 文件后，交付前需跑 `statix check` 并 pass 再交付。
+- 修改 Nix 文件后，交付前需跑 `task -g pc`（全量 prek hooks）并 pass 再交付。
 
 
 ### VPS 部署
