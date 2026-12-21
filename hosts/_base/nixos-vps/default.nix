@@ -130,11 +130,13 @@ in
     infra = {
       fail2ban.enable = true;
 
-      # Healthchecks 的磁盘/待重启检查是所有 VPS 的通用策略；
-      # 节点只声明 enable + urlFile。
-      healthchecks = {
+      # 所有 VPS 默认向 dev 上的 Gatus 推送磁盘/待重启/comin 检查；
+      # 节点只需要补充自己的 healthUrl（如 agt/dev）。
+      gatus.check = {
+        enable = lib.mkDefault true;
         disk.enable = lib.mkDefault true;
         rebootPending.enable = lib.mkDefault true;
+        comin.enable = lib.mkDefault config.modules.infra.comin.enable;
       };
 
       nix-tools = {

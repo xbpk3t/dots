@@ -108,14 +108,14 @@
     reason = "wraps upstream services.nezha/services.nezha-agent; no local systemd unit";
   };
 
-  healthchecks-ping = {
+  gatus-push = {
     kind = "service";
     track = "nixos";
-    subject = "healthchecks-ping";
-    units = [ "healthchecks-ping" ];
-    source = "modules/nixos/infra/healthchecks.nix";
+    subject = "gatus-push";
+    units = [ "gatus-push" ];
+    source = "modules/nixos/infra/gatus.nix";
     status = "accepted";
-    reason = "dead-man-switch client; no generic upstream module";
+    reason = "host-side Gatus external-endpoint push; no upstream module";
   };
 
   memwatch = {
