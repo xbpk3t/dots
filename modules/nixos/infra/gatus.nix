@@ -47,6 +47,24 @@ let
       inherit description;
     };
 
+  mkPullEndpoint =
+    {
+      name,
+      group,
+      url,
+      description,
+      checkCertificate ? false,
+    }:
+    {
+      inherit name group url;
+      interval = "1m";
+      conditions = [
+        "[STATUS] == 200"
+      ]
+      ++ lib.optional checkCertificate "[CERTIFICATE_EXPIRATION] > 240h";
+      alerts = [ (resendAlert { inherit description; }) ];
+    };
+
   mkExternalEndpoint = group: host: description: {
     name = host;
     inherit group;
@@ -253,26 +271,46 @@ in
             inherit (cfg) from to;
           };
 
-          # Gatus 要求至少一个 pull endpoint/suite 才接受配置；顺带监控
-          # LLM gateway 的公开健康检查（来源：globals.llmGateway）。
+          # Gatus 要求至少一个 pull endpoint/suite 才接受配置。
+          # 公开服务（services）与 dev 本机内部服务（infra）都走 pull；
+          # HTTPS 端点附带证书过期检查（240h 留足 ACME 重试窗口）。
           endpoints = [
-            {
+            (mkPullEndpoint {
               name = "llm-gateway";
               group = "services";
               url = "${globals.llmGateway}/health";
-              interval = "1m";
-              conditions = [ "[STATUS] == 200" ];
-              alerts = [
-                {
-                  type = "resend";
-                  send-on-resolved = true;
-                  failure-threshold = 3;
-                  success-threshold = 2;
-                  description = "LLM gateway health check failed";
-                }
-              ];
+              description = "LLM gateway health check failed";
+              checkCertificate = true;
+            })
+          ]
+          ++ lib.mapAttrsToList (
+            name: origin:
+            mkPullEndpoint {
+              inherit name;
+              group = "services";
+              url = "${origin}/";
+              description = "${name} health check failed";
+              checkCertificate = true;
             }
-          ];
+          ) globals.publicServices
+          ++ lib.optional config.modules.infra.hydra.enable (mkPullEndpoint {
+            name = "hydra";
+            group = "infra";
+            url = "http://127.0.0.1:${toString config.modules.infra.hydra.port}/";
+            description = "Hydra health check failed";
+          })
+          ++ lib.optional config.modules.infra.niks3.enable (mkPullEndpoint {
+            name = "niks3";
+            group = "infra";
+            url = "http://127.0.0.1:${toString config.modules.infra.niks3.port}/nix-cache-info";
+            description = "niks3 health check failed";
+          })
+          ++ lib.optional config.modules.infra.nezha.hub.enable (mkPullEndpoint {
+            name = "nezha";
+            group = "infra";
+            url = "http://127.0.0.1:${toString config.modules.infra.nezha.hub.port}/";
+            description = "Nezha dashboard health check failed";
+          });
 
           # 每个自动部署主机两条 external endpoint：主机聚合健康（vps）与
           # comin 收敛检查（comin）分开告警。comin 端点按 deploy.auto 生成

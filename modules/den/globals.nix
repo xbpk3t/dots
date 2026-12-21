@@ -37,6 +37,16 @@ let
         type = lib.types.str;
       };
 
+      publicServices = lib.mkOption {
+        description = "Public HTTP service origins (no trailing slash).";
+        type = lib.types.submodule {
+          options = {
+            rsshub = lib.mkOption { type = lib.types.str; };
+            openlist = lib.mkOption { type = lib.types.str; };
+          };
+        };
+      };
+
       identity = lib.mkOption {
         description = "Fleet-wide human identity; per-host differences live in meta.nix.";
         type = lib.types.submodule {
