@@ -24,5 +24,5 @@
   magpiePort = 3430;
 
   # Gatus 状态页 / external-endpoint push API。dev 上监听，tailnet ACL 放行。
-  gatusPort = 8080;
+  gatusPort = 8081;
 }
