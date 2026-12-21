@@ -16,9 +16,10 @@ dependencies:
   apm:
 
     - git: https://github.com/jackwener/opencli.git#main
-      skills:
-        - opencli-usage # 命令快速参考，用来插命令
-        - opencli-browser # opencli browser 命令（驱动chrome做交互式操作）
+      path: skills/opencli-browser # opencli browser 命令（驱动chrome做交互式操作）
+        # - opencli-usage # 命令快速参考，用来插命令
+        # - opencli-autofix # 用来给某个 opencli 已经支持，但是目前有bug的网站做fix
+        # - opencli-adapter-author # 用来给某个 opencli 还没支持的网站写 adaper
 
 
     # [沉梦昂志 on X: "DeepSeek harness @tianyi 崔神主导的 project 里面有这样一个 skill https://t.co/r15B4Roq0r 整个开发过程每提交数个 PR 之后就会使用此方法进行一轮简化，累计删除了数十万行代码 我让 codex 将其 deepseek harness 特化部分去除后修改为 https://t.co/ADvXqorsv4" / X](https://x.com/XchenEvan/status/2089268107269529657)
