@@ -42,6 +42,7 @@ let
   # DERP A 记录直接从 lib/fleet 派生，和 Tailscale stack 同源；
   # 不再维护 fleet.generated.json。
   fleet = import ../../../../../../lib/fleet { inherit lib; };
+  serviceDomains = import ../../../../../../lib/meta/facts/service-domains.nix;
   derpRecords = lib.mapAttrs' (
     _name: node:
     lib.nameValuePair node.derper.dnsKey (mkRecord {
@@ -162,7 +163,20 @@ let
     };
   };
 
-  records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords;
+  # dev 本机 UI（nezha/gatus）走 agt relay：DNS-only A -> agt tailnet IP，
+  # agt Caddy 终结 TLS 后按 Host 反代到 dev :8082（与 llm/rsshub/as 同路径）。
+  uiRecords = lib.mapAttrs' (
+    name: host:
+    lib.nameValuePair name (mkRecord {
+      name = host;
+      type = "A";
+      content = fleet.nodes."nixos-vps-agt".tailscale.ip;
+      proxied = false;
+      comment = "Dev UI ${name} (tailnet relay)";
+    })
+  ) serviceDomains.devUi;
+
+  records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords // uiRecords;
   importable = lib.filterAttrs (_: record: record.id != null) records;
 
   # derp key 与手写记录撞名时 `//` 会静默覆盖其中一条，Terraform 随后会删除/
@@ -174,11 +188,18 @@ let
   relayKeyCollisions = lib.intersectLists (builtins.attrNames relayRecords) (
     builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords)
   );
+  uiKeyCollisions = lib.intersectLists (builtins.attrNames uiRecords) (
+    builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords // relayRecords)
+  );
 in
 assert lib.assertMsg (derpKeyCollisions == [ ])
   "dns terranix: derp dnsKey collides with manual records: ${lib.concatStringsSep ", " derpKeyCollisions}";
 assert lib.assertMsg (relayKeyCollisions == [ ])
   "dns terranix: relay record collides with shared/derp/manual records: ${lib.concatStringsSep ", " relayKeyCollisions}";
+assert lib.assertMsg (uiKeyCollisions == [ ])
+  "dns terranix: ui record collides with existing records: ${lib.concatStringsSep ", " uiKeyCollisions}";
+assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
+  "dns terranix: service-domains zone ${serviceDomains.zone} != cloudflare zone ${facts.cloudflare.zone_name}";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/cloudflare/lucc.dev/dns/terraform.tfstate";

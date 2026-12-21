@@ -146,6 +146,16 @@
             "ttl": 1,
             "type": "AAAA"
           },
+          "gatus": {
+            "comment": "Dev UI gatus (tailnet relay)",
+            "content": "100.66.22.92",
+            "id": null,
+            "name": "gatus.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "A"
+          },
           "llm": {
             "comment": "LLM gateway (tailnet relay, kernel TCP)",
             "content": "100.66.22.92",
@@ -185,6 +195,16 @@
             "proxied": false,
             "ttl": 1,
             "type": "MX"
+          },
+          "nezha": {
+            "comment": "Dev UI nezha (tailnet relay)",
+            "content": "100.66.22.92",
+            "id": null,
+            "name": "nezha.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "A"
           },
           "nva": {
             "comment": "Tailscale DERP (Shanghai, nixos-vps-agt)",

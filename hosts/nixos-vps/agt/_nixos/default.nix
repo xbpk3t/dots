@@ -12,9 +12,23 @@ let
   linuxFonts = (import ../../../../modules/fonts.nix { inherit pkgs; }).linux;
   # dev 的 tailnet IP：只作为 Caddyfile 上游（agt relay → dev Caddy）。
   devIp = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
+  serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
+  extraUiHosts = lib.attrValues serviceDomains.devUi;
   # Caddyfile 保持为真实文件，pre-commit 才能跑 caddy fmt/adapt；
-  # 构建时把占位符替换成 dev 的 tailnet IP。
-  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ../Caddyfile);
+  # 构建时把占位符替换成 dev 的 tailnet IP 与 service-domains.nix 里的 UI 域名。
+  caddyfile =
+    lib.replaceStrings
+      [
+        "dev-tailnet-ip"
+        "ui-site-placeholder.invalid"
+        "ui-host-placeholder.invalid"
+      ]
+      [
+        devIp
+        (lib.concatStringsSep ", " extraUiHosts)
+        (lib.concatStringsSep " " extraUiHosts)
+      ]
+      (builtins.readFile ../Caddyfile);
 in
 {
   imports = [
@@ -77,8 +91,8 @@ in
     ];
   };
   # LUC-585：China 客户端 → agt（TLS + kernel TCP）→ dev host Caddy → 服务。
-  # agt 只做入口/relay；只签发实际使用的三个站点名，避免把
-  # *.lucc.dev 通配符私钥放在公网 VPS 上。
+  # agt 只做入口/relay；只签发实际使用的站点名（含 service-domains.nix 的
+  # UI 域名），避免把 *.lucc.dev 通配符私钥放在公网 VPS 上。
   security.acme.certs."llm.lucc.dev" = {
     email = mail;
     dnsProvider = "cloudflare";
@@ -86,7 +100,8 @@ in
     extraDomainNames = [
       "rsshub.lucc.dev"
       "as.lucc.dev"
-    ];
+    ]
+    ++ extraUiHosts;
     group = "caddy";
     reloadServices = [ "caddy.service" ];
     extraLegoFlags = [ "--dns.propagation.disable-rns" ];

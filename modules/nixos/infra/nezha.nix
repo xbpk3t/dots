@@ -88,6 +88,9 @@ in
           listenhost = cfg.hub.listenHost;
           listenport = cfg.hub.port;
 
+          # 30 天；默认 1 小时，空闲的浏览器第二天就会掉登录。
+          jwt_timeout = 720;
+
           # Historical metrics (1d/7d/30d) need the built-in TSDB.
           # Keep the data under the hub's StateDirectory; metrics are
           # intentionally not part of the R2/SQLite backup.
