@@ -202,77 +202,49 @@ tasks:
 
   # SkillSpector 离线扫描（--no-llm），工具走 uv tool 安装，不进 Nix：
   #   uv tool install --python 3.13 skillspector
-  # 默认扫当前仓库的本地 skills；扫第三方部署件时显式传 TARGET。
+  # 默认扫 APM 部署的第三方 skills（~/.claude/skills）；自写 skills 经 Nix 部署成
+  # symlink，skillspector --recursive 原生不跟随 symlink。
+  # 只报告不阻断：score 超阈值时 skillspector 退出 1，这里忽略；执行错误（>=2）仍失败。
   scan:
-    desc: 用 SkillSpector 离线扫描 skills 安全风险
+    desc: 用 SkillSpector 离线扫描第三方 skills 安全风险
     silent: true
     summary: |
       task -g apm:scan
       task -g apm:scan TARGET=~/.claude/skills/security-audit
       task -g apm:scan TARGET=home/base/ai/skills/zzz OUT=/tmp/zzz.sarif
 
-      默认 TARGET=home/base/ai/skills（相对当前目录），离线 --no-llm。
-      TARGET 可为单个 skill 目录，或直接包含多个 skill 的父目录；逐个扫描。
-      每个 skill 自动套用 {{.TASKFILE_DIR}}/skillspector-baselines/<name>.yaml（存在时）。
-      OUT 仅单 skill 目标有效，写 SARIF 报告；否则终端输出。
-      TARGET 含大目录（如 ~/.claude/skills 里的 gstack）时扫描会很久。
+      默认 TARGET=$HOME/.claude/skills（第三方部署目录），--recursive 逐 skill 扫描；
+      Nix symlink（自写 skills）由 skillspector 原生跳过。
+      TARGET 可为单个 skill 目录，或直接包含多个 skill 的父目录。
+      只报告不阻断：风险分超阈值（exit 1）不算失败；执行错误（>=2）仍非零退出。
+      OUT 写 SARIF 报告（单/多 skill 均支持）；否则终端输出。
+      TARGET 含大目录（如 ~/.claude/skills 里的 pathfinder）时扫描会很久。
     dir: '{{.USER_WORKING_DIR}}'
     vars:
-      SCAN_TARGET: '{{.TARGET | default "home/base/ai/skills"}}'
+      SCAN_TARGET: '{{.TARGET | default (printf "%s/.claude/skills" .HOME)}}'
       SCAN_OUT: '{{.OUT | default ""}}'
-      BASELINE_DIR: '{{.TASKFILE_DIR}}/skillspector-baselines'
       SKILLSPECTOR:
         sh: command -v skillspector 2>/dev/null || printf '%s\n' "$HOME/.local/bin/skillspector"
     # 经 env 传给 shell：TARGET/OUT 含引号或 $(...) 时不会被 shell 插值执行。
     env:
       SCAN_TARGET: '{{.SCAN_TARGET}}'
       SCAN_OUT: '{{.SCAN_OUT}}'
-      BASELINE_DIR: '{{.BASELINE_DIR}}'
       SKILLSPECTOR: '{{.SKILLSPECTOR}}'
     preconditions:
       - sh: 'test -x "$SKILLSPECTOR"'
         msg: "skillspector 不存在；先运行: uv tool install --python 3.13 skillspector"
       - sh: 'test -d "$SCAN_TARGET"'
         msg: "TARGET 目录不存在: {{.SCAN_TARGET}}"
+      - sh: 'test -f "$SCAN_TARGET/SKILL.md" || ls "$SCAN_TARGET"/*/SKILL.md >/dev/null 2>&1'
+        msg: "TARGET 下没有 SKILL.md: {{.SCAN_TARGET}}"
     cmds:
-      - |
-        scan_skill() {
-          skill=$1
-          name=$(basename "$skill")
-          echo "==> $name"
-          set -- --no-llm
-          if [ -n "$SCAN_OUT" ]; then
-            set -- "$@" --format sarif --output "$SCAN_OUT"
-          fi
-          if [ -f "$BASELINE_DIR/$name.yaml" ]; then
-            set -- "$@" --baseline "$BASELINE_DIR/$name.yaml"
-          fi
-          "$SKILLSPECTOR" scan "$skill" "$@" || status=$?
-        }
-        if [ -f "$SCAN_TARGET/SKILL.md" ]; then
-          set -- "$SCAN_TARGET"
-          count=1
-        else
-          set -- "$SCAN_TARGET"/*/
-          count=0
-          for d in "$@"; do
-            if [ -f "${d%/}/SKILL.md" ]; then
-              count=$((count + 1))
-            fi
-          done
-        fi
-        if [ "$count" -eq 0 ]; then
-          echo "TARGET 下没有找到 SKILL.md: $SCAN_TARGET" >&2
-          exit 2
-        fi
-        if [ -n "$SCAN_OUT" ] && [ "$count" -gt 1 ]; then
-          echo "OUT 仅支持单 skill 目标" >&2
-          exit 2
-        fi
-        status=0
-        for skill in "$@"; do
-          skill=${skill%/}
-          [ -f "$skill/SKILL.md" ] || continue
-          scan_skill "$skill"
-        done
-        exit "$status"
+      # exit 1 = 风险分超阈值（只报告不阻断）；其余非零 = 执行错误。
+      - cmd: >-
+          "$SKILLSPECTOR" scan "$SCAN_TARGET" --recursive --no-llm
+          --format sarif --output "$SCAN_OUT"
+          || { rc=$?; [ "$rc" -le 1 ] || exit "$rc"; }
+        if: '[ -n "$SCAN_OUT" ]'
+      - cmd: >-
+          "$SKILLSPECTOR" scan "$SCAN_TARGET" --recursive --no-llm
+          || { rc=$?; [ "$rc" -le 1 ] || exit "$rc"; }
+        if: '[ -z "$SCAN_OUT" ]'
