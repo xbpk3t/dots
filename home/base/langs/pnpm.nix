@@ -48,7 +48,7 @@ in
     # 只在 npm >= 11.10 生效（min-release-age），低于该版本会忽略该键。
     programs.npm = {
       enable = true;
-      package = null; # nodejs 在 ts.nix 的 home.packages 里，避免重复引入
+      package = null; # nodejs 由 facts langs.ts.runtime 经 home/pkgs.nix 统一安装，避免重复引入
       settings = {
         # 只解析至少 7 天前发布的版本（天）
         "min-release-age" = 7;

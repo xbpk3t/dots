@@ -1,32 +1,18 @@
 {
   config,
   lib,
-  pkgs,
-  mylib,
   ...
 }:
 let
-  cfg = config.modules.infra.k8s;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.infra.k8s.kubectl;
 in
 {
   # K8s 工具集开关。桌面/便携 host 不需要 k8s，避免了跨 host 无差别装载
-  # kubecolor 等工具；需要 K8s 的 host（vps/ws/homelab）设 modules.infra.k8s.enable = true。
-  options.modules.infra.k8s = {
-    enable = lib.mkEnableOption "Kubernetes 工具集（kubectl / k9s / flux 等）";
-
-    core.enable = lib.mkEnableOption "核心 K8s CLI (kubectl / kubectx / kustomize / stern)";
-
-    cluster.enable = lib.mkEnableOption "集群构建与扩展工具 (kubebuilder / kubevirt / kompose)";
-  };
-
+  # kubecolor 等工具；需要 K8s 的 host（vps/ws/homelab）启用 infra.k8s.* leaves。
   config = lib.mkIf cfg.enable {
-    home.packages =
-      lib.optionals cfg.core.enable g.infra.k8s.kubectl
-      ++ lib.optionals cfg.cluster.enable g.infra.k8s.cluster;
 
     programs = {
-      k9s = lib.mkIf cfg.core.enable {
+      k9s = {
         enable = true;
         skins = {
           default = {
@@ -343,7 +329,7 @@ in
           };
         };
       };
-      kubecolor = lib.mkIf cfg.core.enable {
+      kubecolor = {
         enable = true;
         enableAlias = true;
       };

@@ -323,22 +323,21 @@ in
         };
       };
 
-      home.packages = with pkgs; [
-        # claude-code-router
+      # 原空 home.packages 列表已移除（静态包统一由 home/pkgs.nix 管理）；保留历史注释：
+      # claude-code-router
 
-        # claude-run: Claude Code 历史 Web viewer，文件1推荐
-        # 不在 nixpkgs 中，用 npx wrapper 提供 claude-run 命令
-        # 这种写法是否在每次rebuild时，都要重新安装？
-        ## rebuild 不会触发重装：脚本本身是几字节的 Nix store 文件，npm 包只在首次执行时
-        ## 下载到 ~/.npm/_npx/，之后走 npx cache；npm cache 和 Nix store 互不干扰
-        # (writeShellApplication {
-        #   name = "claude-run";
-        #   runtimeInputs = [nodejs_20];
-        #   text = ''
-        #     exec npx --yes claude-run@0.3.0 "$@"
-        #   '';
-        # })
-      ];
+      # claude-run: Claude Code 历史 Web viewer，文件1推荐
+      # 不在 nixpkgs 中，用 npx wrapper 提供 claude-run 命令
+      # 这种写法是否在每次rebuild时，都要重新安装？
+      ## rebuild 不会触发重装：脚本本身是几字节的 Nix store 文件，npm 包只在首次执行时
+      ## 下载到 ~/.npm/_npx/，之后走 npx cache；npm cache 和 Nix store 互不干扰
+      # (writeShellApplication {
+      #   name = "claude-run";
+      #   runtimeInputs = [nodejs_20];
+      #   text = ''
+      #     exec npx --yes claude-run@0.3.0 "$@"
+      #   '';
+      # })
 
       # Claude HUD 的独立配置文件：
       # 插件会在 ~/.claude/plugins/claude-hud/config.json 读取行为和显示项。

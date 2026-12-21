@@ -320,3 +320,10 @@ repos:
         types: [nix]
         args: [--edit]
         exclude: pkgs/_sources/ # 这个文件不应该修改
+
+      - id: pkgs-gen
+        name: Regenerate home/pkgs.nix from lib/meta/facts/pkgs.nix
+        entry: task nix:pkgs:gen
+        language: system
+        pass_filenames: false
+        files: ^(lib/meta/facts/pkgs\.nix|home/pkgs\.nix|taskfile/nix/scripts/pkgs-gen\.nu|taskfile/nix/Taskfile\.pkgs\.yml)$

@@ -15,24 +15,48 @@
     os.stray-bins.enable = true;
 
     infra = {
-      baseline.enable = true;
-      nix-tools = {
-        enable = true;
-        packaging.enable = true;
-        analysis.enable = true;
+      baseline.tools.enable = true;
+      k8s = {
+        helm.enable = true;
+        lsp.enable = true;
       };
-      helm.enable = true;
-      cf.enable = true;
-      rclone.enable = true;
+      cloud-platform = {
+        cloudflare.enable = true;
+        rclone.enable = true;
+      };
       tailscale-token.enable = true;
     };
 
     os = {
-      baseline.enable = true;
-      disk.enable = true;
+      nix-tools = {
+        format.enable = true;
+        lint.enable = true;
+        lsp.enable = true;
+        packaging.enable = true;
+        analysis.enable = true;
+      };
+      system = {
+        archive.enable = true;
+        disk.enable = true;
+        cli.enable = true;
+      };
+      http.clients.enable = true;
+      shell-tools = {
+        lint.enable = true;
+        format.enable = true;
+        interactive.enable = true;
+        urls.enable = true;
+      };
+      images-cli.tools.enable = true;
+      diagram.graph.enable = true;
+      disk = {
+        tools.enable = true;
+        linux.enable = true;
+        clean.enable = false;
+      };
       gpg.enable = true;
-      network.enable = true;
-      ssh.enable = true;
+      network.tools.enable = true;
+      ssh.tools.enable = true;
       # NOTE(size-gate): android-tools + scrcpy 在 darwin deny（合计 ~3 GiB，
       # 见 taskfile/nix/size-budgets.yaml）。需要 adb 时用 `nix shell nixpkgs#android-tools`。
       android.enable = false;
@@ -56,41 +80,75 @@
       fetch = {
         enable = true;
         driver = "macchina";
+        microfetch.enable = false;
       };
       # herdr-app：mac 侧原本走 brew cask（modules/darwin/desktop/brew.nix）；
       # 改用 llm-agents 的包，两平台共用同一份链法。
       # ⚠ 启用后要记得把 brew.nix 里的 "herdr-app" cask 删掉，否则两套并存。
       herdr-app.enable = true;
-      docker-cli.enable = true;
+      docker = {
+        cli.enable = true;
+      };
+      image = {
+        tools.enable = true;
+        lsp.enable = true;
+      };
+      cntr-sec.tools.enable = true;
       colima.enable = true;
-      journalctl.enable = true;
-      taskfile.enable = true;
+      sys-mon.tools.enable = true;
+      taskfile = {
+        runner.enable = true;
+        make.enable = true;
+      };
       cntr.enable = true;
       lazydocker.enable = true;
     };
 
-    mw.db.enable = true;
+    mw = {
+      db.tools.enable = true;
+      gateway.caddy.enable = true;
+      gateway.grpc.enable = true;
+    };
 
-    devops = {
-      quality.enable = true;
-      media.enable = true;
-      diagram.enable = true;
-      gh.enable = true;
-      lazygit.enable = true;
-      worktrunk.enable = true;
-      git-extras.enable = true;
-      gitlab.enable = true;
-      tf = {
-        enable = true;
-        opentofu.enable = true;
-        terramate.enable = true;
-        lint.enable = true;
-        ansible.enable = true;
+    # PR TUI（nixpkgs）+ review-first diff（herdr-reviewr plugin）；herdr keys: ctrl+alt+p / d
+    devops.hunk.enable = false;
+
+    works = {
+      crawler.enable = true;
+      pwn.recon.enable = true;
+      test.stress.enable = true;
+      e2e.tools.enable = true;
+      cicd = {
+        pre-commit = {
+          runner.enable = true;
+          formatter.enable = true;
+        };
+        code-quality.tools.enable = true;
+        gh-actions.lint.enable = true;
+        fluxcd.tools.enable = true;
       };
-      # PR TUI（nixpkgs）+ review-first diff（herdr-reviewr plugin）；herdr keys: ctrl+alt+p / d
-      hunk.enable = false;
-      # 评审 agent diff 的另一个入口：tuicr（见 home/base/works/devops/tuicr.nix）。
-      tuicr.enable = true;
+      devops = {
+        git = {
+          gh-extensions.enable = true;
+          tui.enable = true;
+          worktree.enable = true;
+          extras.enable = true;
+          commit.enable = true;
+          security.enable = true;
+          stats.enable = true;
+          forge.enable = true;
+          # 评审 agent diff 的另一个入口：tuicr（见 home/base/works/devops/tuicr.nix）。
+          tuicr.enable = true;
+        };
+        terraform = {
+          lsp.enable = true;
+          opentofu.enable = true;
+          terranix.enable = true;
+          terramate.enable = true;
+          lint.enable = true;
+          ansible.enable = true;
+        };
+      };
     };
 
     desktop = {
@@ -134,40 +192,52 @@
     };
 
     langs = {
-      baseline.enable = true;
+      bash.lsp.enable = true;
+      cpp = {
+        runtime.enable = true;
+        lsp.enable = true;
+      };
       golang = {
         enable = true;
         gotools.enable = true;
+        scaffolding.enable = true;
+        lsp.enable = true;
       };
-      markdown.enable = true;
+      langs = {
+        cli.enable = true;
+        api.enable = true;
+        general.enable = true;
+      };
+      lua = {
+        runtime.enable = true;
+        lsp.enable = true;
+      };
+      markdown = {
+        enable = true;
+        lsp.enable = true;
+      };
       pandoc.enable = true;
-      python.enable = true;
+      python = {
+        enable = true;
+        lsp.enable = true;
+      };
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
       # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
-      rust.enable = false;
-      treefmt.enable = true;
-      ts.enable = true;
-      lsp.enable = true;
-    };
-
-    mw = {
-      gateway = {
+      rust = {
+        enable = false;
+        lsp.enable = true;
+      };
+      tex.lsp.enable = true;
+      ts = {
         enable = true;
-        caddy.enable = true;
-        grpc.enable = true;
+        compiler.enable = true;
+        lsp.enable = true;
       };
-    };
-
-    langs.golang.scaffolding.enable = true;
-
-    works = {
-      crawler.enable = true;
-      recon.enable = true;
-      test.enable = true;
-      cicd = {
-        gh-actions.enable = true;
-        fluxcd.enable = true;
+      yaml = {
+        format.enable = true;
+        lsp.enable = true;
       };
+      zig.lsp.enable = true;
     };
 
     zzz.enable = true;

@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.modules.devops.gh;
+  cfg = config.modules.works.devops.git.gh-extensions;
   g = mylib.pkgsMeta { inherit pkgs; };
 
   # gh-dash/gh 在无桌面环境（远程 VPS 经 herdr-app）下没有 xclip/wl-copy/xdg-open：
@@ -67,8 +67,6 @@ let
 in
 {
   imports = [ ./gh-dash.nix ];
-
-  options.modules.devops.gh.enable = lib.mkEnableOption "GitHub CLI (gh) + extensions + token env";
 
   config = lib.mkIf cfg.enable {
 

@@ -10,8 +10,20 @@ version: '3'
 
 vars:
   PKGS_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pkgs.nu'
+  PKGS_GEN_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pkgs-gen.nu'
 
 tasks:
+  gen:
+    desc: "从 lib/meta/facts/pkgs.nix 生成 home/pkgs.nix"
+    summary: |
+      task nix:pkgs:gen
+
+      按 facts 的 shelf -> topic -> slice 树生成 home/pkgs.nix 的开关与
+      home.packages wiring；pre-commit hook 会自动运行。
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - nu "{{.PKGS_GEN_SCRIPT}}"
+
   default:
     desc: "统一入口：absent + size gate"
     summary: |

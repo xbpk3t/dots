@@ -1,13 +1,11 @@
 {
   config,
   lib,
-  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.AI.dagu;
-  g = mylib.pkgsMeta { inherit pkgs; };
 
   # DAG 由 fleet 共享安装，具体在哪台机器跑由每个 DAG 顶部的 hostname
   # precondition 决定（dagu 没有 runs-on）。新增 ./dagu/*.yml 自动生效。
@@ -136,9 +134,9 @@ in
     (lib.mkIf cfg.enable {
       # CLI 也放进 HM profile，方便 `dagu validate` / `dagu start` 和 dagu runbook。
       # Darwin 用 brew 的 dagu（daguBin），不重复装 Linux 包。
+      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.dagu ];
       # xurls 是 wiki-digest count 步的依赖；必须在 scheduler PATH 里。
-      home.packages =
-        g.os.shell-tools.urls ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.dagu ];
+      modules.os.shell-tools.urls.enable = lib.mkDefault true;
 
       # DAG 定义按文件管理（不整个目录 symlink —— dagu 会在 ~/.dagu/dags 里
       # 维护运行态 .dag.index，目录 symlink 到 nix store 会变成只读导致写入失败）。

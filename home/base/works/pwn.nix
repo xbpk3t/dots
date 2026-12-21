@@ -2,24 +2,17 @@
   config,
   lib,
   pkgs,
-  mylib,
   ...
 }:
 let
-  cfg = config.modules.works.pwn;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.works.pwn.penetration;
 in
 {
-  # host:
-  #   modules.works.pwn.enable = true;
-  #
   # ⚠️ 安全/红队工具较重：metasploit ~938M、impacket ~89M、gophish ~16M。按需开启。
-  options.modules.works.pwn = with lib; {
-    enable = mkEnableOption "security/pwn tools (metasploit / impacket / gophish / chisel)";
-  };
-
+  # 旧 options 描述还提到 metasploit（实际 facts works.pwn.penetration = gophish / mimikatz /
+  # impacket / chisel）；snort 为 Linux-only exception，保留在这里。
   config = lib.mkIf cfg.enable {
-    home.packages =
-      g.works.pwn.penetration ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.snort ];
+
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.snort ];
   };
 }

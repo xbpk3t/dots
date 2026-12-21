@@ -2,22 +2,15 @@
   config,
   globals,
   lib,
-  mylib,
   pkgs,
   ...
 }:
 let
-  cfg = config.modules.devops.worktrunk;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.works.devops.git.worktree;
   tomlFormat = pkgs.formats.toml { };
 in
 {
-  options.modules.devops.worktrunk.enable =
-    lib.mkEnableOption "worktrunk worktree manager + config + aliases";
-
   config = lib.mkIf cfg.enable {
-
-    home.packages = g.works.devops.git.worktree;
 
     # Worktrunk config（原散装 worktrunk.toml，已 Nix 化；注释不会带入生成的 toml，见 readme 语义）
     # CHANGELOG: 2026-05-21 切换 PR-first（commit.stage tracked→none，merge.commit true→false）

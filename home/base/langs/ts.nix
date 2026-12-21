@@ -1,48 +1,17 @@
 {
   lib,
-  pkgs,
-  mylib,
   config,
   ...
 }:
 let
-  cfg = config.modules.langs.ts;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.langs.ts.runtimeExtra;
 in
 {
-  # 分组开关：默认全开，保持其他 host 的现状；小配额 host（如 hm PA）按组裁剪。
-  options.modules.langs.ts = {
-    enable = lib.mkEnableOption "Node.js/TypeScript toolchain";
-
-    # 分类1：额外运行时/执行器
-    runtime.enable = lib.mkEnableOption "Extra JS/TS runtimes (tsx / bun)" // {
-      default = true;
-    };
-
-    # 分类2：代码质量
-    quality.enable =
-      lib.mkEnableOption "JS/TS lint + format (eslint / oxlint / stylelint / prettier)"
-      // {
-        default = true;
-      };
-
-    # 分类3：依赖治理
-    deps.enable = lib.mkEnableOption "npm dependency auditing (npm-check / npm-check-updates)" // {
-      default = true;
-    };
-  };
-
   config = lib.mkIf cfg.enable {
-    home.packages =
-      g.langs.ts.runtime
-      ++ g.langs.ts.compiler
-      ++ lib.optionals cfg.runtime.enable g.langs.ts.runtimeExtra
-      ++ lib.optionals cfg.quality.enable (g.langs.ts.lint ++ g.langs.ts.format)
-      ++ lib.optionals cfg.deps.enable g.langs.ts.deps;
 
     # $HOME/.config/.bunfig.toml
     # [2026-01-19] 安装 OMO 需要先安装bun
-    programs.bun = lib.mkIf cfg.runtime.enable {
+    programs.bun = {
       enable = true;
       enableGitIntegration = true;
       settings = {

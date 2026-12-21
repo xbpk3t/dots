@@ -1,22 +1,15 @@
 {
   config,
   lib,
-  mylib,
-  pkgs,
   ...
 }:
 let
-  cfg = config.modules.infra.cf;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.infra.cloud-platform.cloudflare;
 in
 {
-  options.modules.infra.cf.enable =
-    lib.mkEnableOption "Cloudflare CLI + standard env (CLOUDFLARE_* / R2 S3 credentials)";
-
   config = lib.mkIf cfg.enable {
-    # zsh-completions also ships a Cloud Foundry `_cf`; hiPrio lets cf's own
-    # zsh completion win the buildEnv collision instead of dropping it.
-    home.packages = map lib.hiPrio g.infra.cloud-platform.cloudflare;
+    # zsh-completions also ships a Cloud Foundry `_cf`; hiPrio（已应用到 facts leaf
+    # infra.cloud-platform.cloudflare）让 cf 自己的 zsh completion 在 buildEnv 冲突中胜出。
 
     home.sessionVariables = {
       # Cloudflare CLI / Terraform / provider 统一使用的标准变量名。

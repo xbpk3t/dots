@@ -1,19 +1,15 @@
 {
   config,
   lib,
-  mylib,
   pkgs,
   ...
 }:
 let
-  cfg = config.modules.os.journalctl;
+  cfg = config.modules.os.sys-mon.tools;
   yamlFormat = pkgs.formats.yaml { };
 in
 {
-  options.modules.os.journalctl.enable = lib.mkEnableOption "lazyjournal TUI + config";
-
   config = lib.mkIf cfg.enable {
-    home.packages = (mylib.pkgsMeta { inherit pkgs; }).os.sys-mon.tools;
 
     # lazyjournal config（原散装 lazyjournal.yml，已 Nix 化；注释保留在 Nix 侧）
     home.file.".config/lazyjournal/config.yml" = {

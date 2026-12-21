@@ -1,6 +1,6 @@
 # gh-dash：gh CLI 的 dashboard 扩展配置。
 # 单独成文件因为 sections / layout / keybindings / repoPaths 配置面较大；
-# enable 跟随 modules.devops.gh，避免再给每个 host 加一个开关。
+# enable 跟随 modules.works.devops.git.gh-extensions，避免再给每个 host 加一个开关。
 # TODO(o/browser): 远程无桌面时 o 走 gh.nix 的 gh-browser-open 复制 URL，不依赖 gh-dash 上游；
 # 仅当 herdr-app 提供 host open-url 时再改为直接打开。
 {
@@ -41,7 +41,7 @@ let
     };
 in
 {
-  config = lib.mkIf config.modules.devops.gh.enable {
+  config = lib.mkIf config.modules.works.devops.git.gh-extensions.enable {
     programs.gh-dash = {
       enable = true;
       # 包和 extension 由 gh.nix 的 gh-extensions 列表统一注册；
@@ -217,7 +217,7 @@ in
               command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
             }
           ]
-          ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
+          ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
             {
               # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
               key = "I";

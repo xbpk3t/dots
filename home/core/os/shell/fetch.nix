@@ -14,22 +14,19 @@ let
     .${cfg.driver};
 in
 {
-  options.modules.os.fetch = {
-    enable = lib.mkEnableOption "system fetch (`ff`)";
-
-    driver = lib.mkOption {
-      type = lib.types.enum [
-        "microfetch"
-        "macchina"
-      ];
-      default = "microfetch";
-      description = "Backend used by the `ff` shell alias.";
-    };
+  options.modules.os.fetch.driver = lib.mkOption {
+    type = lib.types.enum [
+      "microfetch"
+      "macchina"
+    ];
+    default = "microfetch";
+    description = "Backend used by the `ff` shell alias.";
   };
 
   config = lib.mkIf cfg.enable {
-    # macchina is installed by programs.macchina below.
-    home.packages = lib.optionals (cfg.driver == "microfetch") [ pkgs.microfetch ];
+    # macchina is installed by programs.macchina below. Parent switch defaults
+    # microfetch on; override with lower-than-default priority (host still wins).
+    modules.os.fetch.microfetch.enable = lib.mkIf (cfg.driver == "macchina") (lib.mkOverride 500 false);
 
     # The user-facing entry point stays `ff` regardless of the selected driver.
     # Why alias instead of a wrapper: this repo treats zsh as the interactive
