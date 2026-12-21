@@ -125,6 +125,17 @@ repos:
         types: [yaml]
         files: ^\.github/workflows/
 
+  - repo: local
+    hooks:
+      - id: zizmor
+        name: Audit GitHub Actions workflow files
+        # 配置本体在 .github/linters/zizmor.yml；-o 跳过 online audits，
+        # 本地有 GITHUB_TOKEN 时也不会变慢（~0.3s），结果与 online 一致。
+        entry: zizmor -o -c .github/linters/zizmor.yml
+        language: system
+        types: [yaml]
+        files: ^\.github/(workflows|actions)/
+
   # Tags(description): 代码质量 > Shell静态检查 > Lint
   - repo: local
     hooks:

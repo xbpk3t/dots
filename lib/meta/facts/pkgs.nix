@@ -300,7 +300,10 @@ let
           ];
           formatter = [ treefmt ];
         };
-        gh-actions.lint = [ actionlint ];
+        gh-actions.lint = [
+          actionlint
+          zizmor
+        ];
         cd.tools = [
           fluxcd
           fluxcd-operator
