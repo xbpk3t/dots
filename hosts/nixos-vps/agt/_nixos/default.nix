@@ -23,11 +23,6 @@ in
   ];
 
   modules = {
-    # VM 没有硬件 watchdog；softdog（见下方 boot.kernelModules）提供
-    # /dev/watchdog 后，这里放宽 systemd 的喂狗超时：默认 15s 对 4G
-    # 重载机太激进，60s 兼顾兜底与避免正常抖动误重启。
-    systemd.manager.watchdog.runtimeSec = "60s";
-
     os = {
       # 内存压力采样：假死时的 PSI / memory.events 必须落在 journal 里（LUC-562）。
       memwatch.enable = true;
@@ -194,12 +189,6 @@ in
     max-jobs = lib.mkForce 1;
     cores = lib.mkForce 1;
   };
-
-  # VM 没有硬件 watchdog（boot 日志：Failed to open any watchdog device）。
-  # softdog 用内核定时器模拟 /dev/watchdog，systemd Manager 会周期性喂狗；
-  # 用户态被内存回收饿死、PID1 也调度不上时，超时后由 softdog 强制重启。
-  # 注意它依赖内核定时器，防不了内核彻底锁死；只是本次这种“活着但假死”的兜底。
-  boot.kernelModules = [ "softdog" ];
 
   # 官方 Node 的 V8 getter 与 nixpkgs Node 的加固编译不同；dsh 的
   # node-addon-require-builtin 只认官方构建。nix-ld 让官方 Node 能在 NixOS 上跑。

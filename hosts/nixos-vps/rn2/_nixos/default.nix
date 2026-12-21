@@ -112,11 +112,6 @@ in
       ];
     };
 
-    # No hardware watchdog on this KVM; the base setting is a no-op that only
-    # logs "Failed to open any watchdog device". earlyoom + OOMScoreAdjust are
-    # the real safety net here.
-    systemd.manager.watchdog.enable = lib.mkForce false;
-
     infra = {
       singbox-server.enable = true;
       nezha.agent.uuid = "b09f776b-ac65-484d-9522-31237909ac26";
