@@ -125,6 +125,8 @@ in
       # what: 本来拼接 git status --short && wt step commit && git push -u origin HEAD && gh pr create --fill 这几条命令就行了，为啥要做一个 changes状态检查？
       # 在做该操作时会遇到几个corner case: 1、最核心的就是“检查是否有 untracked 文件”，否则。2、当前是否在worktree（还是main? 3、gh pr create相关的，不确定是否重复创建PR以及PR状态不清晰）。这个alias就解决了前两个核心问题。第三个问题 gh pr create本身就已经做处理了。
       # [2026-05-22] 移除 wt step commit：commit.stage = "none" 且 commit message 由 LLM 生成，与手动 commit 冲突
+      # title 用当前分支名（worktree 名）；--body "" 覆盖自动生成的 body，
+      # 保持静默创建且 PR body 为空。
       wtpr = ''
         test -f "$(git rev-parse --show-toplevel 2>/dev/null)/.git" || {
           echo "Error: not a linked worktree"
@@ -136,7 +138,7 @@ in
           false
         } &&
         git push -u origin HEAD &&
-        gh pr create --fill
+        gh pr create --title "$(git branch --show-current)" --body ""
       '';
       # 在用完 wtpr （PR merge）之后用来删除worktree（如果直接整合进去的话，可能会误删当前 worktree）
       # --reap 清理 worktree 内遗留的 detached 进程，避免端口/文件句柄残留
