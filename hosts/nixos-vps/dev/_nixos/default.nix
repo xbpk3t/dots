@@ -42,6 +42,9 @@ in
 
       gatus = {
         enable = true;
+        # Resend test mode (no verified domain yet) only delivers to the
+        # account owner's address.
+        to = "jeffcottlu@gmail.com";
         # If the dashboard is down while the host is up, push a failure so
         # Gatus alerts instead of reporting a healthy host.
         check.healthUrl = "http://127.0.0.1:${toString config.modules.infra.nezha.hub.port}/";
