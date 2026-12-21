@@ -1,9 +1,9 @@
 # Gatus：状态页 + external-endpoints 心跳 + Resend 告警。
 #
 # 已取代 Healthchecks.io（原 modules/nixos/infra/healthchecks.nix）：
-#   - server 在 dev；各 VPS 的 gatus-push.timer 每分钟把 磁盘/待重启/healthUrl
-#     与 comin 两组检查分别 POST 到 /api/v1/endpoints/vps_<host>/external
-#     和 /api/v1/endpoints/comin_<host>/external。
+#   - server 在 dev；各 VPS 的 gatus-push.timer 每分钟把 磁盘/待重启/systemd 状态
+#     与关键 unit（与 comin 同源 healthUnits）与 comin 两组检查分别 POST 到
+#     /api/v1/endpoints/vps_<host>/external 和 /api/v1/endpoints/comin_<host>/external。
 #   - 端点、心跳、阈值、收件人由 fleet facts + sops 派生，不再需要外部 Dashboard 配置。
 #   - Resend API key / push token 经 sops.templates 渲染成 environmentFile，运行时
 #     由 Gatus 的 os.ExpandEnv 注入，不落 /nix/store。
@@ -106,11 +106,37 @@ let
           host_errors+=("reboot pending: running $running_kernel != generation $current_kernel")
         fi
       ''}
-      ${lib.optionalString (cfg.check.healthUrl != null) ''
-        if ! ${pkgs.curl}/bin/curl -fsS --max-time 5 --retry 2 ${lib.escapeShellArg cfg.check.healthUrl} >/dev/null; then
-          host_errors+=(${lib.escapeShellArg "healthUrl failed: ${cfg.check.healthUrl}"})
+      # systemd / 关键 unit：所有 VPS 共用，不按 host 开关。
+      systemd_state="$(${pkgs.systemd}/bin/systemctl is-system-running 2>/dev/null || true)"
+      if [ "$systemd_state" != "running" ]; then
+        systemd_error="systemd state: ''${systemd_state:-unknown}"
+        failed_units=()
+        while read -r unit _; do
+          failed_units+=("$unit")
+        done < <(${pkgs.systemd}/bin/systemctl --failed --no-legend --plain 2>/dev/null || true)
+        if [ "''${#failed_units[@]}" -gt 0 ]; then
+          systemd_error="$systemd_error; failed: ''${failed_units[*]}"
         fi
-      ''}
+        host_errors+=("$systemd_error")
+      fi
+
+      check_unit() {
+        local unit="$1"
+        local unit_files state
+        unit_files="$(${pkgs.systemd}/bin/systemctl list-unit-files "$unit" --no-legend 2>/dev/null || true)"
+        if [ -z "$unit_files" ]; then
+          host_errors+=("unit $unit=missing")
+          return
+        fi
+        state="$(${pkgs.systemd}/bin/systemctl is-active "$unit" 2>/dev/null || true)"
+        if [ "$state" != "active" ]; then
+          host_errors+=("unit $unit=''${state:-unknown}")
+        fi
+      }
+      for unit in ${lib.concatStringsSep " " (map lib.escapeShellArg config.modules.infra.comin.healthUnits)}; do
+        check_unit "$unit"
+      done
+
       ${lib.optionalString cfg.check.comin.enable ''
         # comin 没有单一 ready 标志：读 status JSON，汇总成一条 error 字符串。
         # 正常部署/收敛窗口由 Gatus 的 failure-threshold 去抖，主机失联由 heartbeat 兜底。
@@ -223,12 +249,6 @@ in
 
     check = {
       enable = lib.mkEnableOption "push local health checks to Gatus";
-
-      healthUrl = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "Optional local health URL; non-2xx is reported as an error.";
-      };
 
       disk = {
         enable = lib.mkEnableOption "disk usage check";

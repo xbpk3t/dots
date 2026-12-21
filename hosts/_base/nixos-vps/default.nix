@@ -130,8 +130,8 @@ in
     infra = {
       fail2ban.enable = true;
 
-      # 所有 VPS 默认向 dev 上的 Gatus 推送磁盘/待重启/comin 检查；
-      # 节点只需要补充自己的 healthUrl（如 agt/dev）。
+      # 所有 VPS 默认向 dev 上的 Gatus 推送磁盘/待重启/systemd/unit/comin 检查；
+      # 关键 unit 基线来自 comin 模块，host 只声明自己的 extraHealthUnits。
       gatus.check = {
         enable = lib.mkDefault true;
         disk.enable = lib.mkDefault true;

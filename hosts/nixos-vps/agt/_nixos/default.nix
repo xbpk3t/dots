@@ -56,8 +56,6 @@ in
     };
 
     infra = {
-      gatus.check.healthUrl = "https://llm.lucc.dev/health";
-
       nezha.agent.uuid = "5b8a9ab4-6ed8-4e5d-9c45-03425b6b4644";
 
       # pull 模式部署：本机进程执行 switch，不在任何 SSH 会话里。
