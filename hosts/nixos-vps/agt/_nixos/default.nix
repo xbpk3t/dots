@@ -56,12 +56,7 @@ in
     };
 
     infra = {
-      healthchecks = {
-        enable = true;
-        urlFile = config.sops.secrets.HEALTHCHECKS_VPS_AGT.path;
-        # 全链路探针：agt Caddy → dev Caddy → Magpie /health。
-        healthUrl = "https://llm.lucc.dev/health";
-      };
+      gatus.check.healthUrl = "https://llm.lucc.dev/health";
 
       nezha.agent.uuid = "5b8a9ab4-6ed8-4e5d-9c45-03425b6b4644";
 

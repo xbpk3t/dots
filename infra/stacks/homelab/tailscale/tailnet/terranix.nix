@@ -130,6 +130,15 @@ let
       dst = [ "dev" ];
       ip = [ (toString ports.magpiePort) ];
     }
+    # Gatus 状态页 + external-endpoint push（dev）。ws 看 UI，vps 推检查。
+    {
+      src = [
+        "tag:ws"
+        "tag:vps"
+      ];
+      dst = [ "dev" ];
+      ip = [ (toString ports.gatusPort) ];
+    }
     # 个人设备之间：只开 SSH；其他端口用 SSH 隧道或按需加。
     {
       src = [ "tag:ws" ];
@@ -272,6 +281,7 @@ let
           "dev:${toString ports.hydraPort}"
           "dev:${toString ports.magpiePort}"
           "dev:${toString ports.niks3Port}"
+          "dev:${toString ports.gatusPort}"
         ]
         ++ map (name: "${name}:80") serviceNames;
         deny = [
@@ -291,6 +301,7 @@ let
           "agt:80"
           "agt:443"
           "dev:${toString ports.niks3Port}"
+          "dev:${toString ports.gatusPort}"
         ];
         deny = [
           "tag:ws:22"

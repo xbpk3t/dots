@@ -22,4 +22,7 @@
   # Magpie WebUI 的 tailnet 监听口（dev 上 Caddy 监听 :3430 → 反代 3431）。
   # 3431 是 compose 发布 / Caddy upstream 侧，登记在 lib/meta/facts/app-ports.nix。
   magpiePort = 3430;
+
+  # Gatus 状态页 / external-endpoint push API。dev 上监听，tailnet ACL 放行。
+  gatusPort = 8080;
 }

@@ -119,6 +119,8 @@ in
       # spotifyClientSecret = mkUserSecret "spotify/client_secret";
 
       RESEND_TOKEN = mkUserSecret "resend/pwd";
+      # Gatus external-endpoint push token（server 校验 + 主机推送脚本共用）。
+      GATUS_PUSH_TOKEN = mkRootSecret "gatus/push_token";
 
       # Backup（restic 仓库密码；恢复到任何机器都需要它）
       RESTIC_PASSWORD = mkUserSecret "restic/password";
@@ -156,9 +158,6 @@ in
       NEZHA_JWT_SK = mkRootSecret "nezha/jwt_sk";
       NEZHA_AGENT_SK = mkRootSecret "nezha/agent_sk";
 
-      # Healthchecks.io dead-man switches
-      HEALTHCHECKS_VPS_DEV = mkRootSecret "healthchecks/vps_dev";
-      HEALTHCHECKS_VPS_AGT = mkRootSecret "healthchecks/vps_agt";
     };
   };
 }
