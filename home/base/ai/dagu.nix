@@ -13,9 +13,7 @@ let
     builtins.readDir ./dagu
   );
 
-  # Darwin 用 brew 的 dagu（不随 nix 走）；Linux 用 pkgs.dagu。
-  daguBin =
-    if pkgs.stdenv.hostPlatform.isDarwin then "/opt/homebrew/bin/dagu" else "${pkgs.dagu}/bin/dagu";
+  daguBin = "${pkgs.dagu}/bin/dagu";
 
   # 所有 DAG 共用的运行环境：
   # - PATH：task/xurls 在 HM profile，docs-cli 在 go/bin，opencli 在 pnpm/bin，
@@ -133,8 +131,7 @@ in
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
       # CLI 也放进 HM profile，方便 `dagu validate` / `dagu start` 和 dagu runbook。
-      # Darwin 用 brew 的 dagu（daguBin），不重复装 Linux 包。
-      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.dagu ];
+      home.packages = [ pkgs.dagu ];
       # xurls 是 wiki-digest count 步的依赖；必须在 scheduler PATH 里。
       modules.os.shell-tools.urls.enable = lib.mkDefault true;
 
@@ -171,7 +168,7 @@ in
             tz = "Asia/Shanghai";
 
             # --- 行为 ---
-            check_updates = false; # 版本由 brew / nix 管，关启动版本检查
+            check_updates = false; # 版本由 nix 管，关启动版本检查
             log_format = "text";
             debug = false;
           };
