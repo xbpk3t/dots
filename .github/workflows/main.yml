@@ -46,6 +46,8 @@ jobs:
         with:
           # 需要完整历史来判断 fast-forward。
           fetch-depth: 0
+          # 不把 GITHUB_TOKEN 持久化到 .git/config；push 认证走下面的 gh credential helper。
+          persist-credentials: false
 
       - name: Fast-forward deploy branch
         # 只做 fast-forward：deploy 永远指向一个 main 上存在的 commit。
@@ -55,6 +57,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          # checkout 未持久化凭据；git fetch/push 通过 gh credential helper 读取 GH_TOKEN。
+          git config --local credential.helper '!gh auth git-credential'
           # 用 ls-remote 显式区分「分支不存在」和「远端不可达 / 鉴权失败」。
           # `--exit-code` 让「没有匹配 ref」以退出码 2 出现。
           rc=0
