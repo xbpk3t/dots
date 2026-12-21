@@ -304,11 +304,10 @@ let
           actionlint
           zizmor
         ];
-        cd.tools = [
+        fluxcd.tools = [
           fluxcd
           fluxcd-operator
         ];
-        goreleaser.tools = [ goreleaser ];
         code-quality.tools = [ lychee ];
       };
 

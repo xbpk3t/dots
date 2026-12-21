@@ -183,7 +183,10 @@ in
       crawler.enable = true;
       recon.enable = true;
       test.enable = true;
-      cicd.enable = true;
+      cicd = {
+        gh-actions.enable = true;
+        fluxcd.enable = true;
+      };
     };
 
     zzz.enable = true;
