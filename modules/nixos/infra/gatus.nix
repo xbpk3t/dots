@@ -1,8 +1,9 @@
 # Gatus：状态页 + external-endpoints 心跳 + Resend 告警。
 #
 # 已取代 Healthchecks.io（原 modules/nixos/infra/healthchecks.nix）：
-#   - server 在 dev；各 VPS 的 gatus-push.timer 每分钟汇总 磁盘/待重启/healthUrl/comin
-#     检查，POST 到 /api/v1/endpoints/vps_<host>/external。
+#   - server 在 dev；各 VPS 的 gatus-push.timer 每分钟把 磁盘/待重启/healthUrl
+#     与 comin 两组检查分别 POST 到 /api/v1/endpoints/vps_<host>/external
+#     和 /api/v1/endpoints/comin_<host>/external。
 #   - 端点、心跳、阈值、收件人由 fleet facts + sops 派生，不再需要外部 Dashboard 配置。
 #   - Resend API key / push token 经 sops.templates 渲染成 environmentFile，运行时
 #     由 Gatus 的 os.ExpandEnv 注入，不落 /nix/store。
@@ -31,7 +32,33 @@ let
       "127.0.0.1"
     else
       mylib.fleet.nodes.${cfg.serverHost}.tailscale.ip;
-  pushEndpoint = "http://${pushHost}:${toString cfg.port}/api/v1/endpoints/vps_${config.networking.hostName}/external";
+  pushBaseUrl = "http://${pushHost}:${toString cfg.port}/api/v1/endpoints";
+
+  resendAlert =
+    {
+      description,
+      failureThreshold ? 3,
+    }:
+    {
+      type = "resend";
+      send-on-resolved = true;
+      failure-threshold = failureThreshold;
+      success-threshold = 2;
+      inherit description;
+    };
+
+  mkExternalEndpoint = group: host: description: {
+    name = host;
+    inherit group;
+    token = "\${GATUS_PUSH_TOKEN}";
+    heartbeat.interval = cfg.heartbeatInterval;
+    alerts = [
+      (resendAlert {
+        inherit description;
+        failureThreshold = 5;
+      })
+    ];
+  };
 
   pushScript = pkgs.writeShellApplication {
     name = "gatus-push";
@@ -39,14 +66,17 @@ let
     # shellcheck 看不到它，所以放过 SC2154。
     excludeShellChecks = [ "SC2154" ];
     text = ''
-      endpoint_url="${pushEndpoint}"
+      base_url="${pushBaseUrl}"
       token="$(cat "$CREDENTIALS_DIRECTORY/push-token")"
-      errors=()
+      host_errors=()
+      ${lib.optionalString cfg.check.comin.enable ''
+        comin_errors=()
+      ''}
 
       ${lib.optionalString cfg.check.disk.enable ''
         disk_usage="$(${pkgs.coreutils}/bin/df --output=pcent ${lib.escapeShellArg cfg.check.disk.path} | ${pkgs.coreutils}/bin/tail -n 1 | ${pkgs.coreutils}/bin/tr -dc '0-9')"
         if [ "$disk_usage" -ge ${toString cfg.check.disk.maxUsagePercent} ]; then
-          errors+=("disk usage ''${disk_usage}% >= ${toString cfg.check.disk.maxUsagePercent}%")
+          host_errors+=("disk usage ''${disk_usage}% >= ${toString cfg.check.disk.maxUsagePercent}%")
         fi
       ''}
       ${lib.optionalString cfg.check.rebootPending.enable ''
@@ -55,19 +85,19 @@ let
         current_kernel="$(${pkgs.findutils}/bin/find /run/current-system/kernel-modules/lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' -quit)"
         running_kernel="$(${pkgs.coreutils}/bin/uname -r)"
         if [ "$running_kernel" != "$current_kernel" ]; then
-          errors+=("reboot pending: running $running_kernel != generation $current_kernel")
+          host_errors+=("reboot pending: running $running_kernel != generation $current_kernel")
         fi
       ''}
       ${lib.optionalString (cfg.check.healthUrl != null) ''
         if ! ${pkgs.curl}/bin/curl -fsS --max-time 5 --retry 2 ${lib.escapeShellArg cfg.check.healthUrl} >/dev/null; then
-          errors+=(${lib.escapeShellArg "healthUrl failed: ${cfg.check.healthUrl}"})
+          host_errors+=(${lib.escapeShellArg "healthUrl failed: ${cfg.check.healthUrl}"})
         fi
       ''}
       ${lib.optionalString cfg.check.comin.enable ''
         # comin 没有单一 ready 标志：读 status JSON，汇总成一条 error 字符串。
         # 正常部署/收敛窗口由 Gatus 的 failure-threshold 去抖，主机失联由 heartbeat 兜底。
         if ! comin_json="$(${config.services.comin.package}/bin/comin status --json 2>/dev/null)"; then
-          errors+=("comin status failed")
+          comin_errors+=("comin status failed")
         else
           current_system="$(${pkgs.coreutils}/bin/readlink -f /run/current-system)"
           comin_error="$(${pkgs.jq}/bin/jq -r --arg system "$current_system" '
@@ -97,14 +127,15 @@ let
               end
           ' <<<"$comin_json")"
           if [ -n "$comin_error" ]; then
-            errors+=("$comin_error")
+            comin_errors+=("$comin_error")
           fi
         fi
       ''}
       push() {
-        local success="$1"
-        local error="''${2:-}"
-        local url="$endpoint_url?success=$success"
+        local endpoint="$1"
+        local success="$2"
+        local error="''${3:-}"
+        local url="$base_url/$endpoint/external?success=$success"
         if [ -n "$error" ]; then
           local encoded_error
           encoded_error="$(${pkgs.jq}/bin/jq -rn --arg v "$error" '$v | @uri')"
@@ -114,14 +145,23 @@ let
           --header "Authorization: Bearer $token" \
           "$url" >/dev/null
       }
+      push_group() {
+        local endpoint="$1"
+        shift
+        if [ "$#" -eq 0 ]; then
+          push "$endpoint" true ""
+        else
+          local reason
+          reason="$(printf '%s; ' "$@")"
+          reason="''${reason%; }"
+          push "$endpoint" false "$reason"
+        fi
+      }
 
-      if [ ''${#errors[@]} -eq 0 ]; then
-        push true ""
-      else
-        reason="$(printf '%s; ' "''${errors[@]}")"
-        reason="''${reason%; }"
-        push false "$reason"
-      fi
+      push_group "vps_${config.networking.hostName}" "''${host_errors[@]}"
+      ${lib.optionalString cfg.check.comin.enable ''
+        push_group "comin_${config.networking.hostName}" "''${comin_errors[@]}"
+      ''}
     '';
   };
 in
@@ -234,23 +274,12 @@ in
             }
           ];
 
-          external-endpoints = map (host: {
-            name = host;
-            group = "vps";
-            token = "\${GATUS_PUSH_TOKEN}";
-            heartbeat.interval = cfg.heartbeatInterval;
-            alerts = [
-              {
-                type = "resend";
-                send-on-resolved = true;
-                # 连续 5 次失败才发信：兼容正常 comin 部署期间推送 success=false；
-                # 主机彻底失联时按 heartbeat interval 每 2min 计一次失败（约 10min 触发）。
-                failure-threshold = 5;
-                success-threshold = 2;
-                description = "${host} health check failed";
-              }
-            ];
-          }) autoHosts;
+          # 每个自动部署主机两条 external endpoint：主机聚合健康（vps）与
+          # comin 收敛检查（comin）分开告警。comin 端点按 deploy.auto 生成
+          # （当前与各机 check.comin.enable 默认同源）。
+          external-endpoints =
+            map (host: mkExternalEndpoint "vps" host "${host} health check failed") autoHosts
+            ++ map (host: mkExternalEndpoint "comin" host "${host} comin health check failed") autoHosts;
         };
 
         # sops.templates 渲染 RESEND_TOKEN / GATUS_PUSH_TOKEN 的实际值；
