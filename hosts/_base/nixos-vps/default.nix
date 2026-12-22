@@ -53,6 +53,12 @@ in
     }
   ];
 
+  # VM 没有硬件 watchdog（启动日志：Failed to open any watchdog device）。
+  # softdog 用内核定时器模拟 /dev/watchdog，systemd Manager 会周期性喂狗；
+  # 用户态被内存回收饿死、PID1 也调度不上时，超时后由 softdog 强制重启。
+  # 注意它依赖内核定时器，防不了内核彻底锁死；只是「活着但假死」的兜底。
+  boot.kernelModules = [ "softdog" ];
+
   # 引导器与 vpsLayout 是同一套假设：grub 装到 vda、ESP 挂 /boot/efi。
   # 若 host 同时 import desktop base 并关掉 vpsLayout，引导配置必须一起
   # 关掉，否则 grub 会往 /dev/vda 装、ESP 路径却指向 desktop 布局的 /boot。
@@ -92,7 +98,11 @@ in
   };
 
   modules = {
-    systemd.manager.watchdog.enable = true;
+    systemd.manager.watchdog = {
+      enable = true;
+      # 默认 15s 对 4G/1G VM 太激进；60s 兼顾兜底与避免正常抖动误重启。
+      runtimeSec = "60s";
+    };
 
     os = {
       earlyoom.enable = true;
@@ -130,8 +140,8 @@ in
     infra = {
       fail2ban.enable = true;
 
-      # 所有 VPS 默认向 dev 上的 Gatus 推送磁盘/待重启/comin 检查；
-      # 节点只需要补充自己的 healthUrl（如 agt/dev）。
+      # 所有 VPS 默认向 dev 上的 Gatus 推送磁盘/待重启/systemd/unit/comin 检查；
+      # 关键 unit 基线来自 comin 模块，host 只声明自己的 extraHealthUnits。
       gatus.check = {
         enable = lib.mkDefault true;
         disk.enable = lib.mkDefault true;

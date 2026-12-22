@@ -5,6 +5,7 @@
 	@llm host llm.lucc.dev
 	@rsshub host rsshub.lucc.dev
 	@openlist host as.lucc.dev
+	# __UI_MATCHERS__
 	handle @tailnet {
 		handle @llm {
 			handle /health {
@@ -25,6 +26,7 @@
 		handle @openlist {
 			reverse_proxy http://127.0.0.1:5244
 		}
+		# __UI_HANDLES__
 		respond 404
 	}
 	respond 403

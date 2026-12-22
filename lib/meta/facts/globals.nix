@@ -25,6 +25,12 @@
   # 注意：dev 本地 client 也会绕 agt 一次；后续可按 host 覆盖。
   llmGateway = "https://llm.lucc.dev";
 
+  # 对外 HTTP 服务 origin（无尾斜杠）：集中健康检查等跨主机消费的 SSOT。
+  publicServices = {
+    rsshub = "https://rsshub.lucc.dev";
+    openlist = "https://as.lucc.dev";
+  };
+
   # 全局身份常量：所有 host 共享。
   # Why: user/time/editor 不是 fleet topology，不该每个节点在
   # fleet registry 里复制一份；per-host 差异由 host 模块覆盖。

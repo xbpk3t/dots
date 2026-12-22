@@ -146,6 +146,16 @@
             "ttl": 1,
             "type": "AAAA"
           },
+          "gatus": {
+            "comment": "Dev UI gatus (tailnet relay)",
+            "content": "100.66.22.92",
+            "id": null,
+            "name": "gatus.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "A"
+          },
           "llm": {
             "comment": "LLM gateway (tailnet relay, kernel TCP)",
             "content": "100.66.22.92",
@@ -186,6 +196,16 @@
             "ttl": 1,
             "type": "MX"
           },
+          "nezha": {
+            "comment": "Dev UI nezha (tailnet relay)",
+            "content": "100.66.22.92",
+            "id": null,
+            "name": "nezha.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "A"
+          },
           "nva": {
             "comment": "Tailscale DERP (Shanghai, nixos-vps-agt)",
             "content": "1.15.64.188",
@@ -195,6 +215,46 @@
             "proxied": false,
             "ttl": 1,
             "type": "A"
+          },
+          "resend_dkim": {
+            "comment": null,
+            "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC69e0Mgo4lRgwamQa9h4mCcgeDMJc6a89WQW7ew95voT5+hBWE/+fYdZTxDNjRRsx604xZh2OJg8TrpOnoMU0NGxwIC3+V43hzrp8hH5goO8ixMNmDdg+KQP+ivBpYJa2K+rDeCnSY4NfTwt28gqQ83V7/tu7YBe9Wc6G+yef71QIDAQAB\"",
+            "id": null,
+            "name": "resend._domainkey.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "TXT"
+          },
+          "resend_dmarc": {
+            "comment": null,
+            "content": "\"v=DMARC1; p=none;\"",
+            "id": null,
+            "name": "_dmarc.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "TXT"
+          },
+          "resend_spf_rsend": {
+            "comment": null,
+            "content": "rsend.forge.rmta.net",
+            "id": null,
+            "name": "rsend.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "CNAME"
+          },
+          "resend_spf_send": {
+            "comment": null,
+            "content": "send.forge.rmta.net",
+            "id": null,
+            "name": "send.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "CNAME"
           },
           "root": {
             "comment": "Worker route lucc.dev/* -> me (apex placeholder)",

@@ -1,10 +1,38 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
 let
   ports = import ../../../../lib/meta/facts/infra-ports.nix;
+  serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
+
+  # UI hostname -> local upstream。域名表在 service-domains.nix，Caddy 配置由它生成，
+  # 不在 Caddyfile 里重复写。
+  uiUpstreams = {
+    nezha = config.modules.infra.nezha.hub.port;
+    gatus = config.modules.infra.gatus.port;
+  };
+
+  uiMatchers = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: host: "	@ui_${name} host ${host}") serviceDomains.devUi
+  );
+
+  uiHandles = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: _: ''
+      		handle @ui_${name} {
+      			encode zstd gzip
+      			reverse_proxy http://127.0.0.1:${toString uiUpstreams.${name}} {
+      				header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+      			}
+      		}
+    '') serviceDomains.devUi
+  );
+
+  caddyfile = lib.replaceStrings [ "# __UI_MATCHERS__" "# __UI_HANDLES__" ] [ uiMatchers uiHandles ] (
+    builtins.readFile ../Caddyfile
+  );
 in
 {
   imports = [
@@ -45,9 +73,6 @@ in
         # Resend test mode (no verified domain yet) only delivers to the
         # account owner's address.
         to = "jeffcottlu@gmail.com";
-        # If the dashboard is down while the host is up, push a failure so
-        # Gatus alerts instead of reporting a healthy host.
-        check.healthUrl = "http://127.0.0.1:${toString config.modules.infra.nezha.hub.port}/";
       };
       # 稳定 UUID：`uuidgen` 生成一次后固定，避免 hostname/FQDN 变化导致重复注册。
       nezha.agent.uuid = "2fe2025b-cc20-4e43-b0dc-d9d24c31fbe4";
@@ -118,7 +143,7 @@ in
     caddy = {
       enable = true;
       openFirewall = false;
-      configFile = pkgs.writeText "Caddyfile" (builtins.readFile ../Caddyfile);
+      configFile = pkgs.writeText "Caddyfile" caddyfile;
     };
 
     # 9router 已退役（2026-12-12）；svc:9router 的
@@ -129,6 +154,7 @@ in
         # Tailscale Service svc:nezha is defined in
         # infra/stacks/homelab/tailscale/tailnet (tailscale_service.nezha).
         # URL: http://nezha.tailf19540.ts.net/
+        # 保留旧入口；主 UI 入口已切到 http://nezha.lucc.dev/（Caddy :80）。
         "nezha".endpoints."tcp:80" = "http://127.0.0.1:${toString config.modules.infra.nezha.hub.port}";
       };
     };

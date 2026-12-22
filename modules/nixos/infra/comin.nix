@@ -38,13 +38,12 @@ let
   #
   # 刻意在 config 里 `++` 而不是用 option 的 `default`：`types.listOf` 的
   # default 在 host 有定义时会被**整体丢弃**（不是拼接），用 default 表达基线
-  # 会让每个声明了 healthUnits 的 host 静默失去基线检查——而「sshd 起不来」
+  # 会让每个声明了 extraHealthUnits 的 host 静默失去基线检查——而「sshd 起不来」
   # 正是最需要回滚的场景。基线在模块里、host 只声明增量，就不可能漏。
   baselineHealthUnits = [
     "sshd.service"
     "tailscaled.service"
   ];
-  healthUnits = baselineHealthUnits ++ cfg.extraHealthUnits;
 
   # 3. `--check` 只报告不动作。这个脚本平时由 comin 调用，但它有副作用
   #    （suspend + 回滚 + 再 switch），手动跑一次就可能把一台健康的机器
@@ -97,7 +96,7 @@ let
         fi
       }
 
-      for unit in ${lib.concatStringsSep " " (lib.map lib.escapeShellArg healthUnits)}; do
+      for unit in ${lib.concatStringsSep " " (lib.map lib.escapeShellArg cfg.healthUnits)}; do
         check_unit "$unit"
       done
 
@@ -202,6 +201,16 @@ in
         Extra units (beyond the module's fixed baseline: sshd, tailscaled)
         that must be active after a deployment, otherwise the change is
         rolled back. Hosts declare only their own units here.
+      '';
+    };
+
+    healthUnits = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      readOnly = true;
+      default = baselineHealthUnits ++ cfg.extraHealthUnits;
+      description = ''
+        Effective health-check units: fixed baseline plus `extraHealthUnits`.
+        Read-only; Gatus host checks consume the same list so both stay in sync.
       '';
     };
   };

@@ -12,9 +12,23 @@ let
   linuxFonts = (import ../../../../modules/fonts.nix { inherit pkgs; }).linux;
   # dev 的 tailnet IP：只作为 Caddyfile 上游（agt relay → dev Caddy）。
   devIp = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
+  serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
+  extraUiHosts = lib.attrValues serviceDomains.devUi;
   # Caddyfile 保持为真实文件，pre-commit 才能跑 caddy fmt/adapt；
-  # 构建时把占位符替换成 dev 的 tailnet IP。
-  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ../Caddyfile);
+  # 构建时把占位符替换成 dev 的 tailnet IP 与 service-domains.nix 里的 UI 域名。
+  caddyfile =
+    lib.replaceStrings
+      [
+        "dev-tailnet-ip"
+        "ui-site-placeholder.invalid"
+        "ui-host-placeholder.invalid"
+      ]
+      [
+        devIp
+        (lib.concatStringsSep ", " extraUiHosts)
+        (lib.concatStringsSep " " extraUiHosts)
+      ]
+      (builtins.readFile ../Caddyfile);
 in
 {
   imports = [
@@ -23,11 +37,6 @@ in
   ];
 
   modules = {
-    # VM 没有硬件 watchdog；softdog（见下方 boot.kernelModules）提供
-    # /dev/watchdog 后，这里放宽 systemd 的喂狗超时：默认 15s 对 4G
-    # 重载机太激进，60s 兼顾兜底与避免正常抖动误重启。
-    systemd.manager.watchdog.runtimeSec = "60s";
-
     os = {
       # 内存压力采样：假死时的 PSI / memory.events 必须落在 journal 里（LUC-562）。
       memwatch.enable = true;
@@ -56,8 +65,6 @@ in
     };
 
     infra = {
-      gatus.check.healthUrl = "https://llm.lucc.dev/health";
-
       nezha.agent.uuid = "5b8a9ab4-6ed8-4e5d-9c45-03425b6b4644";
 
       # pull 模式部署：本机进程执行 switch，不在任何 SSH 会话里。
@@ -84,8 +91,8 @@ in
     ];
   };
   # LUC-585：China 客户端 → agt（TLS + kernel TCP）→ dev host Caddy → 服务。
-  # agt 只做入口/relay；只签发实际使用的三个站点名，避免把
-  # *.lucc.dev 通配符私钥放在公网 VPS 上。
+  # agt 只做入口/relay；只签发实际使用的站点名（含 service-domains.nix 的
+  # UI 域名），避免把 *.lucc.dev 通配符私钥放在公网 VPS 上。
   security.acme.certs."llm.lucc.dev" = {
     email = mail;
     dnsProvider = "cloudflare";
@@ -93,7 +100,8 @@ in
     extraDomainNames = [
       "rsshub.lucc.dev"
       "as.lucc.dev"
-    ];
+    ]
+    ++ extraUiHosts;
     group = "caddy";
     reloadServices = [ "caddy.service" ];
     extraLegoFlags = [ "--dns.propagation.disable-rns" ];
@@ -196,12 +204,6 @@ in
     max-jobs = lib.mkForce 1;
     cores = lib.mkForce 1;
   };
-
-  # VM 没有硬件 watchdog（boot 日志：Failed to open any watchdog device）。
-  # softdog 用内核定时器模拟 /dev/watchdog，systemd Manager 会周期性喂狗；
-  # 用户态被内存回收饿死、PID1 也调度不上时，超时后由 softdog 强制重启。
-  # 注意它依赖内核定时器，防不了内核彻底锁死；只是本次这种“活着但假死”的兜底。
-  boot.kernelModules = [ "softdog" ];
 
   # 官方 Node 的 V8 getter 与 nixpkgs Node 的加固编译不同；dsh 的
   # node-addon-require-builtin 只认官方构建。nix-ld 让官方 Node 能在 NixOS 上跑。

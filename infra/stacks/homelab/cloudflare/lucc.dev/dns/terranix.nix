@@ -42,6 +42,7 @@ let
   # DERP A 记录直接从 lib/fleet 派生，和 Tailscale stack 同源；
   # 不再维护 fleet.generated.json。
   fleet = import ../../../../../../lib/fleet { inherit lib; };
+  serviceDomains = import ../../../../../../lib/meta/facts/service-domains.nix;
   derpRecords = lib.mapAttrs' (
     _name: node:
     lib.nameValuePair node.derper.dnsKey (mkRecord {
@@ -123,6 +124,31 @@ let
       content = "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"";
       proxied = false;
     };
+    # Resend 域名验证（lucc.dev）：DKIM / SPF CNAME / DMARC，全部 DNS-only。
+    resend_dkim = mkRecord {
+      name = "resend._domainkey.lucc.dev";
+      type = "TXT";
+      content = "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC69e0Mgo4lRgwamQa9h4mCcgeDMJc6a89WQW7ew95voT5+hBWE/+fYdZTxDNjRRsx604xZh2OJg8TrpOnoMU0NGxwIC3+V43hzrp8hH5goO8ixMNmDdg+KQP+ivBpYJa2K+rDeCnSY4NfTwt28gqQ83V7/tu7YBe9Wc6G+yef71QIDAQAB\"";
+      proxied = false;
+    };
+    resend_spf_rsend = mkRecord {
+      name = "rsend.lucc.dev";
+      type = "CNAME";
+      content = "rsend.forge.rmta.net";
+      proxied = false;
+    };
+    resend_spf_send = mkRecord {
+      name = "send.lucc.dev";
+      type = "CNAME";
+      content = "send.forge.rmta.net";
+      proxied = false;
+    };
+    resend_dmarc = mkRecord {
+      name = "_dmarc.lucc.dev";
+      type = "TXT";
+      content = "\"v=DMARC1; p=none;\"";
+      proxied = false;
+    };
   };
 
   # Tailscale-only 服务别名：DNS A 直接指向 relay 的 tailnet IP（DNS-only），
@@ -137,7 +163,20 @@ let
     };
   };
 
-  records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords;
+  # dev 本机 UI（nezha/gatus）走 agt relay：DNS-only A -> agt tailnet IP，
+  # agt Caddy 终结 TLS 后按 Host 反代到 dev :8082（与 llm/rsshub/as 同路径）。
+  uiRecords = lib.mapAttrs' (
+    name: host:
+    lib.nameValuePair name (mkRecord {
+      name = host;
+      type = "A";
+      content = fleet.nodes."nixos-vps-agt".tailscale.ip;
+      proxied = false;
+      comment = "Dev UI ${name} (tailnet relay)";
+    })
+  ) serviceDomains.devUi;
+
+  records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords // uiRecords;
   importable = lib.filterAttrs (_: record: record.id != null) records;
 
   # derp key 与手写记录撞名时 `//` 会静默覆盖其中一条，Terraform 随后会删除/
@@ -149,11 +188,18 @@ let
   relayKeyCollisions = lib.intersectLists (builtins.attrNames relayRecords) (
     builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords)
   );
+  uiKeyCollisions = lib.intersectLists (builtins.attrNames uiRecords) (
+    builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords // relayRecords)
+  );
 in
 assert lib.assertMsg (derpKeyCollisions == [ ])
   "dns terranix: derp dnsKey collides with manual records: ${lib.concatStringsSep ", " derpKeyCollisions}";
 assert lib.assertMsg (relayKeyCollisions == [ ])
   "dns terranix: relay record collides with shared/derp/manual records: ${lib.concatStringsSep ", " relayKeyCollisions}";
+assert lib.assertMsg (uiKeyCollisions == [ ])
+  "dns terranix: ui record collides with existing records: ${lib.concatStringsSep ", " uiKeyCollisions}";
+assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
+  "dns terranix: service-domains zone ${serviceDomains.zone} != cloudflare zone ${facts.cloudflare.zone_name}";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/cloudflare/lucc.dev/dns/terraform.tfstate";
