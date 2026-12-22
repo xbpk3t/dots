@@ -264,6 +264,8 @@ in
           # docs-cli / wiki digest 走 OpenAI 兼容接口时需要这两个名字。
           OPENAI_API_KEY = "$(cat ${config.sops.secrets.LLM_GATEWAY.path})";
           LLM_GATEWAY = "$(cat ${config.sops.secrets.LLM_GATEWAY.path})";
+          # OpenCode Go key（infra github stack / pr-summary 用）
+          OPENCODE_API_KEY = "$(cat ${config.sops.secrets.OPENCODE_API_KEY.path})";
 
           # AnyRouter 备用 key（cc-any alias 用）
           LLM_ANY_TOKEN = "$(cat ${config.sops.secrets.LLM_ANY_TOKEN.path})";
