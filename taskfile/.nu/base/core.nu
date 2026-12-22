@@ -20,6 +20,12 @@ export def fail [
     }
 }
 
+# Extract a readable message from a caught error record.
+export def err-msg [e: any]: any -> string {
+    let m = ($e | get -o msg)
+    if $m == null { $e | to nuon } else { $m | into string }
+}
+
 # Timestamped informational line to stdout.
 export def log-line [msg: string]: nothing -> nothing {
     let ts = (date now | format date '%Y-%m-%d %H:%M:%S')

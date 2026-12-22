@@ -175,7 +175,7 @@ assert lib.assertMsg (
         # 工具清单唯一来源是 lib/meta/deriv/pkgs-views.nix 的 pre-commit view（与 home.packages 共用，见
         # home/base/works/devops/quality.nix），加/换 linter 只改一处。
         # 用法：CI 里 `nix develop -c prek run --all-files`；本地 `nix develop` 亦可。
-        # 不含 docs-alfred（skx 等由 home module + flake input 独立提供）。
+        # 不含 docs-alfred（docs-cli 等由 home module + flake input 独立提供）。
         default = pkgs.mkShell {
           name = "dots-dev";
           packages = mylib.precommitTools { inherit pkgs; };

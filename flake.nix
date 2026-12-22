@@ -158,7 +158,7 @@ rec {
     # Nix unit testing tools
     nix-unit.url = "github:nix-community/nix-unit";
 
-    # docs-alfred：docs/data workspace 的 Go CLI（docs-cli / data-cli / skx / ccx …）。
+    # docs-alfred：docs/data workspace 的 Go CLI（docs-cli / data-cli / ccx …）。
     # 跟 main：push 后 `nix flake update docs-alfred` 取新 commit。
     # nixpkgs follows 避免仓库里出现第二份 nixpkgs。
     docs-alfred = {
