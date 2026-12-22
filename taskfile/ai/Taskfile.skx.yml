@@ -1,0 +1,101 @@
+---
+# zzz prompt 路由/校验/统计（替代 docs-alfred skx CLI）。
+#
+# 逻辑在 taskfile/.nu/ai/，这里只做薄封装。
+# 调试：task -t taskfile/Taskfile.yml skx:route NAME=choose DIR=home/base/ai/skills/zzz/references
+
+version: '3'
+
+vars:
+  SKX_SCRIPT: '{{.TASKFILE_DIR}}/scripts/skx.nu'
+
+tasks:
+  _ensure:nu:
+    internal: true
+    silent: true
+    preconditions:
+      - sh: command -v nu >/dev/null 2>&1
+        msg: nu not found
+      - sh: test -f "{{.SKX_SCRIPT}}"
+        msg: "{{.SKX_SCRIPT}} not found"
+    cmd: true
+
+  route:
+    desc: "解析 zzz prompt 名到文件路径（并记 stats）"
+    summary: |
+      task -g skx:route NAME=choose [DIR=<references dir>] [DRY_RUN=true]
+
+      stdout 只输出匹配 prompt 的绝对路径；DIR 缺省为 ~/.claude/skills/zzz/references。
+    dir: '{{.USER_WORKING_DIR}}'
+    silent: true
+    vars:
+      NAME: '{{.NAME | default ""}}'
+      DIR: '{{.DIR | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    preconditions:
+      - sh: test -n "{{.NAME}}"
+        msg: "NAME is required (e.g. task -g skx:route NAME=choose)"
+    cmds:
+      - task: _ensure:nu
+      - cmd: >-
+          nu "{{.SKX_SCRIPT}}" route "{{.NAME}}" --dir "{{.DIR}}"
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}
+
+  check:
+    desc: "校验 zzz prompt contract"
+    summary: |
+      task -g skx:check [DIR=home/base/ai/skills/zzz/references]
+
+      输出 checked/files/issues；有 error 时非零退出。
+    dir: '{{.USER_WORKING_DIR}}'
+    silent: true
+    vars:
+      DIR: '{{.DIR | default ""}}'
+    cmds:
+      - task: _ensure:nu
+      - 'nu "{{.SKX_SCRIPT}}" check --dir "{{.DIR}}"'
+
+  graph:
+    desc: "输出 zzz prompt pipeline 依赖图（JSON）"
+    summary: |
+      task -g skx:graph [DIR=home/base/ai/skills/zzz/references]
+    dir: '{{.USER_WORKING_DIR}}'
+    silent: true
+    vars:
+      DIR: '{{.DIR | default ""}}'
+    cmds:
+      - task: _ensure:nu
+      - 'nu "{{.SKX_SCRIPT}}" graph --dir "{{.DIR}}"'
+
+  list:
+    desc: "列出 zzz prompt catalog"
+    summary: |
+      task -g skx:list [DIR=home/base/ai/skills/zzz/references]
+    dir: '{{.USER_WORKING_DIR}}'
+    silent: true
+    vars:
+      DIR: '{{.DIR | default ""}}'
+    cmds:
+      - task: _ensure:nu
+      - 'nu "{{.SKX_SCRIPT}}" list --dir "{{.DIR}}"'
+
+  stats:
+    desc: "查看 zzz 路由统计"
+    summary: |
+      task -g skx:stats [JSON=true] [PRUNE=true] [DRY_RUN=true] [DIR=<references dir>] [STATS=<stats file>]
+    dir: '{{.USER_WORKING_DIR}}'
+    silent: true
+    vars:
+      DIR: '{{.DIR | default ""}}'
+      STATS: '{{.STATS | default ""}}'
+      JSON: '{{.JSON | default "false"}}'
+      PRUNE: '{{.PRUNE | default "false"}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    cmds:
+      - task: _ensure:nu
+      - cmd: >-
+          nu "{{.SKX_SCRIPT}}" stats --dir "{{.DIR}}"
+          {{if .STATS}}--stats "{{.STATS}}"{{end}}
+          {{if eq .JSON "true"}}--json{{end}}
+          {{if eq .PRUNE "true"}}--prune{{end}}
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}

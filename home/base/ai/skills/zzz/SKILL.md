@@ -9,7 +9,7 @@ description: >
 
 ## route
 
-- `/zzz <name>` → `skx route --dir <skill_dir>/references <name>`；Read 返回的文件，执行 body。
+- `/zzz <name>` → `task -g skx:route NAME=<name> DIR=<skill_dir>/references`；Read stdout 返回的文件，执行 body。
 - 未知 name → 列出可用 name，不猜、不执行其它逻辑。
 
 ## execute
@@ -81,8 +81,8 @@ merged:
 
 ## authoring
 
-见 `write-prpt.md`；产出后跑 `skx check`。
+见 `write-prpt.md`；产出后跑 `task -g skx:check DIR=home/base/ai/skills/zzz/references`。
 
 ## stats
 
-`skx route` 写 `~/.claude/zzz-stats.json`；`skx stats` 读取。
+`task -g skx:route` 写 `~/.claude/zzz-stats.json`；`task -g skx:stats` 读取。

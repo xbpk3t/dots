@@ -23,7 +23,7 @@ desc: 编写/重构 zzz prompt；产出符合 contract 的 md 文件
 
 1. 先读 `SKILL.md` 的 `## contract`；产出必须符合它。
 2. 链式引用其它 prompt 时引用文件本身（相对路径），按完整格式执行；不要只提名字或转述规则。
-3. 产出后跑 `skx check`；有 error 不算完成。
+3. 产出后跑 `task -g skx:check DIR=home/base/ai/skills/zzz/references`；有 error 不算完成。
 
 ### must not
 
@@ -48,7 +48,7 @@ desc: 编写/重构 zzz prompt；产出符合 contract 的 md 文件
 
 1. 按 `SKILL.md` 的 contract 写 frontmatter + body。
 2. 一条规则只写一次；删 task / workflow / rules / output 之间的重复。
-3. 跑 `skx check`；用 `skx graph` 看 pipeline 依赖/环。
+3. 跑 `task -g skx:check DIR=home/base/ai/skills/zzz/references`；用 `task -g skx:graph DIR=home/base/ai/skills/zzz/references` 看 pipeline 依赖/环。
 
 ## output
 
