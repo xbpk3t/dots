@@ -47,7 +47,7 @@ in
   infra = infraTools;
 
   # CI devShells（outputs/default.nix 的 devShells.ci-*）：按能力拆最小工具集。
-  # nushell 由 HM programs.nushell 管理、不在 facts；ci-size 在 outputs/default.nix 单独补。
+  # nushell 由 HM programs.nushell 管理、不在 facts；ci-pc / ci-size 在 outputs/default.nix 单独补。
   ci =
     let
       # CI task 壳带 gitleaks：gitleaks-history 等直接调 gitleaks 的 job 用；

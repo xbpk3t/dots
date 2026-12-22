@@ -200,7 +200,7 @@ assert lib.assertMsg (
         # 把工具放进 job PATH，后续 step 直接 `task ...`（Taskfile 保持薄任务）。
         # 用 mkShellNoCC 避免把 gcc/binutils 等 stdenv 编译器链拉进每个 CI job。
         # 清单来自 pkgs-views.nix 的 ci view；nushell 由 HM programs.nushell 管理、
-        # 不入 facts，这里直接补上（CI runner 不跑 HM）。
+        # 不入 facts，ci-pc / ci-size 在下方直接补上（CI runner 不跑 HM）。
         ci-task = pkgs.mkShellNoCC {
           name = "dots-ci-task";
           packages = ciTools.task;
@@ -208,7 +208,7 @@ assert lib.assertMsg (
 
         ci-pc = pkgs.mkShellNoCC {
           name = "dots-ci-pc";
-          packages = ciTools.pc;
+          packages = ciTools.pc ++ [ pkgs.nushell ];
         };
 
         ci-size = pkgs.mkShellNoCC {
