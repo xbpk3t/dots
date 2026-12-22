@@ -23,9 +23,8 @@ includes:
     # flatten: true
 
   # mac
-  macos:
+  mac:
     taskfile: mac/Taskfile.yml
-    flatten: true
 
   # network
   network:
@@ -51,6 +50,20 @@ tasks:
     silent: true
     interactive: true
     cmd: task --list
+
+  # 兼容旧全局入口；正式入口为 mac:brew / mac:cleanup。
+  brew:
+    desc: "兼容入口：mac:brew"
+    summary: "task -g brew"
+    cmds:
+      - task: mac:brew
+
+  cleanup:
+    desc: "兼容入口：mac:cleanup / kernel:cleanup"
+    summary: "task -g cleanup"
+    cmds:
+      - task: mac:cleanup
+      - task: kernel:cleanup
 
   nu:test:
     desc: "运行 Nushell 库测试"

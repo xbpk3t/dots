@@ -30,7 +30,7 @@ tasks:
 
   cleanup:
     desc: "cleanup 任务"
-    summary: "task -g cleanup"
+    summary: "task -g pnpm:cleanup"
     cmds:
       - pnpm store prune # 移除所有全局unused pkg
 

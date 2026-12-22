@@ -40,7 +40,8 @@ vars:
 tasks:
   default:
     desc: upgrade, cleanup, info for homebrew
-    summary: "task -g default"
+    summary: "task -g mac:brew"
+    platforms: [darwin]
     cmds:
       - task: _upgrade
       - task: _cleanup
