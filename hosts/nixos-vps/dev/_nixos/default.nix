@@ -70,9 +70,8 @@ in
 
       gatus = {
         enable = true;
-        # Resend test mode (no verified domain yet) only delivers to the
-        # account owner's address.
-        to = "jeffcottlu@gmail.com";
+        # lucc.dev 已在 Resend 验证；用服务专用地址发信，收件人走全局身份邮箱。
+        from = "Gatus <gatus@lucc.dev>";
       };
       # 稳定 UUID：`uuidgen` 生成一次后固定，避免 hostname/FQDN 变化导致重复注册。
       nezha.agent.uuid = "2fe2025b-cc20-4e43-b0dc-d9d24c31fbe4";
