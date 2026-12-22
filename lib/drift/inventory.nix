@@ -30,6 +30,16 @@
     reason = "no HM module; custom session env and DAG paths";
   };
 
+  deja-hm = {
+    kind = "service";
+    track = "hm";
+    subject = "deja";
+    units = [ "deja-sync" ];
+    source = "home/base/ai/deja.nix";
+    status = "accepted";
+    reason = "no HM module; llm-agents package plus custom peer-pull timer";
+  };
+
   mihomo-hm = {
     kind = "service";
     track = "hm";
