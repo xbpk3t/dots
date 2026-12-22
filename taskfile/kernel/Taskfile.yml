@@ -3,6 +3,7 @@ version: "3"
 
 includes:
   vps: ./Taskfile.vps.yml
+  cleanup_base: ../_base/Taskfile.cleanup.yml
 
 
   # - sar <type> <type-param> <interval> <count> # Only type parameter is required, others are optional. Types: e.g. CPU, memory, network. Type parameters: some types have parameters, some don't. DEV here represents monitoring network card information. Time interval represents how many seconds to sample data, 1 here means 1 second. Count represents the number of samples. For example, if time interval is 3 and sample count is 4, the sar command will block for 12 seconds
@@ -64,6 +65,15 @@ includes:
 
 
 tasks:
+  cleanup:
+    desc: "清理 Linux 用户态缓存"
+    summary: "task -g kernel:cleanup"
+    platforms: [linux]
+    cmds:
+      - task: cleanup_base:cleanup
+      # dev 上才有 docker；不碰 volumes。
+      - command -v docker >/dev/null && docker image prune -a -f || true
+
   default:
     desc: "sysinfo 任务"
     summary: "task -g kernel"

@@ -1,0 +1,54 @@
+---
+version: "3"
+
+# 跨平台公共用户态缓存清理。平台特有清理放 kernel / mac 各自的 cleanup task。
+# host 和磁盘阈值 gate 由 dagu DAG-level precondition 负责，不放在这里。
+
+tasks:
+  cleanup:
+    internal: true
+    desc: 清理跨平台用户态缓存
+    cmds:
+      - task: _go-cache
+      - task: _npm-cache
+      - task: _pnpm
+      - task: _prek-cache
+      - task: _uv-cache
+      - task: _apm-cache
+
+  _go-cache:
+    internal: true
+    desc: Go 编译缓存
+    cmds:
+      - command -v go >/dev/null && go clean -cache || true
+
+  _npm-cache:
+    internal: true
+    desc: npm 缓存回收
+    cmds:
+      # verify 只回收可回收条目，比 clean --force 温和。
+      - command -v npm >/dev/null && npm cache verify || true
+
+  _pnpm:
+    internal: true
+    desc: pnpm store 移除未引用包
+    cmds:
+      - command -v pnpm >/dev/null && pnpm store prune || true
+
+  _prek-cache:
+    internal: true
+    desc: prek cache gc
+    cmds:
+      - command -v prek >/dev/null && prek cache gc || true
+
+  _uv-cache:
+    internal: true
+    desc: uv cache prune
+    cmds:
+      - command -v uv >/dev/null && uv cache prune || true
+
+  _apm-cache:
+    internal: true
+    desc: apm cache prune
+    cmds:
+      - command -v apm >/dev/null && apm cache prune --days 30 || true
