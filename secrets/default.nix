@@ -96,6 +96,8 @@ in
       # LLM
       LLM_GATEWAY = mkUserSecret "LLM/Gateway";
       LLM_ANY_TOKEN = mkUserSecret "LLM/AnyRouter";
+      # OpenCode Go key（Actions secret OPENCODE_API_KEY 的本地来源）
+      OPENCODE_API_KEY = mkUserSecret "LLM/OpenCode";
 
       # proxy（自持代理节点凭据，singbox server + mihomo self provider 共用）
       PROXY_UUID = mkRootSecret "proxy/UUID";

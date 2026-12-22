@@ -72,10 +72,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${OPENCODE_API_KEY:-}" ;;
             *) true ;;
           esac
-        msg: "plan 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
+        msg: "plan 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 OPENCODE_API_KEY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -89,7 +89,7 @@ tasks:
       TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
       TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
-      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
+      TF_VAR_OPENCODE_API_KEY: '{{.OPENCODE_API_KEY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - tofu plan -input=false {{.PLAN_FLAGS}}
@@ -113,10 +113,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${OPENCODE_API_KEY:-}" ;;
             *) true ;;
           esac
-        msg: "drift 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
+        msg: "drift 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 OPENCODE_API_KEY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -130,7 +130,7 @@ tasks:
       TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
       TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
-      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
+      TF_VAR_OPENCODE_API_KEY: '{{.OPENCODE_API_KEY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - |
@@ -158,8 +158,8 @@ tasks:
           stacks="$(terramate list --tags "{{.TAG}}")"
           case "$stacks" in */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" || exit 1 ;; esac
           case "$stacks" in */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" || exit 1 ;; esac
-          case "$stacks" in */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" || exit 1 ;; esac
-        msg: "plan TAG 需要所选 stacks 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
+          case "$stacks" in */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${OPENCODE_API_KEY:-}" || exit 1 ;; esac
+        msg: "plan TAG 需要所选 stacks 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 OPENCODE_API_KEY）"
     env:
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
@@ -172,7 +172,7 @@ tasks:
       TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
       TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
-      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
+      TF_VAR_OPENCODE_API_KEY: '{{.OPENCODE_API_KEY | default ""}}'
     cmds:
       - terramate run --tags "{{.TAG}}" -- tofu init -reconfigure -input=false
       - terramate run --tags "{{.TAG}}" -- tofu plan -input=false
@@ -198,10 +198,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${OPENCODE_API_KEY:-}" ;;
             *) true ;;
           esac
-        msg: "apply 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
+        msg: "apply 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 OPENCODE_API_KEY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -215,7 +215,7 @@ tasks:
       TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
       TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
-      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
+      TF_VAR_OPENCODE_API_KEY: '{{.OPENCODE_API_KEY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - tofu apply {{.APPLY_FLAGS}}
