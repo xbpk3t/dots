@@ -1,0 +1,100 @@
+name: pr-summary
+
+# PR 盖棺定论后（merged 或 closed）自动总结全部 commits 与 diff，并回帖到 PR。
+#
+# 用 OpenCode Go 的 Anthropic 兼容网关跑官方 claude-code-action，不依赖 Claude
+# 订阅。action 在 closed PR 上会拒绝 track_progress，这里用 automation 模式，
+# 把总结写文件后由下一步 gh pr comment 回帖。
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+      model:
+        description: "Gateway model id"
+        required: false
+        default: claude-haiku-5-5
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-summary-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 公开仓库的 fork PR 拿不到 secrets，直接跳过。
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+    steps:
+      - name: Resolve PR metadata
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json baseRefOid,headRefOid,state,url --jq '"base_sha=" + .baseRefOid, "head_sha=" + .headRefOid, "state=" + .state, "url=" + .url' >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ env.PR_NUMBER }}/head
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Summarize PR
+        uses: anthropics/claude-code-action@v1
+        env:
+          ANTHROPIC_BASE_URL: https://opencode.ai/inference/go/anthropic
+          ANTHROPIC_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
+          ANTHROPIC_DEFAULT_SONNET_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
+          ANTHROPIC_DEFAULT_OPUS_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are summarizing a finished pull request for the repository ${{ github.repository }}.
+
+            - PR: #${{ env.PR_NUMBER }} (${{ steps.pr.outputs.url }})
+            - Final state: ${{ steps.pr.outputs.state }}
+            - Base SHA: ${{ steps.pr.outputs.base_sha }}
+            - Head SHA: ${{ steps.pr.outputs.head_sha }}
+
+            Work in the checked-out repository and cover every commit and the whole diff:
+            1. Run `git log --format="%h %s" ${{ steps.pr.outputs.base_sha }}..${{ steps.pr.outputs.head_sha }}` to list all commits.
+            2. Run `git diff --stat ${{ steps.pr.outputs.base_sha }}...${{ steps.pr.outputs.head_sha }}` and inspect the diff. For large diffs, read per-file diffs with `git diff`. Skip lock and generated files but say what you skipped.
+            3. Run `gh pr view ${{ env.PR_NUMBER }} --json title,body,comments` for PR context.
+
+            Write the final summary in Chinese to `pr-summary.md` in the repository root with the Write tool. Do not commit or push.
+
+            Follow this structure:
+            ## PR 总结
+            - 最终状态：MERGED 或 CLOSED（一句话说明）
+            - 一句话结论
+            ## Commits
+            - 每个 commit 的短 hash、标题、对改动的实际影响
+            ## 改动详情
+            - 按文件或模块分组，说明改了什么、为什么改
+            ## 风险与注意
+            - 破坏性变更、迁移要求、遗留事项；如果跳过了大 diff，明确写出
+
+            Keep it under 800 words.
+          claude_args: |
+            --model ${{ inputs.model || 'claude-haiku-5-5' }}
+            --max-turns 25
+            --allowedTools "Read,Write,Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(gh pr view:*)"
+
+      - name: Post summary comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file pr-summary.md --edit-last --create-if-none
