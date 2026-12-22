@@ -26,10 +26,7 @@ in
         # 旧 agt 未启用 langs.lsp，helm-ls 不随 lsp 聚合安装；保持 helm 包只装 helm 本体。
         lsp.enable = false;
       };
-      cloud-platform = {
-        cloudflare.enable = true;
-        rclone.enable = true;
-      };
+      cloud-platform.enable = true;
       tailscale-token.enable = true;
     };
 
@@ -41,11 +38,7 @@ in
         lsp.enable = false;
         packaging.enable = true;
       };
-      system = {
-        archive.enable = true;
-        disk.enable = true;
-        cli.enable = true;
-      };
+      system.enable = true;
       http.clients.enable = true;
       shell-tools = {
         lint.enable = true;
@@ -85,18 +78,14 @@ in
         github.enable = true;
       };
       sys-mon.tools.enable = true;
-      taskfile = {
-        runner.enable = true;
-        make.enable = true;
-      };
+      taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };
 
     mw = {
       db.tools.enable = true;
-      gateway.caddy.enable = true;
-      gateway.grpc.enable = true;
+      gateway.enable = true;
     };
 
     works = {
@@ -104,35 +93,13 @@ in
       pwn.recon.enable = true;
       test.stress.enable = true;
       e2e.tools.enable = true;
-      cicd = {
-        pre-commit = {
-          runner.enable = true;
-          formatter.enable = true;
-        };
-        code-quality.tools.enable = true;
-        gh-actions.lint.enable = true;
-        fluxcd.tools.enable = true;
-      };
+      cicd.enable = true;
       devops = {
-        git = {
-          gh-extensions.enable = true;
-          tui.enable = true;
-          worktree.enable = true;
-          extras.enable = true;
-          commit.enable = true;
-          security.enable = true;
-          stats.enable = true;
-          forge.enable = true;
-          tuicr.enable = true;
-        };
+        git.enable = true;
         terraform = {
+          enable = true;
           # 旧 agt 未启用 langs.lsp；terraform-ls 不随 lsp 聚合安装。
           lsp.enable = false;
-          opentofu.enable = true;
-          terranix.enable = true;
-          terramate.enable = true;
-          lint.enable = true;
-          ansible.enable = true;
         };
       };
     };
@@ -211,8 +178,6 @@ in
       langs.cli.enable = true;
       golang = {
         enable = true;
-        gotools.enable = true;
-        scaffolding.enable = true;
         lsp.enable = false;
       };
       python = {

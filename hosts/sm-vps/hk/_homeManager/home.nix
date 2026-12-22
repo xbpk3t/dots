@@ -27,10 +27,7 @@
     os = {
       networking.enable = true;
       sys-mon.tools.enable = true;
-      taskfile = {
-        runner.enable = true;
-        make.enable = true;
-      };
+      taskfile.enable = true;
       lazydocker.enable = true;
     };
     mw.db.tools.enable = true;

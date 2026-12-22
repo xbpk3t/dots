@@ -26,16 +26,8 @@
 
     infra = {
       baseline.tools.enable = true;
-      k8s = {
-        kubectl.enable = true;
-        cluster.enable = true;
-        helm.enable = true;
-        lsp.enable = true;
-      };
-      cloud-platform = {
-        cloudflare.enable = true;
-        rclone.enable = true;
-      };
+      k8s.enable = true;
+      cloud-platform.enable = true;
       tailscale-token.enable = true;
     };
 
@@ -47,11 +39,7 @@
         packaging.enable = true;
         analysis.enable = true;
       };
-      system = {
-        archive.enable = true;
-        disk.enable = true;
-        cli.enable = true;
-      };
+      system.enable = true;
       http.clients.enable = true;
       shell-tools = {
         lint.enable = true;
@@ -90,18 +78,14 @@
       # herdr-core 不在这里装：它的包/wrapper 走 first-contact 的 ~/.local/bin。
       herdr-app.enable = true;
       sys-mon.tools.enable = true;
-      taskfile = {
-        runner.enable = true;
-        make.enable = true;
-      };
+      taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };
 
     mw = {
       db.tools.enable = true;
-      gateway.caddy.enable = true;
-      gateway.grpc.enable = true;
+      gateway.enable = true;
     };
 
     devops.hunk.enable = false;
@@ -111,37 +95,10 @@
       pwn.recon.enable = true;
       test.stress.enable = true;
       e2e.tools.enable = true;
-      cicd = {
-        pre-commit = {
-          runner.enable = true;
-          formatter.enable = true;
-        };
-        code-quality.tools.enable = true;
-        gh-actions.lint.enable = true;
-        fluxcd.tools.enable = true;
-      };
+      cicd.enable = true;
       devops = {
-        git = {
-          gh-extensions.enable = true;
-          tui.enable = true;
-          worktree.enable = true;
-          extras.enable = true;
-          commit.enable = true;
-          security.enable = true;
-          stats.enable = true;
-          forge.enable = true;
-          # 评审 agent diff 的另一个入口：tuicr（见 home/base/works/devops/tuicr.nix）。
-          # 和 hunk 并存：hunk 在 agent 会话里随改随看，tuicr 提交前一次性评审。
-          tuicr.enable = true;
-        };
-        terraform = {
-          lsp.enable = true;
-          opentofu.enable = true;
-          terranix.enable = true;
-          terramate.enable = true;
-          lint.enable = true;
-          ansible.enable = true;
-        };
+        git.enable = true;
+        terraform.enable = true;
       };
     };
 
@@ -181,16 +138,8 @@
 
     langs = {
       bash.lsp.enable = true;
-      cpp = {
-        runtime.enable = true;
-        lsp.enable = true;
-      };
-      golang = {
-        enable = true;
-        gotools.enable = true;
-        scaffolding.enable = true;
-        lsp.enable = true;
-      };
+      cpp.enable = true;
+      golang.enable = true;
       langs = {
         cli.enable = true;
         api.enable = true;
@@ -200,15 +149,9 @@
         runtime.enable = true;
         lsp.enable = true;
       };
-      markdown = {
-        enable = true;
-        lsp.enable = true;
-      };
+      markdown.enable = true;
       pandoc.enable = true;
-      python = {
-        enable = true;
-        lsp.enable = true;
-      };
+      python.enable = true;
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
       # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
       rust = {
@@ -216,11 +159,7 @@
         lsp.enable = true;
       };
       tex.lsp.enable = true;
-      ts = {
-        enable = true;
-        compiler.enable = true;
-        lsp.enable = true;
-      };
+      ts.enable = true;
       yaml = {
         format.enable = true;
         lsp.enable = true;

@@ -26,21 +26,12 @@
   modules = {
     mw.db.tools.enable = true;
     works.devops.git = {
-      gh-extensions.enable = true;
-      tui.enable = true;
-      worktree.enable = true;
-      extras.enable = true;
-      commit.enable = true;
-      security.enable = true;
-      stats.enable = true;
-      forge.enable = true;
+      enable = true;
+      tuicr.enable = false;
     };
     os = {
       sys-mon.tools.enable = true;
-      taskfile = {
-        runner.enable = true;
-        make.enable = true;
-      };
+      taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };

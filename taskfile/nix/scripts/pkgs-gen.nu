@@ -6,7 +6,7 @@
 # 包本身仍由生成物里的 g.<path> 引用 facts，不在生成物里重复包名。
 # 因此改包内容不需要 regen，只有增删/重命名节点才需要重跑。
 
-use ../../.nu/mod.nu [fail find-repo-root print-plan run-checked]
+use ../../.nu/mod.nu [fail find-repo-root print-plan run-checked split-space]
 
 const FACTS_REL = 'lib/meta/facts/pkgs.nix'
 const OUT_REL = 'home/pkgs.nix'
@@ -38,12 +38,11 @@ def facts-tokens [root: path]: nothing -> list<string> {
         fail $'pkgs-gen: could not find root attrset in ($FACTS_REL)'
     }
     let root_expr = (
-        ['{' '}' '[' ']' '=' ';']
-        | reduce --fold ($after | str substring $start..) {|token, acc|
-            $acc | str replace --all $token (' ' + $token + ' ')
-        }
+        $after
+        | str substring $start..
+        | str replace --all --regex '[{}\[\]=;]' ' $0 '
     )
-    $root_expr | split row --regex \s+ | where { $in | is-not-empty }
+    split-space $root_expr
 }
 
 # 递归解析 attrset；叶子（[ ... ]）记为 true，内部节点为 record。
@@ -136,27 +135,26 @@ def render-inherit [path: list<string>, indent: int]: record -> list<string> {
     let tree = $in
     let pad = (indent-str $indent)
     let child_pad = (indent-str ($indent + 2))
+    let inherit_lines = if ($path | is-not-empty) {
+        let parent = ($path | str join .)
+        let cond = $'config.modules.($parent).enable'
+        [($child_pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);')]
+    } else {
+        []
+    }
     $tree
     | sorted-keys
     | each {|key|
-        let child_path = ($path | append $key)
         let value = ($tree | get --optional $key)
         if ((is-node $value) or ($path | is-not-empty)) {
-            let parent_lines = if ($path | is-not-empty) {
-                let parent = ($path | str join .)
-                let cond = $'config.modules.($parent).enable'
-                [($child_pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);')]
-            } else {
-                []
-            }
             let children = if (is-node $value) {
-                $value | render-inherit $child_path ($indent + 2)
+                $value | render-inherit ($path | append $key) ($indent + 2)
             } else {
                 []
             }
             [
                 ($pad + $key + ' = {')
-                ...$parent_lines
+                ...$inherit_lines
                 ...$children
                 ($pad + '};')
             ]
@@ -168,7 +166,8 @@ def render-inherit [path: list<string>, indent: int]: record -> list<string> {
 }
 
 def render-packages [leaves: list<string>, indent: int]: nothing -> list<string> {
-    let pad = (indent-str ($indent + 2))
+    let base_pad = (indent-str $indent)
+    let pad = ($base_pad + '  ')
     let body = (
         $leaves
         | each {|leaf|
@@ -185,9 +184,9 @@ def render-packages [leaves: list<string>, indent: int]: nothing -> list<string>
         }
     )
     [
-        ((indent-str $indent) + 'home.packages = lib.concatLists [')
+        ($base_pad + 'home.packages = lib.concatLists [')
         ...$body
-        ((indent-str $indent) + '];')
+        ($base_pad + '];')
     ]
 }
 
@@ -223,13 +222,7 @@ def main [
     --dry-run # 只打印计划，不落盘
 ]: nothing -> nothing {
     let root = (find-repo-root)
-    let tokens = (facts-tokens $root)
-    let starts = ($tokens | enumerate | where item == '{' | get index)
-    if ($starts | is-empty) {
-        fail 'pkgs-gen: root attrset token not found'
-    }
-    let start = ($starts | first)
-    let parsed = (parse-attrs $tokens ($start + 1))
+    let parsed = (parse-attrs (facts-tokens $root) 1)
     let content = (render-module $parsed.children)
     let out_path = ($root | path join $OUT_REL)
     if $dry_run {

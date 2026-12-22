@@ -69,14 +69,8 @@
     works = {
       cicd.pre-commit.formatter.enable = true;
       devops.git = {
-        gh-extensions.enable = true;
-        tui.enable = true;
-        worktree.enable = true;
-        extras.enable = true;
-        commit.enable = true;
-        security.enable = true;
-        stats.enable = true;
-        forge.enable = true;
+        enable = true;
+        tuicr.enable = false;
       };
     };
 
@@ -108,19 +102,14 @@
       golang = {
         enable = true;
         # 核心 + lint 保留；codegen / release / test / gotools 按需再开。
-        quality.enable = true;
         codegen.enable = false;
         release.enable = false;
         test.enable = false;
         gotools.enable = false;
         scaffolding.enable = false;
-        lsp.enable = true;
       };
 
-      python = {
-        enable = true;
-        lsp.enable = true;
-      };
+      python.enable = true;
 
       ts = {
         enable = true;

@@ -12,8 +12,6 @@ in
   ]
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
-    "home/base/infra/cloud-platform/rclone.nix"
-    "home/base/works/devops/hunk.nix"
     "home/base/os/shell/herdr-core.nix"
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
@@ -37,32 +35,17 @@ in
   ];
 
   modules = {
-    infra = {
-      cloud-platform.rclone.enable = false;
-    };
-
     mw.db.tools.enable = true;
 
-    devops.hunk.enable = false;
-
     works.devops.git = {
-      gh-extensions.enable = true;
-      tui.enable = true;
-      worktree.enable = true;
-      extras.enable = true;
-      commit.enable = true;
-      security.enable = true;
-      stats.enable = true;
-      forge.enable = true;
+      enable = true;
+      tuicr.enable = false;
     };
 
     os = {
       helix.enable = true;
       sys-mon.tools.enable = true;
-      taskfile = {
-        runner.enable = true;
-        make.enable = true;
-      };
+      taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
 
