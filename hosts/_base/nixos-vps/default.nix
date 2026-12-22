@@ -205,14 +205,9 @@ in
   hardware.enableRedistributableFirmware = lib.mkForce false;
 
   system = {
+    # 不用 scheduled upgrade，避免和声明式部署（comin）冲突。
     autoUpgrade.enable = lib.mkForce false;
     stateVersion = lib.mkDefault stateVersion;
-  };
-
-  # 不用 scheduled upgrade，避免和声明式部署冲突。
-  systemd = {
-    services."nixos-upgrade".enable = lib.mkForce false;
-    timers."nixos-upgrade".enable = lib.mkForce false;
   };
 
   # dagu / Chromium / Xvfb 都是 user service；linger 让它们在无人登录时启动。
