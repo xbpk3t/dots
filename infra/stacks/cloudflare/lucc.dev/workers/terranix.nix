@@ -10,8 +10,8 @@
 # 避免 Terraform 和 cf 双写。dp / cloudflare_temp_email 已下线并从 Terraform 移除。
 _:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 in
 {
   terraform = infraLib.mkTerraform {

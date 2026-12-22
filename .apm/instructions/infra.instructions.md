@@ -17,7 +17,8 @@ applyTo: "infra/**"
 - backend/provider/版本骨架复用 `infra/terranix-lib.nix`，不在 stack 里重复写。
 - inventory 只写 `infra/.inventory/`（被 `.gitignore` 忽略），处理完删除；旧文档里的 `infra/inventory` 以本规则为准。
 - 预览 / 应用 / 校验：`task tf:plan` / `task tf:apply` / `task tf:validate`；本地全量检查 `task tf:check`。
-- stack 目录唯一约定 `infra/stacks/<scope>/<provider>/<service>/`；每个 stack 独立 root module/state；新增 stack 优先 terranix，默认不引入新 HCL。
+- stack 目录唯一约定 `infra/stacks/<provider>/<service>/`；每个 stack 独立 root module/state；新增 stack 优先 terranix，默认不引入新 HCL。
+- R2 stateKey 保留历史 `homelab/` 前缀，不随目录扁平化而改名（避免迁移 state）。
 - 所有 stack 的 `terranix.nix` 是唯一手写源；`terraform fmt` / `tflint` / `terraform-ls` 不适用，用 `tofu validate` / `tofu plan` / `task tf:check` 验证。
 - R2 state bucket `luck-dotfiles-opentofu-state` 是 bootstrap resource，不放进任何 stack；改 `hosts/**/meta.nix` 或 `infra/facts.nix` 后重跑 `task tf:terranix`。
 - CI：PR 跑只读 `tf-plan`；merge main 默认不自动 apply（仅 `INFRA_AUTO_APPLY=true` 或手动 `workflow_dispatch`）；scheduled drift plan exit 2 表示漂移，先确认再 apply。

@@ -8,8 +8,8 @@
 # assets namespace，仍有数据，刻意保持非 Terraform 管理，避免和部署链路双写。
 { lib, ... }:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 
   accountId = facts.cloudflare.account_id;
   namespaces = facts.cloudflare.kv.namespaces;

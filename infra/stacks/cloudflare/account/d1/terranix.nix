@@ -8,8 +8,8 @@
 #   cloudflare_d1_database.databases["docs"|"vscs"]
 { lib, ... }:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 
   accountId = facts.cloudflare.account_id;
 

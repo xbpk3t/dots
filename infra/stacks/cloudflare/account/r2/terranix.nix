@@ -8,8 +8,8 @@
 #   cloudflare_r2_bucket.buckets["docs"|"docs-wiki"]
 { lib, ... }:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 
   accountId = facts.cloudflare.account_id;
 

@@ -20,7 +20,7 @@ tasks:
   validate:
     desc: "对单个 stack 做 tofu validate"
     summary: |
-      task tf:validate STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns
+      task tf:validate STACK=infra/stacks/cloudflare/lucc.dev/dns
     requires:
       vars:
         - STACK
@@ -29,7 +29,7 @@ tasks:
       STACK: '{{.STACK}}'
     preconditions:
       - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
-        msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/homelab/cloudflare/lucc.dev/dns"
+        msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/cloudflare/lucc.dev/dns"
     cmds:
       # 只清理本地 provider 缓存，保留受版本控制的 .terraform.lock.hcl。
       - rm -rf .terraform
@@ -39,7 +39,7 @@ tasks:
   plan:
     desc: "对单个 stack 或一组 tagged stacks 做 tofu plan"
     summary: |
-      task tf:plan STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:plan STACK=infra/stacks/cloudflare/account/d1
       task tf:plan TAG=cloudflare
     env:
       STACK: '{{.STACK | default ""}}'
@@ -90,7 +90,7 @@ tasks:
   drift:
     desc: "对单个 stack 做 drift 检测（tofu plan -detailed-exitcode）"
     summary: |
-      task tf:drift STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:drift STACK=infra/stacks/cloudflare/account/d1
     requires:
       vars:
         - STACK
@@ -159,7 +159,7 @@ tasks:
   apply:
     desc: "对单个 stack 执行 tofu apply"
     summary: |
-      task tf:apply STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:apply STACK=infra/stacks/cloudflare/account/d1
     requires:
       vars:
         - STACK
@@ -195,7 +195,7 @@ tasks:
   state-rm:
     desc: "从单个 stack 的 remote state 中移除指定资源地址"
     summary: |
-      task tf:state-rm STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
+      task tf:state-rm STACK=infra/stacks/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
     requires:
       vars:
         - STACK

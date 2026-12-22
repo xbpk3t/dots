@@ -9,8 +9,8 @@
 # provider 文档不支持 User 类型，个人仓库 admin 只有本人，语义等价。
 _:
 let
-  facts = import ../../../../facts.nix;
-  infraLib = import ../../../../terranix-lib.nix;
+  facts = import ../../../facts.nix;
+  infraLib = import ../../../terranix-lib.nix;
 
   repository = "dots";
 in
