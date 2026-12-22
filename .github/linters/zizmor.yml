@@ -1,0 +1,18 @@
+---
+# zizmor 配置：只保留对本仓有价值的规则。
+# - self-repository: ./ 改 $/ 新语法，纯风格噪音
+# - unpinned-uses: actions 由 Dependabot 管 tag，暂不强制 SHA
+# - artipacked: 只读 job 的 checkout 未设 persist-credentials: false 属噪音；
+#   两个写权限 job 已在 workflow 里显式处理
+rules:
+  self-repository:
+    disable: true
+  unpinned-uses:
+    disable: true
+  artipacked:
+    disable: true
+  # maintenance.yml 的 workflow_run 已校验 head_branch 与 head_repository，
+  # 只处理本仓 flake.lock PR，不放宽规则，按文件忽略。
+  dangerous-triggers:
+    ignore:
+      - maintenance.yml

@@ -14,7 +14,7 @@
 # 两者重叠的是「看 diff + 写评论」，不重叠的是 tuicr 的 forge 推送与无 Node。
 #
 # ── 配置文件 ────────────────────────────────────────────────────
-# 本仓 lock 的 nixpkgs 解析到 tuicr 0.30.0（已用 home.packages 实测）。
+# 本仓 lock 的 nixpkgs 解析到 tuicr 0.30.0（已用 nixpkgs 包实测）。
 # tuicr 对 config.toml 的未知键只打 warning、不报错（等于静默不生效），所以
 # 加新键前先对一下上游 docs/CONFIG.md；这里只写当前够用的最小集。
 #
@@ -65,14 +65,10 @@
   ...
 }:
 let
-  cfg = config.modules.devops.tuicr;
+  cfg = config.modules.works.devops.git.tuicr;
 in
 {
-  options.modules.devops.tuicr.enable =
-    lib.mkEnableOption "tuicr (PR-style review of agent-generated diffs)";
-
   config = lib.mkIf cfg.enable {
-    home.packages = [ pkgs.tuicr ];
 
     # 结构化 nix → TOML（同 hunk.nix）。
     # editor 显式给：tuicr 内置默认是 nvim，而本仓编辑器由 globals.identity.editor

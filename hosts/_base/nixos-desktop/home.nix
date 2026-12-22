@@ -25,29 +25,38 @@
     os.stray-bins.enable = true;
 
     infra = {
-      baseline.enable = true;
-      nix-tools = {
-        enable = true;
-        packaging.enable = true;
-        analysis.enable = true;
-      };
-      k8s = {
-        enable = true;
-        core.enable = true;
-        cluster.enable = true;
-      };
-      helm.enable = true;
-      cf.enable = true;
-      rclone.enable = true;
+      baseline.tools.enable = true;
+      k8s.enable = true;
+      cloud-platform.enable = true;
       tailscale-token.enable = true;
     };
 
     os = {
-      baseline.enable = true;
-      disk.enable = true;
+      nix-tools = {
+        format.enable = true;
+        lint.enable = true;
+        lsp.enable = true;
+        packaging.enable = true;
+        analysis.enable = true;
+      };
+      system.enable = true;
+      http.clients.enable = true;
+      shell-tools = {
+        lint.enable = true;
+        format.enable = true;
+        interactive.enable = true;
+        urls.enable = true;
+      };
+      images-cli.tools.enable = true;
+      diagram.graph.enable = true;
+      disk = {
+        tools.enable = true;
+        linux.enable = true;
+        clean.enable = false;
+      };
       gpg.enable = true;
-      network.enable = true;
-      ssh.enable = true;
+      network.tools.enable = true;
+      ssh.tools.enable = true;
       # 旧 nixos-ws 显式关闭 adb/fastboot 工具集；需要时在节点覆盖。
       android.enable = false;
       nh.enable = true;
@@ -61,40 +70,36 @@
       fetch = {
         enable = true;
         driver = "macchina";
+        microfetch.enable = false;
       };
       # herdr-app：桌面 app。配置文件默认**不纳管**（settings.json 是 GUI 双向写的），
       # 只有 files/herdr-app 里真实存在的 keys.json / layouts/ 等才逐条目链回工作树。
       # 边界与 NOTE 见 home/base/works/devops/herdr-app.nix。
       # herdr-core 不在这里装：它的包/wrapper 走 first-contact 的 ~/.local/bin。
       herdr-app.enable = true;
-      journalctl.enable = true;
+      sys-mon.tools.enable = true;
       taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };
 
-    mw.db.enable = true;
+    mw = {
+      db.tools.enable = true;
+      gateway.enable = true;
+    };
 
-    devops = {
-      quality.enable = true;
-      media.enable = true;
-      diagram.enable = true;
-      gh.enable = true;
-      lazygit.enable = true;
-      worktrunk.enable = true;
-      git-extras.enable = true;
-      gitlab.enable = true;
-      tf = {
-        enable = true;
-        opentofu.enable = true;
-        terramate.enable = true;
-        lint.enable = true;
-        ansible.enable = true;
+    devops.hunk.enable = false;
+
+    works = {
+      crawler.enable = true;
+      pwn.recon.enable = true;
+      test.stress.enable = true;
+      e2e.tools.enable = true;
+      cicd.enable = true;
+      devops = {
+        git.enable = true;
+        terraform.enable = true;
       };
-      hunk.enable = false;
-      # 评审 agent diff 的另一个入口：tuicr（见 home/base/works/devops/tuicr.nix）。
-      # 和 hunk 并存：hunk 在 agent 会话里随改随看，tuicr 提交前一次性评审。
-      tuicr.enable = true;
     };
 
     desktop = {
@@ -132,37 +137,34 @@
     };
 
     langs = {
-      baseline.enable = true;
-      golang = {
-        enable = true;
-        gotools.enable = true;
+      bash.lsp.enable = true;
+      cpp.enable = true;
+      golang.enable = true;
+      langs = {
+        cli.enable = true;
+        api.enable = true;
+        general.enable = true;
+      };
+      lua = {
+        runtime.enable = true;
+        lsp.enable = true;
       };
       markdown.enable = true;
       pandoc.enable = true;
       python.enable = true;
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
       # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
-      rust.enable = false;
-      treefmt.enable = true;
-      ts.enable = true;
-      lsp.enable = true;
-    };
-
-    mw = {
-      gateway = {
-        enable = true;
-        caddy.enable = true;
-        grpc.enable = true;
+      rust = {
+        enable = false;
+        lsp.enable = true;
       };
-    };
-
-    langs.golang.scaffolding.enable = true;
-
-    works = {
-      crawler.enable = true;
-      recon.enable = true;
-      test.enable = true;
-      cicd.enable = true;
+      tex.lsp.enable = true;
+      ts.enable = true;
+      yaml = {
+        format.enable = true;
+        lsp.enable = true;
+      };
+      zig.lsp.enable = true;
     };
 
     zzz.enable = true;

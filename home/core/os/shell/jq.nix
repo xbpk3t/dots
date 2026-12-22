@@ -1,13 +1,9 @@
 {
-  pkgs,
-  mylib,
+  lib,
   ...
 }:
-let
-  g = mylib.pkgsMeta { inherit pkgs; };
-in
 {
-  home.packages = g.langs.yaml.cli;
+  modules.langs.yaml.cli.enable = lib.mkDefault true;
 
   programs.jq = {
     enable = true;

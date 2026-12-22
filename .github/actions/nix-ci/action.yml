@@ -30,6 +30,8 @@ runs:
     - name: Put devShell tools on job PATH
       if: inputs.shell != ''
       shell: bash
+      env:
+        NIX_CI_SHELL: ${{ inputs.shell }}
       run: |
-        nix develop ".#${{ inputs.shell }}" --command printenv PATH \
+        nix develop ".#$NIX_CI_SHELL" --command printenv PATH \
           | tr ':' '\n' | grep '^/nix/store/' >> "$GITHUB_PATH"

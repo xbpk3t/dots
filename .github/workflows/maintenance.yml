@@ -9,9 +9,9 @@ name: maintenance
 
 on:
   schedule:
-    - cron: '47 3 * * *'
-    - cron: '17 3 * * 1'
-    - cron: '0 7 * * 6'
+    - cron: "47 3 * * *"
+    - cron: "17 3 * * 1"
+    - cron: "0 7 * * 6"
   workflow_dispatch:
     inputs:
       task:
@@ -57,6 +57,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # 不把写权限 token 持久化到 .git/config；create-pull-request 用自身 token 推送。
+          persist-credentials: false
 
       - name: Setup Nix CI (ci-pc)
         uses: ./.github/actions/nix-ci

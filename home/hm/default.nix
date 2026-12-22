@@ -33,7 +33,6 @@
     (mylib.relativeToRoot "home/base/os/journalctl.nix")
     (mylib.relativeToRoot "home/base/works/devops/lazygit.nix")
     (mylib.relativeToRoot "home/base/works/devops/worktrunk.nix")
-    (mylib.relativeToRoot "home/base/works/devops/git-extras.nix")
     (mylib.relativeToRoot "home/base/works/devops/gitlab.nix")
   ];
 

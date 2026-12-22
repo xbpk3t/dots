@@ -1,20 +1,3 @@
-# Package inventory mirroring docs `data/gh` shelves -> topics -> capability slices.
-#
-# This file is the single source of truth for package ownership. Each package
-# belongs to exactly one leaf slice; consumers compose slices instead of
-# re-declaring package names. Flatten views (CI pre-commit, infra devShell)
-# live in lib/meta/deriv/pkgs-views.nix; the guard in lib/meta/tests/pkgs-test.nix
-# enforces that no package appears in two leaves.
-#
-# 纯数据：叶子必须是 list，不在这里做跨 slice 聚合。
-#
-# Structure: shelf (data/gh directory) -> topic (normalized lowercase) -> slice.
-# Slices are capability slices, not data/gh kinds.
-#
-# Scope: shared/capability package sets consumed by home modules and lib views.
-# Packages managed by HM program modules (programs.git / programs.jq /
-# programs.delta), flake inputs, overrides, or platform conditionals stay in
-# their module files and are intentionally absent from this inventory.
 { pkgs }:
 let
   g = with pkgs; {
@@ -114,7 +97,6 @@ let
       tex.lsp = [ texlab ];
       zig.lsp = [ zls ];
 
-      # data/gh: langs/langs.yml -> topic: langs
       langs = {
         lint = [ typos ];
         format = [ kdlfmt ];
@@ -128,12 +110,48 @@ let
     };
 
     os = {
-      # data/gh: os/shell.yml
       shell-tools = {
         lint = [ shellcheck ];
         format = [ shfmt ];
         interactive = [ gum ];
         urls = [ xurls ];
+        replace = [ sd ];
+      };
+
+      fetch = {
+        microfetch = [ microfetch ];
+      };
+
+      direnv = {
+        tools = [
+          devbox
+          devenv
+        ];
+      };
+
+      ssh = {
+        tools = [
+          sshpass
+          lazyssh
+        ];
+      };
+
+      network = {
+        tools = [
+          fping
+          dig
+          dnslookup
+          gping
+          trippy
+          lsof
+          tcpdump
+          trzsz-ssh
+          procs
+          netcat
+          websocat
+          tcpflow
+          ipcalc
+        ];
       };
 
       zsh = {
@@ -168,13 +186,11 @@ let
         exiftool
       ];
 
-      # data/gh: os/HTTP.yml -> topic: HTTP
       http.clients = [
         curl
         xh
       ];
 
-      # data/gh: os/system.yml -> topics: disk / system
       system = {
         archive = [
           ouch-rar
@@ -198,7 +214,6 @@ let
         linux = [ nvme-cli ];
       };
 
-      # data/gh: os/docker.yml -> topics: docker / image / cntr-sec
       docker.cli = [
         docker
         docker-credential-helpers
@@ -217,7 +232,6 @@ let
         grype
       ];
 
-      # data/gh: os/nixos.yml -> topic: nix-tools
       nix-tools = {
         format = [ nixfmt ];
         lint = [ statix ];
@@ -249,11 +263,9 @@ let
     };
 
     works = {
-      # data/gh: works/DevOps.yml -> topic: git
       devops = {
         git = {
           extras = [
-            # git-extras
             git-filter-repo
             ugit
           ];
@@ -272,9 +284,9 @@ let
             delta
           ];
           worktree = [ worktrunk ];
+          tuicr = [ tuicr ];
         };
 
-        # data/gh: works/DevOps.yml -> topic: terraform / ansible
         terraform = {
           opentofu = [ opentofu ];
           terranix = [ terranix ];
@@ -291,7 +303,6 @@ let
         };
       };
 
-      # data/gh: works/CICD.yml
       cicd = {
         pre-commit = {
           runner = [
@@ -300,24 +311,23 @@ let
           ];
           formatter = [ treefmt ];
         };
-        gh-actions.lint = [ actionlint ];
-        cd.tools = [
+        gh-actions.lint = [
+          actionlint
+          zizmor
+        ];
+        fluxcd.tools = [
           fluxcd
           fluxcd-operator
         ];
-        goreleaser.tools = [ goreleaser ];
         code-quality.tools = [ lychee ];
       };
 
-      # data/gh: works/test.yml -> topic: stress-test
       test.stress = [
         k6
         vegeta
       ];
-      # data/gh: works/E2E.yml -> topic: playwright
       e2e.tools = [ playwright ];
 
-      # data/gh: works/pwn.yml -> topic: recon
       pwn.recon = [
         nmap
         naabu
@@ -328,7 +338,6 @@ let
         gau
       ];
 
-      # data/gh: works/websec.yml -> topic: websec
       websec.tools = [
         katana
         nuclei
@@ -336,22 +345,30 @@ let
         sqlmap
       ];
 
-      # data/gh: works/pwn.yml -> topic: penetration
       pwn.penetration = [
         gophish
         mimikatz
         python313Packages.impacket
         chisel
       ];
+
     };
 
     infra = {
-      # data/gh: infra/cloud-platform.yml
-      cloud-platform = {
-        cloudflare = [ cf ];
+      baseline = {
+        tools = [
+          openssh
+          openssl
+          age
+          sops
+        ];
       };
 
-      # data/gh: infra/k8s.yml -> topics: kubectl / helm
+      cloud-platform = {
+        cloudflare = [ (pkgs.lib.hiPrio cf) ];
+        rclone = [ rclone ];
+      };
+
       k8s = {
         kubectl = [
           kubectl
@@ -387,7 +404,6 @@ let
     };
 
     mw = {
-      # data/gh: mw/gateway.yml -> topic: gateway
       gateway = {
         caddy = [ caddy ];
         grpc = [
@@ -397,7 +413,6 @@ let
         ];
       };
 
-      # data/gh: mw/db.yml -> topic: db
       db.tools = [
         sqlite
         sqlite-utils

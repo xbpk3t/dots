@@ -20,36 +20,87 @@ in
 
   modules = {
     infra = {
-      baseline.enable = true;
-      helm.enable = true;
-      cf.enable = true;
-      rclone.enable = true;
-      tailscale-token.enable = true;
-      nix-tools = {
-        enable = true;
-        packaging.enable = true;
+      baseline.tools.enable = true;
+      k8s = {
+        helm.enable = true;
+        # 旧 agt 未启用 langs.lsp，helm-ls 不随 lsp 聚合安装；保持 helm 包只装 helm 本体。
+        lsp.enable = false;
       };
+      cloud-platform.enable = true;
+      tailscale-token.enable = true;
     };
 
-    mw.db.enable = true;
-
-    devops = {
-      quality.enable = true;
-      media.enable = true;
-      diagram.enable = true;
-      gh.enable = true;
-      lazygit.enable = true;
-      worktrunk.enable = true;
-      git-extras.enable = true;
-      gitlab.enable = true;
-      tuicr.enable = true;
-
-      tf = {
-        enable = true;
-        opentofu.enable = true;
-        terramate.enable = true;
+    os = {
+      nix-tools = {
+        format.enable = true;
         lint.enable = true;
-        ansible.enable = true;
+        # 旧 agt 未启用 langs.lsp；nil/nixd 经 lsp 聚合不会安装。
+        lsp.enable = false;
+        packaging.enable = true;
+      };
+      system.enable = true;
+      http.clients.enable = true;
+      shell-tools = {
+        lint.enable = true;
+        format.enable = true;
+        interactive.enable = true;
+        urls.enable = true;
+      };
+      images-cli.tools.enable = true;
+      diagram.graph.enable = true;
+      disk = {
+        tools.enable = true;
+        linux.enable = true;
+        clean.enable = false;
+      };
+      BPF.enable = true;
+      gpg.enable = true;
+      network.tools.enable = true;
+      ssh.tools.enable = true;
+      android.enable = false;
+      distrobox.enable = true;
+      yazi.enable = true;
+      fetch = {
+        enable = true;
+        driver = "microfetch";
+      };
+
+      helix.enable = true;
+
+      herdr-core = {
+        enable = true;
+        # 4G 机器：不在重启后自动恢复屏幕/重任务，避免再次进入内存压力循环。
+        settings.restore_screen = false;
+      };
+
+      ssh-hosts = {
+        enable = true;
+        github.enable = true;
+      };
+      sys-mon.tools.enable = true;
+      taskfile.enable = true;
+      cntr.enable = true;
+      lazydocker.enable = true;
+    };
+
+    mw = {
+      db.tools.enable = true;
+      gateway.enable = true;
+    };
+
+    works = {
+      crawler.enable = true;
+      pwn.recon.enable = true;
+      test.stress.enable = true;
+      e2e.tools.enable = true;
+      cicd.enable = true;
+      devops = {
+        git.enable = true;
+        terraform = {
+          enable = true;
+          # 旧 agt 未启用 langs.lsp；terraform-ls 不随 lsp 聚合安装。
+          lsp.enable = false;
+        };
       };
     };
 
@@ -121,69 +172,29 @@ in
 
     xdg.enable = true;
 
-    os = {
-      baseline.enable = true;
-      disk.enable = true;
-      BPF.enable = true;
-      gpg.enable = true;
-      network.enable = true;
-      ssh.enable = true;
-      android.enable = false;
-      distrobox.enable = true;
-      yazi.enable = true;
-      fetch = {
-        enable = true;
-        driver = "microfetch";
-      };
-
-      helix.enable = true;
-
-      herdr-core = {
-        enable = true;
-        # 4G 机器：不在重启后自动恢复屏幕/重任务，避免再次进入内存压力循环。
-        settings.restore_screen = false;
-      };
-
-      ssh-hosts = {
-        enable = true;
-        github.enable = true;
-      };
-      journalctl.enable = true;
-      taskfile.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
-    };
-
     langs = {
-      baseline.enable = true;
+      cpp.runtime.enable = true;
+      lua.runtime.enable = true;
+      langs.cli.enable = true;
       golang = {
         enable = true;
-        gotools.enable = true;
+        lsp.enable = false;
       };
-      python.enable = true;
+      python = {
+        enable = true;
+        lsp.enable = false;
+      };
       # NOTE(size-gate): rust 工具链当前 deny（独占 ~1.5 GiB，见
       # taskfile/nix/size-budgets.yaml）。要写 Rust 用 `nix develop` 的 devShell。
       rust.enable = false;
-      treefmt.enable = true;
-      ts.enable = true;
-      markdown.enable = true;
-    };
-
-    mw = {
-      gateway = {
+      ts = {
         enable = true;
-        caddy.enable = true;
-        grpc.enable = true;
+        lsp.enable = false;
       };
-    };
-
-    langs.golang.scaffolding.enable = true;
-
-    works = {
-      crawler.enable = true;
-      recon.enable = true;
-      test.enable = true;
-      cicd.enable = true;
+      markdown = {
+        enable = true;
+        lsp.enable = false;
+      };
     };
 
     zzz.enable = true;

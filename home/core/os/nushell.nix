@@ -1,14 +1,11 @@
 # nushell：和 zsh 并列的另一个 shell 实现（不是 zsh 的工具）。
 # nixos-anywhere / 运维脚本里用 nu，日常交互仍用 zsh。
 {
+  lib,
   pkgs,
   editorMeta,
-  mylib,
   ...
 }:
-let
-  g = mylib.pkgsMeta { inherit pkgs; };
-in
 {
   programs = {
     nushell = {
@@ -92,5 +89,5 @@ in
   # pre-commit 的 nu-lint hook 与 CI devShell 通过 lib/meta/deriv/pkgs-views.nix 的
   # pre-commit view 装同一个包，这里装一份是为了本地交互环境能直接跑
   # `nu-lint check`。
-  home.packages = g.os.zsh.lint;
+  modules.os.zsh.lint.enable = lib.mkDefault true;
 }

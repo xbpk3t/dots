@@ -29,6 +29,9 @@
   ...
 }:
 {
+  # 所有 host 的 HM 都 import 本文件：统一的 home.packages/facts 开关入口。
+  imports = [ ../pkgs.nix ];
+
   home = {
     homeDirectory = lib.mkForce (
       if config.home.username == "root" then

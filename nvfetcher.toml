@@ -36,6 +36,20 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/microsoft/apm/releases/download/v$ver/apm-darwin-x86_64.tar.gz"
 
+# dagu: 上游 release 静态二进制（tarball 根目录只有 dagu + LICENSE/README）。
+# 两个平台分开建 nvfetcher entry，由 pkgs/dagu 按 hostPlatform 选。
+[dagu-x86_64-linux]
+src.github = "dagucloud/dagu"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/dagucloud/dagu/releases/download/v$ver/dagu_$ver_linux_amd64.tar.gz"
+
+[dagu-aarch64-darwin]
+src.github = "dagucloud/dagu"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/dagucloud/dagu/releases/download/v$ver/dagu_$ver_darwin_arm64.tar.gz"
+
 # opencli: npm 预构建包（dist/ 已随包发布），GitHub tag 与 npm 版本一致。
 # lockfile 只存在于 GitHub tag，单独抓一份给 buildNpmPackage 校验 npmDepsHash。
 [opencli]

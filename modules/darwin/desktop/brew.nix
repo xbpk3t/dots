@@ -37,7 +37,6 @@ in
 
       brews = [
         "fetch"
-        "dagu"
 
         "vjeantet/tap/alerter"
         "mq"

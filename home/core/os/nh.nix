@@ -1,21 +1,23 @@
 {
   config,
   lib,
-  mylib,
-  pkgs,
   ...
 }:
 let
   cfg = config.modules.os.nh;
-  g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
-  options.modules.os.nh.enable = lib.mkEnableOption "Nix helper tools (nh, nvd, comma)";
+  options.modules.os.nh.enable =
+    lib.mkEnableOption "Nix helper tools (nix-index / comma / nh; adds nix-tools CLI + deadnix leaves)";
 
   config = lib.mkIf cfg.enable {
     # Additional Nix management tools
-    home.packages = g.os.nix-tools.cli ++ g.os.nix-tools.deadnix;
     # 把这些支持 HM 的 Nix 相关工具放在这里，以便 Darwin 和 NixOS 复用。
+    modules = {
+      os.nix-tools.cli.enable = lib.mkDefault true;
+      os.nix-tools.deadnix.enable = lib.mkDefault true;
+    };
+
     programs = {
       nix-index = {
         enable = true;

@@ -50,14 +50,9 @@
   # Derive from homeDirectory so a non-root platform user only changes meta.nix.
   sops.age.keyFile = lib.mkForce "${config.home.homeDirectory}/.config/sops/age/keys.txt";
 
-  # `ff` 系统信息入口；其他 host 走 modules.devops.fetch，hm 轨也补上。
+  # `ff` 系统信息入口；其他 host 走 modules.os.fetch，hm 轨也补上。
   modules = {
     devops = {
-      gh.enable = true;
-      lazygit.enable = true;
-      worktrunk.enable = true;
-      git-extras.enable = true;
-      gitlab.enable = true;
       # docs-alfred CLIs（flake 提供；开关在 host 层决定装哪些）。
       docs-alfred = {
         enable = true;
@@ -71,43 +66,47 @@
       };
     };
 
-    infra.nix-tools.enable = true;
+    works = {
+      cicd.pre-commit.formatter.enable = true;
+      devops.git = {
+        enable = true;
+        tuicr.enable = false;
+      };
+    };
 
     os = {
+      nix-tools = {
+        format.enable = true;
+        lint.enable = true;
+        lsp.enable = true;
+      };
       fetch = {
         enable = true;
         driver = "microfetch";
       };
 
       helix.enable = true;
-      direnv.enable = false;
-      journalctl.enable = true;
+      direnv.tools.enable = false;
+      sys-mon.tools.enable = true;
     };
 
     langs = {
       # PA 的持久卷是 819200 inode 的 XFS project quota（字节从来不是瓶颈），
       # 所以按组裁剪：主技术栈（Go / TS / Python）保留，桌面向的工具链和
-      # LSP 组不开。新增分组不会自动进入这里（lsp 用显式 groups 列表）。
-      baseline.enable = false;
+      # LSP 组不开。新增分组不会自动进入这里（原 lsp 用显式 groups 列表）。
+      cpp.runtime.enable = false;
+      lua.runtime.enable = false;
+      langs.cli.enable = false;
 
-      lsp = {
-        enable = true;
-        # 只装 Go / Python 三个语言服务：gopls / pyright / ruff。
-        groups = [
-          "go"
-          "python"
-        ];
-      };
-
-      treefmt.enable = true;
-
+      # 只装 Go / Python 三个语言服务：gopls / pyright / ruff。
       golang = {
         enable = true;
         # 核心 + lint 保留；codegen / release / test / gotools 按需再开。
-        quality.enable = true;
         codegen.enable = false;
         release.enable = false;
         test.enable = false;
+        gotools.enable = false;
+        scaffolding.enable = false;
       };
 
       python.enable = true;
@@ -116,9 +115,11 @@
         enable = true;
         # nodejs / pnpm / typescript + lint/format 保留；
         # bun/tsx、npm-check、yaml LSP 不开。
-        quality.enable = true;
-        runtime.enable = false;
+        # 原 runtime.enable=false 控制额外 runtime（tsx/bun），对应新 runtimeExtra leaf；
+        # nodejs 仍由 langs.ts.runtime leaf 保留。
+        runtimeExtra.enable = false;
         deps.enable = false;
+        lsp.enable = false;
       };
     };
 

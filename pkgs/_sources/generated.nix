@@ -38,6 +38,22 @@
       sha256 = "sha256-GeQJEYnL1kTVW5NxqbX2tVpie5dNfKPFnRF26XnnpQ0=";
     };
   };
+  dagu-aarch64-darwin = {
+    pname = "dagu-aarch64-darwin";
+    version = "2.31.1";
+    src = fetchurl {
+      url = "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_darwin_arm64.tar.gz";
+      sha256 = "sha256-hiyVJU8FoppgRgsXxXRreUd+fY7hyuB6BUV5RcV5+nY=";
+    };
+  };
+  dagu-x86_64-linux = {
+    pname = "dagu-x86_64-linux";
+    version = "2.31.1";
+    src = fetchurl {
+      url = "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_linux_amd64.tar.gz";
+      sha256 = "sha256-iDx3pZt78FB4e0QOHUKtkozZ3BgLjmS1RsXY/jOFTPw=";
+    };
+  };
   opencli = {
     pname = "opencli";
     version = "2.1.0";

@@ -112,6 +112,101 @@ tasks:
       - git gc
     dir: '{{.USER_WORKING_DIR}}'
 
+  # 清理按对象分域：MODE 默认 audit 只读审计，指定域才执行；实现任务全部 internal。
+  wt:clean:
+    desc: 清理遗留 worktree/分支/tag（默认只读审计 4 域）
+    summary: |
+      task -g git:wt:clean                              # 只读审计
+      task -g git:wt:clean MODE=local                   # 域 1：wt step prune
+      task -g git:wt:clean MODE=poi                     # 域 2：gh poi
+      task -g git:wt:clean MODE=remote BRANCH=<branch>  # 域 3：删 origin 分支
+      task -g git:wt:clean MODE=tag TAG=<tag>           # 域 4：删本地 + origin tag
+    vars:
+      MODE: '{{.MODE | default "audit"}}'
+    preconditions:
+      - sh: 'git rev-parse --is-inside-work-tree >/dev/null 2>&1'
+        msg: "当前目录不是 Git 仓库"
+      - sh: 'case "{{.MODE}}" in audit|local|poi|remote|tag) ;; *) exit 1 ;; esac'
+        msg: "MODE 仅支持 audit|local|poi|remote|tag"
+    cmds:
+      - task: '_wt:clean:{{.MODE}}'
+    dir: '{{.USER_WORKING_DIR}}'
+
+  _wt:clean:audit:
+    internal: true
+    desc: 只读审计四个清理域
+    preconditions:
+      - sh: 'command -v wt >/dev/null 2>&1'
+        msg: "wt (worktrunk) 未安装"
+      - sh: 'command -v gh >/dev/null 2>&1'
+        msg: "gh 未安装"
+    cmds:
+      - echo "===== 1. 本地 worktree + integrated 分支 ====="
+      - wt step prune --dry-run
+      - echo "===== 2. 有 PR 记录的本地分支 ====="
+      - gh poi --dry-run
+      - echo "===== 3. remote 残留分支 ====="
+      - git ls-remote --heads origin
+      - echo "===== 4. tag（本地 + origin） ====="
+      - git tag -l
+      - git ls-remote --tags origin
+    dir: '{{.USER_WORKING_DIR}}'
+
+  _wt:clean:local:
+    internal: true
+    desc: 域 1：wt step prune 清理已 integrated 的本地 worktree/分支
+    preconditions:
+      - sh: 'command -v wt >/dev/null 2>&1'
+        msg: "wt (worktrunk) 未安装"
+    cmds:
+      - wt step prune
+    interactive: true
+    dir: '{{.USER_WORKING_DIR}}'
+
+  _wt:clean:poi:
+    internal: true
+    desc: 域 2：gh poi 删除有 PR 记录的本地分支
+    preconditions:
+      - sh: 'command -v gh >/dev/null 2>&1'
+        msg: "gh 未安装"
+    cmds:
+      - gh poi
+    interactive: true
+    dir: '{{.USER_WORKING_DIR}}'
+
+  _wt:clean:remote:
+    internal: true
+    desc: 域 3：删除 origin 上指定残留分支
+    requires:
+      vars: [BRANCH]
+    preconditions:
+      - sh: 'test -n "{{.BRANCH}}"'
+        msg: "BRANCH 不能为空"
+      - sh: 'test "{{.BRANCH}}" != "main"'
+        msg: "禁止删除 main"
+      - sh: 'git ls-remote --exit-code --heads origin refs/heads/{{.BRANCH}} >/dev/null 2>&1'
+        msg: "origin 上没有该分支"
+    cmds:
+      - git push origin --delete {{.BRANCH}}
+    interactive: true
+    dir: '{{.USER_WORKING_DIR}}'
+
+  _wt:clean:tag:
+    internal: true
+    desc: 域 4：删除指定 tag（本地 + origin）
+    requires:
+      vars: [TAG]
+    preconditions:
+      - sh: 'git show-ref --verify --quiet refs/tags/{{.TAG}} || git ls-remote --exit-code --tags origin refs/tags/{{.TAG}} >/dev/null 2>&1'
+        msg: "该 tag 在本地和 origin 都不存在"
+    cmds:
+      - cmd: git tag -d {{.TAG}}
+        if: 'git show-ref --verify --quiet refs/tags/{{.TAG}}'
+      - cmd: git push origin --delete refs/tags/{{.TAG}}
+        if: 'git ls-remote --exit-code --tags origin refs/tags/{{.TAG}} >/dev/null 2>&1'
+    interactive: true
+    dir: '{{.USER_WORKING_DIR}}'
+
 
 
   #- url: https://github.com/gruntwork-io/fetch

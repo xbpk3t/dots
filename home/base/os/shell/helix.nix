@@ -229,7 +229,7 @@ in
         {
           name = "nix";
           formatter = {
-            # dots 统一用 nixfmt；由 modules.infra.nix-tools 提供。
+            # dots 统一用 nixfmt；由 facts os.nix-tools.format 提供。
             command = "nixfmt";
           };
           auto-format = true;

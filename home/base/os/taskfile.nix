@@ -6,13 +6,11 @@
   ...
 }:
 let
-  cfg = config.modules.os.taskfile;
+  runner = config.modules.os.taskfile.runner;
+  make = config.modules.os.taskfile.make;
 in
 {
-  options.modules.os.taskfile.enable =
-    lib.mkEnableOption "global Taskfile distribution + go-task/gnumake";
-
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (runner.enable || make.enable) {
 
     # !!! 注意这里对于 taskfile 的设计。核心需求在于：可以同时保证在 tg 和 tgg 调用，具体来说：
     ## 1、保证 dots 项目内的 taskfile folder 独立可用
@@ -41,10 +39,6 @@ in
         '';
         force = true;
       };
-
-      packages =
-        (mylib.pkgsMeta { inherit pkgs; }).os.taskfile.runner
-        ++ (mylib.pkgsMeta { inherit pkgs; }).os.taskfile.make;
 
       shellAliases = {
         "tg" = "task -g";

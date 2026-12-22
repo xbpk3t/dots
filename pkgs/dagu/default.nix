@@ -1,18 +1,22 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  dagu-x86_64-linux,
+  dagu-aarch64-darwin,
 }:
-stdenv.mkDerivation (finalAttrs: {
-  pname = "dagu";
-  version = "2.26.0";
-
-  # 上游 release 直接给静态链接的二进制（tarball 根目录只有 dagu + LICENSE/README）。
-  # 升级：改 version，更新 hash（nix store prefetch-file <url>）。
-  src = fetchurl {
-    url = "https://github.com/dagucloud/dagu/releases/download/v${finalAttrs.version}/dagu_${finalAttrs.version}_linux_amd64.tar.gz";
-    hash = "sha256-KxyrXbq3x9xmB9gH4sv2WX8m1aXQlELiwqvP4ay/nmg=";
+let
+  sources = {
+    x86_64-linux = dagu-x86_64-linux;
+    aarch64-darwin = dagu-aarch64-darwin;
   };
+
+  source =
+    sources.${stdenv.hostPlatform.system}
+      or (throw "dagu: unsupported system ${stdenv.hostPlatform.system}");
+in
+stdenv.mkDerivation {
+  pname = "dagu";
+  inherit (source) version src;
 
   sourceRoot = ".";
 
@@ -20,15 +24,18 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm755 dagu $out/bin/dagu
   '';
 
-  meta = with lib; {
+  meta = {
     description = "DAG-based workflow engine";
     homepage = "https://github.com/dagucloud/dagu";
-    license = licenses.gpl3Plus;
+    license = lib.licenses.gpl3Plus;
     mainProgram = "dagu";
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-darwin"
+    ];
   };
 
   # 本地打包只因为 nixpkgs 没有它。nixpkgs 收编后由
   # lib/drift/detectors/package-absorption.nix 在 drift CI 报告里提示改成用上游包。
   passthru.absentFromNixpkgs = "dagu";
-})
+}

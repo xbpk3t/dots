@@ -59,6 +59,36 @@
         },
         "version": "1.0.0"
     },
+    "dagu-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "dagu-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-hiyVJU8FoppgRgsXxXRreUd+fY7hyuB6BUV5RcV5+nY=",
+            "type": "url",
+            "url": "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_darwin_arm64.tar.gz"
+        },
+        "version": "2.31.1"
+    },
+    "dagu-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "dagu-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-iDx3pZt78FB4e0QOHUKtkozZ3BgLjmS1RsXY/jOFTPw=",
+            "type": "url",
+            "url": "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_linux_amd64.tar.gz"
+        },
+        "version": "2.31.1"
+    },
     "opencli": {
         "cargoLock": null,
         "date": null,

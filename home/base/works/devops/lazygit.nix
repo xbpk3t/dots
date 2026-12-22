@@ -2,25 +2,26 @@
   config,
   editorMeta,
   lib,
-  mylib,
   pkgs,
   ...
 }:
 let
-  cfg = config.modules.devops.lazygit;
-  g = mylib.pkgsMeta { inherit pkgs; };
+  cfg = config.modules.works.devops.git.tui;
 in
 {
-  options.modules.devops.lazygit.enable = lib.mkEnableOption "lazygit + delta diff renderer";
-
   config = lib.mkIf cfg.enable {
 
     home = {
-      packages = g.works.devops.git.tui;
-
       shellAliases = {
         lzg = "lazygit";
       };
+    };
+
+    # delta 是 diff-so-fancy 的超集（语法高亮、行内差异、并排），
+    # 同时接管 git blame/diff/log/show 的 pager 与交互式 staging 的 diff filter。
+    programs.delta = {
+      enable = true;
+      enableGitIntegration = true;
     };
 
     programs.lazygit = {
@@ -105,7 +106,7 @@ in
           }
           # tuicr 用 I：R 在内建里是 Reword with editor，自定义绑定会覆盖它
         ]
-        ++ lib.optionals (config.modules.devops.tuicr.enable or false) [
+        ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
           {
             key = "I";
             context = "files";

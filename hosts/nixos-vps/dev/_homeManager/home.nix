@@ -12,8 +12,6 @@ in
   ]
   ++ map mylib.relativeToRoot [
     # server 是 curated cockpit：不整包 import home/base。
-    "home/base/infra/cloud-platform/rclone.nix"
-    "home/base/works/devops/hunk.nix"
     "home/base/os/shell/herdr-core.nix"
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
@@ -26,7 +24,6 @@ in
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
-    "home/base/mw/db.nix"
     "home/base/os/docker/cntr.nix"
     "home/base/os/docker/lazydocker.nix"
     "home/base/os/journalctl.nix"
@@ -34,29 +31,20 @@ in
     "home/base/works/devops/gh.nix"
     "home/base/works/devops/lazygit.nix"
     "home/base/works/devops/worktrunk.nix"
-    "home/base/works/devops/git-extras.nix"
     "home/base/works/devops/gitlab.nix"
   ];
 
   modules = {
-    infra = {
-      rclone.enable = false;
-    };
+    mw.db.tools.enable = true;
 
-    mw.db.enable = true;
-
-    devops = {
-      hunk.enable = false;
-      gh.enable = true;
-      lazygit.enable = true;
-      worktrunk.enable = true;
-      git-extras.enable = true;
-      gitlab.enable = true;
+    works.devops.git = {
+      enable = true;
+      tuicr.enable = false;
     };
 
     os = {
       helix.enable = true;
-      journalctl.enable = true;
+      sys-mon.tools.enable = true;
       taskfile.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;

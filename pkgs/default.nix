@@ -3,7 +3,12 @@ let
   sources = pkgs.callPackage ./sources.nix { };
 in
 {
-  dagu = pkgs.callPackage ./dagu { };
+  dagu = pkgs.callPackage ./dagu {
+    inherit (sources)
+      dagu-x86_64-linux
+      dagu-aarch64-darwin
+      ;
+  };
   apm-bin = pkgs.callPackage ./apm-bin {
     inherit (sources)
       apm-bin-x86_64-linux
