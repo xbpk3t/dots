@@ -381,6 +381,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TAILSCALE_API_KEY: ${{ secrets.TAILSCALE_API_KEY }}
       GITHUB_TOKEN: ${{ secrets.INFRA_GITHUB_TOKEN }}
+      LLM_GATEWAY: ${{ secrets.OPENCODE_API_KEY }}
       TF_IN_AUTOMATION: "1"
       TF_INPUT: "0"
     steps:

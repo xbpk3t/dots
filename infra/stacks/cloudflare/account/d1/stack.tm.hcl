@@ -3,7 +3,6 @@ stack {
   description = "Cloudflare D1 databases for the homelab account."
   tags = [
     "layer-infra",
-    "env-homelab",
     "cloudflare",
     "account",
     "d1",

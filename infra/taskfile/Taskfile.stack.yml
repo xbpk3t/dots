@@ -20,7 +20,7 @@ tasks:
   validate:
     desc: "对单个 stack 做 tofu validate"
     summary: |
-      task tf:validate STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns
+      task tf:validate STACK=infra/stacks/cloudflare/lucc.dev/dns
     requires:
       vars:
         - STACK
@@ -29,7 +29,7 @@ tasks:
       STACK: '{{.STACK}}'
     preconditions:
       - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
-        msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/homelab/cloudflare/lucc.dev/dns"
+        msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/cloudflare/lucc.dev/dns"
     cmds:
       # 只清理本地 provider 缓存，保留受版本控制的 .terraform.lock.hcl。
       - rm -rf .terraform
@@ -39,7 +39,7 @@ tasks:
   plan:
     desc: "对单个 stack 或一组 tagged stacks 做 tofu plan"
     summary: |
-      task tf:plan STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:plan STACK=infra/stacks/cloudflare/account/d1
       task tf:plan TAG=cloudflare
     env:
       STACK: '{{.STACK | default ""}}'
@@ -72,10 +72,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
             *) true ;;
           esac
-        msg: "plan 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
+        msg: "plan 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -83,6 +83,13 @@ tasks:
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_CF_R2_AK: "{{.R2_ACCESS_KEY_ID}}"
+      TF_VAR_CF_R2_SK: "{{.R2_SECRET_ACCESS_KEY}}"
+      TF_VAR_CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
+      TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
+      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - tofu plan -input=false {{.PLAN_FLAGS}}
@@ -90,7 +97,7 @@ tasks:
   drift:
     desc: "对单个 stack 做 drift 检测（tofu plan -detailed-exitcode）"
     summary: |
-      task tf:drift STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:drift STACK=infra/stacks/cloudflare/account/d1
     requires:
       vars:
         - STACK
@@ -106,10 +113,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
             *) true ;;
           esac
-        msg: "drift 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
+        msg: "drift 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -117,6 +124,13 @@ tasks:
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_CF_R2_AK: "{{.R2_ACCESS_KEY_ID}}"
+      TF_VAR_CF_R2_SK: "{{.R2_SECRET_ACCESS_KEY}}"
+      TF_VAR_CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
+      TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
+      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - |
@@ -144,14 +158,21 @@ tasks:
           stacks="$(terramate list --tags "{{.TAG}}")"
           case "$stacks" in */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" || exit 1 ;; esac
           case "$stacks" in */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" || exit 1 ;; esac
-          case "$stacks" in */github/*) test -n "${GITHUB_TOKEN:-}" || exit 1 ;; esac
-        msg: "plan TAG 需要所选 stacks 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
+          case "$stacks" in */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" || exit 1 ;; esac
+        msg: "plan TAG 需要所选 stacks 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
     env:
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_CF_R2_AK: "{{.R2_ACCESS_KEY_ID}}"
+      TF_VAR_CF_R2_SK: "{{.R2_SECRET_ACCESS_KEY}}"
+      TF_VAR_CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
+      TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
+      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
     cmds:
       - terramate run --tags "{{.TAG}}" -- tofu init -reconfigure -input=false
       - terramate run --tags "{{.TAG}}" -- tofu plan -input=false
@@ -159,7 +180,7 @@ tasks:
   apply:
     desc: "对单个 stack 执行 tofu apply"
     summary: |
-      task tf:apply STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:apply STACK=infra/stacks/cloudflare/account/d1
     requires:
       vars:
         - STACK
@@ -177,10 +198,10 @@ tasks:
           case "$STACK" in
             */cloudflare/*) test -n "${CLOUDFLARE_API_TOKEN:-}" ;;
             */tailscale/*) test -n "${TAILSCALE_API_KEY:-}" ;;
-            */github/*) test -n "${GITHUB_TOKEN:-}" ;;
+            */github/*) test -n "${GITHUB_TOKEN:-}" && test -n "${LLM_GATEWAY:-}" ;;
             *) true ;;
           esac
-        msg: "apply 需要 stack 对应 provider token：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY 或 GITHUB_TOKEN"
+        msg: "apply 需要 stack 对应 provider token / secret env：CLOUDFLARE_API_TOKEN、TAILSCALE_API_KEY、GITHUB_TOKEN（github 还需 LLM_GATEWAY）"
     env:
       STACK: "{{.STACK}}"
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
@@ -188,6 +209,13 @@ tasks:
       CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
       TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
       GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_CF_R2_AK: "{{.R2_ACCESS_KEY_ID}}"
+      TF_VAR_CF_R2_SK: "{{.R2_SECRET_ACCESS_KEY}}"
+      TF_VAR_CLOUDFLARE_API_TOKEN: "{{.CLOUDFLARE_API_TOKEN}}"
+      TF_VAR_TAILSCALE_API_KEY: "{{.TAILSCALE_API_KEY}}"
+      TF_VAR_INFRA_GITHUB_TOKEN: "{{.GITHUB_TOKEN}}"
+      TF_VAR_UPDATE_FLAKE_LOCK_PAT: "{{.GITHUB_TOKEN}}"
+      TF_VAR_OPENCODE_API_KEY: '{{.LLM_GATEWAY | default ""}}'
     cmds:
       - tofu init -reconfigure -input=false
       - tofu apply {{.APPLY_FLAGS}}
@@ -195,7 +223,7 @@ tasks:
   state-rm:
     desc: "从单个 stack 的 remote state 中移除指定资源地址"
     summary: |
-      task tf:state-rm STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
+      task tf:state-rm STACK=infra/stacks/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
     requires:
       vars:
         - STACK

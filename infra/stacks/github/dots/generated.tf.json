@@ -1,0 +1,248 @@
+{
+  "import": [
+    {
+      "id": "dots:20791042",
+      "to": "github_repository_ruleset.main"
+    },
+    {
+      "id": "dots:CF_R2_AK",
+      "to": "github_actions_secret.secret_CF_R2_AK"
+    },
+    {
+      "id": "dots:CF_R2_SK",
+      "to": "github_actions_secret.secret_CF_R2_SK"
+    },
+    {
+      "id": "dots:CLOUDFLARE_API_TOKEN",
+      "to": "github_actions_secret.secret_CLOUDFLARE_API_TOKEN"
+    },
+    {
+      "id": "dots:TAILSCALE_API_KEY",
+      "to": "github_actions_secret.secret_TAILSCALE_API_KEY"
+    },
+    {
+      "id": "dots:INFRA_GITHUB_TOKEN",
+      "to": "github_actions_secret.secret_INFRA_GITHUB_TOKEN"
+    },
+    {
+      "id": "dots:UPDATE_FLAKE_LOCK_PAT",
+      "to": "github_actions_secret.secret_UPDATE_FLAKE_LOCK_PAT"
+    },
+    {
+      "id": "dots:OPENCODE_API_KEY",
+      "to": "github_actions_secret.secret_OPENCODE_API_KEY"
+    },
+    {
+      "id": "dots:INFRA_AUTO_APPLY",
+      "to": "github_actions_variable.infra_auto_apply"
+    }
+  ],
+  "provider": {
+    "github": {}
+  },
+  "resource": {
+    "github_actions_secret": {
+      "secret_CF_R2_AK": {
+        "repository": "dots",
+        "secret_name": "CF_R2_AK",
+        "value": "${var.CF_R2_AK}"
+      },
+      "secret_CF_R2_SK": {
+        "repository": "dots",
+        "secret_name": "CF_R2_SK",
+        "value": "${var.CF_R2_SK}"
+      },
+      "secret_CLOUDFLARE_API_TOKEN": {
+        "repository": "dots",
+        "secret_name": "CLOUDFLARE_API_TOKEN",
+        "value": "${var.CLOUDFLARE_API_TOKEN}"
+      },
+      "secret_INFRA_GITHUB_TOKEN": {
+        "repository": "dots",
+        "secret_name": "INFRA_GITHUB_TOKEN",
+        "value": "${var.INFRA_GITHUB_TOKEN}"
+      },
+      "secret_OPENCODE_API_KEY": {
+        "repository": "dots",
+        "secret_name": "OPENCODE_API_KEY",
+        "value": "${var.OPENCODE_API_KEY}"
+      },
+      "secret_TAILSCALE_API_KEY": {
+        "repository": "dots",
+        "secret_name": "TAILSCALE_API_KEY",
+        "value": "${var.TAILSCALE_API_KEY}"
+      },
+      "secret_UPDATE_FLAKE_LOCK_PAT": {
+        "repository": "dots",
+        "secret_name": "UPDATE_FLAKE_LOCK_PAT",
+        "value": "${var.UPDATE_FLAKE_LOCK_PAT}"
+      }
+    },
+    "github_actions_variable": {
+      "infra_auto_apply": {
+        "repository": "dots",
+        "value": "true",
+        "variable_name": "INFRA_AUTO_APPLY"
+      }
+    },
+    "github_repository_ruleset": {
+      "main": {
+        "bypass_actors": [
+          {
+            "actor_id": 5,
+            "actor_type": "RepositoryRole",
+            "bypass_mode": "always"
+          }
+        ],
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "enforcement": "active",
+        "name": "main",
+        "repository": "dots",
+        "rules": {
+          "deletion": true,
+          "non_fast_forward": true,
+          "pull_request": {
+            "allowed_merge_methods": [
+              "merge",
+              "squash",
+              "rebase"
+            ],
+            "dismiss_stale_reviews_on_push": false,
+            "require_code_owner_review": false,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": false
+          },
+          "required_status_checks": {
+            "do_not_enforce_on_create": false,
+            "required_check": [
+              {
+                "context": "pre-commit",
+                "integration_id": 15368
+              },
+              {
+                "context": "infra-gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "flake-check (x86_64-linux)",
+                "integration_id": 15368
+              },
+              {
+                "context": "flake-check (aarch64-darwin)",
+                "integration_id": 15368
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          }
+        },
+        "target": "branch"
+      }
+    }
+  },
+  "terraform": {
+    "backend": {
+      "s3": {
+        "bucket": "luck-dotfiles-opentofu-state",
+        "endpoints": {
+          "s3": "https://96540bd100b82adba941163704660c31.r2.cloudflarestorage.com"
+        },
+        "key": "homelab/github/dots/terraform.tfstate",
+        "region": "auto",
+        "skip_credentials_validation": true,
+        "skip_metadata_api_check": true,
+        "skip_region_validation": true,
+        "skip_requesting_account_id": true,
+        "skip_s3_checksum": true,
+        "use_lockfile": true,
+        "use_path_style": true
+      }
+    },
+    "required_providers": {
+      "github": {
+        "source": "integrations/github",
+        "version": "~> 6.12"
+      }
+    },
+    "required_version": ">= 1.10.0"
+  },
+  "variable": {
+    "CF_R2_AK": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.CF_R2_AK) > 0}",
+          "error_message": "CF_R2_AK 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "CF_R2_SK": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.CF_R2_SK) > 0}",
+          "error_message": "CF_R2_SK 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "CLOUDFLARE_API_TOKEN": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.CLOUDFLARE_API_TOKEN) > 0}",
+          "error_message": "CLOUDFLARE_API_TOKEN 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "INFRA_GITHUB_TOKEN": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.INFRA_GITHUB_TOKEN) > 0}",
+          "error_message": "INFRA_GITHUB_TOKEN 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "OPENCODE_API_KEY": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.OPENCODE_API_KEY) > 0}",
+          "error_message": "OPENCODE_API_KEY 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "TAILSCALE_API_KEY": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.TAILSCALE_API_KEY) > 0}",
+          "error_message": "TAILSCALE_API_KEY 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "UPDATE_FLAKE_LOCK_PAT": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.UPDATE_FLAKE_LOCK_PAT) > 0}",
+          "error_message": "UPDATE_FLAKE_LOCK_PAT 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    }
+  }
+}

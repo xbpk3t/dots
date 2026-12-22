@@ -3,7 +3,6 @@ stack {
   description = "Cloudflare Email Routing rules for lucc.dev."
   tags = [
     "layer-infra",
-    "env-homelab",
     "cloudflare",
     "email-routing",
     "zone-lucc-dev",

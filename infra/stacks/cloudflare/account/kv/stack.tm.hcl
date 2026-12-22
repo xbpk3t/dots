@@ -3,7 +3,6 @@ stack {
   description = "Cloudflare KV namespaces for the homelab account."
   tags = [
     "layer-infra",
-    "env-homelab",
     "cloudflare",
     "account",
     "kv",

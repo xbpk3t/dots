@@ -22,7 +22,7 @@ tasks:
     desc: "列出 layer-infra stacks（JSON；STACK 可过滤单个）"
     summary: |
       task tf:stacks
-      task tf:stacks STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:stacks STACK=infra/stacks/cloudflare/account/d1
     vars:
       STACK: '{{.STACK | default "all"}}'
     env:
@@ -37,8 +37,8 @@ tasks:
   validate:
     desc: "对单个 infra stack 做本地校验"
     summary: |
-      task tf:validate STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns
-      task tf:validate STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:validate STACK=infra/stacks/cloudflare/lucc.dev/dns
+      task tf:validate STACK=infra/stacks/cloudflare/account/d1
     cmds:
       - task: stack:validate
         vars:
@@ -47,7 +47,7 @@ tasks:
   plan:
     desc: "对单个 stack 或一组 tagged stacks 做计划预览"
     summary: |
-      task tf:plan STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:plan STACK=infra/stacks/cloudflare/account/d1
       task tf:plan TAG=cloudflare
     cmds:
       - task: stack:plan
@@ -58,7 +58,7 @@ tasks:
   drift:
     desc: "对单个 stack 做 drift 检测（tofu plan -detailed-exitcode）"
     summary: |
-      task tf:drift STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:drift STACK=infra/stacks/cloudflare/account/d1
     cmds:
       - task: stack:drift
         vars:
@@ -67,7 +67,7 @@ tasks:
   apply:
     desc: "对单个 infra stack 执行 apply"
     summary: |
-      task tf:apply STACK=infra/stacks/homelab/cloudflare/account/d1
+      task tf:apply STACK=infra/stacks/cloudflare/account/d1
     cmds:
       - task: stack:apply
         vars:
@@ -76,7 +76,7 @@ tasks:
   state-rm:
     desc: "从单个 infra stack 的 remote state 中移除指定资源地址"
     summary: |
-      task tf:state-rm STACK=infra/stacks/homelab/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
+      task tf:state-rm STACK=infra/stacks/cloudflare/lucc.dev/dns ADDRESS='cloudflare_dns_record.records["bc"]'
     cmds:
       - task: stack:state-rm
         vars:

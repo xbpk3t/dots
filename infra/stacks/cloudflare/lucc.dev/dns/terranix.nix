@@ -4,15 +4,15 @@
 #   task tf:terranix
 # 等价命令（仓库根目录）：
 #   nix develop .#infra --command bash -c \
-#     'terranix --with-nulls infra/stacks/homelab/cloudflare/lucc.dev/dns/terranix.nix \
-#        | jq -S . > infra/stacks/homelab/cloudflare/lucc.dev/dns/generated.tf.json'
+#     'terranix --with-nulls infra/stacks/cloudflare/lucc.dev/dns/terranix.nix \
+#        | jq -S . > infra/stacks/cloudflare/lucc.dev/dns/generated.tf.json'
 #
 # 回退：本 commit 删除了同目录的 main.tf / locals.tf / imports.tf /
 # versions.tf / provider.tf，`git revert` 即可恢复。
 { lib, ... }:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 
   # 所有 DNS record 共用的字段形状；记录本身只写各自不同的字段。
   mkRecord =
@@ -41,8 +41,8 @@ let
 
   # DERP A 记录直接从 lib/fleet 派生，和 Tailscale stack 同源；
   # 不再维护 fleet.generated.json。
-  fleet = import ../../../../../../lib/fleet { inherit lib; };
-  serviceDomains = import ../../../../../../lib/meta/facts/service-domains.nix;
+  fleet = import ../../../../../lib/fleet { inherit lib; };
+  serviceDomains = import ../../../../../lib/meta/facts/service-domains.nix;
   derpRecords = lib.mapAttrs' (
     _name: node:
     lib.nameValuePair node.derper.dnsKey (mkRecord {

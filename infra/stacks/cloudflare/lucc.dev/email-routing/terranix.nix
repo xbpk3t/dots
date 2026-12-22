@@ -8,8 +8,8 @@
 # catch-all（live = disabled + drop）有意不由 Terraform 管理，原因见下方注释。
 _:
 let
-  facts = import ../../../../../facts.nix;
-  infraLib = import ../../../../../terranix-lib.nix;
+  facts = import ../../../../facts.nix;
+  infraLib = import ../../../../terranix-lib.nix;
 
   zoneId = facts.cloudflare.zone_id;
 in

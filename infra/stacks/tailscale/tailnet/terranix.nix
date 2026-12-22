@@ -4,25 +4,25 @@
 #   task tf:terranix
 # 等价命令（仓库根目录）：
 #   nix develop .#infra --command bash -c \
-#     'terranix --with-nulls infra/stacks/homelab/tailscale/tailnet/terranix.nix \
-#        | jq -S . > infra/stacks/homelab/tailscale/tailnet/generated.tf.json'
+#     'terranix --with-nulls infra/stacks/tailscale/tailnet/terranix.nix \
+#        | jq -S . > infra/stacks/tailscale/tailnet/generated.tf.json'
 #
 # 回退：本 commit 删除了同目录的 main.tf / locals.tf / imports.tf /
 # versions.tf / provider.tf，`git revert` 即可恢复。
 { lib, ... }:
 let
-  facts = import ../../../../facts.nix;
-  infraLib = import ../../../../terranix-lib.nix;
+  facts = import ../../../facts.nix;
+  infraLib = import ../../../terranix-lib.nix;
 
   # fleet 是 hosts/**/meta.nix 的派生视图；tailnet IP/设备名从 meta.nix 取，
   # 不在 Terraform 里再写一份。
-  fleet = import ../../../../../lib/fleet { inherit lib; };
-  tailscaleRoles = import ../../../../../lib/meta/facts/tailscale.nix { inherit lib; };
+  fleet = import ../../../../lib/fleet { inherit lib; };
+  tailscaleRoles = import ../../../../lib/meta/facts/tailscale.nix { inherit lib; };
 
   # 端口来自共享常量（lib/meta/facts/infra-ports.nix），不在这里写死：服务监听、
   # 客户端 URL、ACL 三处必须一致，写死字面量的后果是改端口时 ACL 不跟着变，
   # 表现为 UI/cache 被静默拒绝。
-  ports = import ../../../../../lib/meta/facts/infra-ports.nix;
+  ports = import ../../../../lib/meta/facts/infra-ports.nix;
 
   # 手机不是 fleet 节点，是唯一留在本地的地址事实。
   phoneIp = "100.123.207.1";
