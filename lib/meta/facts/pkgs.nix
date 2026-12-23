@@ -57,7 +57,7 @@ let
 
       markdown = {
         lint = [ rumdl ];
-        tools = [ mdq ];
+        tools = [ mq ];
         lsp = [ markdown-oxide ];
       };
 
@@ -270,6 +270,7 @@ let
             ugit
           ];
           commit = [ commitizen ];
+          download = [ gitsnip ];
           security = [ gitleaks ];
           stats = [ git-quick-stats ];
           forge = [ glab ];

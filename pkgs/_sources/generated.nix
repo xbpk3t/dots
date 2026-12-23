@@ -54,6 +54,22 @@
       sha256 = "sha256-iDx3pZt78FB4e0QOHUKtkozZ3BgLjmS1RsXY/jOFTPw=";
     };
   };
+  mq-aarch64-darwin = {
+    pname = "mq-aarch64-darwin";
+    version = "0.12.0";
+    src = fetchurl {
+      url = "https://github.com/harehare/mq/releases/download/v0.12.0/mq-aarch64-apple-darwin";
+      sha256 = "sha256-qo1GxQCmVt/1iIMFvWYItxkfxrTxsfl1lMWcZlk3p24=";
+    };
+  };
+  mq-x86_64-linux = {
+    pname = "mq-x86_64-linux";
+    version = "0.12.0";
+    src = fetchurl {
+      url = "https://github.com/harehare/mq/releases/download/v0.12.0/mq-x86_64-unknown-linux-musl";
+      sha256 = "sha256-OR6lAswMuVNTAQkQ6pGyGe1cVw6AOYFjVgTHw3L/XgU=";
+    };
+  };
   opencli = {
     pname = "opencli";
     version = "2.1.0";

@@ -50,6 +50,20 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/dagucloud/dagu/releases/download/v$ver/dagu_$ver_darwin_arm64.tar.gz"
 
+# mq: 上游 release 直接给静态二进制（Linux 用 musl，Darwin 用 arm64）。
+# 只装主 CLI，不装 mq-lsp；两个平台分开建 entry，由 pkgs/mq 按 hostPlatform 选。
+[mq-x86_64-linux]
+src.github = "harehare/mq"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/harehare/mq/releases/download/v$ver/mq-x86_64-unknown-linux-musl"
+
+[mq-aarch64-darwin]
+src.github = "harehare/mq"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/harehare/mq/releases/download/v$ver/mq-aarch64-apple-darwin"
+
 # opencli: npm 预构建包（dist/ 已随包发布），GitHub tag 与 npm 版本一致。
 # lockfile 只存在于 GitHub tag，单独抓一份给 buildNpmPackage 校验 npmDepsHash。
 [opencli]

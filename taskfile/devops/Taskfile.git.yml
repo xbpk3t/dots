@@ -209,22 +209,28 @@ tasks:
 
 
 
-  #- url: https://github.com/gruntwork-io/fetch
-  #  des: 非常好用的工具，用来直接拉取github的指定folder（注意只能用于github）。工具很好，但是不适合日常使用，3个required参数，用起来有点麻烦。
+  #- url: https://github.com/dagimg-dot/gitsnip
+  # 取代 gruntwork-io/fetch：支持整仓、目录、文件、多路径和 glob；
+  # 默认用仓库默认分支，private 仓库走 git credential helper 或 GH_TOKEN。
   fetch:
-    desc: 下载指定文件夹（使用 gruntwork-io/fetch）
-    summary: "task -g fetch"
+    desc: 下载 Git 仓库、目录或文件（使用 gitsnip）
+    summary: |
+      task -g git:fetch -- OWNER/REPO[/PATH]
+      task -g git:fetch -- https://github.com/OWNER/REPO/tree/main/PATH
+      task -g git:fetch -- OWNER/REPO --force   # -- 后的参数/flag 原样透传给 gitsnip
+      依赖 gitsnip（必需）、git（默认 sparse 方法）、gh（可选，自动注入 GH_TOKEN）；耗时取决于仓库大小和网络
     preconditions:
-      - sh: command -v fetch
-        msg:
-      - sh: command -v gh
+      - sh: 'test -n {{.CLI_ARGS | shellQuote}}'
+        msg: "请指定仓库，如 OWNER/REPO[/PATH] 或仓库链接"
+      - sh: command -v gitsnip >/dev/null 2>&1
+        msg: "gitsnip 未安装"
     vars:
-      DEFAULT_BRANCH:
-        sh: gh repo view {{.CLI_ARGS}} --json defaultBranchRef --jq .defaultBranchRef.name
-      REPO_NAME: '{{.CLI_ARGS | splitList "/" | last}}'
       GH_TOKEN:
-        sh: gh auth token
-    cmd: fetch --repo="{{.CLI_ARGS}}" --github-oauth-token={{.GH_TOKEN}} --branch="{{.DEFAULT_BRANCH}}" {{.REPO_NAME}}
+        # gh 可选：未装/未登录时回退到继承的 GH_TOKEN；仍为空则由 gitsnip 走 credential helper / SSH
+        sh: gh auth token 2>/dev/null || printenv GH_TOKEN || true
+    env:
+      GH_TOKEN: '{{.GH_TOKEN}}'
+    cmd: gitsnip {{.CLI_ARGS}}
     dir: '{{.USER_WORKING_DIR}}'
     interactive: true
 

@@ -22,6 +22,13 @@ in
   # 版本/哈希在包内维护（pkgs/dimcode/default.nix），不进 nvfetcher。
   dimcode = pkgs.callPackage ./dimcode { };
 
+  mq = pkgs.callPackage ./mq {
+    inherit (sources)
+      mq-x86_64-linux
+      mq-aarch64-darwin
+      ;
+  };
+
   opencli = pkgs.callPackage ./opencli {
     inherit (sources) opencli opencli-lock;
   };
