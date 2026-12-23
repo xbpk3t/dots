@@ -36,6 +36,34 @@ nodes:
       printf '%s\n' "$base_ref" > "$ARTIFACTS_DIR/base_ref"
       git log --format='%h %s%n%b' "$base_ref..HEAD" > "$ARTIFACTS_DIR/intent.md"
       git diff "$base_ref...HEAD" > "$ARTIFACTS_DIR/diff.patch"
+      instructions=""
+      if [ -f AGENTS.md ]; then
+        instructions=AGENTS.md
+      elif [ -f .apm/instructions/dots.instructions.md ]; then
+        instructions=.apm/instructions/dots.instructions.md
+      fi
+      python3 - "$ARTIFACTS_DIR/background.md" "$instructions" "$ARTIFACTS_DIR/intent.md" <<'PY'
+      import sys
+
+      out, instructions_path, intent_path = sys.argv[1:4]
+      parts = []
+      if instructions_path:
+          with open(instructions_path, encoding="utf-8") as f:
+              parts.append(f.read())
+      with open(intent_path, encoding="utf-8") as f:
+          intent = f.read()
+      header = "\n\n# Unpushed change intent\n\n"
+      base = "\n\n".join(parts)
+      limit = 7800
+      budget = limit - len(base) - len(header)
+      if budget < 0:
+          base = base[:limit]
+          intent = ""
+      else:
+          intent = intent[:budget]
+      with open(out, "w", encoding="utf-8") as f:
+          f.write(base + (header + intent if intent else ""))
+      PY
       printf '%s\n' "$base_ref"
 
   - id: ocr
@@ -45,7 +73,7 @@ nodes:
       set -euo pipefail
       base_ref=$(cat "$ARTIFACTS_DIR/base_ref")
       args=(review --from "$base_ref" --to HEAD --format json --audience agent
-            --background-file "$ARTIFACTS_DIR/intent.md"
+            --background-file "$ARTIFACTS_DIR/background.md"
             --output "$ARTIFACTS_DIR/ocr.json")
       if [ -n "${INPUTS_OCR_MODEL:-}" ]; then
         args+=(--model "$INPUTS_OCR_MODEL")
