@@ -51,7 +51,7 @@
       helix.enable = true;
       yazi.enable = true;
       ssh-hosts.enable = true;
-      rex.enable = true;
+      rex-server.enable = true;
       fetch = {
         enable = true;
         driver = "macchina";

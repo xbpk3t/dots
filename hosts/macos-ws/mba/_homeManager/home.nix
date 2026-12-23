@@ -54,11 +54,7 @@
       ssh-hosts = {
         enable = true;
       };
-      rex = {
-        enable = true;
-        server = false;
-        installCli = false;
-      };
+      rex-server.enable = true;
       # sesh：终端会话管理器（multiplexer 层，和 rex 同放 os/shell）；试用期只在 mba 开。
       sesh.enable = true;
       fetch = {

@@ -72,6 +72,8 @@ in
         holdMemorySwapMax = "1G";
       };
 
+      rex-server.enable = true;
+
       ssh-hosts = {
         enable = true;
         github.enable = true;
