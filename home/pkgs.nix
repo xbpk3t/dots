@@ -426,6 +426,9 @@ in
             commit = {
               enable = lib.mkEnableOption "works.devops.git.commit packages";
             };
+            download = {
+              enable = lib.mkEnableOption "works.devops.git.download packages";
+            };
             extras = {
               enable = lib.mkEnableOption "works.devops.git.extras packages";
             };
@@ -915,6 +918,9 @@ in
             commit = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
+            download = {
+              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
+            };
             extras = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
@@ -1088,6 +1094,7 @@ in
       (lib.optionals config.modules.works.cicd.pre-commit.formatter.enable g.works.cicd.pre-commit.formatter)
       (lib.optionals config.modules.works.cicd.pre-commit.runner.enable g.works.cicd.pre-commit.runner)
       (lib.optionals config.modules.works.devops.git.commit.enable g.works.devops.git.commit)
+      (lib.optionals config.modules.works.devops.git.download.enable g.works.devops.git.download)
       (lib.optionals config.modules.works.devops.git.extras.enable g.works.devops.git.extras)
       (lib.optionals config.modules.works.devops.git.forge.enable g.works.devops.git.forge)
       (lib.optionals config.modules.works.devops.git.gh-extensions.enable g.works.devops.git.gh-extensions)

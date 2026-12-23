@@ -36,8 +36,6 @@ in
       ];
 
       brews = [
-        "fetch"
-
         "vjeantet/tap/alerter"
         "mq"
 
