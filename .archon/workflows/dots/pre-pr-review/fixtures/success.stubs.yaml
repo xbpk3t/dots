@@ -1,0 +1,18 @@
+prep: origin/main
+ocr: "ok"
+audit:
+  decisions:
+    - file: example.nix
+      line: "1"
+      verdict: fix
+      reason: "example finding"
+      fix_hint: "apply the fix"
+  summary: "1 fix"
+simplify: "done"
+test: "ok"
+commit: "pushed"
+fixture:
+  expect: completed
+  reached: [prep, ocr, audit, simplify, test, commit]
+  resolved-text-contains:
+    simplify: "example finding"

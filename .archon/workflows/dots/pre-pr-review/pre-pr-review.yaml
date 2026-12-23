@@ -1,0 +1,118 @@
+name: pre-pr-review
+description: |
+  Review unpushed commits with ocr, triage findings, simplify the diff, run tests,
+  then commit any fixes and push. Run from a clean worktree before creating a PR.
+
+inputs:
+  test_command:
+    default: ""
+    description: "Override the default test command (default: task -g pc twice + task nix:test)"
+  ocr_model:
+    default: ""
+    description: "Optional ocr model override, e.g. free"
+
+nodes:
+  - id: prep
+    bash: |
+      set -euo pipefail
+      if [ -n "$(git status --porcelain)" ]; then
+        echo "pre-pr-review: working tree is not clean; commit or stash first" >&2
+        git status --short >&2
+        exit 1
+      fi
+      base_ref=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
+      if [ -z "$base_ref" ]; then
+        if git rev-parse --verify -q origin/main >/dev/null; then
+          base_ref=origin/main
+        else
+          base_ref=main
+        fi
+      fi
+      count=$(git rev-list --count "$base_ref..HEAD")
+      if [ "$count" -eq 0 ]; then
+        echo "pre-pr-review: no unpushed commits against $base_ref" >&2
+        exit 1
+      fi
+      printf '%s\n' "$base_ref" > "$ARTIFACTS_DIR/base_ref"
+      git log --format='%h %s%n%b' "$base_ref..HEAD" > "$ARTIFACTS_DIR/intent.md"
+      git diff "$base_ref...HEAD" > "$ARTIFACTS_DIR/diff.patch"
+      printf '%s\n' "$base_ref"
+
+  - id: ocr
+    depends_on: [prep]
+    timeout: 3600000
+    bash: |
+      set -euo pipefail
+      base_ref=$(cat "$ARTIFACTS_DIR/base_ref")
+      args=(review --from "$base_ref" --to HEAD --format json --audience agent
+            --background-file "$ARTIFACTS_DIR/intent.md"
+            --output "$ARTIFACTS_DIR/ocr.json")
+      if [ -n "${INPUTS_OCR_MODEL:-}" ]; then
+        args+=(--model "$INPUTS_OCR_MODEL")
+      fi
+      ocr "${args[@]}"
+
+  - id: audit
+    depends_on: [ocr]
+    command: audit
+    model: large
+    context: fresh
+    allowed_tools: [Read, Grep, Glob]
+    output_format:
+      type: object
+      properties:
+        decisions:
+          type: array
+          items:
+            type: object
+            properties:
+              file: {type: string}
+              line: {type: string}
+              verdict: {type: string, enum: [fix, dismiss, ask]}
+              reason: {type: string}
+              fix_hint: {type: string}
+            required: [file, line, verdict, reason, fix_hint]
+            additionalProperties: false
+        summary: {type: string}
+      required: [decisions, summary]
+      additionalProperties: false
+
+  - id: simplify
+    depends_on: [audit]
+    command: simplify
+    model: large
+    context: fresh
+    skills: [simplify]
+    allowed_tools: [Read, Edit, Write, Bash, Grep, Glob]
+
+  - id: test
+    depends_on: [simplify]
+    timeout: 1800000
+    bash: |
+      set -uo pipefail
+      cmd="${INPUTS_TEST_COMMAND:-}"
+      if [ -n "$cmd" ]; then
+        sh -c "$cmd"
+        exit $?
+      fi
+      task -g pc || task -g pc
+      rc=$?
+      if [ "$rc" -ne 0 ]; then
+        exit "$rc"
+      fi
+      task nix:test
+
+  - id: commit
+    depends_on: [test]
+    bash: |
+      set -euo pipefail
+      if [ -n "$(git status --porcelain)" ]; then
+        git add -A
+        git commit -m "chore(review): apply ocr+simplify fixes"
+      fi
+      if git rev-parse --abbrev-ref --symbolic-full-name @{u} >/dev/null 2>&1; then
+        git push
+      else
+        git push -u origin HEAD
+      fi
+      git rev-parse HEAD > "$(git rev-parse --git-dir)/reviewed-head"
