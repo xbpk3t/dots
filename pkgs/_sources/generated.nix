@@ -86,4 +86,20 @@
       sha256 = "sha256-mVcCVjuiKAwVMDK4vYitr7ihFQh9zXIL3u3rhwt3D08=";
     };
   };
+  sesh-aarch64-darwin = {
+    pname = "sesh-aarch64-darwin";
+    version = "2.39.0";
+    src = fetchurl {
+      url = "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Darwin_arm64.tar.gz";
+      sha256 = "sha256-pkLF2eyqtEoJJqtiP38FdYSZ/ac31lit6fIKdM0unFA=";
+    };
+  };
+  sesh-x86_64-linux = {
+    pname = "sesh-x86_64-linux";
+    version = "2.39.0";
+    src = fetchurl {
+      url = "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Linux_x86_64.tar.gz";
+      sha256 = "sha256-xRoEPEq33QbshC4Q/dhpM67Px3Ixdy5QtKWncFtluuA=";
+    };
+  };
 }

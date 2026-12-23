@@ -148,5 +148,35 @@
             "url": "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.1.0/package-lock.json"
         },
         "version": "2.1.0"
+    },
+    "sesh-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "sesh-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-pkLF2eyqtEoJJqtiP38FdYSZ/ac31lit6fIKdM0unFA=",
+            "type": "url",
+            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Darwin_arm64.tar.gz"
+        },
+        "version": "2.39.0"
+    },
+    "sesh-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "sesh-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xRoEPEq33QbshC4Q/dhpM67Px3Ixdy5QtKWncFtluuA=",
+            "type": "url",
+            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Linux_x86_64.tar.gz"
+        },
+        "version": "2.39.0"
     }
 }

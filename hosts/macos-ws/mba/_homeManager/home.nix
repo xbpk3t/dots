@@ -59,6 +59,8 @@
         server = false;
         installCli = false;
       };
+      # sesh：终端会话管理器（multiplexer 层，和 rex 同放 os/shell）；试用期只在 mba 开。
+      sesh.enable = true;
       fetch = {
         enable = true;
         driver = "macchina";

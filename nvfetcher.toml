@@ -58,3 +58,18 @@ src.github = "jackwener/OpenCLI"
 src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v$ver/package-lock.json"
+
+# sesh: 终端会话管理器；上游 release 提供预编译二进制。
+# nixpkgs 已有 sesh（当前 2.34.0），但该版本还没有 Rex multiplexer 支持
+# （`sesh rex` 不存在）；本地包临时改为上游 v2.39.0，见 pkgs/sesh/default.nix NOTE。
+[sesh-x86_64-linux]
+src.github = "joshmedeski/sesh"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/joshmedeski/sesh/releases/download/v$ver/sesh_Linux_x86_64.tar.gz"
+
+[sesh-aarch64-darwin]
+src.github = "joshmedeski/sesh"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/joshmedeski/sesh/releases/download/v$ver/sesh_Darwin_arm64.tar.gz"
