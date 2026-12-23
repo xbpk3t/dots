@@ -57,7 +57,9 @@ let
 
       markdown = {
         lint = [ rumdl ];
-        tools = [ mdq ];
+        tools = [
+          mq
+        ];
         lsp = [ markdown-oxide ];
       };
 

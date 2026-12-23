@@ -197,6 +197,16 @@
     reason = "upstream publishes an npm alpha; local package kept until nixpkgs lands it";
   };
 
+  mq-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "mq";
+    marker = "mq";
+    source = "pkgs/mq/default.nix";
+    status = "candidate";
+    reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands mq";
+  };
+
   opencli-package = {
     kind = "package";
     track = "nixpkgs";

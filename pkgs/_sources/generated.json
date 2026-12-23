@@ -89,6 +89,36 @@
         },
         "version": "2.31.1"
     },
+    "mq-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "mq-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-qo1GxQCmVt/1iIMFvWYItxkfxrTxsfl1lMWcZlk3p24=",
+            "type": "url",
+            "url": "https://github.com/harehare/mq/releases/download/v0.12.0/mq-aarch64-apple-darwin"
+        },
+        "version": "0.12.0"
+    },
+    "mq-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "mq-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-OR6lAswMuVNTAQkQ6pGyGe1cVw6AOYFjVgTHw3L/XgU=",
+            "type": "url",
+            "url": "https://github.com/harehare/mq/releases/download/v0.12.0/mq-x86_64-unknown-linux-musl"
+        },
+        "version": "0.12.0"
+    },
     "opencli": {
         "cargoLock": null,
         "date": null,
