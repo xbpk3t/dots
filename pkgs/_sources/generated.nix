@@ -8,34 +8,82 @@
 {
   apm-bin-aarch64-darwin = {
     pname = "apm-bin-aarch64-darwin";
-    version = "1.0.0";
+    version = "1.0.1";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-arm64.tar.gz";
-      sha256 = "sha256-Cv/Pe+8XHEclN0xrArT0jWappbJHxri0taKrYFtSZx8=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-arm64.tar.gz";
+      sha256 = "sha256-9c0KwP0vyxU3ZWPGJi6Jqt2zTftyx6lMDPpiBhSLRJA=";
     };
   };
   apm-bin-aarch64-linux = {
     pname = "apm-bin-aarch64-linux";
-    version = "1.0.0";
+    version = "1.0.1";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-arm64.tar.gz";
-      sha256 = "sha256-xHm6MEfO5BbK4waJI51upO041eraOnv3HaLXa0TXwls=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-arm64.tar.gz";
+      sha256 = "sha256-85fNaF7tP9kdOo72oYMOiAjio9KK3Q/YXXHvDTW4QeA=";
     };
   };
   apm-bin-x86_64-darwin = {
     pname = "apm-bin-x86_64-darwin";
-    version = "1.0.0";
+    version = "1.0.1";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-x86_64.tar.gz";
-      sha256 = "sha256-q4+Uz7i7MIIaTS4G7y+p65zhNzTPOaMjt1OFWXC1rS8=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-x86_64.tar.gz";
+      sha256 = "sha256-SklgKL2hCZ+VA7QmsrB8FgZVXaxKwaV16UoGl16TYLc=";
     };
   };
   apm-bin-x86_64-linux = {
     pname = "apm-bin-x86_64-linux";
-    version = "1.0.0";
+    version = "1.0.1";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-x86_64.tar.gz";
-      sha256 = "sha256-GeQJEYnL1kTVW5NxqbX2tVpie5dNfKPFnRF26XnnpQ0=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-x86_64.tar.gz";
+      sha256 = "sha256-Xmmvv9Z26oeHx3ukNxQEnxmjwdHUXyuL4MB6HhDyTKs=";
+    };
+  };
+  archon-aarch64-darwin = {
+    pname = "archon-aarch64-darwin";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-darwin-arm64";
+      sha256 = "sha256-T5qLB5KYnfv0sB3DCjl9DrPNo7HrxFiAFClbDB2Y5P0=";
+    };
+  };
+  archon-forge-github-aarch64-darwin = {
+    pname = "archon-forge-github-aarch64-darwin";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-forge-github-darwin-arm64";
+      sha256 = "sha256-Hm54lLxmVbRbjPclTj8hbr4HIwlbGIjXE0H+qlH4A2I=";
+    };
+  };
+  archon-forge-github-x86_64-linux = {
+    pname = "archon-forge-github-x86_64-linux";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-forge-github-linux-x64";
+      sha256 = "sha256-Hx/hmJgv6i8cpWxejjvmdDJWNfq3vRjvJUTvtXNwsC4=";
+    };
+  };
+  archon-provider-claude-aarch64-darwin = {
+    pname = "archon-provider-claude-aarch64-darwin";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-claude-darwin-arm64";
+      sha256 = "sha256-sE4t+fGzacuO/ZtFIldiKsnrry+NsPqoViQg/3X/eis=";
+    };
+  };
+  archon-provider-claude-x86_64-linux = {
+    pname = "archon-provider-claude-x86_64-linux";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-claude-linux-x64";
+      sha256 = "sha256-9wMgB7sImBXmGb15Xhu/4paTLxCG80Tqm5URNDeRgF4=";
+    };
+  };
+  archon-x86_64-linux = {
+    pname = "archon-x86_64-linux";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-linux-x64";
+      sha256 = "sha256-njBxWCLFNoqOTdGQ2VIeOeZlFLqK5dDAE79elmDLbO4=";
     };
   };
   dagu-aarch64-darwin = {
@@ -72,18 +120,18 @@
   };
   opencli = {
     pname = "opencli";
-    version = "2.1.0";
+    version = "2.2.0";
     src = fetchurl {
-      url = "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.1.0.tgz";
-      sha256 = "sha256-QQkedAOxgKGrWstVkKA4bHGeVWW3bpijjDkTB0WXzrY=";
+      url = "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.2.0.tgz";
+      sha256 = "sha256-Dw7CJ158JOMgesBtbcFW3JDuvb6AY34P27b0p6UbZvE=";
     };
   };
   opencli-lock = {
     pname = "opencli-lock";
-    version = "2.1.0";
+    version = "2.2.0";
     src = fetchurl {
-      url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.1.0/package-lock.json";
-      sha256 = "sha256-mVcCVjuiKAwVMDK4vYitr7ihFQh9zXIL3u3rhwt3D08=";
+      url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.2.0/package-lock.json";
+      sha256 = "sha256-DeRvWzJItXxgXB4vnmp/6FD0OndaU8qcBv9oJDekc48=";
     };
   };
   sesh-aarch64-darwin = {

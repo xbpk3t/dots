@@ -123,6 +123,7 @@
         enable = true;
         schedulerPort = 0;
       };
+      archon.enable = true;
 
       skills.enable = true;
       deja.enable = true;

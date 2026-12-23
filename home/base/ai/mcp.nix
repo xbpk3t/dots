@@ -32,6 +32,7 @@ let
   ];
   noMcp = [
     "apm"
+    "archon"
     "dagu"
     "deja"
     "dimcode"

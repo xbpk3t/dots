@@ -21,6 +21,7 @@ in
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
+    "home/base/ai/archon.nix"
     "home/base/os/docker/cntr.nix"
     "home/base/os/docker/lazydocker.nix"
     "home/base/os/journalctl.nix"
@@ -68,6 +69,7 @@ in
         port = 8081;
         schedulerPort = 8091;
       };
+      archon.enable = true;
     };
   };
 

@@ -40,6 +40,9 @@ allow-linux:
   - qtstyleplugin-kvantum5
   - vicinae
   - wireshark-cli
+  # archon: CLI + forge-github + provider-claude 都是 Bun --compile 独立二进制
+  # （各 ~105MiB 内嵌 Bun runtime，Nix store 无法去重）；Linux 实测 closure 356MiB。
+  - archon
   - yazi
   - yt-dlp
 

@@ -18,6 +18,17 @@ in
       ;
   };
 
+  archon = pkgs.callPackage ./archon {
+    inherit (sources)
+      archon-x86_64-linux
+      archon-aarch64-darwin
+      archon-forge-github-x86_64-linux
+      archon-forge-github-aarch64-darwin
+      archon-provider-claude-x86_64-linux
+      archon-provider-claude-aarch64-darwin
+      ;
+  };
+
   dimcode = pkgs.callPackage ./dimcode { };
 
   mq = pkgs.callPackage ./mq {

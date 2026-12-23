@@ -20,6 +20,11 @@
     expected = "candidate";
   };
 
+  testArchonPackageIsCandidate = {
+    expr = drift.inventory.archon-package.status;
+    expected = "candidate";
+  };
+
   testAcceptedHasReason = {
     expr = builtins.all (entry: entry.status != "accepted" || (entry.reason or "") != "") (
       builtins.attrValues drift.inventory
