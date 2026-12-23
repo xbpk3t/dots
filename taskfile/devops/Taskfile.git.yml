@@ -280,12 +280,17 @@ tasks:
           exit 0
         fi
         project="dots-$(printf '%s' "$branch" | tr '/' '-')"
-        src="$root/.archon/workflows/dots/pre-pr-review"
+        src="$root/.archon/workflows/pre-pr-review"
         if [ -f "$src/pre-pr-review.yaml" ]; then
-          dst="$HOME/.archon/workflows/dots/pre-pr-review"
-          mkdir -p "$(dirname "$dst")"
+          dst="$HOME/.archon/workflows/pre-pr-review"
+          mkdir -p "$(dirname "$dst")" "$HOME/.archon/commands"
           rm -rf "$dst"
           cp -R "$src" "$dst"
+          for f in pre-pr-audit.md pre-pr-simplify.md; do
+            if [ -f "$root/.archon/commands/$f" ]; then
+              cp "$root/.archon/commands/$f" "$HOME/.archon/commands/$f"
+            fi
+          done
         fi
         "$archon_bin" project add --path "$root" --folder --name "$project" >/dev/null
         args=(workflow run --workflow pre-pr-review --project "$project")

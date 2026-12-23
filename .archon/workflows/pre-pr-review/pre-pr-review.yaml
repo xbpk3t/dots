@@ -54,7 +54,7 @@ nodes:
 
   - id: audit
     depends_on: [ocr]
-    command: audit
+    command: pre-pr-audit
     model: large
     context: fresh
     allowed_tools: [Read, Grep, Glob]
@@ -79,7 +79,7 @@ nodes:
 
   - id: simplify
     depends_on: [audit]
-    command: simplify
+    command: pre-pr-simplify
     model: large
     context: fresh
     skills: [simplify]
