@@ -1,0 +1,4 @@
+settings:
+  ci: forge
+  build_lane: manual
+  merge_lane: manual
