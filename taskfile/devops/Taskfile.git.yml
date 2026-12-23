@@ -226,8 +226,8 @@ tasks:
         msg: "gitsnip 未安装"
     vars:
       GH_TOKEN:
-        # gh 可选：未装/未登录时留空，由 gitsnip 走 credential helper 或 SSH
-        sh: gh auth token 2>/dev/null || true
+        # gh 可选：未装/未登录时回退到继承的 GH_TOKEN；仍为空则由 gitsnip 走 credential helper / SSH
+        sh: gh auth token 2>/dev/null || printenv GH_TOKEN || true
     env:
       GH_TOKEN: '{{.GH_TOKEN}}'
     cmd: gitsnip {{.CLI_ARGS}}
