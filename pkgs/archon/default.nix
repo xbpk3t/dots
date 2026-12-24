@@ -10,6 +10,9 @@
   archon-forge-github-aarch64-darwin,
   archon-provider-claude-x86_64-linux,
   archon-provider-claude-aarch64-darwin,
+  archon-server-x86_64-linux,
+  archon-server-aarch64-darwin,
+  archon-web,
 }:
 let
   sources = {
@@ -17,11 +20,15 @@ let
       cli = archon-x86_64-linux;
       forge = archon-forge-github-x86_64-linux;
       provider = archon-provider-claude-x86_64-linux;
+      server = archon-server-x86_64-linux;
+      serverAsset = "archon-server-linux-x64";
     };
     aarch64-darwin = {
       cli = archon-aarch64-darwin;
       forge = archon-forge-github-aarch64-darwin;
       provider = archon-provider-claude-aarch64-darwin;
+      server = archon-server-aarch64-darwin;
+      serverAsset = "archon-server-darwin-arm64";
     };
   };
 
@@ -91,11 +98,50 @@ let
           "${version}" \
           "${commit}"
       '';
+
+  # `archon serve` 只从 ARCHON_HOME/server/<version>/archon-server-<target> 和
+  # ARCHON_HOME/web-dist/<version>/ 找资产；HM 把这些路径软链到该输出，避免首次运行联网下载。
+  # 独立派生，只有 enable serve 的 host 才进入 closure。
+  serveAssets =
+    assert lib.assertMsg (source.server.version == version && archon-web.version == version)
+      "archon-serve-assets: version mismatch (cli ${version}, server ${source.server.version}, web ${archon-web.version})";
+    stdenv.mkDerivation {
+      pname = "archon-serve-assets";
+      inherit version;
+
+      dontUnpack = true;
+      dontConfigure = true;
+      dontBuild = true;
+      dontStrip = true;
+
+      nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+      buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
+
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 ${source.server.src} $out/server/${source.serverAsset}
+        mkdir -p $out/web-dist
+        tar -xzf ${archon-web.src} -C $out/web-dist --strip-components=1
+        test -f $out/web-dist/index.html
+        runHook postInstall
+      '';
+
+      meta = {
+        description = "Archon serve assets (server binary and web UI dist)";
+        homepage = "https://github.com/coleam00/Archon";
+        license = lib.licenses.mit;
+        platforms = [
+          "x86_64-linux"
+          "aarch64-darwin"
+        ];
+        sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+      };
+    };
 in
 archon
 // {
-  inherit pluginReceipts;
+  inherit pluginReceipts serveAssets;
   passthru = (archon.passthru or { }) // {
-    inherit pluginReceipts;
+    inherit pluginReceipts serveAssets;
   };
 }

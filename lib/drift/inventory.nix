@@ -28,11 +28,25 @@
     subject = "archon";
     units = [
       "archon-wake"
+      "archon-serve"
       "archon-cleanup"
     ];
     source = "home/base/ai/archon.nix";
     status = "accepted";
-    reason = "no HM module; wake service with HM PATH and sops ordering, plus merged-worktree cleanup timer";
+    reason = "no HM module; wake/serve continuation services with HM PATH and sops ordering, plus merged-worktree cleanup timer";
+  };
+
+  archon-postgres-nixos = {
+    kind = "service";
+    track = "nixos";
+    subject = "archon-postgres";
+    units = [
+      "archon-postgres"
+      "archon-postgres-setup"
+    ];
+    source = "modules/nixos/infra/archon-postgres.nix";
+    status = "accepted";
+    reason = "dedicated PostgreSQL instance for the shared Archon install; nixpkgs has no multi-instance services.postgresql";
   };
 
   deja-hm = {
@@ -197,7 +211,7 @@
     marker = "archon";
     source = "pkgs/archon/default.nix";
     status = "candidate";
-    reason = "upstream ships Bun-compiled release binaries; local package kept until nixpkgs lands archon";
+    reason = "upstream ships Bun-compiled release binaries; local package (CLI/plugins plus serveAssets output) kept until nixpkgs lands archon";
   };
 
   dimcode-package = {

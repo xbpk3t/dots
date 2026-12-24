@@ -107,7 +107,10 @@
         enable = true;
         schedulerPort = 0;
       };
-      archon.enable = true;
+      archon = {
+        cli.enable = true;
+        wake.enable = true;
+      };
       skills.enable = true;
       deja.enable = true;
       mcp.isDesktop = true;

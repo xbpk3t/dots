@@ -69,7 +69,18 @@ in
         port = 8081;
         schedulerPort = 8091;
       };
-      archon.enable = true;
+      archon = {
+        cli.enable = true;
+        serve = {
+          enable = true;
+          publicUrl = "https://archon.lucc.dev";
+        };
+        database = {
+          enable = true;
+          host = "127.0.0.1";
+        };
+        hostId = "nixos-vps-dev";
+      };
     };
   };
 

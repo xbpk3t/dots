@@ -81,6 +81,13 @@ let
       dst = [ "dev" ];
       ip = [ "8082" ];
     }
+    # Archon 共享 PostgreSQL：dev 是唯一 PG 宿主，agt 作为 worker 经 tailnet 直连。
+    {
+      src = [ "agt" ];
+      dst = [ "dev" ];
+      ip = [ (toString ports.archonPgPort) ];
+    }
+    # Magpie WebUI（dev host Caddy）。个人设备直连 dev，不走 agt relay。
     {
       src = [ "tag:ws" ];
       dst = [ "dev" ];
@@ -216,7 +223,10 @@ let
       }
       {
         src = "agt";
-        accept = [ "dev:8082" ];
+        accept = [
+          "dev:8082"
+          "dev:${toString ports.archonPgPort}"
+        ];
       }
       {
         src = "tag:vps";

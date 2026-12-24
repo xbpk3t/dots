@@ -119,6 +119,10 @@ in
       NEZHA_JWT_SK = mkRootSecret "nezha/jwt_sk";
       NEZHA_AGENT_SK = mkRootSecret "nezha/agent_sk";
 
+      # Archon shared PostgreSQL password（dev 上的独立 PG 实例与所有 peers 共用）。
+      # 读入口：HM 渲染 ~/.archon/.env 的 DATABASE_URL；dev NixOS setup 服务用 LoadCredential。
+      ARCHON_DB_PASSWORD = mkUserSecret "archon/db_password";
+
     };
   };
 }

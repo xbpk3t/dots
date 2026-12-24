@@ -85,4 +85,9 @@ in
     http = 8082;
     note = "dev 的 Caddy 监听口；agt 的 Caddyfile 通过 tailnet 反代到这里";
   };
+  archon = legacy {
+    id = 901;
+    http = 3090;
+    note = "Archon serve Web console；dev Caddy 反代 127.0.0.1:3090";
+  };
 }

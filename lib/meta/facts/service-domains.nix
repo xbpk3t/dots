@@ -8,5 +8,6 @@ in
   devUi = {
     nezha = "nezha.${zone}";
     gatus = "gatus.${zone}";
+    archon = "archon.${zone}";
   };
 }

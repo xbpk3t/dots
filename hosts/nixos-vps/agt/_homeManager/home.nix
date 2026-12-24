@@ -140,7 +140,10 @@ in
       };
       # Archon 4G 机器同 dagu 限制：wake 继续暂停的 run 时会拉起节点子进程。
       archon = {
-        enable = true;
+        cli.enable = true;
+        wake.enable = true;
+        database.enable = true;
+        hostId = "nixos-vps-agt";
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };

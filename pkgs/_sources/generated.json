@@ -134,6 +134,51 @@
         },
         "version": "0.20.2"
     },
+    "archon-server-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-server-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-4gaCVXyLqYCoVOuyfswrP5M9aecKqBJAZHD0HOASO2U=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-server-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-server-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-server-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xlxLxyqWQZK1Iq6fBNGnYsoN+Wsnrk0Tt+d0BK9Umpg=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-server-linux-x64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-web": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-web",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-fsZj1E2buaEBoJR5cxA9C07rn1U2UworXly/qHO8uCA=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-web.tar.gz"
+        },
+        "version": "0.20.2"
+    },
     "archon-x86_64-linux": {
         "cargoLock": null,
         "date": null,

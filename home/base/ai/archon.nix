@@ -6,13 +6,14 @@
 }:
 let
   cfg = config.modules.AI.archon;
+  infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
   homeDir = config.home.homeDirectory;
   checkout = "${homeDir}/Desktop/dots";
   sdlcRepo = "github.com/xbpk3t/dots";
 
-  # wake job 会继续暂停的 run、拉起触发后的流程；launchd/systemd 默认 PATH 很窄，
+  # wake/serve job 会继续暂停的 run、拉起触发后的流程；launchd/systemd 默认 PATH 很窄，
   # 需要和交互式 shell 一样能找到 task/claude/gh/bun/uv 等（同 dagu.nix 的 schedulerPath）。
-  wakePath = lib.concatStringsSep ":" (
+  servicePath = lib.concatStringsSep ":" (
     [
       "${config.home.profileDirectory}/bin"
       "${homeDir}/.nix-profile/bin"
@@ -32,8 +33,22 @@ let
     ]
   );
 
-  # Archon 是 continuation host：`workflow wake --watch` 轮询触发源并继续 paused run。
-  # 用常驻 user service 跑它（不是 `serve`），webhook/web UI 需要时再手动 serve。
+  serviceEnv = ''
+    export PATH=${servicePath}
+    export ARCHON_TELEMETRY_DISABLED=1
+  ''
+  + lib.optionalString (cfg.hostId != null) ''
+    export ARCHON_TRIGGER_HOST=${lib.escapeShellArg cfg.hostId}
+  ''
+  + ''
+    # hm-session-vars.sh 会无条件展开未定义变量；systemd/launchd 环境很窄。
+    set +u
+    source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
+    set -u
+  '';
+
+  # worker 用 `workflow wake --watch` 做 continuation host；dev 用 `serve` 同时托管
+  # Web/API 与 continuation。两者互斥（见 assertions），避免重复继续 paused run。
   wakeScript = pkgs.writeShellApplication {
     name = "archon-wake";
     excludeShellChecks = [
@@ -41,15 +56,36 @@ let
       "SC1091"
     ];
     text = ''
-      export PATH=${wakePath}
-      export ARCHON_TELEMETRY_DISABLED=1
-      # hm-session-vars.sh 会无条件展开未定义变量；systemd/launchd 环境很窄。
-      set +u
-      source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
-      set -u
+      ${serviceEnv}
       exec ${pkgs.archon}/bin/archon workflow wake --watch
     '';
   };
+
+  serveScript = pkgs.writeShellApplication {
+    name = "archon-serve";
+    excludeShellChecks = [
+      "SC1090"
+      "SC1091"
+    ];
+    text = ''
+      ${serviceEnv}
+      export HOST=${lib.escapeShellArg cfg.serve.host}
+      ${lib.optionalString (cfg.serve.publicUrl != null) ''
+        export ARCHON_PUBLIC_URL=${lib.escapeShellArg cfg.serve.publicUrl}
+      ''}
+      exec ${pkgs.archon}/bin/archon serve --port ${toString cfg.serve.port}
+    '';
+  };
+
+  # serve.ts 只在 ARCHON_HOME/server/<version>/archon-server-<target> 与
+  # web-dist/<version>/ 存在时跳过下载；路径必须与上游 BUNDLED_VERSION/资产名一致。
+  serveAssetTarget =
+    {
+      x86_64-linux = "linux-x64";
+      aarch64-darwin = "darwin-arm64";
+    }
+    .${pkgs.stdenv.hostPlatform.system}
+      or (throw "archon: unsupported system ${pkgs.stdenv.hostPlatform.system}");
 
   # 上游 merged worktree 清理；旧 quick-installer 的 timer 在 #421 已清掉，改由 HM 托管。
   cleanupScript = pkgs.writeShellApplication {
@@ -64,7 +100,7 @@ let
     '';
   };
 
-  # 机器级状态不能静态写进 Nix：project 注册在 SQLite；build-after-answer binding
+  # 机器级状态不能静态写进 Nix：project 注册在数据库；build-after-answer binding
   # 含每个 ARCHON_HOME 随机生成的 runAsUserId，以及 hostId/cwd。activation 幂等补齐。
   initScript = pkgs.writeShellApplication {
     name = "archon-init";
@@ -75,6 +111,10 @@ let
       pkgs.git
     ];
     text = ''
+      export ARCHON_TELEMETRY_DISABLED=1
+      ${lib.optionalString (cfg.hostId != null) ''
+        export ARCHON_TRIGGER_HOST=${lib.escapeShellArg cfg.hostId}
+      ''}
       if [ ! -d ${lib.escapeShellArg checkout} ]; then
         exit 0
       fi
@@ -135,18 +175,76 @@ let
 in
 {
   options.modules.AI.archon = with lib; {
-    enable = mkEnableOption "Archon workflow engine (CLI + bundled plugins + wake service)";
+    cli.enable = mkEnableOption "Archon CLI, plugins, home config, init and cleanup timer";
+
+    wake.enable = mkEnableOption "Archon wake service (worker continuation host; requires cli)";
+
+    serve = {
+      enable = mkEnableOption "Archon serve web console + continuation host (requires cli; conflicts with wake)";
+
+      port = mkOption {
+        type = types.port;
+        default = 3090;
+        description = "Port archon serve listens on.";
+      };
+
+      host = mkOption {
+        type = types.str;
+        default = "127.0.0.1";
+        description = "Bind address for archon serve (exported as HOST). Keep loopback and expose through tailnet ingress.";
+      };
+
+      publicUrl = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Optional ARCHON_PUBLIC_URL (e.g. \"https://archon.lucc.dev\").";
+      };
+    };
+
+    hostId = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Explicit ARCHON_TRIGGER_HOST for this host; fleet node name in shared PostgreSQL installs.";
+    };
+
+    database = {
+      enable = mkEnableOption "shared PostgreSQL database (DATABASE_URL rendered from sops into ~/.archon/.env)";
+
+      host = mkOption {
+        type = types.str;
+        default = "100.101.189.7";
+        description = "PostgreSQL host (dev tailnet IP).";
+      };
+
+      port = mkOption {
+        type = types.port;
+        default = infraPorts.archonPgPort;
+        description = "Dedicated Archon PostgreSQL port on dev.";
+      };
+
+      name = mkOption {
+        type = types.str;
+        default = "archon";
+        description = "Database name.";
+      };
+
+      user = mkOption {
+        type = types.str;
+        default = "archon";
+        description = "Database role.";
+      };
+    };
 
     memoryHigh = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Optional systemd MemoryHigh for the archon-wake service (e.g. \"1000M\").";
+      description = "Optional systemd MemoryHigh for the archon-wake / archon-serve service (e.g. \"1000M\").";
     };
 
     memoryMax = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Optional systemd MemoryMax for the archon-wake service (e.g. \"1500M\").";
+      description = "Optional systemd MemoryMax for the archon-wake / archon-serve service (e.g. \"1500M\").";
     };
 
     concurrency.resources = mkOption {
@@ -163,7 +261,20 @@ in
   };
 
   config = lib.mkMerge [
-    (lib.mkIf cfg.enable {
+    {
+      assertions = [
+        {
+          assertion = !(cfg.wake.enable && cfg.serve.enable);
+          message = "modules.AI.archon: wake.enable and serve.enable are mutually exclusive; serve replaces wake on its host.";
+        }
+        {
+          assertion = !(cfg.wake.enable || cfg.serve.enable) || cfg.cli.enable;
+          message = "modules.AI.archon: wake.enable / serve.enable require cli.enable = true.";
+        }
+      ];
+    }
+
+    (lib.mkIf cfg.cli.enable {
       home = {
         packages = [
           pkgs.archon
@@ -171,7 +282,12 @@ in
         ];
 
         # 固定关闭匿名 telemetry（更新检查无 opt-out，保留）。
-        sessionVariables.ARCHON_TELEMETRY_DISABLED = "1";
+        sessionVariables = {
+          ARCHON_TELEMETRY_DISABLED = "1";
+        }
+        // lib.optionalAttrs (cfg.hostId != null) {
+          ARCHON_TRIGGER_HOST = cfg.hostId;
+        };
 
         # ~/.archon/config.yaml 由 HM 托管（全局 concurrency）；模型 tiers 在
         # repo 的 .archon/config.yaml（项目级，跨 host 共享）。
@@ -188,44 +304,93 @@ in
         };
 
         # project 注册 + trigger binding 需要调 archon CLI 写 ~/.archon 状态。
-        activation.archonInit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        # 等 linkGeneration 把 ~/.archon/.env 和 config.yaml 链好，否则会落回本地 SQLite。
+        activation.archonInit = lib.hm.dag.entryAfter [ "writeBoundary" "linkGeneration" ] ''
           run ${lib.getExe initScript}
         '';
       };
     })
 
-    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) {
-      systemd.user = {
-        services.archon-wake = {
-          Unit = {
-            Description = "Archon wake (continue paused runs and observe triggers)";
-            # 入口脚本 source hm-session-vars.sh，secret 文件由 sops-nix 生成。
-            After = [ "sops-nix.service" ];
-          };
-          Service = {
-            ExecStart = lib.getExe wakeScript;
-            Restart = "always";
-            RestartSec = 10;
-            WorkingDirectory = homeDir;
-            Environment = [ "HOME=${homeDir}" ];
-            # wake 每 5s 往 stdout 打一行进度（0 continuation(s) accepted），CLI 没有
-            # 日志级别开关；LogFilterPatterns 只支持 system service，不支持 user unit。
-            # 丢弃 stdout，stderr 错误仍进 journal。
-            StandardOutput = "null";
-            StandardError = "journal";
-          }
-          // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
-          // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
-          Install.WantedBy = [ "default.target" ];
-        };
+    (lib.mkIf (cfg.cli.enable && cfg.database.enable) {
+      # Archon 每个进程（CLI/wake/serve/trigger execute）都加载 ~/.archon/.env，
+      # 这样交互式命令和 user service 共用同一 DATABASE_URL，不依赖 shell 环境。
+      sops.templates."archon-env".content = ''
+        DATABASE_URL=postgresql://${cfg.database.user}:${config.sops.placeholder.ARCHON_DB_PASSWORD}@${cfg.database.host}:${toString cfg.database.port}/${cfg.database.name}
+      '';
+      home.file.".archon/.env" = {
+        force = true;
+        source = config.lib.file.mkOutOfStoreSymlink config.sops.templates."archon-env".path;
+      };
+    })
 
-        services.archon-cleanup = {
-          Unit.Description = "Archon: remove merged worktrees";
-          Service = {
-            Type = "oneshot";
-            ExecStart = lib.getExe cleanupScript;
-            WorkingDirectory = homeDir;
-            Environment = [ "HOME=${homeDir}" ];
+    (lib.mkIf (cfg.cli.enable && cfg.serve.enable) {
+      # serve 资产按 upstream 的固定目录布局放进 ARCHON_HOME；指向 Nix store，
+      # 命中 existsSync 后 serve.ts 不再联网下载 server/web-dist。
+      # 同时列入 home.packages，让 size gate 也量到它的 closure。
+      home.packages = [ pkgs.archon.serveAssets ];
+      home.file = {
+        ".archon/server/${pkgs.archon.version}/archon-server-${serveAssetTarget}" = {
+          force = true;
+          source = "${pkgs.archon.serveAssets}/server/archon-server-${serveAssetTarget}";
+        };
+        ".archon/web-dist/${pkgs.archon.version}" = {
+          force = true;
+          source = "${pkgs.archon.serveAssets}/web-dist";
+        };
+      };
+    })
+
+    (lib.mkIf (cfg.cli.enable && pkgs.stdenv.hostPlatform.isLinux) {
+      systemd.user = {
+        services = {
+          archon-wake = lib.mkIf cfg.wake.enable {
+            Unit = {
+              Description = "Archon wake (continue paused runs and observe triggers)";
+              # 入口脚本 source hm-session-vars.sh，secret 文件由 sops-nix 生成。
+              After = [ "sops-nix.service" ];
+            };
+            Service = {
+              ExecStart = lib.getExe wakeScript;
+              Restart = "always";
+              RestartSec = 10;
+              WorkingDirectory = homeDir;
+              Environment = [ "HOME=${homeDir}" ];
+              # wake 每 5s 往 stdout 打一行进度（0 continuation(s) accepted），CLI 没有
+              # 日志级别开关；LogFilterPatterns 只支持 system service，不支持 user unit。
+              # 丢弃 stdout，stderr 错误仍进 journal。
+              StandardOutput = "null";
+              StandardError = "journal";
+            }
+            // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
+            // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
+            Install.WantedBy = [ "default.target" ];
+          };
+
+          archon-serve = lib.mkIf cfg.serve.enable {
+            Unit = {
+              Description = "Archon serve (web console, API and continuation host)";
+              After = [ "sops-nix.service" ];
+            };
+            Service = {
+              ExecStart = lib.getExe serveScript;
+              Restart = "always";
+              RestartSec = 10;
+              WorkingDirectory = homeDir;
+              Environment = [ "HOME=${homeDir}" ];
+            }
+            // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
+            // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
+            Install.WantedBy = [ "default.target" ];
+          };
+
+          archon-cleanup = {
+            Unit.Description = "Archon: remove merged worktrees";
+            Service = {
+              Type = "oneshot";
+              ExecStart = lib.getExe cleanupScript;
+              WorkingDirectory = homeDir;
+              Environment = [ "HOME=${homeDir}" ];
+            };
           };
         };
 
@@ -241,9 +406,9 @@ in
       };
     })
 
-    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
+    (lib.mkIf (cfg.cli.enable && pkgs.stdenv.hostPlatform.isDarwin) {
       launchd.agents = {
-        archon-wake = {
+        archon-wake = lib.mkIf cfg.wake.enable {
           enable = true;
           domain = "user";
           config = {
@@ -255,6 +420,22 @@ in
             WorkingDirectory = homeDir;
             StandardOutPath = "/dev/null";
             StandardErrorPath = "${homeDir}/Library/Logs/archon-wake.log";
+            EnvironmentVariables.HOME = homeDir;
+          };
+        };
+
+        archon-serve = lib.mkIf cfg.serve.enable {
+          enable = true;
+          domain = "user";
+          config = {
+            Label = "local.archon.serve";
+            ProgramArguments = [ (lib.getExe serveScript) ];
+            RunAtLoad = true;
+            KeepAlive = true;
+            ThrottleInterval = 10;
+            WorkingDirectory = homeDir;
+            StandardOutPath = "${homeDir}/Library/Logs/archon-serve.log";
+            StandardErrorPath = "${homeDir}/Library/Logs/archon-serve.log";
             EnvironmentVariables.HOME = homeDir;
           };
         };
