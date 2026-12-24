@@ -26,10 +26,13 @@
     kind = "service";
     track = "hm";
     subject = "archon";
-    units = [ "archon-wake" ];
+    units = [
+      "archon-wake"
+      "archon-cleanup"
+    ];
     source = "home/base/ai/archon.nix";
     status = "accepted";
-    reason = "no HM module; runs archon workflow wake --watch with HM PATH and sops ordering";
+    reason = "no HM module; wake service with HM PATH and sops ordering, plus merged-worktree cleanup timer";
   };
 
   deja-hm = {

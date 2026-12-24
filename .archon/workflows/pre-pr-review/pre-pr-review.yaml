@@ -110,7 +110,6 @@ nodes:
     command: pre-pr-simplify
     model: large
     context: fresh
-    skills: [simplify]
     allowed_tools: [Read, Edit, Write, Bash, Grep, Glob]
 
   - id: test

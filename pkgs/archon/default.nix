@@ -31,10 +31,13 @@ let
 
   version = source.cli.version;
 
-  # receipt 的 commit 字段 schema 只要求 40 位 hex，archon 运行时不校验；从版本派生
-  # 保证随 nvfetcher 升版自动变化（仅 `plugin list` 展示用）。
+  # receipt 的 commit 字段 schema 只要求 40 位 hex（/^[0-9a-f]{40}$/），运行时不与 CLI
+  # 的 Git commit（v0.20.2 为 ab9e3062...）比较；从版本派生保证随 nvfetcher 升版自动
+  # 变化，仅 `plugin list` / receipt 展示用。升级时留意上游是否开始校验真实 commit。
   commit = builtins.substring 0 40 (builtins.hashString "sha256" "archon-${version}");
 
+  # 上游 0.20.2 的 doctor 按 binary 路径识别安装来源，只认 Homebrew Cellar，其它
+  # compiled binary 都显示为 quick-installer。不要运行 `archon update`，升级走 nvfetcher。
   archon = stdenv.mkDerivation {
     pname = "archon";
     inherit version;
