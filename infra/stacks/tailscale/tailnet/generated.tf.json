@@ -84,7 +84,10 @@
       "servers": {
         "device_id": "${each.value.id}",
         "for_each": "${data.tailscale_device.servers}",
-        "key_expiry_disabled": true
+        "key_expiry_disabled": true,
+        "lifecycle": {
+          "prevent_destroy": true
+        }
       }
     },
     "tailscale_device_tags": {
