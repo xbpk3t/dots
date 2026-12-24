@@ -115,6 +115,7 @@
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       dsh.enable = false;
 
       dimcode.enable = true;

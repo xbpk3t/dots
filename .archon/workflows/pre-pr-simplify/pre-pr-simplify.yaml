@@ -1,0 +1,16 @@
+name: pre-pr-simplify
+description: |
+  Apply accepted audit fixes and simplify the unpushed range. Composed into
+  pre-pr-review by include; can also run on its own with base_ref and audit.
+
+inputs:
+  base_ref:
+    description: "The ref the unpushed range is compared against, from pre-pr-review prep."
+  audit:
+    description: "Audit decisions JSON text from the pre-pr-review audit node."
+
+nodes:
+  - id: simplify
+    command: pre-pr-simplify
+    model: large
+    context: fresh

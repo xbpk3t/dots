@@ -10,6 +10,9 @@
   archon-forge-github-aarch64-darwin,
   archon-provider-claude-x86_64-linux,
   archon-provider-claude-aarch64-darwin,
+  archon-provider-pi-x86_64-linux,
+  archon-provider-pi-aarch64-darwin,
+  archon-provider-pi-wasm,
   archon-server-x86_64-linux,
   archon-server-aarch64-darwin,
   archon-web,
@@ -20,6 +23,7 @@ let
       cli = archon-x86_64-linux;
       forge = archon-forge-github-x86_64-linux;
       provider = archon-provider-claude-x86_64-linux;
+      providerPi = archon-provider-pi-x86_64-linux;
       server = archon-server-x86_64-linux;
       serverAsset = "archon-server-linux-x64";
     };
@@ -27,6 +31,7 @@ let
       cli = archon-aarch64-darwin;
       forge = archon-forge-github-aarch64-darwin;
       provider = archon-provider-claude-aarch64-darwin;
+      providerPi = archon-provider-pi-aarch64-darwin;
       server = archon-server-aarch64-darwin;
       serverAsset = "archon-server-darwin-arm64";
     };
@@ -64,11 +69,13 @@ let
       install -Dm755 ${source.cli.src} $out/bin/archon
       install -Dm755 ${source.forge.src} $out/libexec/archon/archon-forge-github
       install -Dm755 ${source.provider.src} $out/libexec/archon/archon-provider-claude
+      install -Dm755 ${source.providerPi.src} $out/libexec/archon/archon-provider-pi
+      install -Dm644 ${archon-provider-pi-wasm.src} $out/libexec/archon/photon_rs_bg.wasm
       runHook postInstall
     '';
 
     meta = {
-      description = "Factory builder: YAML workflows run by AI agents and scripts (CLI with forge-GitHub and Claude provider plugins)";
+      description = "Factory builder: YAML workflows run by AI agents and scripts (CLI with forge-GitHub, Claude and Pi provider plugins)";
       homepage = "https://github.com/coleam00/Archon";
       license = lib.licenses.mit;
       mainProgram = "archon";
@@ -94,6 +101,8 @@ let
       ''
         python3 ${./generate-receipts.py} "$out" \
           "${archon}/libexec/archon/archon-provider-claude" \
+          "${archon}/libexec/archon/archon-provider-pi" \
+          "${archon}/libexec/archon/photon_rs_bg.wasm" \
           "${archon}/libexec/archon/archon-forge-github" \
           "${version}" \
           "${commit}"

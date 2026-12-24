@@ -102,6 +102,7 @@
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       dsh.enable = false;
       dagu = {
         enable = true;

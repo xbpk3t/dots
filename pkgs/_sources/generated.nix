@@ -78,6 +78,30 @@
       sha256 = "sha256-9wMgB7sImBXmGb15Xhu/4paTLxCG80Tqm5URNDeRgF4=";
     };
   };
+  archon-provider-pi-aarch64-darwin = {
+    pname = "archon-provider-pi-aarch64-darwin";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-darwin-arm64";
+      sha256 = "sha256-4ze/mlbOqWhdBqjxyYRNinqNGENR14p0QSDqfMVs+OY=";
+    };
+  };
+  archon-provider-pi-wasm = {
+    pname = "archon-provider-pi-wasm";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-photon_rs_bg.wasm";
+      sha256 = "sha256-EEaBgVZcVgBMhn86SvlviaDvWmOnLytfsSwfGZKjYVw=";
+    };
+  };
+  archon-provider-pi-x86_64-linux = {
+    pname = "archon-provider-pi-x86_64-linux";
+    version = "0.20.2";
+    src = fetchurl {
+      url = "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-linux-x64";
+      sha256 = "sha256-KYwW3ngdia0dz7q7nlmueNCMSr717jguyYLf4IZeZDU=";
+    };
+  };
   archon-server-aarch64-darwin = {
     pname = "archon-server-aarch64-darwin";
     version = "0.20.2";

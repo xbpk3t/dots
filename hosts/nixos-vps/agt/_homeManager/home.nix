@@ -114,6 +114,7 @@ in
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       skills.enable = true;
 
       deja = {

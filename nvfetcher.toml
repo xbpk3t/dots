@@ -75,6 +75,26 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-claude-darwin-arm64"
 
+[archon-provider-pi-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-linux-x64"
+
+[archon-provider-pi-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-darwin-arm64"
+
+# provider-pi 的 companion wasm：release 资产名带 executable 前缀，安装后放回 executable 同目录的
+# photon_rs_bg.wasm（plugin manifest 的 companions 字段只写文件名）。
+[archon-provider-pi-wasm]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-photon_rs_bg.wasm"
+
 [archon-server-x86_64-linux]
 src.github = "coleam00/Archon"
 src.from_pattern = "^v"

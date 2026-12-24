@@ -8,11 +8,13 @@ audit:
       reason: "example finding"
       fix_hint: "apply the fix"
   summary: "1 fix"
-simplify: "done"
+simplify__simplify: "done"
 test: "ok"
 commit: "pushed"
 fixture:
   expect: completed
-  reached: [prep, ocr, audit, simplify, test, commit]
+  inputs:
+    run_simplify: "true"
+  reached: [prep, ocr, audit, simplify__simplify, test, commit]
   resolved-text-contains:
-    simplify: "example finding"
+    simplify__simplify: "example finding"

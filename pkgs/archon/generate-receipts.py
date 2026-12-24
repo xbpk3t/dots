@@ -5,15 +5,31 @@ import select
 import subprocess
 import sys
 
-out_dir, provider_exe, forge_exe, version, commit = sys.argv[1:6]
+(
+    out_dir,
+    provider_claude_exe,
+    provider_pi_exe,
+    provider_pi_wasm,
+    forge_exe,
+    version,
+    commit,
+) = sys.argv[1:8]
 
 # 与 upstream plugins/*/archon-plugin.json 一致的 manifest。
-PROVIDER_MANIFEST = {
+PROVIDER_CLAUDE_MANIFEST = {
     "schemaVersion": 1,
     "name": "provider-claude",
     "description": "Archon maintained Claude provider.",
     "kind": "provider",
     "executable": "archon-provider-claude",
+}
+PROVIDER_PI_MANIFEST = {
+    "schemaVersion": 1,
+    "name": "provider-pi",
+    "description": "Archon maintained Pi provider.",
+    "kind": "provider",
+    "executable": "archon-provider-pi",
+    "companions": ["photon_rs_bg.wasm"],
 }
 FORGE_MANIFEST = {
     "schemaVersion": 1,
@@ -98,11 +114,24 @@ write_receipt(
     {
         **base,
         "id": "coleam00/Archon/plugins/provider-claude",
-        "manifest": PROVIDER_MANIFEST,
+        "manifest": PROVIDER_CLAUDE_MANIFEST,
         "files": [
-            {"path": "archon-provider-claude", "sha256": sha256(provider_exe)},
+            {"path": "archon-provider-claude", "sha256": sha256(provider_claude_exe)},
         ],
-        "descriptor": inspect_provider(provider_exe),
+        "descriptor": inspect_provider(provider_claude_exe),
+    },
+)
+write_receipt(
+    "provider-pi.json",
+    {
+        **base,
+        "id": "coleam00/Archon/plugins/provider-pi",
+        "manifest": PROVIDER_PI_MANIFEST,
+        "files": [
+            {"path": "archon-provider-pi", "sha256": sha256(provider_pi_exe)},
+            {"path": "photon_rs_bg.wasm", "sha256": sha256(provider_pi_wasm)},
+        ],
+        "descriptor": inspect_provider(provider_pi_exe),
     },
 )
 write_receipt(

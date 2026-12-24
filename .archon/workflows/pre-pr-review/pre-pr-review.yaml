@@ -13,6 +13,9 @@ inputs:
   base_ref:
     default: ""
     description: "Override the review base, e.g. origin/main (default: upstream, else origin/main)"
+  run_simplify:
+    default: "false"
+    description: "Run the composed pre-pr-simplify workflow (apply audit fixes + simplify)"
 
 nodes:
   - id: prep
@@ -93,7 +96,7 @@ nodes:
     command: pre-pr-audit
     model: large
     context: fresh
-    allowed_tools: [Read, Grep, Glob]
+    mutates_checkout: false
     output_format:
       type: object
       properties:
@@ -114,14 +117,16 @@ nodes:
       additionalProperties: false
 
   - id: simplify
+    include: pre-pr-simplify
     depends_on: [audit]
-    command: pre-pr-simplify
-    model: large
-    context: fresh
-    allowed_tools: [Read, Edit, Write, Bash, Grep, Glob]
+    when: "$INPUTS.run_simplify == 'true'"
+    with:
+      base_ref: $prep.output
+      audit: $audit.output
 
   - id: test
-    depends_on: [simplify]
+    depends_on: [audit, simplify]
+    trigger_rule: none_failed_min_one_success
     timeout: 1800000
     bash: |
       set -uo pipefail

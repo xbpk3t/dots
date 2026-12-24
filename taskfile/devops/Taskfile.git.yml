@@ -290,18 +290,20 @@ tasks:
           exit 0
         fi
         project="dots-$(printf '%s' "$branch" | tr '/' '-')"
-        src="$root/.archon/workflows/pre-pr-review"
-        if [ -f "$src/pre-pr-review.yaml" ]; then
-          dst="$HOME/.archon/workflows/pre-pr-review"
-          mkdir -p "$(dirname "$dst")" "$HOME/.archon/commands"
-          rm -rf "$dst"
-          cp -R "$src" "$dst"
-          for f in pre-pr-audit.md pre-pr-simplify.md; do
-            if [ -f "$root/.archon/commands/$f" ]; then
-              cp "$root/.archon/commands/$f" "$HOME/.archon/commands/$f"
-            fi
-          done
-        fi
+        for wf in pre-pr-review pre-pr-simplify; do
+          src="$root/.archon/workflows/$wf"
+          if [ -f "$src/$wf.yaml" ]; then
+            dst="$HOME/.archon/workflows/$wf"
+            mkdir -p "$(dirname "$dst")" "$HOME/.archon/commands"
+            rm -rf "$dst"
+            cp -R "$src" "$dst"
+          fi
+        done
+        for f in pre-pr-audit.md pre-pr-simplify.md; do
+          if [ -f "$root/.archon/commands/$f" ]; then
+            cp "$root/.archon/commands/$f" "$HOME/.archon/commands/$f"
+          fi
+        done
         "$archon_bin" project add --path "$root" --folder --name "$project" >/dev/null
         args=(workflow run --workflow pre-pr-review --project "$project")
         if [ -n "${TEST_COMMAND:-}" ]; then args+=(--input "test_command=$TEST_COMMAND"); fi

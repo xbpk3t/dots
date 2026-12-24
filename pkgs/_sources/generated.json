@@ -134,6 +134,51 @@
         },
         "version": "0.20.2"
     },
+    "archon-provider-pi-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-4ze/mlbOqWhdBqjxyYRNinqNGENR14p0QSDqfMVs+OY=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-pi-wasm": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-wasm",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-EEaBgVZcVgBMhn86SvlviaDvWmOnLytfsSwfGZKjYVw=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-photon_rs_bg.wasm"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-pi-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-KYwW3ngdia0dz7q7nlmueNCMSr717jguyYLf4IZeZDU=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-linux-x64"
+        },
+        "version": "0.20.2"
+    },
     "archon-server-aarch64-darwin": {
         "cargoLock": null,
         "date": null,

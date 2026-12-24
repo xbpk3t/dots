@@ -223,6 +223,14 @@ let
       force = true;
       source = "${pkgs.archon}/libexec/archon/archon-provider-claude";
     };
+    ".archon/plugins/archon-provider-pi" = {
+      force = true;
+      source = "${pkgs.archon}/libexec/archon/archon-provider-pi";
+    };
+    ".archon/plugins/photon_rs_bg.wasm" = {
+      force = true;
+      source = "${pkgs.archon}/libexec/archon/photon_rs_bg.wasm";
+    };
     ".archon/plugins/installed/coleam00/Archon/plugins/forge-github/receipt.json" = {
       force = true;
       source = "${pkgs.archon.pluginReceipts}/forge-github.json";
@@ -230,6 +238,10 @@ let
     ".archon/plugins/installed/coleam00/Archon/plugins/provider-claude/receipt.json" = {
       force = true;
       source = "${pkgs.archon.pluginReceipts}/provider-claude.json";
+    };
+    ".archon/plugins/installed/coleam00/Archon/plugins/provider-pi/receipt.json" = {
+      force = true;
+      source = "${pkgs.archon.pluginReceipts}/provider-pi.json";
     };
   };
 in

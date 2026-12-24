@@ -33,6 +33,7 @@ let
     "codex"
     "dsh"
     "opencode"
+    "pi"
   ];
   noMcp = [
     "apm"
@@ -85,6 +86,13 @@ in
       internal = true;
       description = "mcp-servers-nix codex-flavor server view shared by Codex and dsh.";
     };
+
+    piServers = mkOption {
+      type = types.attrs;
+      readOnly = true;
+      internal = true;
+      description = "Pi-native mcp.json mcpServers view derived from the shared MCP servers.";
+    };
   };
 
   config = lib.mkMerge [
@@ -109,6 +117,36 @@ in
           inherit (config.mcp-servers) programs settings;
           flavor = "codex";
         }).config.settings.servers;
+
+      modules.AI.mcp.piServers =
+        let
+          servers =
+            (inputs.mcp-servers-nix.lib.evalModule pkgs {
+              inherit (config.mcp-servers) programs settings;
+              flavor = "claude-code";
+            }).config.settings.servers;
+        in
+        lib.filterAttrs (_: server: server != { }) (
+          lib.mapAttrs (
+            name: server:
+            if server ? url then
+              {
+                inherit (server) url;
+              }
+              // lib.optionalAttrs (builtins.hasAttr name mcpSpecs && mcpSpecs.${name} ? claudeHeaders) {
+                headers = mcpSpecs.${name}.claudeHeaders;
+              }
+            else
+              lib.filterAttrs (
+                key: _:
+                lib.elem key [
+                  "command"
+                  "args"
+                  "env"
+                ]
+              ) server
+          ) servers
+        );
 
       programs = {
         mcp.enable = true;
