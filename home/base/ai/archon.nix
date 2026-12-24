@@ -287,6 +287,9 @@ in
         }
         // lib.optionalAttrs (cfg.hostId != null) {
           ARCHON_TRIGGER_HOST = cfg.hostId;
+        }
+        // lib.optionalAttrs (cfg.serve.publicUrl != null) {
+          ARCHON_PUBLIC_URL = cfg.serve.publicUrl;
         };
 
         # ~/.archon/config.yaml 由 HM 托管（全局 concurrency）；模型 tiers 在
