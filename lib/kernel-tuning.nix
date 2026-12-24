@@ -384,6 +384,10 @@ let
       memoryMax = 4 * 1024 * 1024 * 1024;
     };
 
+  # 无 hardware 事实时的保守基线。叶子不能包 mkDefault：nixpkgs
+  # config/sysctl.nix 的同名默认（如 fs.inotify.max_user_instances）也是
+  # mkDefault，同优先级但值不同会直接 eval 冲突；普通赋值 (100) 天然压过它，
+  # host/module 要覆盖时自己用 mkForce。
   mkDefaultSysctl = mkSysctl {
     bwMbps = 1000;
     rttMs = 50;

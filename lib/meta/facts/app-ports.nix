@@ -85,9 +85,11 @@ in
     http = 8082;
     note = "dev 的 Caddy 监听口；agt 的 Caddyfile 通过 tailnet 反代到这里";
   };
+  # 端口值 SSOT 在 infra-ports.nix（serve.port / Caddy uiUpstreams 都引用它）；
+  # 这里只登记注册表行，避免同一端口号存两份。
   archon = legacy {
     id = 901;
-    http = 3090;
-    note = "Archon serve Web console；dev Caddy 反代 127.0.0.1:3090";
+    http = (import ./infra-ports.nix).archonServePort;
+    note = "Archon serve Web console；dev Caddy 反代 127.0.0.1:${toString (import ./infra-ports.nix).archonServePort}";
   };
 }

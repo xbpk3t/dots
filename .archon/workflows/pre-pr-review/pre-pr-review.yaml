@@ -138,9 +138,17 @@ nodes:
           rc=$?
         fi
       fi
+      snapshot="$ARTIFACTS_DIR/test_untracked.txt"
       comm -13 <(printf '%s\n' "$untracked_before") \
         <(git ls-files -z --others --exclude-standard | tr '\0' '\n' | sort) \
-        > "$ARTIFACTS_DIR/test_untracked.txt"
+        > "$snapshot"
+      # commit 节点只在测试通过时消费快照；失败时在这里清掉测试生成的
+      # untracked 文件，否则下次运行会在 prep 的 clean-tree 守卫卡住。
+      if [ "$rc" -ne 0 ]; then
+        while IFS= read -r f; do
+          [ -n "$f" ] && rm -rf -- "$f"
+        done < "$snapshot"
+      fi
       exit "$rc"
 
   - id: commit

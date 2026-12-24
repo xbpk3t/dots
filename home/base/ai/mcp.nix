@@ -13,8 +13,12 @@ let
 
   dejaVu = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
 
-  hostedServers = lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs;
-  stdioServers = lib.mapAttrs (_: spec: spec.stdio) hostedServers;
+  # hosted = 有 url 的 HTTP 端点；stdio = 本地 stdio 进程。两个谓词正交，
+  # 从 mcpSpecs 分别推导（不要用其中一个当另一个的过滤源）。
+  hostedServers = lib.filterAttrs (_: spec: spec ? url) mcpSpecs;
+  stdioServers = lib.mapAttrs (_: spec: spec.stdio) (
+    lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs
+  );
   serverUrl = name: mcpSpecs.${name}.url or "${globals.llmGateway}${mcpSpecs.${name}.path}";
   mkHttpServer = name: {
     type = "http";
@@ -43,9 +47,6 @@ let
   ];
   unclassifiedAiModules = lib.subtractLists (declaresMcp ++ noMcp);
 in
-assert lib.assertMsg (
-  builtins.attrNames hostedServers == builtins.attrNames stdioServers
-) "modules.AI.mcp: hostedServers and stdioServers must expose the same server names";
 {
   imports = [
     inputs.mcp-servers-nix.homeManagerModules.default

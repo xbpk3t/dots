@@ -149,10 +149,7 @@ def ssh-installer [host: string, script: string]: nothing -> record {
     ]
 }
 
-def installer-unreachable-is-blocking [key_auth: bool, staged: bool]: nothing -> bool {
-    $key_auth or $staged
-}
-
+# installer 不可达时的统一策略：STAGED 或 key auth 正常 → 阻塞；否则降级为告警。
 def handle-installer-unreachable [
     res: record
     key_auth: bool
@@ -160,7 +157,7 @@ def handle-installer-unreachable [
     what: string
     manual: string
 ]: nothing -> bool {
-    if (installer-unreachable-is-blocking $key_auth $staged) {
+    if ($key_auth or $staged) {
         print $'  ✗ 无法 SSH 到 installer: ($res.stderr | str trim)'
         false
     } else {

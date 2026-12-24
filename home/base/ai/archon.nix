@@ -1,12 +1,15 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.AI.archon;
   infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
+  # dev 是共享 PostgreSQL 的宿主；SSOT 是 dev meta.nix 的 tailscale.ip。
+  archonPgHost = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
   homeDir = config.home.homeDirectory;
   checkout = "${homeDir}/Desktop/dots";
   sdlcRepo = "github.com/xbpk3t/dots";
@@ -241,7 +244,7 @@ in
 
       port = mkOption {
         type = types.port;
-        default = 3090;
+        default = infraPorts.archonServePort;
         description = "Port archon serve listens on.";
       };
 
@@ -269,8 +272,8 @@ in
 
       host = mkOption {
         type = types.str;
-        default = "100.101.189.7";
-        description = "PostgreSQL host (dev tailnet IP).";
+        default = archonPgHost;
+        description = "PostgreSQL host (dev tailnet IP, from fleet facts).";
       };
 
       port = mkOption {
@@ -459,10 +462,10 @@ in
 
         timers.archon-cleanup = {
           Unit.Description = "Archon merged-worktree cleanup every 6 hours";
+          # 只用 OnBootSec/OnUnitActiveSec；Persistent= 对非 OnCalendar 定时器无效。
           Timer = {
             OnBootSec = "5min";
             OnUnitActiveSec = "6h";
-            Persistent = true;
           };
           Install.WantedBy = [ "timers.target" ];
         };

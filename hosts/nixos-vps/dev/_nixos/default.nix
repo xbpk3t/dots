@@ -11,7 +11,7 @@ let
   uiUpstreams = {
     nezha = config.modules.infra.nezha.hub.port;
     gatus = config.modules.infra.gatus.port;
-    archon = 3090;
+    archon = ports.archonServePort;
   };
 
   uiMatchers = lib.concatStringsSep "\n" (

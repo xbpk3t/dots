@@ -116,9 +116,9 @@ let
     lib.concatMap (
       task:
       map (key: lib.removePrefix "TF_VAR_" key) (
-        lib.filter (key: lib.hasPrefix "TF_VAR_" key) taskfileEnvs.${task}
+        lib.filter (key: lib.hasPrefix "TF_VAR_" key) (taskfileEnvs.${task} or [ ])
       )
-    ) (builtins.attrNames taskfileEnvs)
+    ) requiredEnvTasks
   );
   unexpectedTaskfileVars = lib.subtractLists secretNames taskfileVarNames;
 

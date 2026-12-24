@@ -11,12 +11,15 @@ on:
       - "lib/fleet/**"
       - "lib/meta/facts/globals.nix"
       - "lib/meta/facts/infra-ports.nix"
+      - "lib/meta/facts/service-domains.nix"
       - "lib/meta/facts/tailscale.nix"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/tf-plan.yml"
       - ".github/workflows/tf-apply.yml"
       - ".github/workflows/maintenance.yml"
+      - ".github/workflows/pre-commit.yml"
+      - ".github/workflows/flake-check.yml"
   workflow_dispatch:
     inputs:
       mode:

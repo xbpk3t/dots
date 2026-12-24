@@ -302,6 +302,7 @@ let
     }
   ) deviceCapabilityTags;
 
+  # subtractLists e list = list 中不在 e 里的元素 → "rename 目标必须都存在于 devices"。
   missingRenameTargets = lib.subtractLists (lib.attrNames devices) renamedTargets;
 in
 assert lib.assertMsg (missingRenameTargets == [ ])

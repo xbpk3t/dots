@@ -16,4 +16,6 @@ updates:
           - "*"
     commit-message:
       prefix: "ci"
+    # 不让 Dependabot 自动打默认 labels（dependencies 等），label 由 terranix 管理。
+    labels: []
     open-pull-requests-limit: 3

@@ -163,6 +163,5 @@
 
     zzz.enable = true;
     darwin.baseline.enable = true;
-    darwin.default-apps.enable = true;
   };
 }
