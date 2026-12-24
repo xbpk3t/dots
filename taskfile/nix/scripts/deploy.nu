@@ -17,6 +17,22 @@ use ../../.nu/mod.nu [
 
 
 const RELOAD_SCRIPT = 'set -e; sudo -n systemctl reload ssh 2>/dev/null || sudo -n systemctl reload sshd 2>/dev/null || true; sudo -n systemctl restart systemd-journald; sudo -n systemctl restart systemd-logind; echo "drop-ins reloaded"'
+const SM_POSTPROCESS_STATE_DIR = '~/.local/state/deploy'
+
+def stage-failure [stage: string, result: record]: nothing -> record {
+    let output = if ($result.stderr | is-empty) { $result.stdout } else { $result.stderr }
+    {
+        ok: false
+        stage: $stage
+        exit_code: $result.exit_code
+        tail: ($output | lines | last 20 | str join (char newline))
+    }
+}
+
+def write-sm-postprocess-marker [target: string, opts: list<string>]: nothing -> record {
+    let script = 'sys=$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true); mkdir -p ' + $SM_POSTPROCESS_STATE_DIR + ' && printf "%s" "$sys" > ' + $SM_POSTPROCESS_STATE_DIR + '/sm-postprocessed'
+    ssh-capture $target $script --opts $opts
+}
 
 def get-deploy-context []: nothing -> record {
     let repo_root = (find-repo-root)
@@ -158,21 +174,17 @@ def sm-postprocess [route: record, host: string, user: string]: nothing -> recor
     let ssh_opts = (['-o' 'ConnectTimeout=15'] ++ $route_args)
     let shell_result = (ssh-capture $target $switch_script --opts $ssh_opts)
     if $shell_result.exit_code != 0 {
-        let output = if ($shell_result.stderr | is-empty) { $shell_result.stdout } else { $shell_result.stderr }
-        return {ok: false, stage: 'shell', exit_code: $shell_result.exit_code, tail: ($output | lines | last 20 | str join (char newline))}
+        return (stage-failure 'shell' $shell_result)
     }
 
     let reload_result = (ssh-capture $target $RELOAD_SCRIPT --opts $ssh_opts)
     if $reload_result.exit_code != 0 {
-        let output = if ($reload_result.stderr | is-empty) { $reload_result.stdout } else { $reload_result.stderr }
-        return {ok: false, stage: 'reload', exit_code: $reload_result.exit_code, tail: ($output | lines | last 20 | str join (char newline))}
+        return (stage-failure 'reload' $reload_result)
     }
 
-    let marker_script = 'sys=$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true); mkdir -p ~/.local/state/deploy && printf "%s" "$sys" > ~/.local/state/deploy/sm-postprocessed'
-    let marker_result = (ssh-capture $target $marker_script --opts $ssh_opts)
+    let marker_result = (write-sm-postprocess-marker $target $ssh_opts)
     if $marker_result.exit_code != 0 {
-        let output = if ($marker_result.stderr | is-empty) { $marker_result.stdout } else { $marker_result.stderr }
-        return {ok: false, stage: 'marker', exit_code: $marker_result.exit_code, tail: ($output | lines | last 20 | str join (char newline))}
+        return (stage-failure 'marker' $marker_result)
     }
 
     {ok: true, stage: 'done', exit_code: 0, tail: ''}

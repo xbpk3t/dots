@@ -123,14 +123,18 @@ def render-options [path: list<string>, indent: int]: record -> list<string> {
     | flatten
 }
 
+def render-inherit-enable [parent: string, indent: int]: nothing -> string {
+    let pad = (indent-str ($indent + 2))
+    let cond = $'config.modules.($parent).enable'
+    $pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);'
+}
+
 def render-inherit [path: list<string>, indent: int]: record -> list<string> {
     let tree = $in
     let pad = (indent-str $indent)
-    let child_pad = (indent-str ($indent + 2))
     let inherit_lines = if ($path | is-not-empty) {
         let parent = ($path | str join .)
-        let cond = $'config.modules.($parent).enable'
-        [($child_pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);')]
+        [ (render-inherit-enable $parent $indent) ]
     } else {
         []
     }

@@ -11,6 +11,13 @@ export def known-units [inventory: record]: nothing -> list<string> {
     | uniq
 }
 
+def classify-unit-definition [hit: record, name: string]: nothing -> string {
+    let escaped = ($name | str escape-regex)
+    let is_override = ($hit.text =~ $'\.($escaped)\.[A-Za-z]')
+    let is_assignment = ($hit.text =~ $'\.($escaped)\s*=')
+    if $is_override and not $is_assignment { "override" } else { "unit" }
+}
+
 # 扫本地字面量 unit 定义。只扫 home/hosts/modules；不扫 taskfile。
 export def scan-unit-definitions [roots: list<path>]: nothing -> list<record> {
     let patterns = [
@@ -29,14 +36,11 @@ export def scan-unit-definitions [roots: list<path>]: nothing -> list<record> {
                     return null
                 }
                 let name = $parsed.0?.name
-                let escaped = ($name | str escape-regex)
-                let is_override = ($hit.text =~ $'\.($escaped)\.[A-Za-z]')
-                let is_assignment = ($hit.text =~ $'\.($escaped)\s*=')
                 {
                     file: $hit.file
                     line: $hit.line
                     name: $name
-                    kind: (if $is_override and not $is_assignment { "override" } else { "unit" })
+                    kind: (classify-unit-definition $hit $name)
                 }
             }
             | compact

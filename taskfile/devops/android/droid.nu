@@ -38,6 +38,27 @@ def normalize-debloat-group [
     }
 }
 
+def normalize-debloat-config [config: any, config_abs: string]: nothing -> list<record> {
+    let config_type = ($config | describe)
+
+    if ($config_type | str starts-with 'record') {
+        let disable_items = ($config.'disable-user'? | default [])
+        let uninstall_items = ($config.'uninstall-user0'? | default [])
+        let normalized_disable = (normalize-debloat-group $disable_items 'disable-user' $config_abs)
+        let normalized_uninstall = (normalize-debloat-group $uninstall_items 'uninstall-user0' $config_abs)
+        return ($normalized_disable | append $normalized_uninstall)
+    }
+
+    if not (
+        ($config_type | str starts-with 'list<')
+        or ($config_type | str starts-with 'table<')
+    ) {
+        fail $'Invalid debloat config: ($config_abs)' --hint $'Expected top-level grouped record or flat array, got: ($config_type)'
+    }
+
+    $config
+}
+
 def load-debloat-config [config_path: string]: nothing -> list<record> {
     let config_abs = ($config_path | path expand)
 
@@ -52,26 +73,7 @@ def load-debloat-config [config_path: string]: nothing -> list<record> {
             fail $'Failed to read debloat config ($config_abs): ($err.msg)'
         }
     )
-    let config_type = ($config | describe)
-
-    if ($config_type | str starts-with 'record') {
-        let disable_items = ($config.'disable-user'? | default [])
-        let uninstall_items = ($config.'uninstall-user0'? | default [])
-
-        let normalized_disable = (normalize-debloat-group $disable_items 'disable-user' $config_abs)
-        let normalized_uninstall = (normalize-debloat-group $uninstall_items 'uninstall-user0' $config_abs)
-
-        return ($normalized_disable | append $normalized_uninstall)
-    }
-
-    if not (
-        ($config_type | str starts-with 'list<')
-        or ($config_type | str starts-with 'table<')
-    ) {
-        fail $'Invalid debloat config: ($config_abs)' --hint $'Expected top-level grouped record or flat array, got: ($config_type)'
-    }
-
-    $config
+    normalize-debloat-config $config $config_abs
 }
 
 def normalize-user-id [user_id: string]: nothing -> string {

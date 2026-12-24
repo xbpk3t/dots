@@ -34,13 +34,13 @@ tasks:
       - task: _install
 
   audit:
-    desc: 完整只读审计：静态检查 + 第三方 skills 安全扫描
+    desc: 完整只读审计：只读校验 + 第三方 skills 安全扫描
     summary: |
       task -g apm:audit
       task -g apm:audit TARGET=$HOME/.claude/skills/security-audit
       task -g apm:audit TARGET=home/base/ai/skills/zzz OUT=/tmp/zzz.sarif
 
-      静态检查：info → compile --validate → audit --ci → agnix；
+      只读校验：info → compile --validate → audit --ci → agnix；
       安全扫描：SkillSpector 离线（--no-llm）扫描第三方 skills。
       默认 TARGET=$HOME/.claude/skills（第三方部署目录），--recursive 逐 skill 扫描；
       Nix symlink（自写 skills）由 skillspector 原生跳过。
@@ -51,11 +51,11 @@ tasks:
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]
     cmds:
-      - task: _audit_static
+      - task: _validate_static
       - task: _audit_sec
 
-  _audit_static:
-    desc: 静态检查：info → compile --validate → apm audit --ci → agnix
+  _validate_static:
+    desc: 只读校验：info → compile --validate → apm audit --ci → agnix
     internal: true
     dir: '{{.APM_PROJECT_DIR}}'
     deps: [_check]

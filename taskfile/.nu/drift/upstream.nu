@@ -78,6 +78,10 @@ export def unit-pattern [unit: string]: nothing -> string {
     'systemd\.(user\.)?services\."' + $unit + '"(\.|\s|=)|systemd\.(user\.)?services\.' + $unit + '(\.|\s|=)|launchd\.(agents|daemons)\.' + $unit + '(\.|\s|=)|nameValuePair "' + $unit + '"|serviceName = "' + $unit + '"'
 }
 
+def scans-unit-evidence [entry: record]: nothing -> bool {
+    $entry.status != "extend"
+}
+
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
     let sources = (input-paths $root)
@@ -97,12 +101,12 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
         let option_hits = (definition-hits $src $subject)
         let units = ($entry | get -o units | default [])
         let unit_hits = (
-            if $entry.status == "extend" {
-                []
-            } else {
+            if (scans-unit-evidence $entry) {
                 $units
                 | each {|unit| scan-source $src (unit-pattern $unit) }
                 | flatten
+            } else {
+                []
             }
         )
         let paths = ($entry | get -o paths | default {} | values)

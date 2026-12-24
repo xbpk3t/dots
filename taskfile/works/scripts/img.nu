@@ -30,6 +30,15 @@ def build-output-path [file_path: string, target_ext: string]: nothing -> string
     $parsed.parent | path join $'($parsed.stem).($target_ext)'
 }
 
+def resolve-output [file_path: string, target_ext: string]: nothing -> record {
+    let output_path = (build-output-path $file_path $target_ext)
+    {
+        source: $file_path
+        output: $output_path
+        exists: ($output_path | path exists)
+    }
+}
+
 def remove-source-if-needed [source_path: path, output_path: path, --keep-source]: nothing -> nothing {
     if (not $keep_source) and ($output_path | path exists) {
         try {
@@ -41,15 +50,16 @@ def remove-source-if-needed [source_path: path, output_path: path, --keep-source
 }
 
 def convert-jpg-to-png-file [file_path: string, keep_source: bool, dry_run: bool]: nothing -> nothing {
-    let output_path = (build-output-path $file_path 'png')
+    let mapping = (resolve-output $file_path 'png')
+    let output_path = $mapping.output
 
-    if ($output_path | path exists) {
+    if $mapping.exists {
         print $'skip: ($output_path)'
     } else {
         let cleanup = if $keep_source { [] } else { [ (shjoin ['rm' $file_path]) ] }
         if $dry_run {
             print-plan 'convert-jpg-to-png' {
-                source: $file_path
+                source: $mapping.source
                 output: $output_path
             } --commands [(shjoin ['magick' $file_path $output_path])] --cleanup $cleanup
         } else {
@@ -66,16 +76,17 @@ def convert-to-webp-file [
     dry_run: bool
     --quality (-q): int = $DEFAULT_WEBP_QUALITY
 ]: nothing -> nothing {
-    let output_path = (build-output-path $file_path 'webp')
+    let mapping = (resolve-output $file_path 'webp')
+    let output_path = $mapping.output
 
-    if ($output_path | path exists) {
+    if $mapping.exists {
         print $'skip: ($output_path)'
     } else {
         let command = ['cwebp' '-q' ($quality | into string) $file_path '-o' $output_path]
         let cleanup = if $keep_source { [] } else { [ (shjoin ['rm' $file_path]) ] }
         if $dry_run {
             print-plan 'convert-to-webp' {
-                source: $file_path
+                source: $mapping.source
                 output: $output_path
                 quality: $quality
             } --commands [(shjoin $command)] --cleanup $cleanup

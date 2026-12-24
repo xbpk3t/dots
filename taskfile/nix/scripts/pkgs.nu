@@ -11,7 +11,9 @@ def current-systems []: nothing -> list<string> {
     if $nu.os-info.name == 'macos' { ['aarch64-darwin'] } else { ['x86_64-linux'] }
 }
 
-def eval-host-packages [root: path, system: string, host: string, kind: string]: nothing -> list {
+def eval-host-packages [
+    request: record<root: path, system: string, host: string, kind: string>
+]: nothing -> list {
     let expr = '
     let
       root = builtins.getEnv "SIZE_ROOT";
@@ -35,13 +37,26 @@ def eval-host-packages [root: path, system: string, host: string, kind: string]:
       map (p: { n = p.pname or p.name or "?"; p = p.outPath; }) packages
     '
     with-env {
-        SIZE_ROOT: ($root | into string)
-        SIZE_SYSTEM: $system
-        SIZE_HOST: $host
-        SIZE_KIND: $kind
+        SIZE_ROOT: ($request.root | into string)
+        SIZE_SYSTEM: $request.system
+        SIZE_HOST: $request.host
+        SIZE_KIND: $request.kind
     } {
-        nix-eval-json $expr --expression --cwd $root
+        nix-eval-json $expr --expression --cwd $request.root
     }
+}
+
+def eval-host-batch [
+    requests: list<record<root: path, system: string, host: string, kind: string>>
+]: nothing -> list {
+    $requests | each {|request|
+        try {
+            eval-host-packages $request
+        } catch {|err|
+            print -e ($'  ERROR  eval ($request.host) 失败：' + ($err.msg | str replace -a "\n" " | "))
+            []
+        }
+    } | flatten
 }
 
 def collect-packages [root: path, system: string, host: string]: nothing -> list {
@@ -66,21 +81,11 @@ def collect-packages [root: path, system: string, host: string]: nothing -> list
     let names = (with-env { SIZE_ROOT: ($root | into string), SIZE_SYSTEM: $system, SIZE_HOST: $host } {
         nix-eval-json $expr --expression --cwd $root
     })
-    # 逐 host eval。不能并行：并发 nix 进程对同一个 dirty worktree flake
-    # （path: input）抢 fetch lock，输的一方直接报错退出。
-    (
-        ($names.homes | each {|h| { host: $h, kind: 'home' } })
-        | append ($names.hosts | each {|h| { host: $h, kind: 'system' } })
-        | each {|entry|
-            try {
-                eval-host-packages $root $system $entry.host $entry.kind
-            } catch {|err|
-                print -e ($'  ERROR  eval ($entry.host) 失败：' + ($err.msg | str replace -a "\n" " | "))
-                []
-            }
-        }
-        | flatten
+    let requests = (
+        ($names.homes | each {|h| { root: $root, system: $system, host: $h, kind: 'home' } })
+        | append ($names.hosts | each {|h| { root: $root, system: $system, host: $h, kind: 'system' } })
     )
+    eval-host-batch $requests
 }
 
 # 单条查询，单条失败不影响其他：批量查询只要有一条不在 cache 里就整批非零。
@@ -94,18 +99,22 @@ def query-size [path: string, cache: string]: nothing -> record {
     { path: $path, size: ($entry | get -o closureSize) }
 }
 
-def detect-profile []: nothing -> string {
+def profile-candidates []: nothing -> list<string> {
     let home = ($env.HOME? | default '')
     let user = (
         if ($env.USER? | is-empty) {
             try { ^id -un | str trim } catch { '' }
         } else { $env.USER }
     )
-    pick-profile [
+    [
         $"/etc/profiles/per-user/($user)"
         $"($home)/.nix-profile"
         $"($home)/.local/state/nix/profiles/home-manager"
     ]
+}
+
+def detect-profile []: nothing -> string {
+    pick-profile (profile-candidates)
 }
 
 # 取 closure 图：优先 cache（不下载/不构建），失败再试本地；--local-first 反序。

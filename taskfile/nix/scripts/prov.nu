@@ -149,6 +149,10 @@ def ssh-installer [host: string, script: string]: nothing -> record {
     ]
 }
 
+def installer-unreachable-is-blocking [key_auth: bool, staged: bool]: nothing -> bool {
+    $key_auth or $staged
+}
+
 def handle-installer-unreachable [
     res: record
     key_auth: bool
@@ -156,7 +160,7 @@ def handle-installer-unreachable [
     what: string
     manual: string
 ]: nothing -> bool {
-    if $key_auth or $staged {
+    if (installer-unreachable-is-blocking $key_auth $staged) {
         print $'  ✗ 无法 SSH 到 installer: ($res.stderr | str trim)'
         false
     } else {

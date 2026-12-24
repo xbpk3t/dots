@@ -32,18 +32,25 @@ def resolve-cntr-dir [cntr_dir: string]: nothing -> string {
     $dir | path expand
 }
 
+def require-env-file [path: string]: nothing -> string {
+    if not ($path | path exists) {
+        fail $'env file not found: ($path)'
+    }
+    $path | path expand
+}
+
+def optional-default-env-file []: nothing -> string {
+    let default = ($env.HOME | path join '.config' 'cntr' 'env')
+    if ($default | path exists) { $default | path expand } else { '' }
+}
+
 def resolve-env-file [env_file: string]: nothing -> string {
     let from_env = ($env | get -o 'CNTR_ENV_FILE' | default '')
-    let candidate = if not ($env_file | is-empty) { $env_file } else { $from_env }
-
-    if not ($candidate | is-empty) {
-        if not ($candidate | path exists) {
-            fail $'env file not found: ($candidate)'
-        }
-        $candidate | path expand
+    let explicit = if not ($env_file | is-empty) { $env_file } else { $from_env }
+    if not ($explicit | is-empty) {
+        require-env-file $explicit
     } else {
-        let default = ($env.HOME | path join '.config' 'cntr' 'env')
-        if ($default | path exists) { $default } else { '' }
+        optional-default-env-file
     }
 }
 

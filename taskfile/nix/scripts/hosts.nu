@@ -45,42 +45,49 @@ def "main json" []: nothing -> string {
     } | sorted-json
 }
 
-def "main peers" []: nothing -> string {
-    let fleet = (load-fleet (find-repo-root))
-    let declared_devices = (
-        $fleet.nodes
-        | transpose name node
-        | each {|row| ($row.node | get -o tailscale | default {} | get -o hostname | default $row.name) }
-        | sort
-    )
-    let known = ($fleet.knownDevices | each {|device| $device.name } | sort)
+def declared-device-names [fleet: record]: nothing -> list<string> {
+    $fleet.nodes
+    | transpose name node
+    | each {|row| ($row.node | get -o tailscale | default {} | get -o hostname | default $row.name) }
+    | sort
+}
+
+def peer-state []: nothing -> list<record> {
     let result = (run-checked ['tailscale' 'status' '--json'])
     let status_json = (try {
         $result.stdout | from json
     } catch {|err|
         fail $'failed to parse tailscale status JSON: ($err.msg)'
     })
-    let peers = (
-        $status_json
-        | get -o Peer
-        | default {}
-        | values
-        | each {|peer|
-            {
-                device: ($peer.DNSName | split row '.' | first)
-                online: ($peer | get -o Online | default false)
-                lastSeen: ($peer | get -o LastSeen | default null)
-            }
+    $status_json
+    | get -o Peer
+    | default {}
+    | values
+    | each {|peer|
+        {
+            device: ($peer.DNSName | split row '.' | first)
+            online: ($peer | get -o Online | default false)
+            lastSeen: ($peer | get -o LastSeen | default null)
         }
-        | sort-by device
-    )
+    }
+    | sort-by device
+}
+
+def reconcile-peers [fleet: record, peers: list<record>]: nothing -> record {
+    let declared = (declared-device-names $fleet)
+    let known = ($fleet.knownDevices | each {|device| $device.name } | sort)
     let undeclared = (
-        $peers | where {|peer| not (($peer.device in $declared_devices) or ($peer.device in $known)) }
+        $peers | where {|peer| not (($peer.device in $declared) or ($peer.device in $known)) }
     )
     {
-        declared: $declared_devices
+        declared: $declared
         known: $known
         peers: $peers
         undeclared: $undeclared
-    } | sorted-json
+    }
+}
+
+def "main peers" []: nothing -> string {
+    let fleet = (load-fleet (find-repo-root))
+    reconcile-peers $fleet (peer-state) | sorted-json
 }

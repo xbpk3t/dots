@@ -4,6 +4,8 @@ use ../../.nu/mod.nu [assert-dir fail find-repo-root print-plan require-command 
 
 
 const NAME_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$'
+const REQUIRED_BASE_FILES = ['default.nix' 'home.nix']
+const SYSTEM_MANAGER_BASES = ['sm-vps']
 
 def validate-segment [label: string, value: string]: nothing -> nothing {
     if ($value | is-empty) {
@@ -29,11 +31,10 @@ def validate-base [root: path, base: string]: nothing -> path {
         | each {|p| $p | path basename }
         | where {|b|
             let dir = $base_root | path join $b
-            [
-                ($b != 'sm-vps')
-                (($dir | path join 'default.nix') | path exists)
-                (($dir | path join 'home.nix') | path exists)
-            ] | all {|ok| $ok }
+            (
+                ($b not-in $SYSTEM_MANAGER_BASES)
+                and ($REQUIRED_BASE_FILES | all {|f| (($dir | path join $f) | path exists) })
+            )
         }
         | sort
     )
