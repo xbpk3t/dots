@@ -49,8 +49,6 @@ end
 
 loadSpoon("ChromeRunawayWatch")
 
-loadSpoon("HearingToggle")
-
 loadSpoon("Hotkeys")
 
 if spoon._healthReminderTimer then
