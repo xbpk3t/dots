@@ -1,11 +1,3 @@
-# 本地实现的唯一清单。只登记“有生命周期风险、值得审计”的实现，
-# 不登记每个普通 option。
-#
-# status 语义：
-#   candidate  上游已有候选，需要人决定是否迁移
-#   accepted   已确认保留（必须写 reason）
-#   extend     上游模块已启用，本地只是 override/drop-in，不算替代候选
-#   pass/fail/unknown/loose/skipped 由 runner 产出，不写在 inventory
 {
   restic-backup = {
     kind = "service";
@@ -79,8 +71,6 @@
       darwin = "Library/Preferences/pnpm/config.yaml";
     };
     source = "home/base/langs/pnpm.nix";
-    # config 内联在 pnpm.nix；模块函数无法被 config-text 直接渲染，
-    # 因此不登记 schema/probe，只保留 A 类的 accepted 记录。
     status = "accepted";
     reason = "programs.pnpm manages package/PNPM_HOME; config.yaml inline in pnpm.nix because HM has no config option";
   };

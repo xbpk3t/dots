@@ -4,7 +4,6 @@ use ../../.nu/mod.nu [assert-dir fail glob-files print-plan run-checked shjoin]
 
 const DEFAULT_WEBP_QUALITY = 85
 
-# 校验 root 目录，并拒绝直接操作根目录。
 def normalize-root [root: string]: nothing -> string {
     let root_abs = (assert-dir $root --label '--root')
 
@@ -15,7 +14,6 @@ def normalize-root [root: string]: nothing -> string {
     $root_abs
 }
 
-# 校验 WebP quality。
 def validate-quality [quality: int]: nothing -> int {
     if $quality < 0 or $quality > 100 {
         fail $'quality must be between 0 and 100, got ($quality)'
@@ -23,18 +21,15 @@ def validate-quality [quality: int]: nothing -> int {
     $quality
 }
 
-# 收集文件列表。
 def collect-files [root_abs: path, ...patterns: string]: nothing -> list<string> {
     glob-files $root_abs ...$patterns
 }
 
 def build-output-path [file_path: string, target_ext: string]: nothing -> string {
     let parsed = ($file_path | path parse)
-    # 输出文件名只基于 stem；同目录同名不同扩展名会竞争同一个输出，保持“已存在则 skip”。
     $parsed.parent | path join $'($parsed.stem).($target_ext)'
 }
 
-# 仅在目标文件存在时删除 source，避免命令成功但未产出文件时误删原文件。
 def remove-source-if-needed [source_path: path, output_path: path, --keep-source]: nothing -> nothing {
     if (not $keep_source) and ($output_path | path exists) {
         try {
@@ -92,7 +87,6 @@ def convert-to-webp-file [
     }
 }
 
-# 把目录树下的 jpg/jpeg 统一转成 png。
 def "main jpg2png" [
     --root (-r): string = '.'
     --keep-source (-k)
@@ -110,7 +104,6 @@ def "main jpg2png" [
     }
 }
 
-# 把目录树下的 jpg/jpeg/png 统一转成 webp。
 def "main webp" [
     --root (-r): string = '.'
     --quality (-q): int = $DEFAULT_WEBP_QUALITY

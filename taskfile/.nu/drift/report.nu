@@ -1,4 +1,3 @@
-# Markdown report rendering。main.nu 只负责采集，渲染逻辑放这里。
 
 const CATEGORY_LABEL = {
     A: "上游抽象覆盖不足"

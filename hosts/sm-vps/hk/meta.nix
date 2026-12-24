@@ -1,11 +1,8 @@
-# sm-vps-hk: fleet-visible facts only.
-# 共享 VPS（腾讯云香港）；shared 策略属于 host 模块，不在 meta 里。
 {
   kind = "sm";
   system = "x86_64-linux";
   stateVersion = "24.11";
 
-  # sm-vps 都是 VPS 角色；设备名由 lib/fleet/nodes.nix 补为节点名。
   tailscale = {
     role = "vps";
   };
@@ -29,7 +26,6 @@
 
   deploy = {
     remoteBuild = true;
-    # 机器已下线；保留配置/Ansible 工具，但不参与 auto。
     auto = false;
   };
 

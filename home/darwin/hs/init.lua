@@ -1,23 +1,12 @@
--- ========================================
--- Hammerspoon 配置文件
--- ========================================
-
--- 设置日志级别
 hs.logger.defaultLogLevel = "info"
 
--- 启用 IPC 模块以支持命令行控制
 hs.ipc = require("hs.ipc")
 
 local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 
--- 持久 timer 容器引用，防止 Lua GC 回收 doEvery 创建的 timer。
--- 必须挂到全局 _G：chunk-local 表在 init.lua 返回后会失去引用被回收，
--- 导致 doEvery 创建的 timer 跟着失效（ChromeTabLimit 自检因此永不触发）。
--- 每次 reload 复用同一张全局表。
 local _timers = _G.__hs_timers or {}
 _G.__hs_timers = _timers
 
--- 统一加载/启动 Spoon：失败时弹 alert + 打印，避免每个 Spoon 重复同一段 pcall。
 local function loadSpoon(name, onLoad)
   local ok, err = pcall(function()
     hs.loadSpoon(name)
@@ -32,18 +21,12 @@ local function loadSpoon(name, onLoad)
   end
 end
 
--- ========================================
--- 加载 Spoons
--- ========================================
-
--- 音频控制 Spoon
 loadSpoon("AudioControl")
 
 loadSpoon("ChromeTabLimit", function()
   alerts.success("ChromeTabLimit 加载成功")
 end)
 
--- 共享节拍：驱动 ChromeTabLimit 定时自检
 local successLimitCoord, errLimitCoord = pcall(function()
   local limits = dofile(hs.configdir .. "/Spoons/shared_limit_alerts.lua")
   local function tickLimitSpoons()
@@ -56,52 +39,23 @@ local successLimitCoord, errLimitCoord = pcall(function()
       end
     end
   end
-  -- timer 引用落在全局表 _timers(= _G.__hs_timers)，防 GC
   _timers.coordinator = hs.timer.doEvery(limits.checkInterval, tickLimitSpoons)
-  tickLimitSpoons() -- reload 后立即自检一次（超限则会当场弹 alert）
+  tickLimitSpoons()
   hs.logger.new("init").i("limit coordinator started interval=" .. tostring(limits.checkInterval) .. "s")
 end)
 if not successLimitCoord then
   print("limit coordinator 错误:", errLimitCoord)
 end
 
--- Chrome 失控 renderer 进程 watchdog
 loadSpoon("ChromeRunawayWatch")
 
 loadSpoon("HearingToggle")
 
--- CASK Hotkeys Spoon（app 启动 / 窗口管理 / Chrome tab link）
 loadSpoon("Hotkeys")
 
--- ========================================
--- 系统功能
--- ========================================
-
--- 健康提醒：每40分钟提醒站起来活动
 _timers.healthReminder = hs.timer.doEvery(40 * 60, function()
   alerts.info("站起来活动一下吧！")
 end)
-
--- 安全关机函数（带条件检测）
---function safeShutdown()
---    -- 检测是否有下载任务（扩展更多进程名）
---    local isDownloading = hs.execute("pgrep -x 'curl' || pgrep -x 'wget' || pgrep -x 'aria2c'") ~= ""
---    -- 检测用户空闲时间（单位：秒）
---    local idleTime = hs.idleTime()
---
---    if not isDownloading and idleTime > 600 then  -- 空闲10分钟且无下载
---        hs.execute("sudo shutdown -h now")        -- 立即关机
---    else
---        hs.notify.show("延迟关机", "有任务运行或用户活跃", "")
---    end
---end
---
----- 绑定到每天22:00触发安全关机
---hs.timer.doAt("22:00", safeShutdown)
-
--- ========================================
--- 配置重载提示
--- ========================================
 
 alerts.success("Hammerspoon 配置已重载")
 hs.logger.new("init").i("Hammerspoon configuration loaded successfully")

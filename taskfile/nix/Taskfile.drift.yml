@@ -1,9 +1,4 @@
 ---
-# config drift audit（A/B/C/D）
-#
-# 只有一份交付物：.drift/drift.md。
-# 静态 detector + CI 可跑的 probe 走 nix:drift；host-local probe 走 nix:drift:probe。
-# 三个 entry 都写同一个路径，模式写在报告头的 mode 字段里。
 
 version: '3'
 

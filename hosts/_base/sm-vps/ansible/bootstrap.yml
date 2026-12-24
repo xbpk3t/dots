@@ -1,26 +1,3 @@
-# sm-vps 真机 bootstrap（Ansible 版）。
-# 替代 phase8-real.sh。目标：已有 SSH 的裸 Debian/Ubuntu → luck 用户 + Determinate Nix
-# + 基础配置（sshd 硬化、age key、deploy-rs 前置）+ 可选 tailscale。
-# HM/system-manager 收敛不在这里——走 deploy-rs（S3，remote_build 不需目标机 flake 源码）。
-#
-# 用法（在仓库根）：
-#   ansible-galaxy collection install -r hosts/sm-vps/ansible/requirements.yml
-#   # 首次（需 root 密码）：
-#   ansible-playbook -i hosts/sm-vps/ansible/inventory/sm_vps.ini \
-#     hosts/sm-vps/ansible/bootstrap.yml --ask-pass
-#   # 或 root 密码走环境变量（不交互）：
-#   ANSIBLE_PASSWORD='<root密码>' ansible-playbook ... bootstrap.yml
-#   # bootstrap 后首次激活：nix run --impure .#deploy-rs -- --skip-checks .#<node> -- --impure
-#
-# 设计原则：
-#   - 尽量幂等模块（user/copy/package/authorized_key/deb822/systemd）
-#   - 只允许 shell 的步骤：Determinate Nix 安装（无官方模块）；HM/sm switch 不在 bootstrap
-#   - 分 play 表达「自锁保护」：P0 建用户 → P1 验证 luck → P4 才锁 sshd
-#
-# Play 连接身份：
-#   P0/P2/P4 = root+密码（ansible_user=root，来自 --ask-pass / ANSIBLE_PASSWORD）
-#   P1/P3    = luck+key（inventory 默认连接）
-# tags：bootstrap-p0..p4 分 play；--tags bootstrap-p3 只跑 luck 身份的重跑路径
 ---
 - name: "P0  preflight + 建 luck 用户/sudoers/SSH key（root 身份）"
   hosts: sm_vps
@@ -115,8 +92,6 @@
         creates: /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
       register: nix_install
 
-    # HM/sm 收敛走 deploy-rs（remote_build，不需目标机 flake 源码）。
-    # 因此不再 rsync flake 到目标机（与「删远端树 + deploy-rs 唯一入口」一致）。
 
     - name: 2f 用户 age key 目录
       ansible.builtin.file:
@@ -199,14 +174,9 @@
 
 - name: "P3  tailscale（luck 身份；HM/sm/sops 走 deploy-rs）"
   hosts: sm_vps
-  gather_facts: true   # 3c 用 ansible_distribution/ansible_os_family
+  gather_facts: true
   tags: [bootstrap-p3, bootstrap-full]
-  # 共享机（sm_shared=true）：不引入 tailscale 组件（不加 repo、不装包、不 up）。
-  # Play 不支持 when，3a/3f 提示保留，3c-3e 加 when 守卫。
   tasks:
-    # HM/system-manager 收敛不在这里做——它需要远端 flake 树（已删），
-    # 且 deploy-rs remote_build 是唯一正确入口（S3 打通，不依赖远端树）。
-    # bootstrap 完成后首次激活：nix run --impure .#deploy-rs -- --skip-checks .#{{ sm_node }} -- --impure
     - name: 3a 提示 HM/sm 首次激活走 deploy-rs（非阻塞）
       ansible.builtin.debug:
         msg: "bootstrap 完成。HM/system-manager 激活走 deploy-rs: nix run --impure .#deploy-rs -- --skip-checks .#{{ sm_node }} -- --impure"
@@ -269,8 +239,6 @@
         - not tailscaled_state.stat.exists
         - ts_authkey_state.stat.exists
 
-    # sops secrets 由 HM 的 sops 模块在 deploy-rs 激活时生成（bootstrap 阶段还没有）。
-    # 验证走 deploy-rs 后手动 SSH 检查（etc/unit/secret/tailnet/SSH）。
     - name: 3f 提示 sops 验证走 deploy-rs smoke（非阻塞）
       ansible.builtin.debug:
         msg: "sops 验证走 deploy-rs 后手动 SSH 检查（etc/unit/secret/tailnet/SSH）"
@@ -279,15 +247,10 @@
   hosts: sm_vps
   gather_facts: true
   tags: [bootstrap-p4, bootstrap-full]
-  # 共享机（sm_shared=true）：不锁 sshd（别人可能仍靠 root 密码登录）。
-  # Play 不支持 when，改为每个 task 加 when 守卫（4a-4c）。
   vars:
     ansible_user: root
     ansible_ssh_private_key_file: ""
   tasks:
-    # ⚠️ 与 modules/sm/sshd.nix 的 environment.etc."ssh/sshd_config.d/99-sm-hardening.conf"
-    # 写同一路径。这里是 day-0 自锁（bootstrap 必须立即生效），sm 是稳态接管。
-    # 两边内容必须保持一致；改任何一侧要同步另一侧，否则 last-writer-wins 漂移。
     - name: 4a sshd 硬化 drop-in（copy + validate）
       ansible.builtin.copy:
         dest: "{{ sm_sshd_dropin }}"

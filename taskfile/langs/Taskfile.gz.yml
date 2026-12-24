@@ -1,26 +1,12 @@
 ---
 version: "3"
 
-# 全局环境变量配置
-#env:
-#  USER_WORKING_DIR: .  # 默认当前目录，可通过命令行覆盖
-#  API_FILE: "*.api"    # 默认API文件匹配模式
-#  PROTO_FILE: "*.proto" # 默认Proto文件匹配模式
 
 
 
-#- goctl api new <project> # 用这个命令生成的项目结构
-#- goctl api go -api *.api -dir . --style=goZero
-#- goctl rpc protoc *.proto --go_out=../ --go-rpc_out=../ -zrpc_out=../ --style=goZero
-#- goctl model mysql
-#- goctl model mysql datasource
-#- goctl model mysql ddl # goctl model mysql ddl -src blog.sql -dir ./model
-#- goctl model mysql ddl -src user.sql -dir ./users -c # 用来生成model层的CURD代码
 
 
-# 任务定义
 tasks:
-  # 1. 创建新API项目
   api-new:
     desc: "创建新的API项目结构"
     summary: "task -g api-new"
@@ -32,7 +18,6 @@ tasks:
     sources:
       - "{{.USER_WORKING_DIR}}/**/*.api"
 
-  # 2. 根据API文件生成Go代码
   api-gen:
     desc: "从API文件生成Go服务代码"
     summary: "task -g api-gen API_FILE=<path>"
@@ -46,7 +31,6 @@ tasks:
     sources:
       - "{{.USER_WORKING_DIR}}/{{.API_FILE}}"
 
-  # 3. 生成RPC服务代码
   rpc-gen:
     desc: "从Proto文件生成gRPC服务代码"
     summary: "task -g rpc-gen PROTO_FILE=<path>"
@@ -60,7 +44,6 @@ tasks:
     sources:
       - "{{.USER_WORKING_DIR}}/{{.PROTO_FILE}}"
 
-  # 4. 通用模型生成命令
   model-gen:
     desc: "通用MySQL模型生成器"
     summary: "task -g model-gen"
@@ -81,7 +64,6 @@ tasks:
       DSN: ''
       SQL_FILE: ''
 
-  # 5. 博客模型生成（具体示例）
   model-blog:
     desc: "生成博客模型（具体示例）"
     summary: "task -g model-blog"
@@ -91,7 +73,6 @@ tasks:
     sources:
       - "{{.USER_WORKING_DIR}}/blog.sql"
 
-  # 6. 用户模型生成（具体示例）
   model-user:
     desc: "生成用户模型（带缓存）"
     summary: "task -g model-user"
@@ -101,7 +82,6 @@ tasks:
     sources:
       - "{{.USER_WORKING_DIR}}/user.sql"
 
-  # 7. 完整工作流
   full-workflow:
     desc: "完整API+RPC+模型生成工作流"
     summary: "task -g full-workflow"

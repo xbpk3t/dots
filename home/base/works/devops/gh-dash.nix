@@ -1,16 +1,9 @@
-# gh-dash：gh CLI 的 dashboard 扩展配置。
-# 单独成文件因为 sections / layout / keybindings / repoPaths 配置面较大；
-# enable 跟随 modules.works.devops.git.gh-extensions，避免再给每个 host 加一个开关。
-# TODO(o/browser): 远程无桌面时 o 走 gh.nix 的 gh-browser-open 复制 URL，不依赖 gh-dash 上游；
-# 仅当 herdr-app 提供 host open-url 时再改为直接打开。
 {
   config,
   lib,
   ...
 }:
 let
-  # stylix 没有 gh-dash target；用 base16 palette 生成 theme.colors，
-  # 跟随 stylix.nix 的 base16Scheme；headless 主机保持 gh-dash 默认 ANSI 色。
   stylixOn = config.modules.desktop.stylix.enable or false;
   stylixThemeColors =
     colors: with colors; {
@@ -44,8 +37,6 @@ in
   config = lib.mkIf config.modules.works.devops.git.gh-extensions.enable {
     programs.gh-dash = {
       enable = true;
-      # 包和 extension 由 gh.nix 的 gh-extensions 列表统一注册；
-      # HM 模块默认会再装一次包 + extension，这里置 null 只生成 config.yml
       package = null;
       settings = {
         prSections = [
@@ -219,7 +210,6 @@ in
           ]
           ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
             {
-              # 与 lazygit 的 tuicr 键一致；内建 C 留给 PR checkout
               key = "I";
               name = "review in tuicr";
               command = "cd {{.RepoPath}} && tuicr pr {{.PrNumber}}";
@@ -243,12 +233,10 @@ in
             }
           ];
         };
-        # wildcard 同时服务内置 checkout（会展开 ~）和自定义命令（shell 展开 ~）
         repoPaths = {
           "xbpk3t/*" = "~/Desktop/*";
           "xbpk3t/amp-poc-sandbox" = "~/amp-poc/sandbox";
         };
-        # NOTE: 如果以后 stylix 上游加了 stylix.targets.gh-dash，可以换成官方 target。
         theme = {
           ui = {
             sectionsShowCount = true;

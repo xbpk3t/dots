@@ -1,14 +1,5 @@
 #!/usr/bin/env nu
 
-# zzz prompt CLI: route / check / graph / list / stats.
-#
-# 逻辑在 taskfile/.nu/ai/；这里只做参数解析、输出和退出码。
-# 用法：
-#   nu skx.nu route <name> [--dir <refs>] [--dry-run]
-#   nu skx.nu check [--dir <refs>]
-#   nu skx.nu graph [--dir <refs>]
-#   nu skx.nu list [--dir <refs>]
-#   nu skx.nu stats [--dir <refs>] [--stats <file>] [--json] [--prune] [--dry-run]
 
 use ../../.nu/base/mod.nu [fail err-msg]
 use ../../.nu/ai/mod.nu *

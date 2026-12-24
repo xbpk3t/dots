@@ -1,6 +1,5 @@
 #!/usr/bin/env nu
 
-# Run all Go-style `*-test.nu` files next to the library modules.
 def main []: nothing -> nothing {
     let root = ($env.FILE_PWD | path expand)
     let tests = (glob ($root | path join '**' '*-test.nu') | sort)

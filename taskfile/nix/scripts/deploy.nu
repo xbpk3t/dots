@@ -15,18 +15,9 @@ use ../../.nu/mod.nu [
     ssh-opts
 ]
 
-# Fleet deploy entrypoint for the sm / hm tracks.
-#
-#   nu deploy.nu sm   [--node ...] [--nodes ...]       # deploy-rs + sm post-processing
-#   nu deploy.nu hm   [--nodes ...] [--interactive]    # Ansible HM build/activate
-#   nu deploy.nu hm --playbook hosts/_base/hm/ansible/first-contact.yml --nodes <node>
-#
-# Node facts come from flake .#deployRoutes (lib/fleet derives driver/kind).
-# Taskfiles are thin wrappers; keep all deploy shell logic here.
 
 const RELOAD_SCRIPT = 'set -e; sudo -n systemctl reload ssh 2>/dev/null || sudo -n systemctl reload sshd 2>/dev/null || true; sudo -n systemctl restart systemd-journald; sudo -n systemctl restart systemd-logind; echo "drop-ins reloaded"'
 
-# Resolve repo root and fleet deploy routes once for CLI entrypoints.
 def get-deploy-context []: nothing -> record {
     let repo_root = (find-repo-root)
     {
@@ -35,7 +26,6 @@ def get-deploy-context []: nothing -> record {
     }
 }
 
-# Node names for one platform track.
 def route-names [routes: record, track: string]: nothing -> list<string> {
     let nodes = match $track {
         'sm' => (
@@ -54,7 +44,6 @@ def route-names [routes: record, track: string]: nothing -> list<string> {
     $nodes | get name | sort
 }
 
-# Fetch one node's route or fail with a clear error.
 def route-for [routes: record, node: string]: nothing -> record {
     let route = ($routes | get --optional $node)
     if $route == null {
@@ -63,12 +52,10 @@ def route-for [routes: record, node: string]: nothing -> record {
     $route
 }
 
-# Split a comma-separated node list. Used by Taskfile NODES=... overrides.
 def split-nodes [raw: string]: nothing -> list<string> {
     split-csv $raw
 }
 
-# Interactive multi-select via gum. `available` must be a non-empty list.
 def select-nodes [available: list<string>, header: string]: nothing -> list<string> {
     let selected = (
         $available
@@ -86,7 +73,6 @@ def shell-path [user: string]: nothing -> string {
     $'($home_dir)/.nix-profile/bin/zsh'
 }
 
-# Build the remote shell script with shell-quoted placeholders.
 def build-switch-script [user: string, shell_path: string]: nothing -> string {
     let quoted_user = (shquote $user)
     let quoted_shell = (shquote $shell_path)
@@ -132,14 +118,11 @@ def remove-temp [generated: bool, path: path]: nothing -> nothing {
     }
 }
 
-# SSH args shared by pre-check and sm post-processing, matching deploy-rs.
 # Keepalive 防止 TCP 半开/远端卡住时 ConnectTimeout 之后仍然永久挂起。
 def ssh-route-args [route: record]: nothing -> list<string> {
     ['-o' 'ServerAliveInterval=15' '-o' 'ServerAliveCountMax=3'] ++ (ssh-opts $route)
 }
 
-# Resolve a repo-relative path and refuse anything that escapes the repo root.
-# `main hm --playbook` 用它把用户给的路径钉在仓库内。
 def resolve-repo-output [root: path, value: path]: nothing -> path {
     let candidate = if ($value | str starts-with '/') or ($value | str starts-with '~') {
         $value | path expand
@@ -165,9 +148,6 @@ def validate-ssh-host [host: string]: nothing -> string {
     $host
 }
 
-# sm track invariant: deploy-rs 之后必须修登录 shell + reload drop-in，并写下
-# marker 让下一次 auto 只在“部署 + 后处理都成功”时跳过。
-# main sm 和 deploy-one 共用这一份实现，避免两条路径漂移。
 def sm-postprocess [route: record, host: string, user: string]: nothing -> record {
     let checked_host = (validate-ssh-host $host)
     let checked_user = (validate-ssh-user $user)
@@ -188,7 +168,6 @@ def sm-postprocess [route: record, host: string, user: string]: nothing -> recor
         return {ok: false, stage: 'reload', exit_code: $reload_result.exit_code, tail: ($output | lines | last 20 | str join (char newline))}
     }
 
-    # Marker == 远端实际激活的 system closure；下次 auto 用它判断后处理是否完成。
     let marker_script = 'sys=$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true); mkdir -p ~/.local/state/deploy && printf "%s" "$sys" > ~/.local/state/deploy/sm-postprocessed'
     let marker_result = (ssh-capture $target $marker_script --opts $ssh_opts)
     if $marker_result.exit_code != 0 {
@@ -199,7 +178,6 @@ def sm-postprocess [route: record, host: string, user: string]: nothing -> recor
     {ok: true, stage: 'done', exit_code: 0, tail: ''}
 }
 
-# Deploy one or more sm nodes, including the sm post-processing.
 def "main sm" [
     --node: string = ''
     --nodes: string = ''
@@ -238,7 +216,6 @@ def "main sm" [
         fail '--node-host/--node-user require exactly one sm node'
     }
 
-    # Validate every selected node before running any deploy-rs command.
     for node in $selected {
         let route = (route-for $routes $node)
         if $route.kind != sm {
@@ -286,7 +263,6 @@ def "main sm" [
     }
 }
 
-# Apply Home Manager on selected hm nodes, or all hm nodes when --nodes is empty.
 def "main hm" [
     --nodes: string = ''
     --inventory: string = ''

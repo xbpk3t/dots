@@ -1,8 +1,6 @@
 ---
 version: "3"
 
-# 跨平台公共用户态缓存清理。平台特有清理放 kernel / mac 各自的 cleanup task。
-# host 和磁盘阈值 gate 由 dagu DAG-level precondition 负责，不放在这里。
 
 tasks:
   cleanup:
@@ -26,7 +24,6 @@ tasks:
     internal: true
     desc: npm 缓存回收
     cmds:
-      # verify 只回收可回收条目，比 clean --force 温和。
       - command -v npm >/dev/null && npm cache verify || true
 
   _pnpm:

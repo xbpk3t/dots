@@ -1,9 +1,3 @@
-# zzz prompt contract validation.
-#
-# Mirrors docs-alfred cmd/skx/internal/skx/check.go: frontmatter keys, role and
-# pipeline rules, dot/internal consistency, markdown structure (H1, fences,
-# body budget, H2 order, H3 slots, delivery line), duplicate stems, and
-# pipeline cycles.
 
 use ./prompt.nu [body-char-warn analyze-markdown-from index-dir]
 use ./graph.nu [build-graph-from-index]

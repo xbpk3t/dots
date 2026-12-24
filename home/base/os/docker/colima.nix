@@ -13,23 +13,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # [2026-04-14] 注意两点：
-    ## 1、注意这里用YAML而非nix来写，为了保证复用。另外需要注意 这里用 nix跟 launchd启动，没有必然关系。也不建议直接用 launchd启动，因为没必要开机自启这么个VM以及这堆docker服务。
-    ## 2、Colima 在 colima start（默认行为）时，总是会尝试把配置写回 ~/.colima/default/colima.yaml，所以无论我们用 YAML还是nix，都需要 colima start --save-config=false 才能正常启动，否则会因为无论如何我们都用哪种方案，都会因为 colima 默认要写回配置，而 symlink 指向不可写的 nix store，导致报错
     services.colima = {
-      # 只有在 mac，才有必要用 colima，在 linux下没必要，所以这么设置
       enable = pkgs.stdenv.hostPlatform.isDarwin;
 
       profiles.default = {
         isActive = true;
-        # isService = LaunchAgent 登录自启 + KeepAlive 保活。
-        # 保持 false：日常用 `colima start --save-config=false` / `colima stop` 管生命周期即可；
-        # isActive / setDockerHost / settings 不受影响。
-        #
-        # [2026-07-21] 勿改回 true：true 时 HM 激活会 bootout→bootstrap
-        # org.nix-community.home.colima-default；colima -f 关 VM 慢于 HM 等待窗口，
-        # 易 Bootstrap I/O error 5，整次 nix-darwin/deploy-rs 激活失败并回滚。
-        # 见同文件上方「不建议 launchd 启动」注释。
         isService = false;
         setDockerHost = true;
 
@@ -52,10 +40,7 @@ in
           #
           # value cannot be changed after virtual machine is created.
           # Default: host
-          #
-          # 跟随 host arch，避免在 x86_64 NixOS 上被错误固定成 aarch64。
-          # 如果后续要在 Apple Silicon 上专门跑 x86_64 guest，再单独建 profile。
-          arch = "aarch64";
+          arch = "host";
 
           # Container runtime to be used (docker, containerd).
           #
@@ -169,10 +154,6 @@ in
             gatewayAddress = "192.168.5.2";
           };
 
-          # ===================================================================== #
-          # ADVANCED CONFIGURATION
-          # ===================================================================== #
-
           # Forward the host's SSH agent to the virtual machine.
           # Default: false
           forwardAgent = false;
@@ -205,7 +186,6 @@ in
           # value cannot be changed after virtual machine is created.
           # Default: qemu
           #
-          # `vz` 只适合 Apple Silicon macOS；其它平台统一退回 qemu。
           vmType = "vz";
 
           # Port forwarder for the virtual machine (ssh, grpc, none).
@@ -219,13 +199,11 @@ in
           # Utilise rosetta for amd64 emulation (requires m1 mac and vmType `vz`)
           # Default: false
           #
-          # Rosetta 只在 Apple Silicon + VZ 下有效，其它平台必须关闭。
           rosetta = false;
 
           # Enable foreign architecture emulation via binfmt (e.g. amd64 on arm64, arm64 on amd64)
           # Default: true
           #
-          # 保留 binfmt，方便在 guest 内跑 foreign-arch containers。
           binfmt = true;
 
           # Enable nested virtualization for the virtual machine (requires m3 mac and vmType `vz`)
@@ -244,8 +222,6 @@ in
           # value cannot be changed after virtual machine is created.
           # Default: virtiofs (for vz), sshfs (for qemu)
           #
-          # `virtiofs` 主要给 VZ 用；qemu 下显式退回更通用的 sshfs。
-          # [2026-04-14]
           mountType = "9p";
 
           # Propagate inotify file events to the VM.

@@ -1,7 +1,3 @@
-# Shared Docker Hub token env for Docker capability groups.
-#
-# Imported by docker-cli.nix and cntr.nix; option stays default-off and is
-# enabled by whichever docker group the host turns on, so there is one owner.
 {
   config,
   lib,

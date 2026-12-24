@@ -1,8 +1,5 @@
 #!/usr/bin/env nu
 
-# Cloudflare inventory — pull live state from Cloudflare API as a read-only snapshot.
-# Usage: nu cloudflare-inventory.nu [date_stamp] [--dry-run]
-
 use ../../taskfile/.nu/mod.nu [
     assert-under
     fail
@@ -20,7 +17,6 @@ def cf-token []: nothing -> string {
     $token
 }
 
-# HTTP GET with Cloudflare auth headers
 def api-get [path: string]: nothing -> record {
     try {
         http get $"https://api.cloudflare.com/client/v4/($path)" -H {
@@ -32,13 +28,11 @@ def api-get [path: string]: nothing -> record {
     }
 }
 
-# Fetch a single API resource and save it under raw_dir.
 def fetch-single [name: string, path: string, raw_dir: string]: nothing -> nothing {
     let response = (api-get $path)
     write-json $response $"($raw_dir)/($name).json"
 }
 
-# Fetch a paginated API resource, merge all pages, and save it under raw_dir.
 def fetch-paginated [
     name: string
     path: string
@@ -74,7 +68,6 @@ def fetch-paginated [
     write-json $merged $"($raw_dir)/($name).json"
 }
 
-# Build a resource summary entry for the summary JSON.
 def build-resource-entry [key: string, scope: string, data: record, name_fn: closure]: nothing -> record {
     let result = ($data | get --optional result)
     let is_list = (($result | describe) =~ 'list')
@@ -88,7 +81,6 @@ def build-resource-entry [key: string, scope: string, data: record, name_fn: clo
     }
 }
 
-# Orchestrate all fetching and summary generation.
 def run-inventory [date_stamp: path, --dry-run]: nothing -> nothing {
     if not ($date_stamp =~ '^\d{4}-\d{2}-\d{2}$') {
         fail $'date_stamp must be YYYY-MM-DD, got: ($date_stamp)'
@@ -163,7 +155,6 @@ def run-inventory [date_stamp: path, --dry-run]: nothing -> nothing {
         fetch-paginated $resource.name $resource.path $raw_dir $resource.per_page
     }
 
-    # Read all raw data for summary construction.
     let token = (read-json $"($raw_dir)/token_verify.json")
     let account = (read-json $"($raw_dir)/account.json")
     let zone = (read-json $"($raw_dir)/zone.json")
@@ -258,7 +249,6 @@ def run-inventory [date_stamp: path, --dry-run]: nothing -> nothing {
     print $"Cloudflare inventory written to: ($out_dir)"
 }
 
-# CLI entry point
 def main [date_stamp?: string, --dry-run]: nothing -> nothing {
     let stamp = if ($date_stamp | is-empty) {
         date now | format date '%F'

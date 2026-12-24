@@ -2,13 +2,6 @@ fail_fast: false
 default_stages: [pre-commit, pre-push]
 
 repos:
-  # Disabled meta hooks due to nix environment compatibility issues
-  #  - repo: meta
-  #    hooks:
-  #      - id: identity
-  #        exclude: ^/nix/store/
-  #      - id: check-useless-excludes
-  #        exclude: ^/nix/store/
 
   - repo: local
     hooks:
@@ -25,7 +18,6 @@ repos:
         types: [text]
         stages: [pre-commit, pre-push, manual]
 
-      # 定义的hook脚本，在repo的.pre-commit-hooks.yaml中定义
       - id: check-added-large-files
         name: check for added large files
         entry: check-added-large-files
@@ -33,14 +25,14 @@ repos:
         stages: [pre-commit, pre-push, manual]
         args: ["--maxkb=100", "--enforce-all"]
 
-      - id: trailing-whitespace # 移除尾部空格符
+      - id: trailing-whitespace
         name: trim trailing whitespace
         entry: trailing-whitespace-fixer
         language: system
         types: [text]
         stages: [pre-commit, pre-push, manual]
 
-      - id: check-merge-conflict # 检查是否含有合并冲突符号
+      - id: check-merge-conflict
         name: check for merge conflicts
         entry: check-merge-conflict
         language: system
@@ -136,7 +128,6 @@ repos:
         types: [yaml]
         files: ^\.github/(workflows|actions)/
 
-  # Tags(description): 代码质量 > Shell静态检查 > Lint
   - repo: local
     hooks:
       - id: shellcheck
@@ -182,26 +173,6 @@ repos:
         files: \.(tf|tofu|tfvars|(tftest|tofutest|tfmock|tfquery)\.hcl)$
         exclude: \.terraform/.*$
 
-  #  - repo: local
-  #    hooks:
-  #      - id: dashboard-linter
-  #        name: dashboard-linter
-  #        entry: leeway run components/dashboard:lint
-  #        language: system
-  #        pass_filenames: false
-  #        files: ^components/dashboard/
-
-  # NOTE(size-gate): hadolint 已从工具链移除——nixpkgs 的 hadolint closure 里带 GHC，
-  # 单包 5.5 GiB（ShellCheck 一个就占 5.3 GiB）。当前仓库没有 Dockerfile，hook 从未触发。
-  # 要恢复：先包一个预编译二进制版本的 hadolint（见 pkgs/），再加回本 hook。
-  #
-  #  - repo: local
-  #    hooks:
-  #      - id: hadolint
-  #        name: Lint Dockerfiles
-  #        entry: hadolint
-  #        language: system
-  #        types: [dockerfile]
 
 
   - repo: local
@@ -212,7 +183,7 @@ repos:
         language: system
         types: [text]
         files: ^\.tms/
-        exclude: \.md$ # 禁止 prettier 格式化MD文件
+        exclude: \.md$
 
   - repo: local
     hooks:
@@ -242,9 +213,6 @@ repos:
         pass_filenames: false
         language: system
 
-      # caddy 本身不会“自动扫描仓库里的 Caddyfile”，validate / caddy fmt 都是
-      # 一次处理一个 config 路径（--config <file>），所以这里按文件写死 path；
-      # 新增 Caddyfile 时记得同步加 hook。
       - id: caddy-fmt-agt
         name: caddy-fmt (agt relay)
         language: system
@@ -273,17 +241,6 @@ repos:
         pass_filenames: false
         entry: caddy adapt --config hosts/nixos-vps/dev/Caddyfile
 
-      # [2026-12] markdownlint -> rumdl：规则覆盖是超集、全仓 md 从 ~1.1s 降到 ~35ms。
-      # 规则选项和「为什么禁用某条」都搬到 .github/linters/.rumdl.toml。
-      #
-      # DELETED(2026-12): 仓库根 .rumdl.toml（一行 extends 转发到本配置）
-      # why:     它只是给「自动发现」用的 shim，而本仓没有任何 rumdl 自动发现的消费者：
-      #          hook 显式 -c；rumdl server 自己支持 -c；helix 的 markdown
-      #          language-servers 是注释状态，仓里没有 rumdl LSP 配置。
-      #          markdownlint 时代同样只靠 hook 的 -c，从没需要过根文件。
-      # 替代品: 本 hook 的 `-c .github/linters/.rumdl.toml`
-      # 恢复:   根目录建 .rumdl.toml 写 `extends = ".github/linters/.rumdl.toml"`
-      #         （仅当将来真的要启用 rumdl LSP / 裸跑 rumdl 时）
       - id: rumdl
         name: Lint Markdown files
         alias: md
@@ -319,7 +276,7 @@ repos:
         language: system
         types: [nix]
         args: [--edit]
-        exclude: pkgs/_sources/ # 这个文件不应该修改
+        exclude: pkgs/_sources/
 
       - id: pkgs-gen
         name: Regenerate home/pkgs.nix from lib/meta/facts/pkgs.nix

@@ -5,19 +5,12 @@
     ../../../_base/nixos-desktop
   ];
 
-  # 多用户占位（LUC-645 Phase 5）：test 账号需要 OS 层存在，
-  # home-manager.users.test 才有落点。刻意只在这台未到货机器上。
-  #
-  # 注意：users.mutableUsers = false 且这里没有密码 / SSH key，所以 test
-  # 不能交互登录；它只用于验证 den 的 per-user HM 隔离。真要登录时补
-  # hashedPasswordFile（sops）或 openssh.authorizedKeys.keys。
   users.users.test = {
     isNormalUser = true;
     home = "/home/test";
     description = "placeholder second user (LUC-645 Phase 5)";
   };
 
-  # ── 旧 nixos-ws 的机器级策略（N3：原样搬来，到货实测再调）──
   boot.loader = {
     systemd-boot.enable = true;
     efi = {
@@ -58,15 +51,10 @@
       HandlePowerKey = "ignore";
     };
 
-    # 旧 ws 的 cron（rclone 同步 docs images 等）；需要 MTA 才能投递 MAILTO，
-    # 未配置邮件服务时留空。
     cron = {
       enable = true;
       mailto = lib.mkDefault "";
     };
   };
 
-  # TODO(lnxx20a): 到货后用 facter 确认 GPU 再决定——
-  #   modules.hardware.nvidia.enable（旧机是 MX350 + legacy_470，新机未必有 dGPU）
-  #   hardware.graphics.extraPackages（Intel iGPU media/compute runtime）
 }

@@ -1,7 +1,6 @@
 use ../base/mod.nu *
 use ../nix/eval.nu [nix-eval-json]
 
-# track -> 上游源码子目录。
 const TRACK_SUBDIR = {
     hm: "modules"
     nixos: "nixos/modules"
@@ -97,8 +96,6 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
         let subject = $entry.subject
         let option_hits = (definition-hits $src $subject)
         let units = ($entry | get -o units | default [])
-        # extend 已经确认是上游模块的 override；再按 subject 扫 unit 只会把
-        # `services.<subject>` 当成 unit 证据，产生重复噪声。
         let unit_hits = (
             if $entry.status == "extend" {
                 []

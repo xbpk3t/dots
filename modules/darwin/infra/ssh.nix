@@ -5,13 +5,10 @@ in
 {
   options.modules.darwin.ssh.enable = lib.mkEnableOption "macOS OpenSSH daemon";
 
-  # Network services configuration
-  # [services.openssh - MyNixOS](https://mynixos.com/nix-darwin/options/services.openssh)
   config.services = lib.mkIf cfg.enable {
     # Note: NTP service is not configurable through nix-darwin
     # macOS handles time synchronization automatically
 
-    # Enable SSH daemon
     openssh = {
       enable = true;
       # nix-darwin 无结构化 settings，SSH 收紧走裸文本（对应你需 NixOS 的
@@ -23,7 +20,5 @@ in
         LogLevel VERBOSE
       '';
     };
-    # Note: SSH configuration on macOS is more limited than on NixOS
-    # Most SSH settings are managed through /etc/ssh/sshd_config
   };
 }

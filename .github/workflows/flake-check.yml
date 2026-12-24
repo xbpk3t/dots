@@ -1,13 +1,5 @@
 name: flake-check
 
-# 同时作为可复用 workflow 被 main.yml 调用：
-#   - pull_request            → 常规检查
-#   - workflow_call           → main.yml 合并前验证（覆盖 push:main）
-#   - workflow_dispatch       → 人工重跑
-#
-# 复用而不是让 main.yml 抄一份 step：抄一份的话，这里加一条阻断步骤时
-# 门禁不会自动跟上，「PR 绿、main 红」的错位迟早发生。
-# 不做 workflow 级 paths 过滤：required check 必须在每个 PR 始终上报。
 
 on:
   pull_request:
@@ -15,8 +7,6 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # 避免同一分支上的旧任务继续占用 runner。workflow_call 时 github.workflow
-  # 是调用方（main）的名字，所以加固定前缀保持组名稳定。
   group: flake-check-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -38,8 +28,6 @@ jobs:
           - system: aarch64-darwin
             build: false
     runs-on: ubuntu-latest
-    # 默认 6 小时太长：substituter 抖动或 git 凭据交互会让 run 长期挂住，
-    # 挡住 PR（以及被 main.yml 复用时挡住 deploy 快进）。
     timeout-minutes: 60
     steps:
       - name: Checkout repository
@@ -52,17 +40,9 @@ jobs:
           cache: true
 
       - name: Run flake checks
-        # x86_64-linux 走完整构建：host-eval 用 builtins.seq 剥离 store context，
-        # 只走求值契约；libChecks 是全逻辑回归。
-        #
-        # 注意 hydraJobs：flake check 只「求值」该输出（同 hydra-eval-jobs 的方式），
-        # 不会构建其中的 derivation——实测一个必然失败的 hydraJob 不会让 check 变红。
-        # 所以 main.yml 复用时不会顺带构建整机 closure。
         run: |
           if [ "${{ matrix.build }}" = "true" ]; then
             task nix:test:full SYSTEM=${{ matrix.system }}
           else
             task nix:test:full SYSTEM=${{ matrix.system }} FLAGS="--no-build"
           fi
-
-# closure-size、flake.lock 健康检查已移到 maintenance.yml（周期维护，不进 PR）。

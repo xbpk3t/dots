@@ -1,9 +1,3 @@
-# nix-unit suite：桌面 TLP profile 表。
-#
-# 被测：lib/meta/facts/desktop-power-profile.nix。
-# 目标是把「未知 profile 必须抛错」和「三个后缀组合并后 key 齐全」这两件
-# 最容易被改坏的行为固定下来。TLP 对缺失的后缀组不报错，所以拼错 profile
-# 名或漏并一组都会静默回退到内置默认值。
 { desktopPowerProfile }:
 let
   settings = desktopPowerProfile.mkSettings;

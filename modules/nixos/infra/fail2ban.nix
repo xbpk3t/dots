@@ -1,5 +1,3 @@
-# fail2ban 服务能力。
-#
 # NixOS 的 fail2ban 模块默认 `logtarget = SYSLOG`，所以它的自身日志进 journald，
 # 不需要 `/var/log/fail2ban.log` 的 logrotate 规则。
 {
@@ -33,8 +31,6 @@ in
         "10.0.0.0/8"
         "172.16.0.0/12"
         "192.168.0.0/16"
-        # Tailscale CGNAT（IPv4）与 tailnet ULA（IPv6）：
-        # fleet SSH 全走 tailnet，密钥配错不应把自己 ban 掉。
         "100.64.0.0/10"
         "fd7a:115c:a1e0::/48"
       ];

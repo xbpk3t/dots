@@ -38,7 +38,6 @@ def normalize-debloat-group [
     }
 }
 
-# 读取并校验 debloat manifest。
 def load-debloat-config [config_path: string]: nothing -> list<record> {
     let config_abs = ($config_path | path expand)
 
@@ -55,10 +54,6 @@ def load-debloat-config [config_path: string]: nothing -> list<record> {
     )
     let config_type = ($config | describe)
 
-    # 重要：当前支持两种 debloat manifest 结构：
-    # 1. legacy flat list：每项自己声明 `act`
-    # 2. grouped record：顶层按 `disable-user` / `uninstall-user0` 分组
-    # grouped 写法更适合长期维护，因为 action 不需要在每一项重复书写。
     if ($config_type | str starts-with 'record') {
         let disable_items = ($config.'disable-user'? | default [])
         let uninstall_items = ($config.'uninstall-user0'? | default [])
@@ -69,7 +64,6 @@ def load-debloat-config [config_path: string]: nothing -> list<record> {
         return ($normalized_disable | append $normalized_uninstall)
     }
 
-    # 兼容 legacy flat list 格式。
     if not (
         ($config_type | str starts-with 'list<')
         or ($config_type | str starts-with 'table<')
@@ -95,8 +89,7 @@ def run-adb [args: list<string>]: nothing -> record {
     run-checked (['adb'] | append $args)
 }
 
-# 当前实现只面向单设备；如果没有 device，这里直接失败。
-def ensure-adb-device []: nothing -> nothing {
+def require-single-adb-device []: nothing -> nothing {
     let result = (run-adb ['get-state'])
     let state = ($result.stdout | str trim)
 
@@ -160,7 +153,7 @@ def "main debloat-check" [
     let checked_user_id = (normalize-user-id $user_id)
     let packages = (load-debloat-config $config)
 
-    ensure-adb-device
+    require-single-adb-device
 
     let installed_packages = (get-installed-packages $checked_user_id)
     let disabled_packages = (get-disabled-packages $checked_user_id)
@@ -201,7 +194,7 @@ def "main debloat-apply" [
     let checked_user_id = (normalize-user-id $user_id)
     let packages = (load-debloat-config $config)
 
-    ensure-adb-device
+    require-single-adb-device
 
     let installed_packages = (get-installed-packages $checked_user_id)
     let disabled_packages = (get-disabled-packages $checked_user_id)

@@ -7,8 +7,6 @@ let
   cfg = config.modules.infra.k8s.kubectl;
 in
 {
-  # K8s 工具集开关。桌面/便携 host 不需要 k8s，避免了跨 host 无差别装载
-  # kubecolor 等工具；需要 K8s 的 host（vps/ws/homelab）启用 infra.k8s.* leaves。
   config = lib.mkIf cfg.enable {
 
     programs = {
@@ -24,7 +22,6 @@ in
           };
         };
         views = {
-          # Move all nested views directly under programs.k9s.views
           "v1/pods" = {
             columns = [
               "AGE"
@@ -101,7 +98,6 @@ in
           };
 
           plugins = {
-            # Renamed from plugin to plugins
             fred = {
               shortCut = "Ctrl-L";
               description = "Pod logs";

@@ -72,7 +72,6 @@
       - not hm_preflight_nix.stat.exists or (hm_preflight_nix.stat.islnk and hm_preflight_nix_target.stdout == hm_home ~ "/.nix-portable/nix")
     fail_msg: "/nix exists but is not a symlink to {{ hm_home }}/.nix-portable/nix; fix manually"
 
-# --- store inode headroom -------------------------------------------------
 # The vendor PA volume is an XFS project quota with 819200 inodes; bytes are
 # never the constraint. A HM closure plus the flake's nixpkgs snapshots can
 # exhaust it, and then nix fails with ENOSPC while its SQLite DB reports
@@ -125,10 +124,8 @@
     - name: "Preflight: reclaim store inodes when headroom is low"
       when:
         - hm_preflight_iavail.rc == 0
-        # 非数字输出（stat 失败/平台差异）不能当 0 处理，否则会误触发 GC。
         - (hm_preflight_iavail.stdout | trim) is match('^[0-9]+$')
         - (hm_preflight_iavail.stdout | trim | int) < (hm_min_free_inodes | int)
-        # 只有 pin 成功才允许 GC；pin 失败时 GC 可能删掉 nix-portable runtime。
         - hm_preflight_pin.rc == 0
       block:
         - name: "Preflight: keep only recent HM generations"

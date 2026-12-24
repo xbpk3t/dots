@@ -1,36 +1,21 @@
 name: main
 
-# main 分支收敛：push main 后复跑 flake-check，成功后 fast-forward `deploy`。
-#
-# 为什么需要 main 侧验证：PR 的 check 跑在 merge ref 上，squash 合并后的 main
-# commit 与之不同；且这里保证 deploy 永远指向已通过验证的 main commit。
-#
-# 为什么 fast-forward 而不是 merge/force：
-#   Hydra 以 `ref=deploy` 作为 flake ref（构建门禁的第二级），per-host
-#   channel hook 也以 deploy 历史为准（只推进 deploy 上的 commit）。
-#   只允许 FF 保证 `deploy` 永远等于某个 main 上的 commit，不会出现
-#   「deploy 上有个 main 没有的 commit」这种不可复现状态。
 
 on:
   push:
     branches:
       - main
-  # 人工重跑入口：一次瞬时失败（substituter 抖动 / runner 掉线）之后，
-  # 没有它就只能等下一次 push main，`deploy` 会一直停在旧 commit。
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # 后到的 commit 直接取代排队中的旧 commit，不排队执行。
   group: deploy-gate
   cancel-in-progress: true
 
 jobs:
   flake-check:
-    # 复用 flake-check.yml 的定义，而不是在这里抄一份 step 列表；
-    # PR 仍直接触发 flake-check.yml，required check 名不变。
     uses: ./.github/workflows/flake-check.yml
 
   deploy:
@@ -44,23 +29,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # 需要完整历史来判断 fast-forward。
           fetch-depth: 0
-          # 不把 GITHUB_TOKEN 持久化到 .git/config；push 认证走下面的 gh credential helper。
           persist-credentials: false
 
       - name: Fast-forward deploy branch
-        # 只做 fast-forward：deploy 永远指向一个 main 上存在的 commit。
-        # 若 deploy 落后但不可 FF（历史被改写），这里会失败而不是强推，
-        # 由人工决定是否重置。
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # checkout 未持久化凭据；git fetch/push 通过 gh credential helper 读取 GH_TOKEN。
           git config --local credential.helper '!gh auth git-credential'
-          # 用 ls-remote 显式区分「分支不存在」和「远端不可达 / 鉴权失败」。
-          # `--exit-code` 让「没有匹配 ref」以退出码 2 出现。
           rc=0
           git ls-remote --exit-code --heads origin deploy >/dev/null 2>&1 || rc=$?
           case "$rc" in

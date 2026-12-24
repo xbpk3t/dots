@@ -1,14 +1,3 @@
-# Nezha monitoring: one hub + one agent per host.
-#
-# Why a module instead of raw services.* in the host:
-#   - Hub and agent share the same agent secret (sops), so keeping the
-#     wiring in one place avoids drift between the two hosts.
-#   - The hub port is also the agent gRPC port; the firewall rule and the
-#     agent `server` address must agree.
-#
-# Scope: the hub/agent process is declared here. The monitored host list,
-# display names, groups and notification channels live in Nezha's SQLite DB
-# and are configured once via the dashboard (see the deployment notes).
 {
   config,
   hostMeta,
@@ -71,8 +60,6 @@ in
           message = "modules.infra.nezha.agent.uuid must be set by the host when the agent is enabled.";
         }
         {
-          # hub 的监听端口和 agent 使用的 fleet.nezha.server 必须一致。
-          # fleet 只读 meta，所以 host 层覆盖 hub.port 时 meta 必须同步。
           assertion =
             !cfg.hub.enable
             || cfg.hub.port == lib.attrByPath [ "nezha" "port" ] mylib.fleet.nezha.defaultPort hostMeta;
@@ -92,8 +79,6 @@ in
           jwt_timeout = 720;
 
           # Historical metrics (1d/7d/30d) need the built-in TSDB.
-          # Keep the data under the hub's StateDirectory; metrics are
-          # intentionally not part of the R2/SQLite backup.
           tsdb = {
             data_path = "/var/lib/nezha/tsdb";
             retention_days = 30;
@@ -104,14 +89,10 @@ in
           };
         };
 
-        # Dashboard JWT signing key and the deployment-wide agent secret.
-        # Both are root secrets, read by systemd via LoadCredential.
         jwtSecretFile = config.sops.secrets.NEZHA_JWT_SK.path;
         agentSecretFile = config.sops.secrets.NEZHA_AGENT_SK.path;
       };
 
-      # Dashboard UI and agent gRPC share one port. Only the tailnet may
-      # reach it; the public interface stays closed.
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.hub.port ];
     })
 
@@ -121,13 +102,9 @@ in
         settings = {
           inherit (cfg.agent) server uuid;
 
-          # Keep the dashboard read-only. Remote command execution is a
-          # separate ops feature; enable it deliberately if ever needed.
           disable_command_execute = true;
         };
 
-        # UUID comes from the host config; no FQDN dependency and no runtime
-        # uuidgen. Renaming a host must not create a duplicate dashboard entry.
         genUuid = false;
         clientSecretFile = config.sops.secrets.NEZHA_AGENT_SK.path;
       };

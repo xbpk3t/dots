@@ -4,7 +4,7 @@ version: "3"
 vars:
   DROID_SCRIPT: "{{.TASKFILE_DIR}}/android/droid.nu"
   DROID_DEBLOAT_FILE: "{{.TASKFILE_DIR}}/android/debloat.yml"
-  DROID_USER: '{{if .USER_ID}}{{.USER_ID}}{{else}}0{{end}}' # 重要：默认只处理主用户 user 0
+  DROID_USER: '{{if .USER_ID}}{{.USER_ID}}{{else}}0{{end}}'
 
 
 tasks:
@@ -42,7 +42,6 @@ tasks:
       TASK:
         sh: gum choose --header "选择 mobile 任务" debloat:check debloat:apply
 
-  # ── debloat：nix-android 不支持系统包，保留 droid.nu ──────────
   debloat:check:
     desc: 检查 debloat.yml 中声明的预装包当前状态
     summary: "task -g android:debloat:check [USER_ID=0]"

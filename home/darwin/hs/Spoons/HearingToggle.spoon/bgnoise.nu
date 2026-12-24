@@ -1,13 +1,5 @@
 #!/usr/bin/env nu
 
-# HearingToggle worker. Hammerspoon (HearingToggle.spoon/init.lua) is the single
-# source of truth for the noise lifecycle: it starts/stops this worker, detects
-# whether noise is running (pgrep), switches sounds, and cleans up. So this script
-# only implements the persistent "loop" playback arm, invoked as:
-#     nu bgnoise.nu loop <sound>
-# Earlier versions carried the whole start/stop/toggle/next/prev/status CLI and
-# PID-file bookkeeping here; that duplicated the loader-owned state machine and
-# was pruned.
 
 const ROOT = '/System/Library/AssetsV2/com_apple_MobileAsset_ComfortSoundsAssets'
 
@@ -18,9 +10,9 @@ def sound-assets []: nothing -> list<record> {
   | each {|info|
       let props = (
           try {
-              open --raw $info
-              | from plist # nu-lint-ignore: nu_parse_error
-              | get -o MobileAssetProperties # nu-lint-ignore: nu_parse_error
+              ^plutil -convert json -o - $info
+              | from json
+              | get --optional MobileAssetProperties
               | default {}
             } catch {|err|
               error make {
@@ -82,11 +74,6 @@ def loop-noise [s: string]: nothing -> nothing {
 
   while true {
     for file in $files {
-      # On toggle-off / sound switches, Hammerspoon terminates this worker on
-      # purpose. That also drags down the in-flight afplay child, which would
-      # otherwise surface as a noisy "terminated by SIGTERM" stderr on every
-      # normal F7/F8/F9 action. We ignore that expected shutdown path so the
-      # console only shows genuine playback failures.
       do --ignore-errors { ^afplay -v $volume $file }
     }
   }

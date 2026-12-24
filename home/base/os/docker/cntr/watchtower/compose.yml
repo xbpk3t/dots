@@ -20,21 +20,17 @@ services:
       # [Incorrect docker version detection · Issue #2122 · containrrr/watchtower](https://github.com/containrrr/watchtower/issues/2122)
       DOCKER_API_VERSION: "1.52"
       WATCHTOWER_INCLUDE_STOPPED: "true"
-      # Default Level
       WATCHTOWER_NOTIFICATIONS_LEVEL: "info"
 
       # Run once per day at 05:00 local time. Cron format has 6 fields.
       WATCHTOWER_SCHEDULE: "0 0 5 * * *"
 
-      # Remove old images after successful updates, but never remove volumes.
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_REMOVE_VOLUMES: "false"
 
-      # Restart one container at a time and give apps more time to stop cleanly.
       WATCHTOWER_ROLLING_RESTART: "true"
       WATCHTOWER_TIMEOUT: "30s"
 
-      # SMTP via Resend. RESEND_TOKEN is injected by the host environment.
       WATCHTOWER_NOTIFICATIONS: email
       WATCHTOWER_NO_STARTUP_MESSAGE: "true"
       WATCHTOWER_NOTIFICATION_REPORT: "true"

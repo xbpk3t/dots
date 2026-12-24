@@ -1,9 +1,3 @@
-# de-tahoe：仅保留 Tahoe / Liquid Glass 专属开关。
-#
-# 以后出现成熟 de-tahoe 工具时，整个文件可直接删除（cutoff）。
-# 其余非 Tahoe 专属配置在同级 system/ 目录的 topic 文件：
-#   prefs.nix / desktop.nix / apps.nix / privacy.nix，
-#   以及上级目录的 ads.nix。
 _: {
   system.defaults.CustomUserPreferences."NSGlobalDomain" = {
     # macOS 27 Appearance → Liquid Glass 滑块（0..1）。

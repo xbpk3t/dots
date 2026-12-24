@@ -207,7 +207,7 @@ in
       publicIpv4 = maybe lib.types.str;
 
       # 生命周期 / 运维归属 / 付费信息（人工维护，见 commentsType）。
-      comments = maybe commentsType;
+      comments = opt commentsType { };
     };
   };
 }

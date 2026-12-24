@@ -1,17 +1,4 @@
-# nvfetcher 只负责统一维护 upstream version / src hash / fetch recipe。
-# 真正的打包逻辑仍然保留在 pkgs/<name>/default.nix 中。
-#
-# 当前先只接入适合”直接消费 release artifact”的 package：
-# - 维护成本最低
-# - 不会把 builder 选型和 source 更新流程耦合在一起
 
-# apm: 官方 standalone release（PyInstaller bundle）。
-# 为什么不用 llm-agents 的 Python build：closure ~1G+；官方 bundle 33MB（Linux unpacked）。
-# 为什么不用 nixpkgs apm-cli：463.5MiB，且 pythonRemoveDeps 掉了 llm-github-models。
-# 四个平台分开建 nvfetcher entry，由 pkgs/apm-bin 按 hostPlatform 选。
-# TODO(llm-agents#12494): upstream 若接受 apm-bin package，切回 llm-agents 并删掉本地 pkgs/apm-bin。
-#   PR: https://github.com/numtide/llm-agents.nix/pull/12494
-#   merge 后只需改 home/base/ai/apm.nix 的 package 来源。
 [apm-bin-x86_64-linux]
 src.github = "microsoft/apm"
 src.from_pattern = "^v"
@@ -36,8 +23,6 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/microsoft/apm/releases/download/v$ver/apm-darwin-x86_64.tar.gz"
 
-# dagu: 上游 release 静态二进制（tarball 根目录只有 dagu + LICENSE/README）。
-# 两个平台分开建 nvfetcher entry，由 pkgs/dagu 按 hostPlatform 选。
 [dagu-x86_64-linux]
 src.github = "dagucloud/dagu"
 src.from_pattern = "^v"
@@ -50,8 +35,6 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/dagucloud/dagu/releases/download/v$ver/dagu_$ver_darwin_arm64.tar.gz"
 
-# mq: 上游 release 直接给静态二进制（Linux 用 musl，Darwin 用 arm64）。
-# 只装主 CLI，不装 mq-lsp；两个平台分开建 entry，由 pkgs/mq 按 hostPlatform 选。
 [mq-x86_64-linux]
 src.github = "harehare/mq"
 src.from_pattern = "^v"
@@ -64,8 +47,6 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/harehare/mq/releases/download/v$ver/mq-aarch64-apple-darwin"
 
-# opencli: npm 预构建包（dist/ 已随包发布），GitHub tag 与 npm 版本一致。
-# lockfile 只存在于 GitHub tag，单独抓一份给 buildNpmPackage 校验 npmDepsHash。
 [opencli]
 src.github = "jackwener/OpenCLI"
 src.from_pattern = "^v"

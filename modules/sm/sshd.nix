@@ -5,9 +5,6 @@
 # 安全方案：用 environment.etc 声明 sshd_config.d drop-in，由 distro sshd
 # 读取（Debian sshd_config 默认 Include sshd_config.d/*.conf），
 # 不接管服务单元 → 不 mask 不冲突，可反复 switch 收敛。
-#
-# 这是 sm-vps 基线能力（安全硬化必需）；由 hosts/_base/sm-vps/default.nix 显式开启
-# modules.sm.sshd.enable。
 {
   lib,
   config,

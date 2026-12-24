@@ -1,40 +1,13 @@
 version: "3"
 
-#- brew commands
-#- /cleanup/outdated/doctor/commands # 一些brew全局命令
-#- brew update -vvv # 更新homebrew
-#- brew install/uninstall
-#- brew upgrade # 用来升级brew的formula（不支持cask）
-#- brew list --<cask|formula> # brew remove
-#- brew services list/run/start/stop/restart/cleanup
-#- brew tap # 查看所有已经tapped的repo
-#- brew tap/untap <user/repo> # 添加/移除 新tap
-#- brew tap --repair
-#- brew info <service> # brew info --github <service>
-#- brew pin/unpin <service@version> # 锁定/解锁 不想更新的包
-#- brew link/unlink <service>
-#- brew deps/uses <pkg> --tree --installed # 查看 pkg 的上游包（依赖包）/ 下游包（被依赖包）
-#- brew leaves # 列出不被任何包依赖的包
-#- brew update-reset # To undo all changes you have made to any of Homebrew’s repositories, It will revert to the upstream state on all Homebrew’s repositories.
-#- brew autoremove # Uninstall formulae that were only installed as a dependency of another formula and are now no longer needed
-
-#- brew cu -facy # true
-#- brew graph --installed | fdp -Tpng -ograph.png
 
 
-#- des: brew upgrade只能升级formulae，不支持cask。那怎么才能upgrade cask呢?
-#  url: https://github.com/buo/homebrew-cask-upgrade
-#- des: brew graph提供的依赖关系不是可视化的，怎么可视化查看homebrew的formulae之间的依赖关系?
-#  url: https://github.com/martido/homebrew-graph
 
 
-# [2026-02-04]
-# - 注释掉 brew bundle 相关的两个task，以及 cask-upgrade相关task
-# - 仅保留default作为public task，其他都作为internal task
+
 
 
 vars:
-#  BREWFILE: $HOME/Desktop/dots/Brewfile
 
 
 tasks:
@@ -46,7 +19,6 @@ tasks:
       - task: _upgrade
       - task: _cleanup
       - task: _info
-#      - brew doctor
 
 
   _upgrade:
@@ -54,21 +26,21 @@ tasks:
     cmds:
       - brew update -vvv
       - brew upgrade
-      - brew outdated # 更新homebrew
+      - brew outdated
       - task: _cask-upgrade
 
   _info:
     internal: true
     cmds:
       - brew config
-      - brew --prefix # 用来查看bin path和cask path
+      - brew --prefix
 
   _cleanup:
     internal: true
     desc: 清除所有brew本地缓存
     cmds:
       - brew cleanup -n
-      - brew cleanup -s # 清理
+      - brew cleanup -s
       - brew services cleanup
       - brew autoremove
 
@@ -79,21 +51,3 @@ tasks:
       - brew cu -facy
     preconditions:
       - brew tap buo/cask-upgrade
-
-
-#  check-size:
-#    cmds:
-#      - git count-objects -v
-#      - du -sh * | sort -h
-#      - du -sh docs/* | sort -h
-
-
-#  bundle-backup:
-#    internal: true
-#    cmd: brew bundle dump --describe --force --file={{.BREWFILE}}
-#    desc: backup brew formulae and cask to Brewfile
-#
-#  bundle-restore:
-#    # internal: true
-#    cmd: brew bundle install --file="{{.BREWFILE}}"
-#    desc: install

@@ -1,8 +1,3 @@
-# agt relay Caddyfile.
-# Nix 构建时把上游占位符替换成 dev 的 tailnet IP，把 ui-*-placeholder.invalid
-# 替换成 service-domains.nix 里的 UI 域名；pre-commit 的 caddy fmt / caddy adapt
-# 可以直接检查这个带占位符的真实文件。
-# 只监听 tailscale0（主机防火墙限制）；:80 只对服务名做 HTTPS 跳转。
 llm.lucc.dev, rsshub.lucc.dev, as.lucc.dev, ui-site-placeholder.invalid {
 	tls /var/lib/acme/llm.lucc.dev/fullchain.pem /var/lib/acme/llm.lucc.dev/key.pem
 	@tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48

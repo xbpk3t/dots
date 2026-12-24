@@ -1,21 +1,9 @@
-# Desktop power profiles, keyed by the same vocabulary as `lib/kernel-tuning.nix`:
-# steady / bal / perf.
-#
 # TLP 1.9+ has three profiles and a naming trap: the parameter suffixes are
 # tied to the profile, not to the power source.
 #
 #   _AC  -> performance profile
 #   _BAT -> balanced profile
 #   _SAV -> power-saver profile
-#
-# Which profile is active on AC/battery is decided by TLP_PROFILE_AC/BAT in
-# modules/nixos/desktop/power.nix. TLP_AUTO_SWITCH=2 (TLP's "smart" mode) keeps
-# a manually selected profile across charger events.
-#
-# We intentionally stop at perf. `aggr` belongs to the network/sysctl axis
-# (`modules.os.sysctl.mode`); a laptop has no fourth TLP profile, and
-# aliasing aggr to perf here would only create a name that cannot be switched
-# to independently.
 { lib }:
 let
   profiles = {
@@ -44,8 +32,6 @@ let
     };
   };
 
-  # Merge the selected profiles' suffix groups into one TLP settings attrset.
-  # Unknown names fail evaluation instead of silently dropping a profile.
   mkSettings =
     names:
     lib.mergeAttrsList (

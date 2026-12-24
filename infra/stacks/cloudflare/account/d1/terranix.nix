@@ -1,11 +1,3 @@
-# terranix: Cloudflare D1 databases (adopt existing databases).
-#
-# 生成：
-#   task tf:terranix
-# 回退：git revert 会恢复同目录被删除的 HCL 文件。
-#
-# 资源地址保持与 HCL 版本一致：
-#   cloudflare_d1_database.databases["docs"|"vscs"]
 { lib, ... }:
 let
   facts = import ../../../../facts.nix;
@@ -13,7 +5,6 @@ let
 
   accountId = facts.cloudflare.account_id;
 
-  # D1 是 account-scope 资源，不属于某一个 zone。
   databases = {
     docs = {
       uuid = facts.cloudflare.d1.docs.id;
@@ -23,7 +14,6 @@ let
       read_replication_mode = "disabled";
     };
 
-    # https://github.com/xbpk3t/zzz
     vscs = {
       uuid = facts.cloudflare.d1.vscs.id;
       name = facts.cloudflare.d1.vscs.name;
@@ -58,7 +48,6 @@ in
     };
   };
 
-  # 仍然只 import 已经存在的数据库；地址与 HCL 版本保持一致。
   import = map (key: {
     to = "cloudflare_d1_database.databases[\"${key}\"]";
     id = "${accountId}/${databases.${key}.uuid}";

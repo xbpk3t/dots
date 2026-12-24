@@ -41,7 +41,6 @@ def error-finding [category: string, message: string]: nothing -> record {
     }
 }
 
-# detector 自身失败时降级成 finding，报告继续生成。
 def run-detector [category: string, detector: closure]: nothing -> list<record> {
     try { do $detector } catch {|err| [ (error-finding $category $err.msg) ] }
 }

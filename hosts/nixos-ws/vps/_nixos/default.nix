@@ -1,9 +1,7 @@
 { lib, ... }:
 {
   imports = [
-    # VPS 机器形态：grub/virtio/disko/firewall/fail2ban/require-sigs/部署 key。
     ../../../_base/nixos-vps
-    # ws 角色：GNOME 会话栈 + 桌面系统基线。
     ../../../_base/nixos-desktop
   ];
 
@@ -12,9 +10,6 @@
     # blueman 仍随 gnome 开，但没有 bluez/bluetoothd 时它只是空壳，不影响求值。
     hardware.bluetooth.enable = lib.mkForce false;
 
-    # 验证体没有电池/背光/打印机/扫描仪/指纹：关掉笔记本向的桌面能力，
-    # 其余桌面栈保留以验证真实 closure。
-    # Phase 6：只取 nyx 的 CachyOS 内核，关掉 ananicy/scx，保持单变量。
     desktop = {
       power.enable = lib.mkForce false;
       peripherals.enable = lib.mkForce false;
@@ -22,8 +17,6 @@
       ananicy.enable = false;
     };
 
-    # 内核变体在 os 层（不是 desktop 能力）：VPS 也能选内核，
-    # 只是这台验证体跟着真机保持同一内核变量。
     os.kernel = {
       variant = "cachyos";
       cachyosVariant = "linux_cachyos";
@@ -33,7 +26,6 @@
     # 这里按 ws 桌面语义取 true，与真机保持一致。
     networking.mihomo-client.enable = lib.mkForce true;
 
-    # 临时验证机不挂 Nezha（避免在 dashboard 留下一次性 agent 和固定 uuid）。
     infra.nezha.agent.enable = lib.mkForce false;
   };
 
@@ -59,7 +51,6 @@
   };
 
   services = {
-    # 虚拟盘不支持 SMART/TRIM，关掉避免验证期出现预期内的失败 unit。
     smartd.enable = lib.mkForce false;
     fstrim.enable = lib.mkForce false;
   };

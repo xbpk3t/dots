@@ -30,7 +30,6 @@ def has-msg [res: record, sub: string] {
     not (($res.issues | where {|i| ($i.message | str contains $sub)}) | is-empty)
 }
 
-# valid atom / composite
 let res = (check-files [{name: 'a.md', content: (md-prompt 'atom' 'x' [] false (valid-body))}])
 assert equal $res.files 1
 assert equal ($res.issues | length) 0
@@ -41,7 +40,6 @@ let res = (check-files [
 ])
 assert equal ($res.issues | length) 0
 
-# missing frontmatter / bad role / unknown key
 let res = (check-files [{name: 'a.md', content: "# Title\n"}])
 assert equal ($res.issues | length) 1
 assert (has-msg $res 'missing frontmatter')
@@ -55,7 +53,6 @@ let res = (check-files [{name: 'a.md', content: ("---\nrole: atom\nstatus: draft
 assert equal ($res.issues | length) 1
 assert (has-msg $res 'unknown frontmatter key "status"')
 
-# pipeline rules
 let res = (check-files [{name: 'a.md', content: (md-prompt 'composite' 'x' [] false (valid-body))}])
 assert (has-msg $res 'composite requires non-empty pipeline')
 assert equal ($res.issues | length) 1
@@ -83,7 +80,6 @@ assert equal ($res.issues | length) 1
 assert equal $res.issues.0?.severity 'warning'
 assert (has-msg $res 'duplicate pipeline entry')
 
-# markdown structure
 let res = (check-files [{name: 'a.md', content: (md-prompt 'atom' 'x' [] false ("# Title\n\n" + (valid-body)))}])
 assert equal ($res.issues | length) 1
 assert (has-msg $res 'H1 heading')
@@ -124,7 +120,6 @@ let res = (check-files [
 assert equal ($res.issues | length) 1
 assert (has-msg $res 'pipeline cycle')
 
-# hidden files / line numbers / fences / BOM
 let res = (check-files [
     {name: 'a.md', content: (md-prompt 'composite' 'x' ['hidden'] false (valid-body))}
     {name: '.hidden.md', content: (md-prompt 'atom' 'x' [] true (valid-body))}
@@ -157,7 +152,6 @@ let res = (check-files [
 ])
 assert equal ($res.issues | length) 0
 
-# duplicate stems / shadowed self reference
 with-temp-dir {|dir|
     (md-prompt 'composite' 'x' ['brk'] false (valid-body)) | save --force ($dir | path join 'x.md')
     (md-prompt 'atom' 'x' [] false (valid-body)) | save --force ($dir | path join 'brk.md')
@@ -191,7 +185,6 @@ with-temp-dir {|dir|
     assert (has-msg $res 'missing frontmatter')
 }
 
-# schema checks
 let upper_body = "## task\n\n### Is\n\nx\n\n## output\n\n**交付：** x\n\n### template\n\nx\n"
 let res = (check-files [{name: 'a.md', content: (md-prompt 'atom' 'x' [] false $upper_body)}])
 assert ($res.errors > 0)
@@ -253,7 +246,6 @@ let h2order_body = "## output\n\n**交付：** x\n\n### template\n\nx\n\n## task
 let res = (check-files [{name: 'a.md', content: (md-prompt 'atom' 'x' [] false $h2order_body)}])
 assert (has-msg $res 'out of order')
 
-# internal / dot filename consistency
 let res = (check-files [{name: '.hidden.md', content: (md-prompt 'atom' 'x' [] false (valid-body))}])
 assert ($res.errors > 0)
 assert (has-msg $res 'must match dot filename')

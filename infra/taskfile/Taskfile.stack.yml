@@ -1,10 +1,6 @@
 ---
 version: "3"
 
-vars:
-  # 当前 Taskfile 位于 infra/taskfiles，下一级是 infra/，再上一级才是 repo root。
-  INFRA_DIR: "{{.TASKFILE_DIR}}/.."
-
 tasks:
   list:
     desc: "列出 infra stacks"
@@ -31,7 +27,6 @@ tasks:
       - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/cloudflare/lucc.dev/dns"
     cmds:
-      # 只清理本地 provider 缓存，保留受版本控制的 .terraform.lock.hcl。
       - rm -rf .terraform
       - tofu init -backend=false -input=false
       - tofu validate

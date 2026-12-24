@@ -1,22 +1,9 @@
---- === Shared Alerts ===
----
---- 统一 alert 系统。所有 Spoon 的 hs.alert 走这里，确保:
---- - 风格一致（compact 12pt，不污染 hs.alert.defaultStyle）
---- - 颜色分级（成功绿 / 错误红 / 信息灰 / 默认无偏移）
---- - 异常隔离（pcall 包裹，不回抛）
-
 local alerts = {}
 
--- ====================================================================
--- 私有：风格定义
--- ====================================================================
-
--- 基础 compact 风格（从全局默认 copy，不改原始对象）
 local COMPACT_STYLE = hs.fnutils.copy(hs.alert.defaultStyle)
 COMPACT_STYLE.textSize = 12
 COMPACT_STYLE.radius = 8
 
--- 分级风格（从 COMPACT_STYLE 继承，只改 fillColor）
 local SUCCESS_STYLE = hs.fnutils.copy(COMPACT_STYLE)
 SUCCESS_STYLE.fillColor = { red = 0.12, green = 0.48, blue = 0.22, alpha = 0.90 }
 
@@ -27,10 +14,6 @@ local INFO_STYLE = hs.fnutils.copy(COMPACT_STYLE)
 INFO_STYLE.fillColor = { red = 0.18, green = 0.18, blue = 0.22, alpha = 0.88 }
 
 local DEFAULT_DURATION = 3
-
--- ====================================================================
--- 私有：核心显示
--- ====================================================================
 
 local function _show(text, style, screen, duration)
   if not text or text == "" then
@@ -43,10 +26,6 @@ local function _show(text, style, screen, duration)
   end
   return id
 end
-
--- ====================================================================
--- 公共 API：按用途分类
--- ====================================================================
 
 --- alerts.show(text, duration?, screen?)
 --- 默认 compact alert（无颜色偏移）

@@ -1,14 +1,6 @@
---- === Hotkeys ===
----
---- Alfred CASK workflow 的 Hammerspoon 原生替代
---- 提供 app 启动热键、窗口管理预设、Chrome tab → Markdown link 功能
----
---- Download: [https://github.com/your-repo/Hotkeys.spoon](https://github.com/your-repo/Hotkeys.spoon)
-
 local obj = {}
 obj.__index = obj
 
--- Metadata
 obj.name = "Hotkeys"
 obj.version = "1.0.0"
 obj.author = "Your Name <your.email@example.com>"
@@ -19,23 +11,18 @@ obj.logger = hs.logger.new("Hotkeys")
 
 local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 
--- 内部状态：保存 hotkey 引用以便 unbind
 obj._hotkeys = {}
 
--- 配置：集中控制功能开关
 obj._config = {
   chrome = {
-    enabled = true, -- 设为 false 可禁用所有 Chrome 相关功能
+    enabled = true,
   },
 }
 
--- Chrome 功能内部状态
 obj._chrome = {
-  tabHistory = {}, -- keyed by windowID, value = previous tab index
+  tabHistory = {},
   watcher = nil,
 }
-
--- App 启动（⌘1 / ⌘2 / ⌘3 / ⌘0）
 
 local appHotkeys = {
   { key = "1", bundleID = "com.apple.finder", label = "Finder" },
@@ -54,18 +41,14 @@ local function launchApp(bundleID, label)
   end
 end
 
--- Chrome tab → Markdown link（⌘⇧D）
-
 local function chromeTabToMarkdownLink()
   if not obj._config.chrome.enabled then
     return
   end
 
-  -- 先激活 Chrome，刷新 AppleScript bridge 状态，避免 stale reply
   hs.application.launchOrFocusByBundleID("com.google.Chrome")
 
-  -- 短暂等待让 AppleScript bridge 跟上
-  hs.timer.usleep(200000) -- 200ms
+  hs.timer.usleep(200000)
 
   local ok, result = hs.osascript.applescript([[
     tell application "Google Chrome"
@@ -98,31 +81,20 @@ local function chromeTabToMarkdownLink()
   obj.logger.i("Copied markdown link: " .. markdownLink)
 end
 
--- Chrome Recent Tabs（⌘E）
--- 类似 IntelliJ ⌃⇥ 的最近文件切换，作用于 Chrome 的标签页
--- 按 per-window 跟踪：以 window id 为 key 记录前一个活跃 tab 的 index
---
--- 注意事项（Firefox 未来扩展）：
--- Firefox Quantum+ 的 AppleScript 不支持读取 URL/title of active tab，
--- 需通过 Accessibility API 或 WebExtension → WebSocket bridge 实现
-
 local function chromeToggleRecentTab()
   if not obj._config.chrome.enabled then
     return
   end
-  -- Guard 1: Chrome 是前台应用（二次防护——hotkey 层已确保仅 Chrome 前台时注册）
   local frontApp = hs.application.frontmostApplication()
   if not frontApp or frontApp:bundleID() ~= "com.google.Chrome" then
     return
   end
 
-  -- Guard 2: Chrome 在运行
   local chrome = hs.application.get("com.google.Chrome")
   if not chrome then
     return
   end
 
-  -- AppleScript：获取窗口 id、当前 tab index、tab 总数
   local ok, result = hs.osascript.applescript([[
     tell application "Google Chrome"
       if it is running then
@@ -148,24 +120,20 @@ local function chromeToggleRecentTab()
   activeIdx = tonumber(activeIdx)
   tabCount = tonumber(tabCount)
 
-  -- Guard 3: 至少 2 个 tab 才切换
   if tabCount < 2 then
     return
   end
 
-  -- 查询历史记录
   local prevIdx = obj._chrome.tabHistory[winId]
   local targetIdx
 
   if prevIdx then
     targetIdx = prevIdx
   else
-    -- 首次按或历史丢失：跳到最后一个 tab
     targetIdx = tabCount
     obj.logger.d("Chrome recent tabs: first press, no history, jumping to tab " .. tabCount)
   end
 
-  -- 执行切换
   local setOk, setErr = hs.osascript.applescript(string.format(
     [[
     tell application "Google Chrome"
@@ -176,7 +144,6 @@ local function chromeToggleRecentTab()
   ))
 
   if not setOk then
-    -- Tab 已被关闭或索引无效 → 清除该窗口 state，静默 fallback
     obj.logger.w(
       "Chrome recent tabs: failed to set tab "
         .. targetIdx
@@ -187,14 +154,11 @@ local function chromeToggleRecentTab()
     return
   end
 
-  -- 更新历史：记录切换前的 index
   obj._chrome.tabHistory[winId] = activeIdx
 
   obj.logger.i("Chrome recent tabs: " .. activeIdx .. " ↔ " .. targetIdx .. " (window " .. winId .. ")")
 end
 
--- Chrome app watcher: 动态开关 ⌘E 热键 + 清理历史记录
--- 仅在 Chrome 前台时启用 system-level hotkey，避免干扰其他应用
 local function chromeWatcherCallback(appName, eventType, app)
   if appName ~= "Google Chrome" then
     return
@@ -215,8 +179,6 @@ local function chromeWatcherCallback(appName, eventType, app)
   end
 end
 
--- 生命周期
-
 --- Hotkeys:start()
 --- Method
 --- 启动 Hotkeys，绑定所有热键
@@ -227,27 +189,21 @@ end
 --- Returns:
 ---  * The Hotkeys object
 function obj:start()
-  -- App 启动热键（⌘1-3, ⌘0）
   for _, app in ipairs(appHotkeys) do
     local hk = hs.hotkey.new("cmd", app.key, launchApp(app.bundleID, app.label))
     hk:enable()
     table.insert(self._hotkeys, hk)
   end
 
-  -- Chrome 相关功能（受 _config.chrome.enabled 控制）
   if obj._config.chrome.enabled then
-    -- Chrome tab → Markdown link（⌘⇧D）
     local hk = hs.hotkey.new("cmd shift", "d", chromeTabToMarkdownLink)
     hk:enable()
     table.insert(self._hotkeys, hk)
 
-    -- Chrome Recent Tabs（⌘E）
     local hkRecent = hs.hotkey.new("cmd", "e", chromeToggleRecentTab)
-    -- 不立即 enable：由 app watcher 根据 Chrome 前台状态动态开关
     table.insert(self._hotkeys, hkRecent)
-    obj._hkRecent = hkRecent -- 供 watcher callback 动态 enable/disable
+    obj._hkRecent = hkRecent
 
-    -- Chrome app watcher：管理 ⌘E 绑定状态 + 清理历史记录
     if obj._chrome.watcher then
       obj._chrome.watcher:stop()
     end
@@ -255,7 +211,6 @@ function obj:start()
     obj._chrome.watcher:start()
   end
 
-  -- 初始状态：若 Chrome 已在前台，立即启用 ⌘E
   if obj._config.chrome.enabled and obj._hkRecent then
     local frontApp = hs.application.frontmostApplication()
     if frontApp and frontApp:bundleID() == "com.google.Chrome" then

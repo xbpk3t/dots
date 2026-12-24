@@ -8,11 +8,8 @@
 let
   cfg = config.modules.AI.deja;
 
-  # deja-vu: llm-agents 打包，两平台共用；替代 macOS 侧 Homebrew formula。
   dejaVu = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
 
-  # 聚合机从各开发机拉取已索引会话（远端 export 自带 Ensure，会顺带刷新索引）。
-  # 单台失败只记 stderr，不阻塞其余机器；systemd/launchd 按退出码记失败。
   dejaSync = pkgs.writeShellApplication {
     name = "deja-sync";
     runtimeInputs = [ dejaVu ];
@@ -45,7 +42,6 @@ in
     (lib.mkIf cfg.enable {
       home = {
         packages = [ dejaVu ];
-        # 交互式终端短命令；prompt/MCP 仍用 deja（非交互 shell 不展开 alias）。
         shellAliases.djv = "deja";
       };
     })

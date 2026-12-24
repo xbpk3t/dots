@@ -102,8 +102,6 @@ in
       mode = "0440";
     };
 
-    # sops 模块在 shared 下 config 主体不求值；本 config 块仅在
-    # cfg.enable（hosts 显式启用）时求值，shared 下整体跳过。
     systemd.services.sing-box = {
       enable = true;
       description = "sing-box server (vless-reality)";

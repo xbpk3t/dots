@@ -1,8 +1,5 @@
 name: tf-apply
 
-# main 侧 infra 控制面：push main 且触及 infra 路径时 validate + auto apply；
-# 手动 dispatch 可选 plan / apply。每日 drift 在 maintenance.yml。
-# PR 只读 plan 在 tf-plan.yml；这里绝不在 pull_request 触发。
 
 on:
   push:
@@ -120,8 +117,6 @@ jobs:
   apply:
     name: apply ${{ matrix.stack }}
     needs: [list, validate]
-    # 默认不自动 apply：只有仓库变量 INFRA_AUTO_APPLY=true 才在 push main 自动 apply；
-    # workflow_dispatch 必须显式 mode=apply，且限制在 main ref（防止从分支推未合并 .tf）。
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' && vars.INFRA_AUTO_APPLY == 'true') ||

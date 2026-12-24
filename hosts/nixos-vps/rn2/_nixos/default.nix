@@ -16,7 +16,6 @@ in
 {
   imports = [
     ../../../_base/nixos-vps/default.nix
-    # Single fleet secret file; rn2 holds the fleet key.
     ../../../../secrets/default.nix
   ];
 
@@ -48,7 +47,6 @@ in
   };
 
   services = {
-    # US VPS: do not inherit the China-oriented resolver list.
     resolved.settings.Resolve.FallbackDNS = lib.mkForce usDns;
 
     # Match agt: Tailscale SSH would otherwise compete with OpenSSH for
@@ -88,8 +86,6 @@ in
   security.pam.services.sshd.unixAuth = lib.mkForce true;
 
   modules = {
-    # 1 GiB / 20 GiB: drop the general VPS capabilities this role does not
-    # need. The base remains the standard role; these are node-local deltas.
     os = {
       fhs.enable = lib.mkForce false;
       vm = {
@@ -99,7 +95,7 @@ in
 
       # Keep the services that keep the box reachable/proxying alive when
       # earlyoom fires; the largest remaining process is nix-daemon.
-      earlyoom.avoid = [
+      oom.avoid = [
         "systemd"
         "sshd"
         "sing-box"
@@ -116,11 +112,6 @@ in
       singbox-server.enable = true;
       nezha.agent.uuid = "b09f776b-ac65-484d-9522-31237909ac26";
 
-      # pull 模式部署：本机进程执行 switch，不在任何 SSH 会话里。
-      # rn2 是 1 GiB 机器，没有 docker（容器跑在 dev），所以只检查
-      # 实际存在的单元：sing-box + nezha-agent。
-      # 开关不在这里：`deploy.auto`（meta.nix）是唯一声明点，
-      # 模块的 enable 由它派生。
       comin = {
         # sshd/tailscaled 基线由模块固定加上，这里只声明本机增量。
         extraHealthUnits = [
@@ -131,8 +122,6 @@ in
     };
   };
 
-  # 1 GiB budget guards. nix-tools still provides GC/cache/nixos-cli; only
-  # the values that assume a larger box are overridden.
   users.users.${userMeta.username}.linger = lib.mkForce false;
 
   nix.settings = {
@@ -143,8 +132,6 @@ in
     cores = lib.mkForce 1;
   };
 
-  # Keep the proxy path alive under memory pressure. earlyoom avoids these
-  # processes; OOMScoreAdjust also lowers the kernel OOM killer's preference.
   systemd.services = {
     nix-daemon.serviceConfig = {
       MemoryHigh = "400M";

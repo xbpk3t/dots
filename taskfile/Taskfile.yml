@@ -2,46 +2,35 @@
 version: "3"
 
 includes:
-  # ai
   ai:
     taskfile: ai/Taskfile.yml
     flatten: true
 
-  # devops
   devops:
     taskfile: devops/Taskfile.yml
     flatten: true
 
-  # langs
   langs:
     taskfile: langs/Taskfile.yml
     flatten: true
 
-  # k8s
   k8s:
     taskfile: k8s/Taskfile.yml
     flatten: true
 
-  # kernel
   kernel:
     taskfile: kernel/Taskfile.yml
-    # flatten: true
 
-  # mac
   mac:
     taskfile: mac/Taskfile.yml
 
-  # network
   network:
     taskfile: network/Taskfile.yml
     flatten: true
 
-  # nix
-  # 注意这部分同时在 global task 和 dots项目级taskfile里引用（为了同时方便全局调用和在项目里调用）
   nix:
     taskfile: nix/Taskfile.yml
 
-  # works
   works:
     taskfile: works/Taskfile.yml
     flatten: true
@@ -56,7 +45,6 @@ tasks:
     interactive: true
     cmd: task --list
 
-  # 兼容旧全局入口；正式入口为 mac:brew / mac:cleanup。
   brew:
     desc: "兼容入口：mac:brew"
     summary: "task -g brew"
@@ -85,5 +73,3 @@ tasks:
           echo "$(basename "$(dirname "$f")") $(task --list --json -t "$f" 2>/dev/null | jq '.tasks | length')"
         done
       } | column -t
-#    - for: [ devops, k8s, kernel, langs, mac, network, nix, works ]
-#      cmd: echo "{{.ITEM}} -> $(task --list --json -t {{.ITEM}}/Taskfile.yml 2>/dev/null | jq '.tasks | length')"

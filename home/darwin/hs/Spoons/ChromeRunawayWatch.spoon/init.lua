@@ -1,13 +1,6 @@
---- === ChromeRunawayWatch ===
----
---- Chrome 失控 renderer 进程 watchdog Spoon
---- 周期性扫描 Chrome renderer CPU，连续多次超过阈值则 kill -9 并 alert
----
-
 local obj = {}
 obj.__index = obj
 
--- Metadata
 obj.name = "ChromeRunawayWatch"
 obj.version = "1.0.0"
 obj.author = "luck"
@@ -26,10 +19,8 @@ obj.checkInterval = 10
 
 local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 
--- 每个 PID 连续超阈值计数；低于阈值 / 进程消失 / kill 后清零
 local counts = {}
 
--- 解析 `ps -axo pid=,pcpu=,command=` 输出（纯函数，便于 fixture 验证）
 local function parsePs(text)
   local entries = {}
   if type(text) ~= "string" then
@@ -48,9 +39,6 @@ local function parsePs(text)
   return entries
 end
 
--- 是否为目标 Chrome renderer（纯函数）
--- 只认可执行路径位于 Google Chrome.app 内且命令行带完整 --type=renderer 的进程；
--- Helper 应用名带版本代号（如 Aperitif Renderer），不做硬编码。
 local function isChromeRenderer(command)
   if type(command) ~= "string" then
     return false
@@ -63,8 +51,6 @@ local function isChromeRenderer(command)
   return exe:find("Google Chrome.app/Contents/", 1, true) ~= nil
 end
 
--- 用本轮 ps 条目推进计数（纯判定，便于 fixture 验证）
--- 返回达到 sustainedChecks 的触发列表
 local function evaluate(entries, state, cpuThreshold, sustainedChecks)
   local high = {}
   for _, entry in ipairs(entries) do
@@ -73,7 +59,6 @@ local function evaluate(entries, state, cpuThreshold, sustainedChecks)
     end
   end
 
-  -- 本轮未超阈值的 PID（含已消失的）重置计数
   for pid in pairs(state) do
     if high[pid] == nil then
       state[pid] = nil
@@ -93,7 +78,6 @@ local function evaluate(entries, state, cpuThreshold, sustainedChecks)
   return triggered
 end
 
--- 供 fixture 单测直接调用
 obj._parsePs = parsePs
 obj._isChromeRenderer = isChromeRenderer
 obj._evaluate = evaluate
@@ -159,7 +143,6 @@ function obj:start()
   self._timer = hs.timer.doEvery(self.checkInterval, function()
     obj:checkNow()
   end)
-  -- 同时挂到全局表，防止 timer 被 Lua GC 回收（与 init.lua 约定一致）
   local timers = _G.__hs_timers or {}
   _G.__hs_timers = timers
   timers.chromeRunawayWatch = self._timer

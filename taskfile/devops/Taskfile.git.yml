@@ -5,47 +5,22 @@ dir: '{{.USER_WORKING_DIR}}'
 
 
 
-#- git reflog # reflog 是一个本地结构，它记录了 HEAD 和分支引用在过去指向的位置。reflog 信息没法与其他任何人共享，每个人都是自己特有的 reflog。重要的一点是，它不是永久保存的，有一个可配置的过期时间，reflog 中过期的信息会被自动删除。我们在使用reset后，部分代码会丢失，如果这时想找回这些代码，就可以使用reflog
-
-#- git rm -r --cached . # 忽略规则不生效，清空git缓存，撤销已经写到缓存区文件的修改
-#- git checkout . # 放弃本地所有修改
 
 
-#- git reset [--mixed | --soft | --hard] <起始点的父提交> # 三种reset type，默认mixed 回退到某个版本，本地会保留源码，回退 commit 和 index 信息，若要提交重新 commit。soft 回退到某个版本，只回退了 commit 的信息，不会恢复到 index file 一级，若要提交重新 commit。Hard 彻底回退到某个版本，本地的源码也会变为上一个版本的内容。
-#- git reset HEAD~3
-#- git reset --merge # 用来撤销合并，也可以与mixed/soft/hard搭配使用
-#- git rebase -i HEAD~n # 合并前n个commit。需要注意的是，编辑时把pick改为s即可，记得第一个不要修改（需要父commit）
 
 
-# COMMIT_HASH
-# git rev-parse --short --verify -q HEAD 2>/dev/null || true
+
 
 tasks:
-  # default:
-  # Commented out to prevent auto-execution when included
-  # desc: Init Git Repo
-  # cmds:
-  #   - REPO="{{.CLI_ARGS}}"
-  #   - mkdir -p "$REPO" && cd "$REPO"
-  #   - echo "# $REPO" >> README.md
-  #   - git init
-  #   - git add .
-  #   - git commit -m "first commit"
-  #   - git branch -M main
-  #   - 'if ! git remote | grep -q origin; then git remote add origin "https://github.com/xbpk3t/$REPO.git"; fi'
-  #   - git push -u origin main
-  # silent: false
 
 
   config:
     desc: "config 任务"
     summary: "task -g config"
-    # 其实就是.gitconfig
     cmd: git config --list
     interactive: true
 
 
-  # 主报告任务
   analyze:
     desc: 在控制台显示完整的Git仓库分析报告
     summary: "task -g analyze"
@@ -61,16 +36,15 @@ tasks:
       - echo "✅ Git仓库分析报告完成！"
       - npx code996
 
-      # [The Git Commands I Run Before Reading Any Code](https://piechowski.io/post/git-commands-before-reading-code/)
-      - echo "===== What Changes the Most =====" # 找出最近一年变更最多的文件，高变更且无人愿维护的文件是最大风险信号。
+      - echo "===== What Changes the Most ====="
       - 'git log --format=format: --name-only --since="1 year ago" | sort | uniq -c | sort -nr | head -20'
-      - echo "===== Who Built This =====" # 查看贡献者排名，若单人占比超 60% 则存在 bus factor；若核心贡献者已离开超过 6 个月，需立即向客户/团队预警。
+      - echo "===== Who Built This ====="
       - git shortlog -sn --no-merges
-      - echo "===== Where Do Bugs Cluster =====" # 定位 bug 密集文件，与高变更文件交叉对比得到最高风险代码。
+      - echo "===== Where Do Bugs Cluster ====="
       - 'git log -i -E --grep="fix|bug|broken" --name-only --format='' | sort | uniq -c | sort -nr | head -20'
-      - echo "===== Is This Project Accelerating or Dying =====" # 按月统计提交数
+      - echo "===== Is This Project Accelerating or Dying ====="
       - git log --format='%ad' --date=format:'%Y-%m' | sort | uniq -c
-      - echo "===== How Often Is the Team Firefighting =====" # 统计 revert/hotfix/emergency 频率。频繁回滚（每几周一次）表明团队不信任部署流程，零结果也可能意味着 commit message 不规范。
+      - echo "===== How Often Is the Team Firefighting ====="
       - git log --oneline --since="1 year ago" | grep -iE 'revert|hotfix|emergency|rollback'
 
     dir: '{{.USER_WORKING_DIR}}'
@@ -78,7 +52,6 @@ tasks:
 
 
 
-  # 怎么修改（上一次commit的，以及指定commit的） commit message? # git rebase -i：修改某次 commit 的 message。
 
 
   rewrite:
@@ -93,15 +66,6 @@ tasks:
     requires:
       vars: [FILES]
 
-  # 组合 git-extras 命令替代 git-trim。
-  # 覆盖范围（~80%）：
-  #   - git delete-merged-branches   ✅ 删除已合并分支
-  #   - git delete-squashed-branches ✅ 删除已 squash 分支
-  #   - git remote prune origin      ✅ 清理远端已删除的 ref
-  # 不覆盖（git-trim 专属，约 20%）：
-  #   - 远端 tracking ref 的智能检测（git-trim 会检查远端是否还有这个分支，
-  #     而非简单 prune；但日常场景下差异很小）
-  #   - 一条命令搞定所有（clean 要跑三条，但 gc 也一并做了）
   clean:
     desc: 清理已合并/已 squash 的分支并 GC
     summary: "task -g clean"
@@ -112,7 +76,6 @@ tasks:
       - git gc
     dir: '{{.USER_WORKING_DIR}}'
 
-  # 清理按对象分域：MODE 默认 audit 只读审计，指定域才执行；实现任务全部 internal。
   wt:clean:
     desc: 清理遗留 worktree/分支/tag（默认只读审计 4 域）
     summary: |
@@ -209,8 +172,6 @@ tasks:
 
 
 
-  #- url: https://github.com/dagimg-dot/gitsnip
-  # 取代 gruntwork-io/fetch：支持整仓、目录、文件、多路径和 glob；
   # 默认用仓库默认分支，private 仓库走 git credential helper 或 GH_TOKEN。
   fetch:
     desc: 下载 Git 仓库、目录或文件（使用 gitsnip）
@@ -235,28 +196,9 @@ tasks:
     interactive: true
 
 
-  #- url: https://github.com/cli/cli
-  # [Manual | GitHub CLI](https://cli.github.com/manual/)
-#  gist:clear:
-#    desc: 清空所有gist
-#    summary: "task -g gist:clear"
-#    interactive: true
-#    cmds:
-#      - "echo gist numbers: {{.GIST_LIST | splitLines | len}}"
-#      - for:
-#          var: GIST_LIST
-#          split: "\n"
-#        cmd: "gh gist delete --yes {{.ITEM}}"
-#    vars:
-#      GIST_LIST:
-#        sh: gh gist list --limit 100 | awk '{print $1}'
-#      ITEM: ''
 
-  # 我现在main分支的代码挂了，我怎么把代码切到之前的某个正常commit，并且把这部分新增的commit切到一个新branch？操作的具体流程 # git checkout -b <new-branch> <existed-branch> && git reset --hard <commit-id> && git push -f
 
-  # 怎么判断某个热门开源项目是不是草台班子，有啥技巧 # [那些年，我被坑过的开源项目【让编程再次伟大#19】_哔哩哔哩_bilibili](https://www.bilibili.com/video/BV1u7mjYpETD/) 11:20 这段，牛逼。按 comments desc查看issue，在吵的
 
-  # git config --global pull.rebase true # 设置 pull 时自动 rebase（避免意外合并提交）
 
 
   size:
@@ -265,7 +207,7 @@ tasks:
     interactive: true
     cmds:
       - git count-objects -v
-      - git remote -v # 查看git的远程仓库地址
+      - git remote -v
     dir: '{{.USER_WORKING_DIR}}'
 
 
@@ -278,13 +220,7 @@ tasks:
     vars:
       size: "{{.size | default 20}}"
 
-  #- git grep -n -p <str> # 从当前branch中查找指定字符串，相比于 'git grep -n <str>' 会显示匹配行以及上下几行的内容
-  #- git grep -n -p <str> <commit号/tag号> # 从指定commit中查找指定字符串
-  #- git rev-list --all | xargs git grep <str> # 从所有历史commit中查找指定字符串
 
-  # for commit in $(git rev-list --all); do
-  #  git grep <str> $commit -- "*.nix" && echo "Found in commit $commit"
-  #done
   search:
     desc: 从所有历史commit中查找指定字符串
     summary: "task -g search str="
@@ -294,23 +230,3 @@ tasks:
     interactive: true
     silent: true
     dir: '{{.USER_WORKING_DIR}}'
-
-
-
-
-  #- git log --graph --date=short # 查看提交记录，相当于 glods
-  #- glods --grep <keywords> # 搜索提交记录，非常好用
-  # glods:
-
-
-
-  #  - git gc 是啥意思？有啥用？ # [git clean - Reduce Git repository size - Stack Overflow](https://stackoverflow.com/questions/2116778/reduce-git-repository-size)
-  #  - If I delete a git branch, whether .git folder size will decrease or not? git gc # git gc --prune=now
-  # git-gc:
-
-
-  # case: 类似docs-images这种项目，我需要用git来检查已修改文件，但因为全都是大文件，所以必然会导致.git的size很大，所以怎么解决这个问题？
-  # 首先，基于这个需求，不需要考虑其他方案，git仍然是最优方案。所以我们需要基于git去对问题做出优化。
-  # - 初始 commit 后，每次变更用 git commit --amend --no-edit
-  #- 偶尔 git gc --prune=now 清理旧对象
-  #  这样 .git 会稳定在一个相对可控的体积。

@@ -1,16 +1,3 @@
-# terranix: xbpk3t/dots 的 main ruleset、Actions secrets/variables。
-#
-# 生成：
-#   task tf:terranix
-# 回退：git revert 会恢复同目录被删除的 HCL 文件。
-#
-# ruleset 与 .github/workflows 强耦合：required check 名称改了但这里没跟着改，
-# 保护会静默失效。bypass actor 用 RepositoryRole admin 而不是某个具体用户：
-# provider 文档不支持 User 类型，个人仓库 admin 只有本人，语义等价。
-#
-# Actions secrets 的值不写在这里：plan/apply 时由 Taskfile 把本地 sops-nix 环境变量
-# （CI 里是 repo secrets）映射为 TF_VAR_*，generated.tf.json 只含 var 引用。
-# 注意 provider 会把 secret 明文存进 R2 state。
 { lib, ... }:
 let
   facts = import ../../../facts.nix;
@@ -18,7 +5,6 @@ let
 
   repository = "dots";
 
-  # 与 infra/taskfile/Taskfile.stack.yml 的 TF_VAR_* 映射配套。
   secretNames = [
     "CF_R2_AK"
     "CF_R2_SK"
@@ -58,7 +44,7 @@ in
 
       bypass_actors = [
         {
-          actor_id = 5; # RepositoryRole: admin
+          actor_id = 5;
           actor_type = "RepositoryRole";
           bypass_mode = "always";
         }

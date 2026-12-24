@@ -1,7 +1,3 @@
-# C 类：本地打包的包是否已被 nixpkgs 收编。
-#
-# 只认显式 marker（passthru.absentFromNixpkgs），不对所有本地包做推断。
-# 返回数据而不是 throw：runner 负责报告/issue，CI 不再挂 checks。
 {
   lib,
   candidates,

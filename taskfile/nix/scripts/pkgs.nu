@@ -1,19 +1,5 @@
 #!/usr/bin/env nu
 
-# nixpkgs 归属与 closure size。
-#
-# absent / has：判断本地包或任意 attr 是否在 nixpkgs（纯求值，不构建）。
-# size：量每个已启用包自己的 closure，和 size-budgets.yaml 比对。数据来自
-# cache.nixos.org 的 narinfo（`nix path-info --store ... -S`），不下载、不构建。
-#
-# 只量 home.packages：systemPackages 是模块组合出来的（桌面环境一家就带进
-# 几十个 GNOME 包），不是「我加的包」，放进闸门只会制造噪音。
-#
-#   task nix:pkgs:size                   当前平台
-#   SIZE_SYSTEMS=all task nix:pkgs:size  两个平台
-#   SIZE_HOST=<node> task nix:pkgs:size  只查一台
-#   task nix:pkgs:absent                 本地包收编检查
-#   task nix:pkgs:has PKGS="foo bar"     任意 attr 存在性
 
 use ../../.nu/mod.nu [find-repo-root nix-eval-json run-capture split-csv load-inventory fail]
 use ../../.nu/drift/package.nu [package-findings]
@@ -25,14 +11,6 @@ def current-systems []: nothing -> list<string> {
     if $nu.os-info.name == 'macos' { ['aarch64-darwin'] } else { ['x86_64-linux'] }
 }
 
-# 每个 host 单独起一个 nix eval 进程收集它的 home.packages。
-#
-# Why 不一次 eval 全 fleet：一条表达式同时 force 所有 nixos/darwin 配置和所有
-# standalone HM 的 module tree，nix 进程内存是全部之和——实测（4G 内存机器）
-# darwin 集合 eval 到 ~375 个包时 OOM kill（exit 137），CI 同样形态失败。
-# 逐 host 收集后峰值 = 最大单 host，还能并行跑。
-# 参数走 env + builtins.getEnv（--impure）：Nix 表达式里满是 `(...)`，用 $'...'
-# 会被 nushell 当成插值去解析，所以必须用单引号字面量。
 def eval-host-packages [root: path, system: string, host: string, kind: string]: nothing -> list {
     let expr = '
     let
@@ -42,15 +20,12 @@ def eval-host-packages [root: path, system: string, host: string, kind: string]:
       kind = builtins.getEnv "SIZE_KIND";
       f = builtins.getFlake root;
       lib = f.inputs.nixpkgs.lib;
-      # host 名单在名单 eval 里已按 SIZE_HOST 过滤过，这里必然存在；
-      # 用 getAttr 而不是 `?`（后者返回 bool）。
       cfg =
         if kind == "home"
         then builtins.getAttr host (f.homeConfigurations or { })
         else if system == "x86_64-linux"
         then builtins.getAttr host (f.nixosConfigurations or { })
         else builtins.getAttr host (f.darwinConfigurations or { });
-      # nixos / darwin：每个 HM 用户的 home.packages；standalone HM：自己的
       packages =
         if kind == "home"
         then cfg.config.home.packages or [ ]
@@ -69,10 +44,7 @@ def eval-host-packages [root: path, system: string, host: string, kind: string]:
     }
 }
 
-# 收集某个 system 下所有 host 的 home.packages（含 HM 用户的）。
-# 按输出种类选平台，不去 force 每个 config 的 pkgs —— 那会把整台机器 eval 一遍。
 def collect-packages [root: path, system: string, host: string]: nothing -> list {
-    # host 名单是纯 attrNames，不 force 任何 module tree，一条 eval 拿全。
     let expr = '
     let
       root = builtins.getEnv "SIZE_ROOT";
@@ -122,12 +94,8 @@ def query-size [path: string, cache: string]: nothing -> record {
     { path: $path, size: ($entry | get -o closureSize) }
 }
 
-# 候选包的 baseline：当前用户 profile。NixOS 的 HM profile 在
-# /etc/profiles/per-user，standalone HM 在 ~/.nix-profile 或 state 目录。
-# 必须是 symlink：空 USER 会拼出 /etc/profiles/per-user/ 这个目录，不能当 profile。
 def detect-profile []: nothing -> string {
     let home = ($env.HOME? | default '')
-    # USER 缺失时用 id -un，否则会跳过 NixOS 的 HM profile、退到近乎空的 ~/.nix-profile。
     let user = (
         if ($env.USER? | is-empty) {
             try { ^id -un | str trim } catch { '' }
@@ -198,7 +166,6 @@ def resolve-candidates [
               p = lib.attrByPath (lib.splitString "." name) null pkgs;
             in
               if p == null then null
-              # 不能叫 outPath：nix eval 会把带 outPath 的 attrset 强制转成字符串。
               else { storePath = p.outPath; pname = p.pname or p.name or name; }
           );
         in
@@ -245,10 +212,9 @@ def "main absent" []: nothing -> nothing {
     }
 }
 
-# 判断任意 attr 是否存在于 flake-locked nixpkgs；不存在的退出码非零。
 def "main has" [
-    ...pkgs: string # 一个或多个 nixpkgs attr（支持 python3Packages.foo）
-    --system (-s): string = '' # 缺省当前系统
+    ...pkgs: string
+    --system (-s): string = ''
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
         fail '至少给一个包名：nu pkgs.nu has <pkg>...'
@@ -265,8 +231,8 @@ def "main has" [
 }
 
 def "main size" [
-    --systems (-s): string = '' # current | all | 逗号分隔；缺省读 SIZE_SYSTEMS
-    --host (-H): string = '' # 只查一个 host；缺省读 SIZE_HOST
+    --systems (-s): string = ''
+    --host (-H): string = ''
 ]: nothing -> nothing {
     let systems_arg = (if ($systems | is-empty) { $env.SIZE_SYSTEMS? | default 'current' } else { $systems })
     let host_arg = (if ($host | is-empty) { $env.SIZE_HOST? | default '' } else { $host })
@@ -297,7 +263,6 @@ def "main size" [
 
         let sizes = ($pkgs | get p | uniq | par-each --threads 16 {|p| query-size $p $cache })
 
-        # 同名多版本时取最大。
         let rows = ($pkgs
             | group-by n
             | transpose name items
@@ -374,14 +339,10 @@ def "main size" [
     }
 }
 
-# 候选包的 NAR / Closure / Added（JSON）。
-#
-# Added = 加进当前用户 profile 后 closure 的增量；baseline 优先
-# /etc/profiles/per-user（NixOS HM），再 ~/.nix-profile。
 def "main candidate" [
-    ...pkgs: string # 一个或多个 nixpkgs attr（支持 python3Packages.foo）
-    --system (-s): string = '' # 缺省当前系统
-    --profile (-p): string = '' # 缺省自动探测
+    ...pkgs: string
+    --system (-s): string = ''
+    --profile (-p): string = ''
 ]: nothing -> nothing {
     if ($pkgs | is-empty) {
         fail '至少给一个包名：nu pkgs.nu candidate <pkg>...'

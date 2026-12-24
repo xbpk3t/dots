@@ -11,15 +11,12 @@ in
     ../../../_base/nixos-vps/home.nix
   ]
   ++ map mylib.relativeToRoot [
-    # server 是 curated cockpit：不整包 import home/base。
     "home/base/os/shell/herdr-core.nix"
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
     "home/base/os/shell/helix.nix"
     "home/base/ai/apm.nix"
     "home/base/ai/claude.nix"
-    # claude.nix 会 mkDefault 打开 modules.AI.mcp.enable；单独 import agent
-    # 文件的 host 必须同时 import mcp.nix 来声明该 option（见 mcp.nix 注释）。
     "home/base/ai/mcp.nix"
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
@@ -64,7 +61,6 @@ in
       skills.enable = true;
       dagu = {
         enable = true;
-        # 只跑 scheduler；web UI 已关闭。
         web.enable = false;
         host = tailnetIp;
         port = 8081;

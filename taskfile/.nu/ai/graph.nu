@@ -1,8 +1,3 @@
-# zzz prompt pipeline dependency graph.
-#
-# Mirrors docs-alfred cmd/skx/internal/skx/graph.go: nodes are routable prompt
-# names, edges come from frontmatter pipeline entries (serial), dangling edges
-# are reported separately, and cycles are canonicalized and sorted.
 
 use ./prompt.nu [index-dir]
 

@@ -2,13 +2,10 @@
 # 映射自 modules/nixos/os/i18n.nix，用 sm 能力面表达：
 #   NixOS 的 i18n.defaultLocale → environment.variables（LANG/LC_*）
 #   NixOS 的 time.timeZone      → environment.etc."timezone"（glibc 读取）
-#
-# 这是 sm-vps 基线能力（locale/timezone 必需），不做配置化开关。
 { pkgs, timeMeta, ... }:
 {
   _file = ./i18n.nix;
 
-  # ── locale：en_US.UTF-8 ──
   environment = {
     variables = {
       LANG = "en_US.UTF-8";

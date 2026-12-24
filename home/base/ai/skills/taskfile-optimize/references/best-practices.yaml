@@ -61,7 +61,7 @@ best_practices:
       - id: wildcard_arguments
         title: wildcard 参数收敛
         level: SHOULD
-        text: 使用 wildcard 参数收敛同构任务（如 svc:* / systemctl <ACTION> <UNIT>） # 比如说 systemctl <ACTION> <UNIT> 其中 ACTION都是同构的，就没必要写到多个task里面，可以用通配符都收束到一个task里 # https://taskfile.dev/docs/guide#wildcard-arguments
+        text: 使用 wildcard 参数收敛同构任务（如 svc:* / systemctl <ACTION> <UNIT>）
       - id: deps_not_reuse
         title: deps 不是复用
         level: MUST_NOT
@@ -74,7 +74,7 @@ best_practices:
       - id: split_taskfiles
         title: 拆分多个 Taskfile.yml
         level: SHOULD
-        text: 多入口项目拆分多个 Taskfile.yml，在根 Taskfile 统一 includes  # 如果有多入口的项目，应该给每个入口各自一个Taskfile.yml（具体来说就是，在该pkg内是主Taskfile，再统一includes到项目根目录，统一调用）
+        text: 多入口项目拆分多个 Taskfile.yml，在根 Taskfile 统一 includes
       - id: cli_args_passthrough
         title: CLI_ARGS 透传边界
         level: SHOULD

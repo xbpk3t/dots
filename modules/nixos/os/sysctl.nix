@@ -15,7 +15,6 @@ let
     if hardware == null then null else hardware.memGiB or null
   );
 
-  # zram 与 sysctl 同源：都从 hostMeta.hardware 派生。
   memGiB = if hardware == null then null else hardware.memGiB or null;
   cpuCores = if hardware == null then null else hardware.cpuCores or null;
   zramProfile = mylib.kernelTuning.mkZramProfile { inherit memGiB cpuCores; };
@@ -23,8 +22,6 @@ let
   sysctl =
     (
       if hardware == null then
-        # 无 hardware 事实时的保守基线；显式策略选项在下面统一叠加，
-        # 否则没有 profile 的 host 设了策略会被静默忽略。
         mylib.kernelTuning.mkDefaultSysctl
       else
         mylib.kernelTuning.mkSysctl (
@@ -76,7 +73,6 @@ in
     };
   };
 
-  # 模块里已有 `options`，其它配置必须放进显式 `config`。
   config = {
     assertions = [
       {
@@ -85,8 +81,6 @@ in
       }
     ];
 
-    # zram 的容量/算法/优先级与 sysctl 一样由硬件事实派生；
-    # 全部用 mkDefault，host 仍可用普通赋值覆盖。
     zramSwap = {
       enable = lib.mkDefault true;
       algorithm = lib.mkDefault zramProfile.algorithm;
@@ -95,10 +89,7 @@ in
       memoryMax = lib.mkDefault zramProfile.memoryMax;
     };
 
-    # 根据 hostMeta.hardware 动态生成 sysctl。
-    # mkForce 确保覆盖 nixpkgs 默认 sysctl（如 fs.inotify.max_user_instances），
-    # 避免在容器等叠加上下文中出现 "defined multiple times" 错误。
-    boot.kernel.sysctl = lib.mkForce sysctl;
+    boot.kernel.sysctl = sysctl;
 
     # systemd-sysctl 晚于 systemd-modules-load；显式加载 nf_conntrack，
     # 否则 net.netfilter.nf_conntrack_* 会被静默跳过。

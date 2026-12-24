@@ -16,8 +16,6 @@
 }:
 with lib;
 let
-  # Fleet-wide：任何在 meta 里发布 `singbox` 的节点都是 client 的 server。
-  # 不再硬编码 "nixos-vps" 组；未来 homelab / 其他平台加代理节点会自动进 outbounds。
   servers = mylib.fleet.singboxServers;
 
   # mihomo 只接受 configFile (路径)，不支持 native Nix settings。
@@ -53,27 +51,17 @@ let
     "https://dns.alidns.com/dns-query"
   ];
 
-  # 参考 iKuuu_V2.yaml / 雷霆.yaml 的静态模板结构
-  # 节点不再硬编码进 proxies，而是拆成两类 provider：
-  #   self —— file provider，由 selfProviderContent 渲染到 providers/self.yaml
-  #   wild —— http provider，mihomo 直接从各机场订阅 URL 拉取
-  #
-  # 订阅源自动发现：sops secrets 里所有 SUB_<NAME> 即一个机场源（key=源名，value=URL），
-  # provider 名取 NAME 小写。新增机场只改 sops（secrets.yaml + secrets/default.nix），
-  # 此处与 host 零改动。
   wildSources = lib.attrsets.mapAttrsToList (name: _: {
     name = lib.strings.toLower (lib.strings.removePrefix "SUB_" name);
     url = config.sops.placeholder.${name};
   }) (lib.attrsets.filterAttrs (name: _: lib.strings.hasPrefix "SUB_" name) config.sops.secrets);
 
-  # 每源一个独立 provider，策略组层面 use 合并成单一 Wild 池
   mkWildProvider = src: {
     type = "http";
     inherit (src) url;
     # provider 下载固定直连。不写的话订阅 GET 会匹配 MATCH,Manual 走代理，
     # 可能穿过已失效节点或绕回自身（EOF/TLS 错误）；只影响订阅下载，不影响节点流量。
     proxy = "DIRECT";
-    # mihomo 缓存目录，http provider 拉取失败时保留上次成功内容
     path = "/var/lib/mihomo/providers/${src.name}.yaml";
     interval = 1800;
     health-check = {
@@ -81,7 +69,6 @@ let
       url = "https://cp.cloudflare.com/generate_204";
       interval = 600;
     };
-    # Quick Setting Operator 等价物：强制所有节点 udp + skip-cert-verify
     override = {
       udp = true;
       skip-cert-verify = true;
@@ -103,8 +90,6 @@ let
     secret = secrets.clashSecret;
     external-ui = "${pkgs.zashboard}";
     mixed-port = 7890;
-    # 只服务本机（TUN 已覆盖全部流量，mixed-port 仅供本机工具）；
-    # 不再对 LAN/tailnet 提供代理入口，避免被其它设备当出口。
     allow-lan = false;
     bind-address = "127.0.0.1";
 
@@ -209,7 +194,6 @@ let
     ];
 
     rules = [
-      # 私网直连
       "IP-CIDR,127.0.0.0/8,DIRECT"
       "IP-CIDR,10.0.0.0/8,DIRECT"
       "IP-CIDR,172.16.0.0/12,DIRECT"
@@ -224,11 +208,8 @@ let
     ]
     ++ (map (s: "IP-CIDR,${s.server}/32,DIRECT,no-resolve") servers)
     ++ [
-      # 自有域名：tailnet 服务别名（llm/rsshub/as）与 CF/R2 站点均直连；
-      # llm.lucc.dev 的 A 是 100.x，靠 IP-CIDR,100.64/10,DIRECT 走 tailnet。
       "DOMAIN-SUFFIX,lucc.dev,DIRECT"
 
-      # 必须代理的站点（统一走 Manual，由用户在 UI 上选 Self/Wild/Auto）
       "DOMAIN-SUFFIX,openai.com,Manual"
       "DOMAIN-SUFFIX,chatgpt.com,Manual"
       "DOMAIN-SUFFIX,grok.com,Manual"
@@ -243,13 +224,10 @@ let
       "DOMAIN-SUFFIX,linux.do,Manual"
       "DOMAIN-SUFFIX,cache.nixos.org,Manual"
 
-      # CN 域名直连
       "DOMAIN-SUFFIX,cn,DIRECT"
       "DOMAIN-KEYWORD,-cn,DIRECT"
 
-      # 国内大站直连
       "DOMAIN-SUFFIX,baidu.com,DIRECT"
-      # "DOMAIN-SUFFIX,bilibili.com,DIRECT"
       "DOMAIN-SUFFIX,taobao.com,DIRECT"
       "DOMAIN-SUFFIX,alipay.com,DIRECT"
       "DOMAIN-SUFFIX,qq.com,DIRECT"
@@ -262,14 +240,11 @@ let
     # 必须放在 GEOIP/MATCH 之前：域名规则先匹配，否则会被 GEOIP,CN 抢先。
     ++ extraRules
     ++ [
-      # GEOIP CN 直连
       "GEOIP,CN,DIRECT"
 
-      # 本地域名直连
       "DOMAIN-SUFFIX,local,DIRECT"
       "DOMAIN-SUFFIX,lan,DIRECT"
 
-      # 兜底
       "MATCH,Manual"
     ];
   }
@@ -296,7 +271,6 @@ let
     };
   };
 
-  # 纯 eval：不触发任何 derivation build。mihomo 接受 JSON 作为 YAML 配置。
   templatesContent = builtins.toJSON configAttrset;
 
   selfProviderContent = builtins.toJSON {

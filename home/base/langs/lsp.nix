@@ -7,11 +7,6 @@
 }:
 let
   g = mylib.pkgsMeta { inherit pkgs; };
-  # 按语言分组，host 用 `groups` 选自己需要的。默认是全组（其他 host 行为不变），
-  # 但显式设置过 groups 的 host（如小配额 PA）不会被以后新增的组悄悄拖大。
-  # 原分组已拆成 facts leaf 开关：每个 slice 对应一个 modules.<path>.enable；
-  # 这里按启用的 leaf 聚合 LSP 包。
-  # 兼容原 groups.ts = compiler ++ lsp、groups.toml = yaml.format 的语义。
   lspSlices = {
     "langs.bash.lsp" = g.langs.bash.lsp;
     "langs.cpp.lsp" = g.langs.cpp.lsp;

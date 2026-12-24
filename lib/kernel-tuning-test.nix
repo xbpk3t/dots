@@ -1,13 +1,3 @@
-# nix-unit suite：kernel-tuning 的内存/swap 与网络参数派生策略。
-# 被测：lib/kernel-tuning.nix（与源码同目录）。
-#
-# 断言“内存规模 + swap 后端 -> 参数”的对应关系，防止跨主机回归：
-#   - zram + 小内存要更积极换出（swappiness=100）
-#   - 大内存 zram 保留默认倾向（60）
-#   - zram 压缩算法按内存 + CPU 余量选择（≤8G 且 >2 核 zstd，否则 lz4）
-#   - 无 zram 时按 SSD/HDD 回退
-#   - oom_kill_allocating_task / overcommit_memory 是显式策略，不按内存推导
-#   - 网络 buffer/BDP/conntrack 的阈值、分档与钳制
 { kernelTuning }:
 let
   base = {
@@ -16,7 +6,6 @@ let
     cpuCores = 4;
   };
   sysctl = extra: kernelTuning.mkSysctl (base // extra);
-  # 网络侧默认 4GiB / perf；用 extra 覆盖 bwMbps、rttMs、mode。
   net = extra: sysctl ({ memGiB = 4; } // extra);
 in
 {
@@ -110,7 +99,6 @@ in
     };
   };
 
-  # 内存小但有 CPU 余量时仍用 zstd。
   testMemoryZramProfileTinyMultiCore = {
     expr = kernelTuning.mkZramProfile {
       memGiB = 1;
@@ -147,7 +135,6 @@ in
     };
   };
 
-  # 算法边界：8G 仍走 zstd，9G 切到 lz4。
   testMemoryZramProfileAlgorithmBoundary = {
     expr = {
       at8 =
@@ -167,7 +154,6 @@ in
     };
   };
 
-  # CPU 余量边界：<=2 核留 lz4，>2 核才用 zstd。
   testMemoryZramProfileCoreGuard = {
     expr = {
       single =
@@ -193,7 +179,6 @@ in
     };
   };
 
-  # 1G 链路：BDP 小于分档下限，buffer 由 16MiB 下限决定。
   testNetworkBuffer1G = {
     expr =
       let
@@ -212,7 +197,6 @@ in
     };
   };
 
-  # 10G 链路：BDP 超过 32MiB 下限，buffer 由 BDP 决定。
   testNetworkBuffer10G = {
     expr =
       let
@@ -231,7 +215,6 @@ in
     };
   };
 
-  # bal 档：BDP 乘 2，backlog 乘 2。
   testNetworkModeBal10G = {
     expr =
       let
@@ -251,7 +234,6 @@ in
     };
   };
 
-  # aggr 档：BDP 乘 4，backlog 乘 4。
   testNetworkModeAggr10G = {
     expr =
       let
@@ -271,7 +253,6 @@ in
     };
   };
 
-  # 小内存 + 高 BDP：buffer 被 memGiB 8%（perf capPct）封顶。
   testNetworkBdpCap = {
     expr =
       (net {
@@ -281,7 +262,6 @@ in
     expected = 343597383;
   };
 
-  # conntrack 按内存线性增长，并受 floor/cap 钳制。
   testNetworkConntrackClamp = {
     expr = {
       floor = (net { memGiB = 4; })."net.netfilter.nf_conntrack_max";
@@ -295,7 +275,6 @@ in
     };
   };
 
-  # steady 档固定 65536，且 established 超时缩到 1 天。
   testNetworkSteadyConntrack = {
     expr =
       let
@@ -311,7 +290,6 @@ in
     };
   };
 
-  # <1G 链路：buffer 由 4MiB 分档下限与 BDP 共同决定。
   testNetworkBufferLowBandwidth = {
     expr =
       let
@@ -330,7 +308,6 @@ in
     };
   };
 
-  # CPU 核数驱动 somaxconn/backlog，32 核是 NUMA 开关边界。
   testNetworkCpuScaling = {
     expr =
       let
@@ -361,7 +338,6 @@ in
     };
   };
 
-  # 拼错 mode 必须显式报错，而不是静默退化成某个档位。
   testNetworkUnknownModeRejected = {
     expr = (builtins.tryEval (net { mode = "typo"; })."net.core.netdev_max_backlog").success;
     expected = false;

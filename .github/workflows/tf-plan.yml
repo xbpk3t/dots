@@ -1,9 +1,5 @@
 name: tf-plan
 
-# PR infra 门禁：只读 validate + tofu plan + always-on required `infra-gate`。
-# 无 paths 过滤：required check 必须在每个 PR 上报；changes job 判断是否触及
-# infra 相关路径，没碰则 gate 秒过、其余 job 跳过。
-# 不在此处 apply/drift：写操作在 tf-apply.yml，日常漂移在 maintenance.yml。
 
 on:
   pull_request:

@@ -29,7 +29,6 @@ export def scan-unit-definitions [roots: list<path>]: nothing -> list<record> {
                     return null
                 }
                 let name = $parsed.0?.name
-                # `foo.bar = ...` 是 override/drop-in，不是新实现；不计入 guard。
                 let escaped = ($name | str escape-regex)
                 let is_override = ($hit.text =~ $'\.($escaped)\.[A-Za-z]')
                 let is_assignment = ($hit.text =~ $'\.($escaped)\s*=')

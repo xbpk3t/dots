@@ -11,13 +11,6 @@ let
   cfg = config.modules.wsl;
 in
 {
-  # WSL host 的公共系统基线。只取 os 目录里与物理机无关的部分：
-  # - user-group：创建 luck + sops 密码
-  # - i18n：locale/timezone
-  # - journald：日志策略
-  # - openssh：sshd（WSL 内 Tailscale 节点/远程登录用）
-  # 不要整目录导入 modules/nixos/os：sysctl.nix 默认开 zram，
-  # 并面向有 hardware 事实的物理机/VPS，core.nix 假设 bootloader。
   imports = map mylib.relativeToRoot [
     "modules/nixos/os/user-group.nix"
     "modules/nixos/os/i18n.nix"
@@ -57,7 +50,6 @@ in
     };
 
     networking = {
-      # hostName 由 den.batteries.hostname 从 host entity 注入。
       # WSL 网络由 Windows 管理；显式关闭 NixOS firewall，保留原行为。
       firewall.enable = false;
       # WSL 自己生成 /etc/resolv.conf；NixOS-WSL 的 generateResolvConf
@@ -69,7 +61,6 @@ in
     hardware.graphics.enable = lib.mkForce cfg.graphics.enable;
 
     system.stateVersion = lib.mkDefault stateVersion;
-    # WSL 生命周期由 Windows 管，不启用定时升级。
     system.autoUpgrade.enable = lib.mkForce false;
 
     # 固定 UID 1001（官方 release 的 nixos 用户占用 1000；userborn 不会删除
@@ -89,22 +80,15 @@ in
           dates = "daily";
         };
       };
-      # 所有 WSL host 默认作为 tailnet client；不需要的 host 可显式关掉。
       networking.tailscale.enable = lib.mkDefault true;
     };
 
-    # PA 只有 8GB RAM；构建时限制并发，避免 OOM。公司机器可按需覆盖。
     nix.settings = {
       max-jobs = lib.mkForce cfg.maxJobs;
       cores = lib.mkForce cfg.cores;
     };
 
-    # ── WSLg：把 wayland socket 链进 XDG_RUNTIME_DIR ──────────────────────
-    # NOTE: 只在 modules.wsl.graphics.enable = true 时生效。图形栈可以关，
-    # 但链接服务必须跟着关，否则 CLI host 上白发一个永远不触发的 unit。
     environment.sessionVariables = lib.mkIf cfg.graphics.enable {
-      # NOTE: Wayland 客户端未设时默认就是 wayland-0；显式写只是为了让
-      # `echo $WAYLAND_DISPLAY` 可读、便于排查。
       WAYLAND_DISPLAY = "wayland-0";
     };
 
@@ -115,8 +99,6 @@ in
     systemd.user.services.wslg-wayland-link = lib.mkIf cfg.graphics.enable {
       description = "WSLg: link wayland socket into XDG_RUNTIME_DIR";
 
-      # NOTE: oneshot + RemainAfterExit：建链是幂等的，重复触发也只是覆盖一次。
-      # 没有 sleep 轮询，没有抢跑。
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -139,12 +121,6 @@ in
       };
     };
 
-    # NOTE: 用 path unit 代替 `while true + sleep 5`：
-    #   - PathExists：启动时 socket 已存在 → 立即触发一次（覆盖开机先后顺序）；
-    #   - PathChanged：WSLg 重启/重建 socket → 再触发一次；
-    #   - 两者都是事件驱动，平时零开销。
-    # 宿主没启用 WSLg（/mnt/wslg 不存在）时这个 path unit 永远不会触发 ——
-    # 安静失败，不报错。
     systemd.user.paths.wslg-wayland-link = lib.mkIf cfg.graphics.enable {
       description = "Watch WSLg runtime-dir for wayland socket";
       wantedBy = [ "default.target" ];

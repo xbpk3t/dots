@@ -1,12 +1,5 @@
 #!/usr/bin/env nu
 
-# Fleet/hosts metadata entrypoints.
-#
-#   nu hosts.nu list
-#   nu hosts.nu show <node>
-#   nu hosts.nu json
-#   nu hosts.nu peers
-#
 # 求值使用 flake-locked nixpkgs（flake.inputs.nixpkgs.lib），不依赖 NIX_PATH，
 # 避免 <nixpkgs> channel 与 flake.lock 漂移。
 
@@ -52,12 +45,6 @@ def "main json" []: nothing -> string {
     } | sorted-json
 }
 
-# 声明节点 vs tailscale 实际 peer。
-#
-# 比较用 tailnet 设备名（meta 的 tailscale.hostname，缺省等于节点名），
-# 而不是 fleet 节点名：hm-lightvela 的设备名是 hermes-wb，直接拿节点名
-# 比会误报 undeclared。globals.tailnet.knownDevices 里的设备（手机等）
-# 不算 undeclared。
 def "main peers" []: nothing -> string {
     let fleet = (load-fleet (find-repo-root))
     let declared_devices = (

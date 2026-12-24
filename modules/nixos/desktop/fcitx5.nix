@@ -15,7 +15,6 @@ let
 in
 {
   imports = [
-    # msime（水杉）自带的 NixOS 模块：`programs.msime` 接 addon、CLI 与三个 provider 用户单元。
     inputs.msime.nixosModules.default
   ];
 
@@ -44,18 +43,8 @@ in
     };
   };
 
-  # [2025-12-21] 注意之所以没有放到 nixos/base/i18n.nix 里，是因为fcitx5需要graphical支持。且desktop本身一定已经配置了input，并不需要minimal去配置input
-
-  # 几点心得：
-  # 1、可以看到，最后我把所有之前的配置都注释掉了，因为实际上全都是默认配置，那么为啥要写了？
-  # 2、应该全部都用nix配置，而非之前的conf文件写法（用 home.file直接symlink）。这里需要注意的是并不需要很多人的 0, 1, 2 这种写法（或者 key."0" 这种写法），如果不写这些东西，直接写主key，默认就是0。
-  # 3、与很多其他nix服务不同，修改fcitx5配置，并 nixos apply 之后，需要 fcitx5 -d --replace 让配置重新生效之后，再检查相应配置是否生效。才是完整的使用流程。
-
-  # [fcitx5 settings](https://gist.github.com/ktpss95112/8c0b79a8f82058b89633a4fd1d3e9fa4)
-
   config = lib.mkMerge [
     {
-      # msime 只接在 fcitx5 上：框架关掉还开 msime 会得到一半配置，直接 fail。
       assertions = [
         {
           assertion = !cfg.msime.enable || cfg.enable;
@@ -80,23 +69,18 @@ in
             # fcitx5-chinese-addons 不只是 pinyin：下面的 punctuation（中文标点）、quickphrase 等
             # addon 也在里面，所以就算 WowType 当了默认引擎也要装。
             pkgs.qt6Packages.fcitx5-chinese-addons
-            # 只有回退到 pinyin 时才用得上，留着当离线词库兜底。
             pkgs.fcitx5-pinyin-zhwiki
           ]
           ++ lib.optional cfg.wowtype.enable pkgs.wowtype;
 
           settings = {
-            # profile 中的输入法组 (.config/fcitx5/profile)
             inputMethod = {
               GroupOrder = {
                 "0" = "Default";
               };
               "Groups/0" = {
-                # 组名称
                 Name = "Default";
-                # 默认布局
                 "Default Layout" = "us";
-                # 默认输入法：wowtype.enable 时是 WowType，否则是 fcitx5 自带 pinyin
                 DefaultIM = defaultIm;
               };
               "Groups/0/Items/0" = {
@@ -116,7 +100,6 @@ in
               };
             };
 
-            # 各个插件的 ini 片段
             addons = {
               punctuation = {
                 globalSection = {
@@ -151,12 +134,8 @@ in
                   CloudPinyinIndex = 1;
                   CloudPinyinBackend = "Baidu";
 
-                  # 首个candidate会被替换为一个loading的icon，在得到真正结果前用来占位
                   CloudPinyinAnimation = "False";
                   KeepCloudPinyinPlaceHolder = "False";
-
-                  #              FuzzyPinyinEnabled = "True";
-                  #              FuzzyPinyinPairs = "z:zh;c:ch;s:sh;n:l;l:n";
 
                   CharsetType = "Simplified";
                   TraditionalChineseFallbackEnabled = "False";
@@ -214,72 +193,13 @@ in
                     "8" = "telnet:";
                     "9" = "mailto:";
                   };
-                  #              Fuzzy = {
-                  #                VE_UE = "True";
-                  #                NG_GN = "True";
-                  #                Inner = "True";
-                  #                InnerShort = "True";
-                  #                PartialFinal = "True";
-                  #                PartialSp = "False";
-                  #                V_U = "True";
-                  #                AN_ANG = "True";
-                  #                EN_ENG = "True";
-                  #                IAN_IANG = "True";
-                  #                IN_ING = "True";
-                  #                U_OU = "True";
-                  #                UAN_UANG = "True";
-                  #                C_CH = "True";
-                  #                F_H = "True";
-                  #                L_N = "True";
-                  #                S_SH = "True";
-                  #                Z_ZH = "True";
-                  #                Correction = "None";
-                  #              };
                 };
               };
-
-              # 拼音引擎设置
-              #          pinyin = {
-              #            Behavior = {
-              #              CloudPinyinEnabled = true;
-              #              CloudPinyinIndex = 1;
-              #              CloudPinyinBackend = "Baidu";
-              #              FuzzyPinyinEnabled = true;
-              #              FuzzyPinyinPairs = "z:zh;c:ch;s:sh;n:l;l:n";
-              #              CharsetType = "Simplified";
-              #              TraditionalChineseFallbackEnabled = false;
-              #              IncompletePinyinEnabled = true;
-              #              ShowCompletePinyin = true;
-              #              AdjustOrderByFrequency = true;
-              #              PageSize = 10;
-              #              PreferSimplifiedChinese = true;
-              #            };
-              #          };
-
-              # 繁简插件完全禁用，防止调出快捷键
-              #          chttrans = {
-              #            General = {
-              #              Enabled = false;
-              #            };
-              #          };
-
-              # 标点配置，只有数字/字母后使用半角的逻辑交给 data/punc 统一控制
-              #          punctuation = {
-              #            HalfWidthPuncAfterLetterOrNumber = false;
-              #            TypePairedPunctuationsTogether = false;
-              #            Enabled = true;
-              #            Hotkey = {
-              #              "0" = "Control+period";
-              #            };
-              #          };
             };
           };
         };
       };
 
-      # 输入法与 Wayland 环境。
-      # 注意：environment.sessionVariables 对登录本机的所有会话生效（不只 GNOME），
-      # 本机只有桌面会话时无副作用；若将来加 headless 会话，再考虑按会话收窄。
       environment.sessionVariables = {
         # Wayland 下 GTK/Qt 走 text-input 协议直连 fcitx5 的 wayland frontend，
         # 不要再设 GTK_IM_MODULE / QT_IM_MODULE：那会把应用拽回「客户端输入面板」通路，

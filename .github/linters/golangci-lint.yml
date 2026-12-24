@@ -3,54 +3,47 @@ version: "2"
 
 linters:
   enable:
-    # ===== 默认 5 个（golangci-lint 内置，显式列出以保持完整）=====
-    - errcheck          # 未检查 error 返回值
-    - govet             # Go 官方静态分析（go vet）
-    - ineffassign       # 无效赋值
-    - staticcheck       # 最全面的 bug pattern 检测（SA/S1/ST）
-    - unused            # 死代码（未使用的常量/变量/函数/类型）
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
 
-    # ===== 核心：bug 检测 =====
-    - bodyclose         # HTTP response body 是否关闭（项目有 10+ HTTP client 文件）
-    - forcetypeassert    # 类型断言不检查 ok 会 panic
-    - nilerr            # 检查了 err != nil 但返回了 nil error
-    - errorlint         # 强制 errors.Is/As/%w（Go 1.13+ 错误处理）
-    - durationcheck     # 两个 duration 相乘的常见 bug
-    - nilnesserr        # 检查 err != nil 但返回了不同的 nil error
-    - sqlclosecheck     # #78-79 SQL 连接/rows 未关闭
-    - errchkjson        # #77 json.Marshal/Unmarshal error 补充检查
+    - bodyclose
+    - forcetypeassert
+    - nilerr
+    - errorlint
+    - durationcheck
+    - nilnesserr
+    - sqlclosecheck
+    - errchkjson
 
-    # ===== 核心：安全 =====
-    - gosec             # 安全扫描（注入/命令执行/整数溢出等）
+    - gosec
 
-    # ===== 核心：代码质量 =====
-    - gocritic          # 最多多检查器（hugeParam/rangeExprCopy/diagnostic/style）
-    - revive            # golint 替代品（命名/复杂度/注释/struct tag）
-    - gocyclo           # 循环复杂度（阈值 15）
-    - gocognit          # 认知复杂度（阈值 35，与 gocyclo 互补）
-    - nestif            # 深层嵌套 if（阈值 4）
-    - goconst           # 重复字面量（min-occurrences=6）
-    - funlen            # 函数长度（120行/80语句）
-    - dupl              # 重复代码检测（阈值 100）
-    - forbidigo         # 禁 panic()/fmt.Print
-    - varnamelen        # 变量名长度 vs 作用域
-    - recvcheck         # #42 receiver 类型一致性（value/pointer 混用检测）
+    - gocritic
+    - revive
+    - gocyclo
+    - gocognit
+    - nestif
+    - goconst
+    - funlen
+    - dupl
+    - forbidigo
+    - varnamelen
+    - recvcheck
 
-    # ===== 风格 & 惯用写法 =====
-    - misspell          # 拼写检查（US locale）
-    - usestdlibvars     # 用标准库常量替代硬编码
-    - nakedret          # naked return 超阈值告警
-    - whitespace        # 去掉函数/if/for 前后多余空行（auto-fix）
-    - nolintlint        # nolint 注释规范（必须指定 linter 名）
-    - unconvert         # 不必要的类型转换（auto-fix）
-    - goprintffuncname  # printf 类函数命名规范（以 f 结尾）
+    - misspell
+    - usestdlibvars
+    - nakedret
+    - whitespace
+    - nolintlint
+    - unconvert
+    - goprintffuncname
 
-    # ===== 按项目情况 =====
-    - errname           # sentinel error 命名（Err 前缀 / Error 后缀）
-    - testifylint       # testify 用法检查
-    - fatcontext        # 循环/literal 中嵌套 context 检测
-    - paralleltest      # #84 subtest 并行检测（docs-alfred 测试轻量，flaky 风险低）
-    # - gochecknoglobals
+    - errname
+    - testifylint
+    - fatcontext
+    - paralleltest
 
   exclusions:
     paths:
@@ -59,7 +52,6 @@ linters:
       - vendor
       - node_modules
     rules:
-      # 只在测试文件中忽略函数长度检查
       - path: _test\.go
         linters:
           - funlen
@@ -71,13 +63,10 @@ linters:
           - lll
         source: "^//go:generate "
 
-      # 只在包含特定注释的代码行忽略常量检查
       - linters:
           - goconst
         source: "^// nolint:"
 
-      # 排除大部分revive的过于严格的规则
-      # 只在错误信息匹配特定模式时忽略
       - linters:
           - revive
         text: "(should have comment or be unexported|exported.*should have comment|package-comments|blank-imports|redefines-builtin-id|stutters|comment on exported.*should be of the form)"
@@ -96,80 +85,76 @@ linters:
         - ifElseChain
         - whyNoLint
         - wrapperFunc
-        - exitAfterDefer   # 已经默认启用，移除重复配置
-        - unnamedResult    # 与 nonamedreturns 冲突
+        - exitAfterDefer
+        - unnamedResult
 
-      # 特定规则配置
       settings:
         rangeExprCopy:
-          sizeThreshold: 32  # #21(切片预分配) 超过32字节强制预分配
+          sizeThreshold: 32
         truncateCmp:
           skipArchDependent: false
         hugeParam:
-          sizeThreshold: 80  # #95(堆栈分配) 大参数阈值
+          sizeThreshold: 80
 
-    # ===== revive 配置 =====
-    revive: # 针对《100个错误》的规则配置
+    revive:
       rules:
-        - name: package-comments  # #15(文档缺失)
+        - name: package-comments
           severity: warning
           disabled: false
 
-        - name: receiver-naming    # #42(接收器命名)
+        - name: receiver-naming
           severity: warning
           disabled: false
           arguments:
             - max-length: 4
 
-        - name: cognitive-complexity # #2(认知复杂度)
+        - name: cognitive-complexity
           severity: warning
           arguments: [25]
 
-        - name: var-naming         # #1(变量命名)
+        - name: var-naming
           severity: warning
           arguments:
-            - ["ID", "HTTP", "API", "URL"] # Allowlist for correct initialisms
-            - ["Id", "Http", "Url", "VM"] # Blocklist for incorrect initialisms
+            - ["ID", "HTTP", "API", "URL"]
+            - ["Id", "Http", "Url", "VM"]
 
-        # 补充的最佳实践规则
-        - name: function-length    # 函数长度限制 - 单一职责原则
+        - name: function-length
           arguments: [50, 0]
 
-        - name: max-public-structs # 最大公共结构体数量 - 避免过度暴露
+        - name: max-public-structs
           arguments: [10]
 
-        - name: range              # range使用检查 - 优化range使用
+        - name: range
 
-        - name: struct-tag         # 结构体标签检查 - 规范标签使用
+        - name: struct-tag
           severity: warning
           disabled: false
           arguments:
             - "json,inline"
             - "bson,outline,gnu"
-            - "!validate"          # gookit/validate 使用自定义 tag 语法，跳过检查
+            - "!validate"
 
-        - name: unnecessary-stmt   # 不必要的语句检查 - 简化代码
+        - name: unnecessary-stmt
           arguments: [true]
 
-        - name: unused-receiver    # 未使用的接收器检查 - 接口实现和单行方法常有未使用receiver，太严格
+        - name: unused-receiver
           disabled: true
 
-        - name: exported           # 导出检查 - 默认检查 private receivers 和 public interfaces 的文档
+        - name: exported
           severity: warning
           disabled: false
           arguments:
             - "check-private-receivers"
             - "check-public-interface"
 
-    # ===== 其他linter配置 =====
     gocognit:
-      min-complexity: 35  # #90(测试函数复杂度阈值) - 进一步放宽，允许数据处理函数
+      min-complexity: 35
 
     govet:
       enable-all: true
 
     gocyclo:
-      min-complexity: 15  # #2(循环复杂度)
+      min-complexity: 15
 
     dupl:
       threshold: 100
@@ -185,17 +170,15 @@ linters:
     lll:
       line-length: 200
 
-    # ===== 性能相关配置 =====
     staticcheck:
       checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022"]
 
-    # ===== 补充的最佳实践配置 =====
 
     funlen:
-      lines: 120  # 进一步放宽函数行数限制，允许数据处理函数
-      statements: 80  # 进一步放宽语句数限制
+      lines: 120
+      statements: 80
 
-    forbidigo: # 禁止使用的标识符
+    forbidigo:
       forbid:
         - pattern: "fmt\\.Print(f|ln)?"
           msg: "use a logger instead of fmt.Print"
@@ -203,18 +186,18 @@ linters:
           msg: "return an error instead of panic"
 
     nestif:
-      min-complexity: 4  # 嵌套if的复杂度阈值
+      min-complexity: 4
 
 
-    errorlint: # 错误处理检查配置
+    errorlint:
       errorf: true
       asserts: true
       comparison: true
 
     gosec:
       excludes:
-        - G104 # 部分error不需要处理
-        - G122 # 本地 repo cache 扫描场景下的 filepath.Walk 告警噪音较大
+        - G104
+        - G122
         - G304
 
     varnamelen:

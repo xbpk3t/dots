@@ -1,4 +1,3 @@
-# Common error and logging helpers.
 
 # Fail with a structured error that preserves the caller's span.
 export def fail [

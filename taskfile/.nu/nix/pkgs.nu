@@ -9,7 +9,6 @@ export def load-inventory [root: path]: nothing -> record {
 # 固定 x86_64-linux：CI 也是 Linux。
 # 返回 { landed: list<{ package, marker }>, ok: bool }。
 export def package-absorption [root: path, inventory: record]: nothing -> record<landed: list<record>, ok: bool> {
-    # candidates 从 inventory 的 package 条目派生，新增本地包只需登记一次。
     let markers = (
         $inventory
         | values

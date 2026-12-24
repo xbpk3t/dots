@@ -35,7 +35,5 @@ stdenv.mkDerivation {
     ];
   };
 
-  # 本地打包只因为 nixpkgs 没有它。nixpkgs 收编后由
-  # lib/drift/detectors/package-absorption.nix 在 drift CI 报告里提示改成用上游包。
   passthru.absentFromNixpkgs = "dagu";
 }

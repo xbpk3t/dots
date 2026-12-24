@@ -1,12 +1,3 @@
-# 本地 `build-vm` 验证变体（只影响 config.system.build.vm，不影响真机部署）。
-#
-# 用途：在任意支持 KVM 的 x86_64 机器上跑 QEMU 看 GNOME 桌面（llvmpipe），
-# Mac 用 VNC 客户端连。当前 dev box 没有 /dev/kvm 且只有 3GB RAM，不适合跑。
-# VM 里没有 fleet age key，sops 解不开，所以换成 VM 专用口令 + 自动登录。
-#
-#   nix build --impure .#nixosConfigurations.nixos-ws-lnxx20a.config.system.build.vm
-#   QEMU_OPTS="-vnc 127.0.0.1:0" ./result/bin/run-nixos-ws-lnxx20a-vm
-#   # Mac: ssh -L 5900:127.0.0.1:5900 <linux-box> 后连 vnc://127.0.0.1:5900
 { lib, ... }:
 {
   # qemu-vm 模块只在 VM 变体里加载，所以 VM 参数必须写在这里面。
@@ -24,7 +15,6 @@
       password = "luck";
     };
 
-    # 不用在 GDM 里输密码，直接进桌面。
     services.displayManager.autoLogin = {
       enable = true;
       user = "luck";

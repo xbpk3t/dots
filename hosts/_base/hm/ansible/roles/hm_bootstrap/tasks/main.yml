@@ -1,6 +1,4 @@
 ---
-# /nix visibility + nix-portable wrappers. First-contact installs these; the
-# main play ensures/validates them before build.
 - name: Check nix-portable store
   ansible.builtin.stat:
     path: "{{ hm_home }}/.nix-portable/nix"

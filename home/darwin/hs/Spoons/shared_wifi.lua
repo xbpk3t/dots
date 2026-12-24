@@ -1,12 +1,5 @@
---- === Shared WiFi Utils ===
----
---- WiFi 读取与 SSID 处理工具
---- 供多个 Spoon 复用，避免重复实现
----
-
 local wifi = {}
 
--- 规范化 SSID（去掉首尾空白）
 function wifi.normalizeSSID(ssid)
   if not ssid then
     return nil
@@ -18,7 +11,6 @@ function wifi.normalizeSSID(ssid)
   return normalized
 end
 
--- 获取 WiFi interface（优先使用显式配置）
 function wifi.getWiFiInterface(preferredInterface)
   if preferredInterface and preferredInterface ~= "" then
     return preferredInterface
@@ -27,8 +19,6 @@ function wifi.getWiFiInterface(preferredInterface)
   return interfaces[1]
 end
 
--- 获取当前 SSID（官方 API：currentNetwork + interfaceDetails）
--- Returns: ssid, interface, details
 function wifi.getCurrentSSID(preferredInterface)
   local interface = wifi.getWiFiInterface(preferredInterface)
   if not interface then

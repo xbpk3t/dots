@@ -1,11 +1,5 @@
 name: maintenance
 
-# 定时维护/审计唯一入口：
-# - 每日 03:47 UTC：infra drift
-# - 周一 03:17 UTC：drift audit / drift-guard / closure-size / gitleaks 全历史 / flake.lock health
-# - 周六 07:00 UTC：update-flake-lock 开 PR + auto-merge
-# - PR workflows 完成时（仅 update_flake_lock_action 分支）：flake-lock 失败 issue 对账
-# 不接 PR 门禁；写操作只在这里按计划/手动触发。
 
 on:
   schedule:
@@ -58,7 +52,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # 不把写权限 token 持久化到 .git/config；create-pull-request 用自身 token 推送。
           persist-credentials: false
 
       - name: Setup Nix CI (ci-pc)
@@ -67,7 +60,6 @@ jobs:
           shell: ci-pc
 
       - name: Update flake.lock (task nix:flake:update)
-        # 无参数 = 刷新全部输入（含 nvfetcher 管的 pkgs source）；带参数 = 只刷新指定 input。
         env:
           FLAKE_INPUTS: ${{ inputs.flake_inputs }}
         run: |
@@ -82,11 +74,6 @@ jobs:
           fi
 
       - name: Apply pre-commit autofixes
-        # lock 升级会连带 formatter/linter 版本变化（例如 nixfmt 改输出）。
-        # treefmt/statix 等自动修复必须随 PR 一起提交，否则即使是有效 lock，
-        # 也会因 prek required check 变红而永远无法自动合并。
-        # 非自动修复类的失败留给 PR CI 门禁；这里吞掉退出码只为了让
-        # create-pull-request 能拿到（可能已修复的）工作区。
         run: task pc || true
 
       - name: Open single PR
@@ -111,7 +98,6 @@ jobs:
             - 若某些输入升级导致问题，可关闭本 PR 或挑拣后手动合并
 
       - name: Enable auto-merge
-        # 前置：ruleset 的 required checks 必须包含 flake-check/pre-commit/infra-gate。
         if: steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.UPDATE_FLAKE_LOCK_PAT }}
@@ -187,7 +173,6 @@ jobs:
           shell: ci-task
 
       - name: Run drift audit
-        # 工具清单与本地 task nix:drift 同源（Taskfile.drift.yml）。
         run: task nix:drift
 
       - name: Job summary
@@ -229,7 +214,6 @@ jobs:
           shell: ci-task
 
       - name: Run drift guard
-        # advisory：只扫未登记的字面量 unit，finding 写进报告；自身崩溃不打断其他审计。
         continue-on-error: true
         run: task nix:drift:guard
 
@@ -265,7 +249,6 @@ jobs:
           shell: ci-size
 
       - name: Check closure sizes
-        # 每个已启用包自己的 closure（数据来自 cache.nixos.org narinfo，不构建）。
         env:
           SIZE_SYSTEMS: all
         run: task nix:pkgs:size

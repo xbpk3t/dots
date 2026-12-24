@@ -1,15 +1,4 @@
 ---
-# hm-only PA: build the HM generation on the PA itself, then activate it.
-#
-# Nix owns the desired home state; this playbook owns the runtime transitions
-# Nix cannot do: /nix visibility, user manager/linger, authorized_keys, build,
-# activation, and optional shell/link fallbacks. First-contact is separate.
-# Platform reset recovery is the same playbook with `--tags restore`.
-#
-# Build egress goes through the PA's own mihomo TUN (installed by the HM
-# generation): GitHub and cache.nixos.org match the Manual proxy rules, CN
-# mirrors go direct. The first install (before mihomo exists) uses first-contact
-# through the agt proxy.
 - name: Hm-only PA local build + activate
   hosts: hm
   gather_facts: true

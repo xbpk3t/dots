@@ -1,20 +1,8 @@
-# terranix 试点：把 cloudflare/lucc.dev/dns 这个 stack 从 HCL 迁到 Nix。
-#
-# 生成：
-#   task tf:terranix
-# 等价命令（仓库根目录）：
-#   nix develop .#infra --command bash -c \
-#     'terranix --with-nulls infra/stacks/cloudflare/lucc.dev/dns/terranix.nix \
-#        | jq -S . > infra/stacks/cloudflare/lucc.dev/dns/generated.tf.json'
-#
-# 回退：本 commit 删除了同目录的 main.tf / locals.tf / imports.tf /
-# versions.tf / provider.tf，`git revert` 即可恢复。
 { lib, ... }:
 let
   facts = import ../../../../facts.nix;
   infraLib = import ../../../../terranix-lib.nix;
 
-  # 所有 DNS record 共用的字段形状；记录本身只写各自不同的字段。
   mkRecord =
     {
       id ? null,
@@ -39,8 +27,6 @@ let
         ;
     };
 
-  # DERP A 记录直接从 lib/fleet 派生，和 Tailscale stack 同源；
-  # 不再维护 fleet.generated.json。
   fleet = import ../../../../../lib/fleet { inherit lib; };
   serviceDomains = import ../../../../../lib/meta/facts/service-domains.nix;
   derpRecords = lib.mapAttrs' (
@@ -55,8 +41,6 @@ let
     })
   ) fleet.derperNodes;
 
-  # 这些记录含外部服务 / apex 占位 / Email Routing 的 provider 细节，
-  # 暂不进入共享 facts；在 terranix stack 里就地维护。
   manualRecords = {
     blog = mkRecord {
       id = "db66877fcacde96aa9844c8a91ec3a16";
@@ -76,9 +60,6 @@ let
       type = "AAAA";
       content = "100::";
     };
-    # apex 由 Worker route `lucc.dev/* -> me` 拦截；这里用一个不指向任何源的
-    # proxied AAAA 占位，避免继续引用已删除的 Pages 项目。
-    # 若移除该 route，需要同步改这条记录。
     root = mkRecord {
       id = "01663f7a1946bf5b32ab169b39fc2940";
       name = "lucc.dev";
@@ -124,7 +105,6 @@ let
       content = "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"";
       proxied = false;
     };
-    # Resend 域名验证（lucc.dev）：DKIM / SPF CNAME / DMARC，全部 DNS-only。
     resend_dkim = mkRecord {
       name = "resend._domainkey.lucc.dev";
       type = "TXT";
@@ -151,8 +131,6 @@ let
     };
   };
 
-  # Tailscale-only 服务别名：DNS A 直接指向 relay 的 tailnet IP（DNS-only），
-  # 公网无法路由到 100.64/10；客户端在 tailnet 内解析后走 kernel-TCP relay。
   relayRecords = {
     llm = mkRecord {
       name = "llm.${facts.cloudflare.zone_name}";
@@ -163,8 +141,6 @@ let
     };
   };
 
-  # dev 本机 UI（nezha/gatus）走 agt relay：DNS-only A -> agt tailnet IP，
-  # agt Caddy 终结 TLS 后按 Host 反代到 dev :8082（与 llm/rsshub/as 同路径）。
   uiRecords = lib.mapAttrs' (
     name: host:
     lib.nameValuePair name (mkRecord {
@@ -179,12 +155,9 @@ let
   records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords // uiRecords;
   importable = lib.filterAttrs (_: record: record.id != null) records;
 
-  # derp key 与手写记录撞名时 `//` 会静默覆盖其中一条，Terraform 随后会删除/
-  # 覆盖 live record。生成期直接报错，别让生成物悄悄丢记录。
   derpKeyCollisions = lib.intersectLists (builtins.attrNames derpRecords) (
     builtins.attrNames (facts.dns.shared_records // manualRecords)
   );
-  # relayRecords 位于 // 链最后，撞名会静默覆盖 shared/derp/manual；单独检查。
   relayKeyCollisions = lib.intersectLists (builtins.attrNames relayRecords) (
     builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords)
   );
@@ -210,7 +183,6 @@ assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
     };
   };
 
-  # provider token 仍由 CLOUDFLARE_API_TOKEN 注入；这里只需要空 provider 配置。
   provider.cloudflare = { };
 
   resource.cloudflare_dns_record.records = {
@@ -226,13 +198,11 @@ assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
     priority = lib.tf.ref "each.value.priority";
   };
 
-  # 仍然只 import 已经有 live id 的记录；地址与 HCL 版本保持一致。
   import = map (key: {
     to = "cloudflare_dns_record.records[\"${key}\"]";
     id = "${facts.cloudflare.zone_id}/${importable.${key}.id}";
   }) (builtins.attrNames importable);
 
-  # 旧地址 -> for_each 地址的平滑迁移；只保留仍由本 stack 管理的 record。
   moved = [
     {
       from = "cloudflare_dns_record.rsshub_lucc_dev_a_09";

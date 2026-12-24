@@ -20,7 +20,6 @@ includes:
   vm: ./Taskfile.vm.yml
 
 tasks:
-  # 兼容旧入口；新入口为 nix:pkgs:size / nix:pkgs:candidate。
   size:
     desc: "兼容入口：task nix:pkgs:size"
     dir: '{{.USER_WORKING_DIR}}'

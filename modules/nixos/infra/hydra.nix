@@ -1,21 +1,3 @@
-# Hydra build farm：单机 evaluator + queue-runner，产物经 post-build-hook 推送 niks3。
-#
-# Why 单机：
-#   - 三台 VPS 的 toplevel 绝大多数依赖命中 cache.nixos.org，真正需要编译的只有
-#     本仓自己的模块；dev（5 vCPU / 5.8 GiB）足够。
-#   - 分布式 build farm 会引入 ssh 构建机、签名分发、并发调度一整套运维面，
-#     收益与当前规模不成比例。
-#
-# 并发刻意压到 1：dev 只有 5.8 GiB，queue-runner 默认按核数并行，遇到
-# nixpkgs 大件（python / rust / chromium 类）会 OOM。
-#
-# jobset 引导（为什么是一次性 API 而不是 declarative）：
-#   Hydra 的 declarative project 仍然要在 UI/API 里配置一次 project 的
-#   declfile/decltype/declvalue；它能省的只是「以后改 jobset」这一步。
-#   而本仓用单个 flake jobset（`hydraJobs` 覆盖整个 fleet），新增 host 只改
-#   flake、不需要动 jobset，declarative 的增量收益接近零，却要多维护一个
-#   legacy `ci/jobsets.nix`。所以这里用幂等 oneshot 走 API 建 project+jobset：
-#   跑一次即收敛，dev 重装后也能自愈。
 {
   config,
   inputs,
@@ -29,12 +11,8 @@ let
 
   cfg = config.modules.infra.hydra;
 
-  # MagicDNS 设备名（默认等于节点名）。UI 走域名，见 publicUrl 的说明。
   devName = mylib.fleet.nodes."nixos-vps-dev".tailscale.hostname;
 
-  # 参与自动部署（deploy.auto = true）的节点名。只有这些节点需要
-  # per-host tested 分支；其余 NixOS 主机 Hydra 也会构建，但没有 comin
-  # 消费它们的分支，推了就是垃圾分支。
   channelHosts = lib.concatStringsSep " " (
     lib.attrNames (lib.filterAttrs (_: node: (node.deploy or { }).auto or false) mylib.fleet.nodes)
   );
@@ -45,9 +23,6 @@ let
   # 让 preStart 晚一拍，服务会读到旧 conf（runcommand 静默消失）。
   hydraConf = pkgs.writeScript "hydra.conf" config.services.hydra.extraConfig;
 
-  # 单个 flake jobset：flake 的 `hydraJobs.<host>` 提供全部构建目标。
-  # 跟 `deploy` 分支而不是 main：CI 在 flake-check 通过后才快进该分支，
-  # 因此 Hydra 只构建「已通过门禁」的 commit。
   bootstrap = pkgs.writeShellApplication {
     name = "hydra-bootstrap";
     runtimeInputs = [
@@ -130,13 +105,6 @@ let
     '';
   };
 
-  # Per-host channel hook：某台机器的 toplevel 构建成功后，把该 commit 推进到
-  # `nixos-tested-<host>` 分支。comin 在各机上只跟自己的 tested 分支，因此：
-  #   - 机器永远拿到「Hydra 已构建成功 + niks3 已缓存」的 revision（substitute
-  #     命中是确定的，不再赌 Hydra 是否来得及在 comin poll 之前 build 完）；
-  #   - 单机配置坏了只停滞自己的分支，其余机器照常更新；上游修复后无需人工
-  #     干预即可自愈。
-  #
   # 事件契约（Hydra::Plugin::RunCommand，按本仓锁定的 hydra 源码核对）：
   #   - `<runcommand>` 块写在 hydra.conf（extraConfig），由 hydra-notify 在
   #     buildFinished 时 fork 执行；
@@ -178,8 +146,6 @@ let
       job="''${job%\"}"
       job="''${job#\"}"
 
-      # 只关心 x86_64-linux.<host>（hydraJobs 的命名是 <system>.<host>）且
-      # 构建成功的事件。其余（eval 失败、其他 job）直接退出。
       [ "$status" = 0 ] || exit 0
       case "$job" in
         x86_64-linux.*) ;;
@@ -187,7 +153,6 @@ let
       esac
       host="''${job#x86_64-linux.}"
 
-      # 只推进参与自动部署的节点（其余主机没有 comin 跟它的分支）。
       channelHosts="${channelHosts}"
       case " $channelHosts " in
         *" $host "*) ;;
@@ -196,9 +161,6 @@ let
 
       buildId="$(jq -r '.build' "$HYDRA_JSON")"
 
-      # 后台执行：hook 跑在 hydra-notify 的事件循环里，clone/fetch 若同步
-      # 跑会阻塞通知分发。setsid 脱离会话后立即返回；flock 串行化并发 push。
-      # 日志落盘，失败可在 /var/lib/hydra-channel/log/ 里查。
       logDir=/var/lib/hydra-channel/log
       mkdir -p "$logDir"
       setsid --fork ${pkgs.util-linux}/bin/flock /var/lib/hydra-channel/lock \
@@ -207,10 +169,6 @@ let
     '';
   };
 
-  # push 脚本：参数是 host 名，build id 只用于反查 commit。bare clone 首次
-  # 懒建；幂等（rev 已在分支上就跳过）；只允许 FF 推进，出现分叉/回退直接
-  # 报错——comin 拒绝 force-push 的分支，这里若绕过它会让三台机器的 tested
-  # 分支进入不可复现状态。
   channelPush = pkgs.writeShellApplication {
     name = "hydra-channel-push";
     runtimeInputs = [
@@ -252,19 +210,16 @@ let
       git -c credential.helper=${gitCredentialHelper} \
         fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*' 2>/dev/null || true
 
-      # rev 必须在 deploy 历史里：channel 只推进「过门禁」的 commit。
       if ! git merge-base --is-ancestor "$rev" refs/remotes/origin/deploy; then
         echo "channel-push: $rev is not on deploy; refusing to advance $branch" >&2
         exit 1
       fi
 
       if [ -f "refs/remotes/origin/$branch" ]; then
-        # rev 已包含在分支里（分支在 rev 上或更前）：幂等跳过。
         if git merge-base --is-ancestor "$rev" "refs/remotes/origin/$branch"; then
           echo "channel-push: $branch already at or beyond $rev"
           exit 0
         fi
-        # 分支落后且 rev 不是其后代 = 分叉，必须报错而不是覆盖。
         if ! git merge-base --is-ancestor "refs/remotes/origin/$branch" "$rev"; then
           echo "channel-push: $branch diverged from $rev; manual resolution needed" >&2
           exit 1
@@ -277,8 +232,6 @@ let
     '';
   };
 
-  # git credential helper：token 从 sops 文件读，不出现在 git 命令行（ps 不可见）。
-  # 文件 owner 是 hydra-queue-runner（hook/push 的运行用户）。
   gitCredentialHelper = pkgs.writeShellScript "git-credential-github-token" ''
     echo username=x
     echo "password=$(cat ${config.sops.secrets.GITHUB_CHANNEL_TOKEN.path})"
@@ -348,10 +301,6 @@ in
       # MagicDNS 名（设备名来自 fleet registry，后缀是 tailnet 域名）。
       # hydraURL 同时是 Referer 校验基准，必须与浏览器访问的地址一致：
       # 用域名登录后，再用 IP 访问只能看页面、登录会被拒。
-      #
-      # 与 substituter（niks3）不同，UI 不在部署/取包的关键路径上，多一条
-      # DNS 依赖是可接受的；hydraURL 变了 hydra-init.restartTriggers 会
-      # 自动重启相关 unit。
       default = "http://${devName}.tailf19540.ts.net:${toString cfg.port}";
       description = "URL used in Hydra's own links (emails, build pages).";
     };
@@ -367,7 +316,6 @@ in
         inherit (cfg) port;
         minimumDiskFree = cfg.minimumDiskFreeGiB;
         minimumDiskFreeEvaluator = cfg.minimumDiskFreeGiB;
-        # 允许从 cache 取依赖，否则每个 toplevel 都要从源码编译一遍。
         useSubstitutes = true;
         # 注意：`max_parallel_builds` 是旧版 Hydra 的 hydra.conf 键，这一版
         # （queue-runner 已 Rust 化）根本不读它——并发上限现在由 hydra-builder
@@ -413,7 +361,6 @@ in
     # services / tmpfiles 合在一个 attrset 里，避免 statix repeated_keys。
     systemd = {
       services = {
-        # 一次性引导：建 project + flake jobset。幂等，已存在则直接退出。
         hydra-bootstrap = {
           description = "Create the Hydra project and flake jobset";
           wantedBy = [ "multi-user.target" ];
@@ -453,11 +400,9 @@ in
             config.services.hydra.extraConfig
             config.services.hydra.notificationSender
           ];
-          # 见 hydraConf 的注释：绕开符号链接，直接读 store 里的 conf。
           environment.HYDRA_CONFIG = lib.mkForce hydraConf;
         };
 
-        # admin 账号必须在 bootstrap 之前存在。
         hydra-admin = {
           description = "Create the Hydra admin user";
           wantedBy = [ "multi-user.target" ];
@@ -491,7 +436,6 @@ in
           '';
         };
 
-        # 见 hydraConf 的注释：绕开符号链接，直接读 store 里的 conf。
         hydra-server.environment.HYDRA_CONFIG = lib.mkForce hydraConf;
         hydra-notify.environment.HYDRA_CONFIG = lib.mkForce hydraConf;
       };
@@ -507,7 +451,6 @@ in
       };
     };
 
-    # 只在 tailnet 暴露 UI；公网接口不开。
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.port ];
 
     sops.secrets = {
@@ -517,10 +460,6 @@ in
         group = "hydra";
         mode = "0400";
       };
-      # channel push 复用用户侧 gh token（API/github），不新增 key。
-      # sops-nix 允许同一 key 以不同 owner 生成多个文件（同 niks3.nix 的
-      # cf/r2/ak）：这里只给 hook/push 的运行用户 hydra-queue-runner，
-      # hydra-server 等其他用户读不到。
       GITHUB_CHANNEL_TOKEN = {
         key = "API/github";
         owner = "hydra-queue-runner";

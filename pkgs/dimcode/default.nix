@@ -5,20 +5,6 @@
   autoPatchelfHook,
 }:
 let
-  # Dim (dimcode) 的 alpha 通道只发 npm 包，没有 standalone release 可抓：
-  #   dimcode-alpha            JS 启动器（我们不装，见下）
-  #   dimcode-<platform>       原生 CLI + App Server（真正的可执行文件）
-  #   dimcode-web              Web workspace 静态资源（只有 `dima web` 用到）
-  #
-  # 升级流程（alpha 掉版很快，这是唯一维护点）：
-  #   1. 改 version
-  #   2. 重算 hash：
-  #        nix store prefetch-file --json https://registry.npmjs.org/dimcode-linux-x64/-/dimcode-linux-x64-$VER.tgz
-  #      （linux-x64 / linux-arm64 / darwin-arm64 / web 四个）
-  #
-  # 为什么不用 nvfetcher：它拿不到 npm 的 prerelease tag（alpha 通道的
-  # dist-tag 就是 alpha），而这里只活几天、等上游 HM 模块，不值得引入一套
-  # 版本源。上游出官方 HM module 后整个 pkgs/dimcode 删掉。
   version = "0.1.0-alpha.31";
 
   platformPackages = {
@@ -62,7 +48,6 @@ stdenv.mkDerivation {
   # 依赖）；darwin 不需要。
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
-  # 原生包已经编译好，别动符号。
   dontStrip = true;
   dontConfigure = true;
   dontBuild = true;
@@ -108,7 +93,5 @@ stdenv.mkDerivation {
     platforms = builtins.attrNames platformPackages;
   };
 
-  # 本地打包只因为 nixpkgs 没有它。nixpkgs 收编后由
-  # lib/drift/detectors/package-absorption.nix 在 drift CI 报告里提示。
   passthru.absentFromNixpkgs = "dimcode";
 }

@@ -60,7 +60,6 @@ let
       if command -v wslview >/dev/null 2>&1; then
         exec wslview "$url"
       fi
-      # 远程无桌面：退化为把 URL 送到本机剪贴板
       printf '%s' "$url" | gh-clip-copy
     '';
   };
@@ -75,70 +74,45 @@ in
 
       settings = {
         browser = "${browserOpen}/bin/gh-browser-open";
-        # Git 协议设置
         git_protocol = "https";
 
-        # 编辑器设置
         editor = editorMeta.command;
 
-        # 提示设置
         prompt = "enabled";
 
-        # 分页器设置
         pager = "less";
 
-        # 注意用 gh 作为prefix来调用
         aliases = {
-          # PR
           co = "pr checkout";
           pv = "pr view";
           pc = "pr create";
           pm = "pr merge";
           pcf = "pr create --fill";
 
-          # Issue 相关
           iv = "issue view";
           ic = "issue create";
 
-          # 仓库管理
           rc = "repo clone";
           rv = "repo view";
           rf = "repo fork";
 
-          # 工作流相关
           wv = "workflow view";
           wr = "workflow run";
 
-          # 发布相关
           rv-release = "release view";
           rc-release = "release create";
 
-          # 用户相关
           profile = "api user";
 
-          # 快捷操作
           st = "status";
           sync = "repo sync";
         };
       };
 
-      # gh extensions are package values; Home Manager links them under gh/extensions.
       extensions = g.works.devops.git.gh-extensions;
     };
 
-    # 添加 gh 相关的 shell 别名
     programs.zsh.shellAliases = {
-      # GitHub 快捷操作
-      #    ghpc = "gh pr create --web";
-      #    ghpv = "gh pr view --web";
-      #    ghiv = "gh issue view --web";
-      #    ghic = "gh issue create --web";
-      #    ghrv = "gh repo view --web";
-      #
-      #    # 快速克隆
-      #    ghc = "gh repo clone";
-      #    # 查看当前仓库状态
-      #    ghs = "gh status";
     };
 
     home = {
@@ -148,10 +122,8 @@ in
       ];
 
       sessionVariables = {
-        # GitHub PAT is managed by sops and exported for gh, MCP servers, agents, and nix fetches.
         GITHUB_TOKEN = lib.mkForce "$(cat ${config.sops.secrets.GITHUB_TOKEN.path})";
 
-        # For xbpk3t/docs rss2newsletter
         RESEND_TOKEN = "$(cat ${config.sops.secrets.RESEND_TOKEN.path})";
       };
 

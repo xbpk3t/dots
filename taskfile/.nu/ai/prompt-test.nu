@@ -32,7 +32,6 @@ def sample-prompt [role: string, desc: string, pipeline: list, internal: bool, b
 
 const valid_body = "## task\n\n### is\n\nx\n\n## output\n\n**交付：** x\n\n### template\n\n```markdown\nx\n```\n"
 
-# split / parse frontmatter
 let f = (split-frontmatter "---\nrole: atom\ndesc: x\n---\n\n## task\n")
 assert equal $f.frontmatter_lines 4
 assert equal $f.body "\n## task\n"
@@ -54,20 +53,17 @@ assert ($missing | str contains 'missing frontmatter')
 let unclosed = (try { split-frontmatter "---\nrole: atom\n  ---\n" } catch {|e| $e.msg})
 assert ($unclosed | str contains 'unclosed frontmatter')
 
-# stems
 assert equal (prompt-stem '/x/choose.md') 'choose'
 assert equal (prompt-stem '/x/.hidden.md') ''
 assert equal (prompt-stem '/x/.hidden') ''
 assert equal (prompt-list-name '/x/.internal.md') '.internal'
 assert equal (prompt-list-name '/x/a.b.md') 'a.b'
 
-# skipHidden
 assert (skip-hidden 'repo/.TableCate.md')
 assert (skip-hidden '.hidden.md')
 assert (not (skip-hidden 'analysis/brk.md'))
 assert (not (skip-hidden 'repo/vs.md'))
 
-# markdown analysis
 let info = (analyze-markdown "## A\n\n    # four spaces\n\t# tab\n")
 assert equal ($info.h1 | length) 0
 let fence = (analyze-markdown "    ```\n# real heading\n    ```\n")
