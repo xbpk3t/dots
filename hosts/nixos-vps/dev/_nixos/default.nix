@@ -191,6 +191,7 @@ in
   };
 
   # archon-init 在 HM activation 里注册 project/trigger，必须先等共享 PG 就绪。
-  # 两个 unit 都由 multi-user.target 拉起，用 Before 保证启动/首次 switch 的顺序。
-  systemd.services.archon-postgres-setup.before = [ "home-manager-luck.service" ];
+  # 用 HM unit 的 wants/after 把 setup 拉进同一事务，首次 switch 也会先建库。
+  systemd.services.home-manager-luck.after = [ "archon-postgres-setup.service" ];
+  systemd.services.home-manager-luck.wants = [ "archon-postgres-setup.service" ];
 }
