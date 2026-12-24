@@ -23,6 +23,7 @@ in
     lib.mkIf (cfg.enable && !config.modules.sm.shared)
       {
         text = builtins.readFile ../../hosts/_base/sm-vps/ansible/files/99-sm-hardening.conf;
+        replaceExisting = true;
       };
 
   # 说明：tailscaled / sshd 系统服务本身仍由 distro 管理，

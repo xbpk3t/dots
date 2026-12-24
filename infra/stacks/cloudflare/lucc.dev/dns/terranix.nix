@@ -60,14 +60,13 @@ let
       type = "AAAA";
       content = "100::";
     };
-    root = mkRecord (
-      {
-        id = "01663f7a1946bf5b32ab169b39fc2940";
-        name = "lucc.dev";
-        comment = "Worker route lucc.dev/* -> me (apex placeholder)";
-      }
-      // workerRoutePlaceholder
-    );
+    root = mkRecord {
+      id = "01663f7a1946bf5b32ab169b39fc2940";
+      name = "lucc.dev";
+      type = "AAAA";
+      content = "100::";
+      comment = "Worker route lucc.dev/* -> me (apex placeholder)";
+    };
     mx_route3 = mkRecord {
       id = "3bfffe44f3323a9fdbbb8b455622f113";
       name = "lucc.dev";
@@ -181,18 +180,11 @@ let
   );
   records = lib.foldl' (acc: layer: acc // layer.records) { } recordLayers;
   importable = lib.filterAttrs (_: record: record.id != null) records;
-
-  workerRoutePlaceholder = {
-    type = "AAAA";
-    content = "100::";
-  };
 in
 assert lib.assertMsg (duplicateRecordKeys == [ ])
   "dns terranix: duplicate record keys across layers: ${lib.concatStringsSep ", " duplicateRecordKeys}";
 assert lib.assertMsg (
-  records.root.type == workerRoutePlaceholder.type
-  && records.root.content == workerRoutePlaceholder.content
-  && records.root.proxied
+  records.root.type == "AAAA" && records.root.content == "100::" && records.root.proxied
 ) "dns terranix: root record must stay the proxied AAAA placeholder for the Worker route";
 assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
   "dns terranix: service-domains zone ${serviceDomains.zone} != cloudflare zone ${facts.cloudflare.zone_name}";

@@ -27,12 +27,12 @@
     networking.mihomo-client.enable = lib.mkForce true;
 
     infra.nezha.agent.enable = lib.mkForce false;
-  };
 
-  # 这台机器同时 import 两个 base：磁盘布局只能取一份。VPS 形态沿用
-  # nixos-vps 的 ext4 + swap 布局，关掉桌面 base 的 btrfs 四子卷；
-  # 两套都开会在 fileSystems."/".fsType 上直接冲突（ext4 vs btrfs）。
-  modules.disk.desktopLayout.enable = lib.mkForce false;
+    # 这台机器同时 import 两个 base：磁盘布局只能取一份。VPS 形态沿用
+    # nixos-vps 的 ext4 + swap 布局，关掉桌面 base 的 btrfs 四子卷；
+    # 两套都开会在 fileSystems."/".fsType 上直接冲突（ext4 vs btrfs）。
+    disk.desktopLayout.enable = lib.mkForce false;
+  };
 
   # 这台机器 import 了 VPS base，它的 headless 默认会关掉 fontconfig
   # （fonts.fontconfig.enable = mkDefault false）。但这里是桌面验证体，
@@ -48,17 +48,17 @@
       dns = "systemd-resolved";
     };
     useDHCP = lib.mkForce false;
+
+    # 从 Mac 经 tailnet 用 RDP 看 GNOME（GNOME Remote Desktop 的 headless
+    # remote-login 模式，官方支持无 GPU 服务器，不需要 vkms）。
+    # 只对 tailscale0 放行，不暴露公网。
+    firewall.interfaces.tailscale0.allowedTCPPorts = [ 3389 ];
   };
 
   services = {
     smartd.enable = lib.mkForce false;
     fstrim.enable = lib.mkForce false;
   };
-
-  # 从 Mac 经 tailnet 用 RDP 看 GNOME（GNOME Remote Desktop 的 headless
-  # remote-login 模式，官方支持无 GPU 服务器，不需要 vkms）。
-  # 只对 tailscale0 放行，不暴露公网。
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 3389 ];
 
   # GDM 未登录时会尝试自动挂起；headless 验证期间禁掉。
   systemd.sleep.settings.Sleep = {

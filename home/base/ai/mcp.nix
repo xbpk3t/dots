@@ -15,7 +15,13 @@ let
 
   hostedServers = lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs;
   stdioServers = lib.mapAttrs (_: spec: spec.stdio) hostedServers;
-  magpieSearchUrl = "${globals.llmGateway}${mcpSpecs."magpie-web-search".path}";
+  serverUrl = name: mcpSpecs.${name}.url or "${globals.llmGateway}${mcpSpecs.${name}.path}";
+  mkHttpServer = name: {
+    type = "http";
+    url = serverUrl name;
+    bearer_token_env_var = mcpSpecs.${name}.tokenEnv;
+    default_tools_approval_mode = "approve";
+  };
   isHttp = name: builtins.elem name cfg.httpServers;
 
   declaresMcp = [
@@ -116,13 +122,10 @@ assert lib.assertMsg (
             )
             (
               name:
-              let
-                spec = mcpSpecs.${name};
-              in
               lib.mkIf config.modules.AI.claude.enable {
                 type = "http";
-                url = spec.url or "${globals.llmGateway}${spec.path}";
-                headers = spec.claudeHeaders;
+                url = serverUrl name;
+                headers = mcpSpecs.${name}.claudeHeaders;
               }
             );
       };
@@ -147,35 +150,15 @@ assert lib.assertMsg (
             default_tools_approval_mode = "approve";
           };
 
-          github = lib.mkIf (isHttp "github") {
-            type = "http";
-            inherit (mcpSpecs.github) url;
-            bearer_token_env_var = mcpSpecs.github.tokenEnv;
+          github = lib.mkIf (isHttp "github") (mkHttpServer "github");
+
+          context7 = lib.optionalAttrs (isHttp "context7") (mkHttpServer "context7") // {
             default_tools_approval_mode = "approve";
           };
 
-          context7 = {
-            default_tools_approval_mode = "approve";
-          }
-          // lib.optionalAttrs (isHttp "context7") {
-            type = "http";
-            inherit (mcpSpecs.context7) url;
-            bearer_token_env_var = mcpSpecs.context7.tokenEnv;
-          };
+          "magpie-web-search" = mkHttpServer "magpie-web-search";
 
-          "magpie-web-search" = {
-            type = "http";
-            url = magpieSearchUrl;
-            bearer_token_env_var = mcpSpecs."magpie-web-search".tokenEnv;
-            default_tools_approval_mode = "approve";
-          };
-
-          "linear" = {
-            type = "http";
-            inherit (mcpSpecs.linear) url;
-            bearer_token_env_var = mcpSpecs.linear.tokenEnv;
-            default_tools_approval_mode = "approve";
-          };
+          "linear" = mkHttpServer "linear";
 
           deepwiki = {
             type = "http";

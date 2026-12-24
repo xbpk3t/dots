@@ -50,20 +50,75 @@ let
   }) requiredCheckContexts;
   repositoryAdminRoleId = 5;
 
+  hasJobName =
+    workflowText: context:
+    lib.any (line: line == "    name: ${context}") (lib.splitString "\n" workflowText);
   missingCheckMarkers = lib.filter (
-    check: !(lib.hasInfix "name: ${check.context}" check.workflowText)
+    check: !(hasJobName check.workflowText check.context)
   ) requiredChecks;
-  missingSecretBindings = lib.filter (
-    name: !(lib.hasInfix "TF_VAR_${name}:" stackTaskfile)
-  ) secretNames;
-  taskfileVarNames = lib.unique (
-    builtins.foldl' (
-      acc: line:
+
+  parseTaskfileEnvs =
+    lines:
+    let
+      step =
+        state: line:
+        let
+          taskMatch = builtins.match "  ([A-Za-z0-9_-]+):" line;
+          keyMatch = builtins.match "      ([A-Za-z0-9_]+):.*" line;
+        in
+        if line == "    env:" then
+          state // { inEnv = true; }
+        else if taskMatch != null then
+          state
+          // {
+            currentTask = builtins.head taskMatch;
+            inEnv = false;
+          }
+        else if state.inEnv && keyMatch != null then
+          let
+            key = builtins.head keyMatch;
+          in
+          state
+          // {
+            envs = state.envs // {
+              ${state.currentTask} = (state.envs.${state.currentTask} or [ ]) ++ [ key ];
+            };
+          }
+        else if state.inEnv && !(lib.hasPrefix "      " line) then
+          state // { inEnv = false; }
+        else
+          state;
+    in
+    (builtins.foldl' step {
+      currentTask = null;
+      inEnv = false;
+      envs = { };
+    } lines).envs;
+  taskfileEnvs = parseTaskfileEnvs (lib.splitString "\n" stackTaskfile);
+  requiredEnvTasks = [
+    "plan-stack"
+    "drift"
+    "plan-tag"
+    "apply"
+  ];
+  missingSecretBindings = lib.unique (
+    lib.concatMap (
+      task:
       let
-        matched = builtins.match ".*TF_VAR_([A-Za-z0-9_]+):.*" line;
+        bound = taskfileEnvs.${task} or [ ];
       in
-      if matched == null then acc else acc ++ [ (builtins.head matched) ]
-    ) [ ] (lib.splitString "\n" stackTaskfile)
+      map (name: "${task}:${name}") (
+        lib.filter (name: !(builtins.elem "TF_VAR_${name}" bound)) secretNames
+      )
+    ) requiredEnvTasks
+  );
+  taskfileVarNames = lib.unique (
+    lib.concatMap (
+      task:
+      map (key: lib.removePrefix "TF_VAR_" key) (
+        lib.filter (key: lib.hasPrefix "TF_VAR_" key) taskfileEnvs.${task}
+      )
+    ) (builtins.attrNames taskfileEnvs)
   );
   unexpectedTaskfileVars = lib.subtractLists secretNames taskfileVarNames;
 in

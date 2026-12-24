@@ -70,6 +70,14 @@ in
     builtins.isBool hydraJob && (!hydraJob || (deploy.auto or false))
   );
 
+  "test-deploy-auto-implies-hydra-job" = every (
+    node:
+    let
+      deploy = node.deploy or { };
+    in
+    !(deploy.auto or false) || (deploy.hydraJob or false)
+  );
+
   "test-lifecycle-valid" = every (
     node:
     builtins.elem (lifecycleOf node) [

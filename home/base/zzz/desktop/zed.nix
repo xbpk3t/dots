@@ -486,6 +486,7 @@ let
           nix = {
             flake = {
               autoArchive = true;
+              autoEvalInputs = false;
             };
           };
         };
@@ -538,14 +539,15 @@ let
     };
   };
 
+  paneBindings = prefix: {
+    "${prefix}h" = "workspace::ActivatePaneLeft";
+    "${prefix}l" = "workspace::ActivatePaneRight";
+    "${prefix}k" = "workspace::ActivatePaneUp";
+    "${prefix}j" = "workspace::ActivatePaneDown";
+  };
   editorKeymap = {
     context = "Editor";
-    bindings = {
-      ctrl-h = "workspace::ActivatePaneLeft";
-      ctrl-l = "workspace::ActivatePaneRight";
-      ctrl-k = "workspace::ActivatePaneUp";
-      ctrl-j = "workspace::ActivatePaneDown";
-    };
+    bindings = paneBindings "ctrl-";
   };
   projectPanelKeymap = {
     context = "ProjectPanel && not_editing";
@@ -560,20 +562,12 @@ let
       x = "project_panel::Cut";
       c = "project_panel::Copy";
       p = "project_panel::Paste";
-      ctrl-h = "workspace::ActivatePaneLeft";
-      ctrl-l = "workspace::ActivatePaneRight";
-      ctrl-k = "workspace::ActivatePaneUp";
-      ctrl-j = "workspace::ActivatePaneDown";
-    };
+    }
+    // paneBindings "ctrl-";
   };
   dockKeymap = {
     context = "Dock";
-    bindings = {
-      "ctrl-w h" = "workspace::ActivatePaneLeft";
-      "ctrl-w l" = "workspace::ActivatePaneRight";
-      "ctrl-w k" = "workspace::ActivatePaneUp";
-      "ctrl-w j" = "workspace::ActivatePaneDown";
-    };
+    bindings = paneBindings "ctrl-w ";
   };
   workspaceKeymap = {
     context = "Workspace";

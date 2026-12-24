@@ -7,7 +7,7 @@
 let
   cfg = config.modules.desktop.vicinae;
 
-  gnomeExtensionUuid = pkgs.gnomeExtensions.vicinae.extensionUuid;
+  gnomeExtensionUuid = "vicinae@dagimg-dot";
 
   toggleBinding = "<Super>Return";
 in

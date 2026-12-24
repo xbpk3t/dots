@@ -22,6 +22,7 @@
   delay: 2
   changed_when: false
   failed_when: false
+  ignore_errors: true
   when: hm_user_manager and hm_build_mihomo_unit.stat.exists
 
 - name: Create source tarball on the control node  # noqa: command-instead-of-module

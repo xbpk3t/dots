@@ -66,6 +66,10 @@ tasks:
       # shellcheck disable=SC2086 # CLI_ARGS 需要按空白拆成多个 prek 参数；glob 已关
       set -- $selected
       set +f
+      if [ "$#" -eq 0 ]; then
+        echo "no hook selected" >&2
+        exit 1
+      fi
       if [ -n "$all_files" ]; then
         set -- "$@" "$all_files"
       fi
