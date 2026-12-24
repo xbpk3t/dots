@@ -15,7 +15,6 @@ hm_user_manager: true
 hm_install_pam: false
 hm_system_extras_set_shell: true
 hm_herdr_links: true
-hm_legacy_cleanup: false
 hm_authorized_keys: []
 
 hm_nix_portable_url: "https://github.com/DavHau/nix-portable/releases/download/v012/nix-portable-x86_64"

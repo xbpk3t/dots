@@ -2,8 +2,6 @@
 # non-fatal fallback when pam_systemd is missing.
 hm_install_pam: true
 
-hm_legacy_cleanup: true
-
 hm_authorized_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINopBq0Xr41VRWFs7bGdPj+3ySy4dY88GMVPwNJAZifV hermes-workbench-client"
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFbnHbU+syywmhd+ywtJwsc8+IKuuph5Ol+TmxC8pZHH luck@macos-ws"

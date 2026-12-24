@@ -33,6 +33,13 @@ in
     ../../../../secrets/default.nix
   ];
 
+  assertions = [
+    {
+      assertion = !(config.systemd.slices."user".sliceConfig ? MemoryHigh);
+      message = "agt: user.slice must not set MemoryHigh (4G memory pressure loops; LUC-562); use MemoryMax/MemorySwapMax only.";
+    }
+  ];
+
   modules = {
     os = {
       memwatch.enable = true;
@@ -177,6 +184,7 @@ in
     ];
   };
 
+  # 固定 derper UID，供 mihomo exclude-uid 使用；当前自动分配就是 993。
   users.users.derper.uid = 993;
 
   fonts = {

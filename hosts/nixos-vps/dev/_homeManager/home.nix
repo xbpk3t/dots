@@ -17,7 +17,6 @@ in
     "home/base/os/shell/helix.nix"
     "home/base/ai/apm.nix"
     "home/base/ai/claude.nix"
-    "home/base/ai/mcp.nix"
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
@@ -71,5 +70,4 @@ in
 
   # compose 服务通过 external edge 网络暴露给 dev 上的 host Caddy；
   # edge 网络由 cntr.nu 幂等创建。
-  home.sessionVariables.EDGE_NETWORK_EXTERNAL = "true";
 }

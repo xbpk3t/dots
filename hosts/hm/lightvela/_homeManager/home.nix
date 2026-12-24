@@ -22,7 +22,7 @@
     "home/base/ai/dimcode.nix"
     "home/base/ai/codex.nix"
     "home/base/ai/dsh.nix"
-    "home/base/ai/mcp.nix"
+    "home/base/ai/dagu.nix"
     "home/base/ai/deja.nix"
     "home/base/ai/ocr.nix"
     "home/base/ai/opencode.nix"

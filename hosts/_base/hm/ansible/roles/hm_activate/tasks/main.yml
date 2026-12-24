@@ -15,7 +15,7 @@
   ansible.builtin.file:
     path: "{{ hm_home }}/.config/herdr-core/config.toml"
     state: absent
-  when: hm_legacy_cleanup and hm_activate_herdr_config.stat.exists and not hm_activate_herdr_config.stat.islnk
+  when: hm_activate_herdr_config.stat.exists and not hm_activate_herdr_config.stat.islnk
 
 - name: Check legacy nezha config
   ansible.builtin.stat:
@@ -27,7 +27,7 @@
   ansible.builtin.file:
     path: "{{ hm_home }}/.config/nezha/config.json"
     state: absent
-  when: hm_legacy_cleanup and hm_activate_nezha_config.stat.exists and not hm_activate_nezha_config.stat.islnk
+  when: hm_activate_nezha_config.stat.exists and not hm_activate_nezha_config.stat.islnk
 
 - name: Activate HM generation  # noqa: command-instead-of-shell
   ansible.builtin.shell:

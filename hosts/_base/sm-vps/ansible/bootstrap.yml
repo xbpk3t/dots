@@ -253,11 +253,8 @@
   tasks:
     - name: 4a sshd 硬化 drop-in（copy + validate）
       ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/99-sm-hardening.conf"
         dest: "{{ sm_sshd_dropin }}"
-        content: |
-          PermitRootLogin no
-          PasswordAuthentication no
-          KbdInteractiveAuthentication no
         mode: "0644"
         validate: "sshd -t -f %s"
       when: not sm_shared | default(false)

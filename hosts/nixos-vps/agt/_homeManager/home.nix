@@ -68,6 +68,8 @@ in
       herdr-core = {
         enable = true;
         settings.restore_screen = false;
+        holdMemoryMax = "2400M";
+        holdMemorySwapMax = "1G";
       };
 
       ssh-hosts = {
@@ -175,12 +177,6 @@ in
 
     zzz.enable = true;
   };
-
-  xdg.configFile."systemd/user/hc-hold-.service.d/memory.conf".text = ''
-    [Service]
-    MemoryMax=2400M
-    MemorySwapMax=1G
-  '';
 
   home.packages = [ pkgs.restic ];
 
