@@ -27,6 +27,7 @@ applyTo: "infra/**"
 - KV 的 `__me-workers_sites_assets` 不纳管；D1/KV/R2 是 adopt-existing，首次应 `no-op plan`。
 - Tailnet ACL 默认拒绝，必须按“先 tag/re-auth 再 deny”的两阶段切换。
 - `deviceCapabilityTags` 只列当前 tailnet 设备。
+- 退役 tailnet 设备：先从 `deviceCapabilityTags` 删条目会让 `tailscale_device_key.servers` 触发 destroy 并重新启用 key 过期；必须按 `task tf:state-rm STACK=infra/stacks/tailscale/tailnet ADDRESS='tailscale_device_key.servers["<device>"]'` 先摘 state，再删配置（该资源有 `prevent_destroy`，顺序反了 plan 会报错）。
 - `tailscale up --force-reauth` 必须带 authkey。
 - Tailscale SSH 已关闭（SSH 走 OpenSSH）。
 

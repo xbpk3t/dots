@@ -360,6 +360,9 @@ assert lib.assertMsg (lib.elem allowAllGrant aclTagging.grants)
       for_each = lib.tf.ref "data.tailscale_device.servers";
       device_id = lib.tf.ref "each.value.id";
       key_expiry_disabled = true;
+      lifecycle = {
+        prevent_destroy = true;
+      };
     };
   };
 
