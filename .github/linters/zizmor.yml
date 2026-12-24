@@ -4,8 +4,6 @@ rules:
     disable: true
   unpinned-uses:
     disable: true
-  artipacked:
-    disable: true
   dangerous-triggers:
     ignore:
-      - maintenance.yml
+      - maintenance.yml:28

@@ -21,6 +21,8 @@ jobs:
       hosts: ${{ steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Nix CI (ci-task)
         uses: ./.github/actions/nix-ci
         with:
@@ -44,6 +46,8 @@ jobs:
         host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Nix CI
         uses: ./.github/actions/nix-ci
       - uses: natsukium/nix-diff-action@v1.2.1
@@ -63,6 +67,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: natsukium/nix-diff-action@v1.2.1
         with:
           mode: comment-only
