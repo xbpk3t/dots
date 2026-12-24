@@ -170,6 +170,7 @@ end
 
 function obj:_cleanupNoiseProcesses()
   if self:_noiseTaskRunning() then
+    self._plannedStopTask = self._noiseTask
     self._noiseTask:terminate()
     hs.timer.usleep(150000)
   end
@@ -216,8 +217,12 @@ function obj:_startNoise(sound)
       self.logger.e(err)
     end
 
+    local plannedStop = self._plannedStopTask == task
+    if plannedStop then
+      self._plannedStopTask = nil
+    end
     local reason = task and task:terminationReason() or false
-    if exitCode ~= 0 and err == "" and exitCode ~= 15 and reason ~= "interrupt" then
+    if not plannedStop and exitCode ~= 0 and err == "" and reason ~= "interrupt" then
       self.logger.w("noise worker exited with code " .. tostring(exitCode))
     end
   end, { sp, "loop", normalized })

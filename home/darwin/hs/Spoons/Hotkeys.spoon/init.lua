@@ -48,32 +48,41 @@ local function chromeTabToMarkdownLink()
 
   hs.application.launchOrFocusByBundleID("com.google.Chrome")
 
-  hs.timer.usleep(200000)
-
-  local ok, result = hs.osascript.applescript([[
-    tell application "Google Chrome"
-      if it is running then
-        set tabTitle to title of active tab of front window
-        set tabURL to URL of active tab of front window
-        return tabTitle & "\t" & tabURL
-      end if
-    end tell
-  ]])
-
-  if not ok or not result then
-    alerts.error("Chrome 未运行或无活动标签页")
-    obj.logger.w("Chrome not running or no active tab")
-    return
+  local title, url, lastResult
+  for attempt = 1, 20 do
+    local ok, result = hs.osascript.applescript([[
+      tell application "Google Chrome"
+        if it is running then
+          set tabTitle to title of active tab of front window
+          set tabURL to URL of active tab of front window
+          return tabTitle & "\t" & tabURL
+        end if
+      end tell
+    ]])
+    if ok and result then
+      lastResult = result
+      title, url = result:match("^(.-)\t(.+)$")
+      if title and url then
+        break
+      end
+    end
+    if attempt < 20 then
+      hs.timer.usleep(100000)
+    end
   end
 
-  obj.logger.i("Raw AppleScript result: " .. tostring(result))
-
-  local title, url = result:match("^(.-)\t(.+)$")
   if not title or not url then
-    alerts.error("无法获取标签页信息")
-    obj.logger.e("Failed to parse Chrome tab info: " .. tostring(result))
+    if lastResult then
+      alerts.error("无法获取标签页信息")
+      obj.logger.e("Failed to parse Chrome tab info: " .. tostring(lastResult))
+    else
+      alerts.error("Chrome 未运行或无活动标签页")
+      obj.logger.w("Chrome not running or no active tab")
+    end
     return
   end
+
+  obj.logger.i("Raw AppleScript result: " .. tostring(lastResult))
 
   local markdownLink = "[" .. title .. "](" .. url .. ")"
   hs.pasteboard.setContents(markdownLink)

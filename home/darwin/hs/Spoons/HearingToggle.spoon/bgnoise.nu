@@ -74,7 +74,11 @@ def loop-noise [s: string]: nothing -> nothing {
 
   while true {
     for file in $files {
-      do --ignore-errors { ^afplay -v $volume $file }
+      let result = (^afplay -v $volume $file | complete)
+      if $result.exit_code != 0 and $result.exit_code != -15 {
+        let stderr = ($result.stderr | str trim)
+        print -e $"afplay failed for ($file) (status ($result.exit_code)): ($stderr)"
+      }
     }
   }
 }

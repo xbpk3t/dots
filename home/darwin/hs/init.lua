@@ -4,9 +4,6 @@ hs.ipc = require("hs.ipc")
 
 local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 
-local _timers = _G.__hs_timers or {}
-_G.__hs_timers = _timers
-
 local function loadSpoon(name, onLoad)
   local ok, err = pcall(function()
     hs.loadSpoon(name)
@@ -39,7 +36,10 @@ local successLimitCoord, errLimitCoord = pcall(function()
       end
     end
   end
-  _timers.coordinator = hs.timer.doEvery(limits.checkInterval, tickLimitSpoons)
+  if spoon._limitCoordinatorTimer then
+    spoon._limitCoordinatorTimer:stop()
+  end
+  spoon._limitCoordinatorTimer = hs.timer.doEvery(limits.checkInterval, tickLimitSpoons)
   tickLimitSpoons()
   hs.logger.new("init").i("limit coordinator started interval=" .. tostring(limits.checkInterval) .. "s")
 end)
@@ -53,7 +53,10 @@ loadSpoon("HearingToggle")
 
 loadSpoon("Hotkeys")
 
-_timers.healthReminder = hs.timer.doEvery(40 * 60, function()
+if spoon._healthReminderTimer then
+  spoon._healthReminderTimer:stop()
+end
+spoon._healthReminderTimer = hs.timer.doEvery(40 * 60, function()
   alerts.info("站起来活动一下吧！")
 end)
 

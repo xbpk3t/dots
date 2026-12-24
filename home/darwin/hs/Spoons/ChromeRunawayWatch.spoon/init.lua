@@ -143,9 +143,6 @@ function obj:start()
   self._timer = hs.timer.doEvery(self.checkInterval, function()
     obj:checkNow()
   end)
-  local timers = _G.__hs_timers or {}
-  _G.__hs_timers = timers
-  timers.chromeRunawayWatch = self._timer
   self.logger.i(
     string.format(
       "started cpuThreshold=%s sustainedChecks=%d checkInterval=%ds",
@@ -161,9 +158,6 @@ function obj:stop()
   if self._timer then
     self._timer:stop()
     self._timer = nil
-  end
-  if _G.__hs_timers then
-    _G.__hs_timers.chromeRunawayWatch = nil
   end
   counts = {}
   self.logger.i("stopped")
