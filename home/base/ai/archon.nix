@@ -279,7 +279,10 @@ in
         packages = [
           pkgs.archon
           initScript
-        ];
+        ]
+        # Archon 的 SDLC script 节点用 `runtime: bun`；部分 curated host（如 dev）
+        # 不 import langs/ts.nix，需要由 Archon 模块自己保证 PATH 上有 bun。
+        ++ lib.optional (!config.programs.bun.enable) pkgs.bun;
 
         # 固定关闭匿名 telemetry（更新检查无 opt-out，保留）。
         sessionVariables = {
