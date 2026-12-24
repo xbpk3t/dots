@@ -24,7 +24,7 @@ let
       			encode zstd gzip
       			reverse_proxy http://127.0.0.1:${toString uiUpstreams.${name}} {
       				header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
-      \t\t\t\t${lib.optionalString (name == "archon") "flush_interval -1"}
+          ${lib.optionalString (name == "archon") "flush_interval -1"}
       			}
       		}
     '') serviceDomains.devUi
