@@ -10,6 +10,8 @@ let
   homeDir = config.home.homeDirectory;
   checkout = "${homeDir}/Desktop/dots";
   sdlcRepo = "github.com/xbpk3t/dots";
+  # serve host 的 GitHub label 观察源；由 archon-init 从 bundled pack 的 binding 生成。
+  webhookSourcesFile = "${homeDir}/.archon/webhook-sources.json";
 
   # wake/serve job 会继续暂停的 run、拉起触发后的流程；launchd/systemd 默认 PATH 很窄，
   # 需要和交互式 shell 一样能找到 task/claude/gh/bun/uv 等（同 dagu.nix 的 schedulerPath）。
@@ -73,6 +75,10 @@ let
       ${lib.optionalString (cfg.serve.publicUrl != null) ''
         export ARCHON_PUBLIC_URL=${lib.escapeShellArg cfg.serve.publicUrl}
       ''}
+      # 只让 serve host 观察 GitHub 事件；首次 activation 前文件可能尚未生成。
+      if [ -f ${lib.escapeShellArg webhookSourcesFile} ]; then
+        export ARCHON_WEBHOOK_SOURCES=${lib.escapeShellArg webhookSourcesFile}
+      fi
       exec ${pkgs.archon}/bin/archon serve --port ${toString cfg.serve.port}
     '';
   };
@@ -100,8 +106,8 @@ let
     '';
   };
 
-  # 机器级状态不能静态写进 Nix：project 注册在数据库；build-after-answer binding
-  # 含每个 ARCHON_HOME 随机生成的 runAsUserId，以及 hostId/cwd。activation 幂等补齐。
+  # 机器级状态不能静态写进 Nix：project 注册在数据库；binding 含每个 ARCHON_HOME
+  # 随机生成的 runAsUserId，以及 hostId/cwd。activation 幂等补齐。
   initScript = pkgs.writeShellApplication {
     name = "archon-init";
     runtimeInputs = [
@@ -109,6 +115,7 @@ let
       pkgs.coreutils
       pkgs.diffutils
       pkgs.git
+      pkgs.jq
     ];
     text = ''
       export ARCHON_TELEMETRY_DISABLED=1
@@ -149,6 +156,56 @@ let
           fi
         fi
       fi
+      ${lib.optionalString cfg.serve.enable ''
+        # label -> intake -> build-queue：run-ended trigger 落 triggers，事件 binding
+        # 只进 ARCHON_WEBHOOK_SOURCES 观察源；不配 webhookSecretEnv，走 60s 轮询。
+        mkdir -p "$tmp/observe"
+        if ! err=$(archon pack bindings sdlc \
+          --repo ${lib.escapeShellArg sdlcRepo} \
+          --cwd ${lib.escapeShellArg checkout} \
+          --only build-after-intake,intake-labels \
+          --out "$tmp/observe" 2>&1 >/dev/null); then
+          echo "archon-init: pack bindings (observe) failed: $err" >&2
+          exit 0
+        fi
+
+        event_binding=""
+        for f in "$tmp/observe"/*.json; do
+          [ -f "$f" ] || continue
+          case "$(basename "$f")" in
+            *-intake-labels-*.json) event_binding="$f" ;;
+            *)
+              dst="$HOME/.archon/triggers/$(basename "$f")"
+              if [ ! -f "$dst" ] || ! cmp -s "$f" "$dst"; then
+                if ! err=$(archon trigger add "$f" 2>&1 >/dev/null); then
+                  echo "archon-init: trigger add failed: $err" >&2
+                fi
+              fi
+              ;;
+          esac
+        done
+
+        if [ -n "$event_binding" ]; then
+          if ! err=$(jq -n --slurpfile b "$event_binding" '{
+            version: 1,
+            sources: [{
+              sourceInstanceId: "sdlc-xbpk3t-dots-github",
+              module: "archon:github",
+              config: { version: 1, host: "github.com", bindings: [$b[0].binding] },
+              observe: { everySeconds: 60 }
+            }]
+          }' 2>&1 > "$tmp/observe/webhook-sources.json"); then
+            echo "archon-init: webhook sources render failed: $err" >&2
+            exit 0
+          fi
+          dst=$HOME/.archon/webhook-sources.json
+          if [ ! -f "$dst" ] || ! cmp -s "$tmp/observe/webhook-sources.json" "$dst"; then
+            mkdir -p "$HOME/.archon"
+            install -m 0644 "$tmp/observe/webhook-sources.json" "$dst.tmp.$$"
+            mv -f "$dst.tmp.$$" "$dst"
+          fi
+        fi
+      ''}
     '';
   };
 
