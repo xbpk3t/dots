@@ -10,6 +10,9 @@ inputs:
   ocr_model:
     default: ""
     description: "Optional ocr model override, e.g. free"
+  base_ref:
+    default: ""
+    description: "Override the review base, e.g. origin/main (default: upstream, else origin/main)"
 
 nodes:
   - id: prep
@@ -20,12 +23,17 @@ nodes:
         git status --short >&2
         exit 1
       fi
-      base_ref=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
-      if [ -z "$base_ref" ]; then
-        if git rev-parse --verify -q origin/main >/dev/null; then
-          base_ref=origin/main
-        else
-          base_ref=main
+      if [ -n "${INPUTS_BASE_REF:-}" ]; then
+        base_ref="$INPUTS_BASE_REF"
+        git rev-parse --verify -q "$base_ref^{commit}" >/dev/null || { echo "pre-pr-review: invalid base ref: $base_ref" >&2; exit 1; }
+      else
+        base_ref=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
+        if [ -z "$base_ref" ]; then
+          if git rev-parse --verify -q origin/main >/dev/null; then
+            base_ref=origin/main
+          else
+            base_ref=main
+          fi
         fi
       fi
       count=$(git rev-list --count "$base_ref..HEAD")

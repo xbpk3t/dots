@@ -1,6 +1,6 @@
 # 默认 deepseek-v4.1-flash 在 SDLC 的 route 节点会输出占位符结构化结果；
 # gateway 的 glm-5.3 可用。项目级 repo config 对所有 host/工作流生效。
 tiers:
-  small: { provider: claude, model: auto/glm-5.3 }
-  medium: { provider: claude, model: auto/glm-5.3 }
-  large: { provider: claude, model: auto/glm-5.3 }
+  small: {provider: claude, model: auto/glm-5.3}
+  medium: {provider: claude, model: auto/glm-5.3}
+  large: {provider: claude, model: auto/glm-5.3}
