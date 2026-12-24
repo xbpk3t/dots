@@ -1,7 +1,3 @@
-# nix-unit suite：drift inventory 契约。
-#
-# 只断言“数据形状与状态语义”，不碰上游、不跑 probe；那些在
-# taskfile/.nu/drift/*-test.nu 里测。
 { drift }:
 {
   testInventoryValid = {

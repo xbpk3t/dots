@@ -1,7 +1,3 @@
-# zzz routing statistics: ~/.claude/zzz-stats.json.
-#
-# Mirrors docs-alfred cmd/skx/internal/skx/stats.go: JSON array of
-# {name, last_ts, target, count}; written 0600 with best-effort callers.
 
 use ../base/mod.nu [fail err-msg]
 use ./prompt.nu [prompt-list-name]

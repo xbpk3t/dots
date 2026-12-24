@@ -8,7 +8,6 @@
 #   故登录 shell 仍由 deploy:sm 任务的 usermod 设置，这里只把 zsh 路径注册进合法 shell 列表。
 { userMeta, ... }:
 let
-  # 登录 shell 路径：由 userMeta 推导，避免硬编码 luck（对抗式审查低风险遗留）。
   shellPath = "/home/${userMeta.username}/.nix-profile/bin/zsh";
 in
 {

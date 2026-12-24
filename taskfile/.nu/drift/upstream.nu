@@ -1,7 +1,6 @@
 use ../base/mod.nu *
 use ../nix/eval.nu [nix-eval-json]
 
-# track -> 上游源码子目录。
 const TRACK_SUBDIR = {
     hm: "modules"
     nixos: "nixos/modules"
@@ -79,6 +78,10 @@ export def unit-pattern [unit: string]: nothing -> string {
     'systemd\.(user\.)?services\."' + $unit + '"(\.|\s|=)|systemd\.(user\.)?services\.' + $unit + '(\.|\s|=)|launchd\.(agents|daemons)\.' + $unit + '(\.|\s|=)|nameValuePair "' + $unit + '"|serviceName = "' + $unit + '"'
 }
 
+def scans-unit-evidence [entry: record]: nothing -> bool {
+    $entry.status != "extend"
+}
+
 # A 类 findings：inventory × 上游源码。
 export def a-findings [root: path, inventory: record]: nothing -> list<record> {
     let sources = (input-paths $root)
@@ -97,15 +100,13 @@ export def a-findings [root: path, inventory: record]: nothing -> list<record> {
         let subject = $entry.subject
         let option_hits = (definition-hits $src $subject)
         let units = ($entry | get -o units | default [])
-        # extend 已经确认是上游模块的 override；再按 subject 扫 unit 只会把
-        # `services.<subject>` 当成 unit 证据，产生重复噪声。
         let unit_hits = (
-            if $entry.status == "extend" {
-                []
-            } else {
+            if (scans-unit-evidence $entry) {
                 $units
                 | each {|unit| scan-source $src (unit-pattern $unit) }
                 | flatten
+            } else {
+                []
             }
         )
         let paths = ($entry | get -o paths | default {} | values)

@@ -1,7 +1,3 @@
---- === ChromeTabLimit Notifications ===
----
---- compact hs.alert（通过 shared_alerts）；超限时长来自 shared_limit_alerts
-
 local notifs = {}
 local alerts = dofile(hs.configdir .. "/Spoons/shared_alerts.lua")
 local limits = dofile(hs.configdir .. "/Spoons/shared_limit_alerts.lua")

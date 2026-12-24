@@ -10,12 +10,9 @@
 let
   inherit (globals.networking) nameservers;
   linuxFonts = (import ../../../../modules/fonts.nix { inherit pkgs; }).linux;
-  # dev 的 tailnet IP：只作为 Caddyfile 上游（agt relay → dev Caddy）。
   devIp = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
   serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
   extraUiHosts = lib.attrValues serviceDomains.devUi;
-  # Caddyfile 保持为真实文件，pre-commit 才能跑 caddy fmt/adapt；
-  # 构建时把占位符替换成 dev 的 tailnet IP 与 service-domains.nix 里的 UI 域名。
   caddyfile =
     lib.replaceStrings
       [
@@ -36,11 +33,16 @@ in
     ../../../../secrets/default.nix
   ];
 
+  assertions = [
+    {
+      assertion = !(config.systemd.slices."user".sliceConfig ? MemoryHigh);
+      message = "agt: user.slice must not set MemoryHigh (4G memory pressure loops; LUC-562); use MemoryMax/MemorySwapMax only.";
+    }
+  ];
+
   modules = {
     os = {
-      # 内存压力采样：假死时的 PSI / memory.events 必须落在 journal 里（LUC-562）。
       memwatch.enable = true;
-      # 4G agent 当前没有容器；Docker 守护进程常驻约 120M，agt 上关闭。
       vm.docker.enable = false;
     };
 
@@ -48,7 +50,6 @@ in
       tailscale = {
         derper = {
           enable = true;
-          # 短域名 nva = nixos-vps-agt；域名事实在 hosts/nixos-vps/agt/meta.nix。
           acmeEmail = mail;
         };
         # Mac（对称 NAT）↔ hermes 打洞失败后，用 agt（上海）做低延迟 peer relay，
@@ -67,11 +68,6 @@ in
     infra = {
       nezha.agent.uuid = "5b8a9ab4-6ed8-4e5d-9c45-03425b6b4644";
 
-      # pull 模式部署：本机进程执行 switch，不在任何 SSH 会话里。
-      # agt 没有 docker，也没有 sing-box（入口走 host caddy + derper），
-      # 所以只检查实际存在的单元。
-      # 开关不在这里：`deploy.auto`（meta.nix）是唯一声明点，
-      # 模块的 enable 由它派生。
       comin = {
         # sshd/tailscaled 基线由模块固定加上，这里只声明本机增量。
         extraHealthUnits = [
@@ -84,15 +80,11 @@ in
   };
 
   networking.firewall = {
-    # 只开 tailscale0 的 80/443；公网 80/443 由默认 firewall 关闭。
     interfaces.tailscale0.allowedTCPPorts = [
       80
       443
     ];
   };
-  # LUC-585：China 客户端 → agt（TLS + kernel TCP）→ dev host Caddy → 服务。
-  # agt 只做入口/relay；只签发实际使用的站点名（含 service-domains.nix 的
-  # UI 域名），避免把 *.lucc.dev 通配符私钥放在公网 VPS 上。
   security.acme.certs."llm.lucc.dev" = {
     email = mail;
     dnsProvider = "cloudflare";
@@ -113,10 +105,6 @@ in
       after = [ "acme-llm.lucc.dev.service" ];
       wants = [ "acme-llm.lucc.dev.service" ];
 
-      # LUC-585：agt 是中国侧唯一 relay，Caddy 单点必须优先存活。Caddy RSS
-      # 约 35M；256M 上限足够反代多个服务，同时限制异常流量拖垮 4G 整机。
-      # OOMScoreAdjust 让内核 OOM killer 优先选其他进程；Restart=always
-      # 覆盖 nixpkgs caddy 模块默认的 on-failure，clean exit 也自动拉起。
       serviceConfig = mylib.systemdHardening // {
         MemoryHigh = "192M";
         MemoryMax = "256M";
@@ -138,36 +126,14 @@ in
       };
     };
 
-    # 本地 build 的内存兜底：nix-daemon 及其 build 子进程都受这个 cgroup 限制。
-    # 超限时是 build 失败，而不是整机 OOM；eval 是客户端进程，由 user.slice 上限覆盖。
     services.nix-daemon.serviceConfig = {
       MemoryHigh = "1200M";
       MemoryMax = "2000M";
-      # 构建的 swap 也要有边界；超限时是 build 失败，而不是拖垮整机。
       MemorySwapMax = "1G";
     };
 
-    # 4G agent 机的用户会话硬上限：把 OOM 限制在 user.slice 内，
-    # 避免 Chromium/Claude 把内核/系统服务一起拖死。dev(6G) 不继承。
-    #
-    # LUC-562 二次复盘（2026-12-03）：这里**不要**再设 MemoryHigh。
-    # memory.high 是节流阀不是 killer：2400M 低于该 cgroup 的常态占用
-    # （page cache 计入 memory.current，实测 anon 572M + file 1422M），
-    # 于是整机空闲时也恒在 high 上抖动——开机 23 分钟 high 事件 1.7 万次，
-    # max/oom_kill 事件为 0。这个状态下「没人 kill」是设计行为：
-    #   * earlyoom 看全局 MemAvailable，被 cgroup 余量托住，永远 >10%；
-    #   * oomd 的 PSI 在匀速节流下上不去，80%/30s 够不着；
-    #   * PID1 健康，softdog 不触发。
-    # 20:17 那次复现给了一个正面证据：oomd 确实在 user.slice PSI 88.29%
-    # 持续 30s 后杀掉了 hc-hold 整组 145 个进程（会话全灭、机器没重启就恢复）。
-    # 也就是说这条路的代价是「先彻底卡死 30s+，再连坐整组」；它不该是常态
-    # 治理手段。只留 memory.max：超限即 cgroup OOM kill（快速失败、只死一个
-    # 会话），不再有「一直节流但永不 kill」的中间态。memwatch 负责留曲线。
     slices."user".sliceConfig = {
       MemoryMax = "2900M";
-      # 只限 RAM 不够：cgroup 默认可以无限用 swap，溢出会进 zram/磁盘。
-      # 但 swap 用量本身就是 zram 的 RAM 占用（不可回收）：LUC-562 里 2G
-      # 上限让 zram 吃掉隐藏内存。它现在是兜底，不是主判据。
       MemorySwapMax = "1G";
     };
   };
@@ -221,9 +187,6 @@ in
   # 固定 derper UID，供 mihomo exclude-uid 使用；当前自动分配就是 993。
   users.users.derper.uid = 993;
 
-  # Chrome 需要 fontconfig/字体；不要继承 server 的 fonts 关闭策略。
-  # 用 modules/fonts.nix 的 `linux`（西文 + 黑体 + emoji），不背桌面专用的
-  # source-han-* 全家桶：这台是 4G VPS，只为 Chrome 能渲染。
   fonts = {
     fontconfig.enable = true;
     packages = linuxFonts;

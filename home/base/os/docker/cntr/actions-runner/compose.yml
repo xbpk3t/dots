@@ -1,38 +1,19 @@
 ---
-# 使用 myoung34/github-runner 镜像，通过 PAT（ACCESS_TOKEN）自动管理
-# short-lived runner token，无需手动注册/轮换。
-#
-# 依赖 host shell 环境中的 ACTIONS_RUNNER_TOKEN 变量（经由 sops +
-# home.sessionVariables 注入），不依赖 .env 文件。
-#
-# 重要：必须 DISABLE_AUTO_UPDATE + 钉死 image tag。
-# runner 进程内 self-update 会改写容器可写层的 /actions-runner/bin，
-# 半截失败会导致 bin 缺失、exit 127 崩溃循环（GitHub 侧 runners=0）。
-# 升级方式：改 image tag → pull → compose up -d，不要让容器内自更新。
 
 name: actions-runner
 
 services:
   runner:
-    # 钉版本，勿用 latest（避免与上游 self-update 不同步）
     image: myoung34/github-runner:2.338.2
     container_name: actions-runner
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
 
-      # GitHub PAT（需 Administration: Write scope），由 host sessionVariables 传递
       ACCESS_TOKEN: ${GITHUB_TOKEN}
-      # REPO_URL: 注册到 repo 级别 runner，只服务于该 repo 的 workflow。
-      #           若改为 org 级别（整个组织共享），注释掉 REPO_URL 改用:
-      #           ORG_NAME: xbpk3t
       REPO_URL: https://github.com/xbpk3t/docs
       RUNNER_NAME: docs-vps-runner
       LABELS: self-hosted,linux,vps
-      # RUN_AS_ROOT: "true" → 容器内以 root 运行 runner 进程。
-      #   默认镜像会创建非 root runner 用户，设 true 后 CI step 可直接
-      #   执行 apt install / docker 等需要 root 的操作，避免权限问题。
-      #   自托管 VPS 是信任环境，开 true 省心；安全敏感场景建议关掉。
       RUN_AS_ROOT: "true"
       # 关掉 runner 进程内自动升级（传给 config.sh --disableupdate）。
       # 任意 truthy 值均可；升级请改上面的 image tag 后 recreate。
@@ -40,14 +21,11 @@ services:
     volumes:
       - runner_data:/tmp/runner
       - ~/.opencli/xiaoyuzhou.json:/root/.opencli/xiaoyuzhou.json
-    # default 保留 runner 自身出网；edge 让 docs CI 用 Docker DNS 访问
-    # rsshub:1200（Phase 3 self-hosted workflows）。
     networks:
       - default
       - edge
 
 volumes:
-  # 固定卷名：不跟 compose 项目（目录名）走，与 golang stack 的命名约定一致。
   runner_data:
     name: actions-runner_runner_data
 

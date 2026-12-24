@@ -1,10 +1,4 @@
 ---
-# First contact: install nix-portable + herdr-core directly; no proxy
-# dependency. Connection credentials are provided by the operator
-# (--private-key, or --ask-pass when the platform allows passwords).
-# No closure-transfer fallback.
-#
-# After this play, run the main bootstrap.yml (task nix:hm:apply) for build/
 - name: "Hm PA first contact (direct)"
   hosts: hm
   gather_facts: false
@@ -34,7 +28,6 @@
         state: directory
         mode: "0755"
 
-    # force: false keeps an existing binary; the hm_bootstrap role validates it.
     - name: Download nix-portable
       ansible.builtin.get_url:
         url: "{{ hm_nix_portable_url }}"
@@ -197,7 +190,6 @@
       ansible.builtin.import_role:
         name: hm_tailscale
 
-    # Reuse the role's stat+link; zsh is not installed yet at first contact.
     - name: System extras (herdr links only)
       ansible.builtin.import_role:
         name: hm_system_extras

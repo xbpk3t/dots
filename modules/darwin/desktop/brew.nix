@@ -12,9 +12,6 @@ in
 {
   options.modules.darwin.brew.enable = lib.mkEnableOption "Homebrew (nix-homebrew)";
 
-  # 我们常说（对Nix来说） Docker是 escape hatch，其实在Nix里，brew也是 escape hatch
-  # 我们可以把
-
   imports = [
     inputs.nix-homebrew.darwinModules.nix-homebrew
   ];
@@ -43,33 +40,18 @@ in
         "alfred"
         "hammerspoon"
 
-        # "goland"
         "zed"
 
         "wechat"
-        # "wechatwork"
-        # "wetype"
 
-        #"tailscale-app"
-
-        # [2026-01-17] 在mac上我选择用chrome，而非firefox。因为
         "google-chrome"
-
-        # "ghostty"
-
-        # "firefox"
-
-        # [2026-03-28] 用不到了。对我来说 raycast核心功能就是 todoist，直接用web端了。另外raycast需要常驻内存200MB左右（包体本身占用内存150MB, 还有个座位 extension的node进程，50MB）
-        # "raycast"
 
         # herdr-app：改由 llm-agents 的包提供（hosts/macos-ws/mba/_homeManager/home.nix 的
         # modules.devops.herdr-app.enable），配置走 files/herdr-app 的软链。
         # 两套并存会抢同一个 app 入口，所以 cask 注释掉。
-        # "herdr-app"
         # herdr-app：桌面 app；本地 core 由 app 首次启动时自行安装（签名 bundle，
         # 保持 macOS Full Disk Access 授权稳定），不走 nix。
         # NOTE: [2026-11-15] 也可以直接走 llm-agents 的 herdr-app，之后再看。如果之后 linux desktop上要用 herdr-app，就走 llm-agents
-        # "herdr-app"
 
         # rex-app：Superlogical 的终端 app，它自带 server（所以 mba 上
         # modules.devops.rex.server = false）。CLI 也不由 nix 装
@@ -77,22 +59,12 @@ in
         "rex-app"
 
         "macshot"
-
-        # "reqable"
-        # "wireshark-app"
-        # "rustdesk"
-        # "orbstack"
-        # "jetbrains-toolbox"
-        # "visual-studio-code"
-        # "tencent-lemon"
       ];
-      # 开启这个配置，以及autoUpdate。完全由nix管理brew
       greedyCasks = true;
 
       onActivation = {
         # 只安装nix配置的pkg，除此之外全部移除
         cleanup = "zap";
-        # 每次rebuild时，自动升级brew
         autoUpdate = false;
         upgrade = false;
       };

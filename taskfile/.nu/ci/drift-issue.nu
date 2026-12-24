@@ -1,10 +1,5 @@
 #!/usr/bin/env nu
 
-# Update the rolling `config-drift` issue from the rendered drift report.
-#
-#   nu taskfile/.nu/ci/drift-issue.nu --report .drift/drift.md
-#
-# --dry-run executes read-only gh queries and prints mutating commands.
 
 use ../base/mod.nu *
 use ./gh.nu *

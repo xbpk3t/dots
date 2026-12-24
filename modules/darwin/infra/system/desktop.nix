@@ -1,9 +1,6 @@
-# macOS 桌面交互偏好：Dock / Finder / 触控板 / 窗口管理 / Spaces。
 _: {
   system.defaults = {
-    # Dock settings
     dock = {
-      # Smaller dock size as requested
       tilesize = 2;
       magnification = false;
 
@@ -22,20 +19,17 @@ _: {
       # Hot Corner
       # Mac的hot corner其实挺傻的（非常干扰，导致误操作），所以全部取消掉
       # https://mynixos.com/nix-darwin/option/system.defaults.dock.wvous-bl-corner
-      wvous-tl-corner = 1; # top-left
-      wvous-tr-corner = 1; # top-right
-      wvous-bl-corner = 1; # bottom-left
-      wvous-br-corner = 1; # bottom-right
+      wvous-tl-corner = 1;
+      wvous-tr-corner = 1;
+      wvous-bl-corner = 1;
+      wvous-br-corner = 1;
 
-      # Mission Ctrl 相关
-      #
       # Automatically rearrange Spaces based on most recent use → 关
       mru-spaces = false;
       # Group windows by application → 开
       expose-group-apps = true;
     };
 
-    # Finder settings
     finder = {
       AppleShowAllFiles = true;
       ShowPathbar = true;
@@ -51,7 +45,6 @@ _: {
       FXRemoveOldTrashItems = true;
     };
 
-    # Trackpad settings
     trackpad = {
       ActuationStrength = 0;
       Clicking = true;
@@ -70,7 +63,6 @@ _: {
       TrackpadThreeFingerTapGesture = 2;
     };
 
-    # Window manager settings
     WindowManager = {
       # window分组策略
       AppWindowGroupingBehavior = true;
@@ -101,7 +93,6 @@ _: {
       StageManagerHideWidgets = true;
     };
 
-    # Mission control settings
     spaces = {
       # Displays have separate Spaces → 关
       # 表示 Spaces 跨显示器（即 UI 里的 “Displays have separate Spaces” 关闭）
@@ -119,12 +110,6 @@ _: {
       # 怎么关闭 mac 的触摸板？
       # 在Accessibility中，勾选“有鼠标或无线触控板时忽略内置触控板”。需要注意的是，只有 magic mouse 才能识别，其他鼠标识别不出来，无法关闭触摸板。
       # https://github.com/nix-darwin/nix-darwin/issues/1572/
-      #        "com.apple.AppleMultitouchTrackpad" = {
-      #          USBMouseStopsTrackpad = 1;
-      #        };
-      #        "com.apple.driver.AppleBluetoothMultitouch.trackpad" = {
-      #          USBMouseStopsTrackpad = 1;
-      #        };
     };
   };
 }

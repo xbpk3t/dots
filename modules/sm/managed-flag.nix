@@ -1,5 +1,3 @@
-# 可验证系统态：/etc/sm-vps-managed + 简单 oneshot unit（幂等 switch 证明）。
-# 不接 tailscale/sshd——sm 轨的模块树保持薄；tailscale 由官方脚本在 bootstrap 处理（Phase 8）。
 {
   pkgs,
   lib,

@@ -18,7 +18,6 @@ with-temp-dir {|dir|
     assert ($option_hits | is-not-empty)
     assert ($unit_hits | is-not-empty)
 
-    # restic-backup 不能命中 restic-backups-${name}
     'serviceName = "restic-backups-${name}";' | save ($src | path join "restic.nix")
     assert ((scan-source $src (unit-pattern "restic-backup")) | is-empty)
 
@@ -33,7 +32,6 @@ with-temp-dir {|dir|
     let extend = { kind: "service", status: "extend" }
     assert equal (classify $extend $option_hits $unit_hits []) "extend"
 
-    # news 文件不能作为 option 证据；报告必须指向真正的 module 定义。
     mkdir ($src | path join "misc/news")
     mkdir ($src | path join "programs")
     'programs.bar = { };' | save ($src | path join "misc/news/bar.nix")

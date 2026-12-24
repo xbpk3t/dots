@@ -1,10 +1,5 @@
 #!/usr/bin/env nu
 
-# 从 lib/meta/facts/pkgs.nix 的树形结构生成 home/pkgs.nix。
-#
-# 只读 facts 的 attrset/list 形状（nix-instantiate --parse，不 eval nixpkgs）；
-# 包本身仍由生成物里的 g.<path> 引用 facts，不在生成物里重复包名。
-# 因此改包内容不需要 regen，只有增删/重命名节点才需要重跑。
 
 use ../../.nu/mod.nu [fail find-repo-root print-plan run-checked split-space]
 
@@ -23,7 +18,6 @@ def is-node [value: oneof<record, bool>]: nothing -> bool {
     ($value | describe | str starts-with record)
 }
 
-# 找到 `with pkgs; { ... }` 的根 attrset，返回 token 列表。
 def facts-tokens [root: path]: nothing -> list<string> {
     let result = (run-checked [nix-instantiate --parse ($root | path join $FACTS_REL)] --cwd $root)
     let expr = ($result.stdout | str trim)
@@ -45,7 +39,6 @@ def facts-tokens [root: path]: nothing -> list<string> {
     split-space $root_expr
 }
 
-# 递归解析 attrset；叶子（[ ... ]）记为 true，内部节点为 record。
 def parse-attrs [tokens: list<string>, start: int] {
     mut i = $start
     mut children = {}
@@ -130,15 +123,18 @@ def render-options [path: list<string>, indent: int]: record -> list<string> {
     | flatten
 }
 
-# 生成 `config.modules` 的父开关默认继承：子节点默认跟随父节点 enable。
+def render-inherit-enable [parent: string, indent: int]: nothing -> string {
+    let pad = (indent-str ($indent + 2))
+    let cond = $'config.modules.($parent).enable'
+    $pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);'
+}
+
 def render-inherit [path: list<string>, indent: int]: record -> list<string> {
     let tree = $in
     let pad = (indent-str $indent)
-    let child_pad = (indent-str ($indent + 2))
     let inherit_lines = if ($path | is-not-empty) {
         let parent = ($path | str join .)
-        let cond = $'config.modules.($parent).enable'
-        [($child_pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);')]
+        [ (render-inherit-enable $parent $indent) ]
     } else {
         []
     }
@@ -219,7 +215,7 @@ def render-module [tree: record]: nothing -> string {
 }
 
 def main [
-    --dry-run # 只打印计划，不落盘
+    --dry-run
 ]: nothing -> nothing {
     let root = (find-repo-root)
     let parsed = (parse-attrs (facts-tokens $root) 1)

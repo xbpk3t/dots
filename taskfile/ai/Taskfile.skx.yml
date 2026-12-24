@@ -1,8 +1,4 @@
 ---
-# zzz prompt 路由/校验/统计（替代 docs-alfred skx CLI）。
-#
-# 逻辑在 taskfile/.nu/ai/，这里只做薄封装。
-# 调试：task -t taskfile/Taskfile.yml skx:route NAME=choose DIR=home/base/ai/skills/zzz/references
 
 version: '3'
 

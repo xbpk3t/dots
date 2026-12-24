@@ -1,14 +1,6 @@
---- === AudioControl ===
----
---- 智能音频控制 Spoon
---- 根据 WiFi 网络连接状态和耳机连接状态自动调整系统音量
----
---- Download: [https://github.com/your-repo/AudioControl.spoon](https://github.com/your-repo/AudioControl.spoon)
-
 local obj = {}
 obj.__index = obj
 
--- Metadata
 obj.name = "AudioControl"
 obj.version = "2.1.0"
 obj.author = "Your Name <your.email@example.com>"
@@ -59,7 +51,6 @@ obj.alertOnSSIDUnavailable = true
 --- SSID 不可读取告警的冷却时间（秒），避免重复 alert
 obj.ssidUnavailableNotifyCooldownSeconds = 600
 
--- 内部状态
 obj.lastSSID = nil
 obj.lastHeadphoneState = nil
 obj.wifiWatcher = nil
@@ -85,7 +76,6 @@ local function shouldNotifySSIDUnavailable(details, force)
   then
     return false
   end
-  -- 仅在 WiFi interface 已启用时提示，避免离线场景误报
   return details and details.active and details.power
 end
 
@@ -102,7 +92,6 @@ local function notifySSIDUnavailable(details, force)
   obj.logger.w("SSID unavailable alert sent; check Hammerspoon Location Services permission")
 end
 
--- 检查当前 SSID 是否在受信任列表中
 local function isSSIDTrusted(ssid)
   ssid = wifi.normalizeSSID(ssid)
   if not ssid then
@@ -117,7 +106,6 @@ local function isSSIDTrusted(ssid)
   return false
 end
 
--- 检查是否连接了耳机
 local function isHeadphoneConnected()
   local currentDevice = hs.audiodevice.defaultOutputDevice()
   if not currentDevice then
@@ -125,7 +113,6 @@ local function isHeadphoneConnected()
   end
 
   local deviceName = currentDevice:name()
-  -- 检查设备名称是否包含耳机相关关键词
   local headphoneKeywords = {
     "headphone",
     "headset",
@@ -149,12 +136,10 @@ local function isHeadphoneConnected()
   return false
 end
 
--- 显示原生音量指示器
 local function showVolumeIndicator()
   local device = hs.audiodevice.defaultOutputDevice()
   local currentVolume = device:volume()
 
-  -- 微调音量触发显示，然后恢复
   if currentVolume >= 1 then
     device:setVolume(currentVolume - 1)
     hs.timer.doAfter(0.05, function()
@@ -168,20 +153,16 @@ local function showVolumeIndicator()
   end
 end
 
--- 设置音频音量
 local function setVolume(volume)
   hs.audiodevice.defaultOutputDevice():setVolume(volume)
-  -- 显示音量指示器
   hs.timer.doAfter(0.1, showVolumeIndicator)
 end
 
--- 主要逻辑处理函数
 local function handleAudioControl()
   local currentSSID, interface, details = wifi.getCurrentSSID(obj.wifiInterface)
   obj.wifiInterface = interface or obj.wifiInterface
   local headphoneConnected = isHeadphoneConnected()
 
-  -- 检查状态是否发生变化
   local ssidChanged = currentSSID ~= obj.lastSSID
   local headphoneStateChanged = headphoneConnected ~= obj.lastHeadphoneState
 
@@ -189,14 +170,11 @@ local function handleAudioControl()
     local wasTrusted = isSSIDTrusted(obj.lastSSID)
     local isTrusted = isSSIDTrusted(currentSSID)
 
-    -- 处理耳机状态变化
     if headphoneStateChanged then
       if headphoneConnected then
-        -- 耳机连接：禁用音频控制
         notifs.headphoneConnected()
         obj.logger.i("Headphone connected, disabling audio control")
       else
-        -- 耳机断开：重新应用 WiFi 规则
         notifs.headphoneDisconnected()
         if isTrusted then
           setVolume(obj.trustedVolume)
@@ -214,7 +192,6 @@ local function handleAudioControl()
       obj.isSSIDCurrentlyUnavailable = false
     end
 
-    -- SSID 无法识别时的处理（仅在未连接耳机时）
     if not currentSSID and not headphoneConnected and not obj.muteWhenSSIDUnknown then
       if not obj.isSSIDCurrentlyUnavailable then
         notifySSIDUnavailable(details, false)
@@ -226,62 +203,49 @@ local function handleAudioControl()
       return
     end
 
-    -- 处理 WiFi 网络变化（仅在未连接耳机时）
     if ssidChanged and not headphoneConnected then
       if isTrusted and not wasTrusted then
-        -- 从不受信任网络切换到受信任网络
         setVolume(obj.trustedVolume)
         notifs.wifiConnected(currentSSID)
         notifs.trustedNetworkActivated()
         obj.logger.i("Connected to trusted network: " .. (currentSSID or "Unknown"))
       elseif not isTrusted and wasTrusted then
-        -- 从受信任网络切换到不受信任网络
         setVolume(obj.untrustedVolume)
         notifs.wifiDisconnected(obj.lastSSID)
         notifs.untrustedNetworkMuted()
         obj.logger.i("Connected to untrusted network, audio muted")
       elseif not isTrusted and not wasTrusted then
-        -- 在不受信任网络之间切换，确保保持静音
         setVolume(obj.untrustedVolume)
         obj.logger.i("Switched between untrusted networks, maintaining mute")
       end
     end
 
-    -- 更新状态
     obj.lastSSID = currentSSID
     obj.lastHeadphoneState = headphoneConnected
   end
 end
 
--- 处理系统睡眠/唤醒事件
 local function handleCaffeinateEvent(eventType)
   if eventType == hs.caffeinate.watcher.systemWillSleep or eventType == hs.caffeinate.watcher.screensDidSleep then
-    -- 系统即将睡眠或屏幕即将关闭，保存当前音量并静音
     obj.preSleepVolume = hs.audiodevice.defaultOutputDevice():volume()
     setVolume(obj.untrustedVolume)
     obj.logger.i("System going to sleep or screen off, audio muted")
   elseif eventType == hs.caffeinate.watcher.systemDidWake or eventType == hs.caffeinate.watcher.screensDidWake then
-    -- 系统唤醒或屏幕打开，恢复音频控制逻辑
     handleAudioControl()
     obj.logger.i("System wake or screen on, audio control restored")
   elseif eventType == hs.caffeinate.watcher.screensaverDidStart then
-    -- 屏幕保护程序启动，静音
     setVolume(obj.untrustedVolume)
     obj.logger.i("Screensaver started, audio muted")
   elseif eventType == hs.caffeinate.watcher.screensaverDidStop then
-    -- 屏幕保护程序停止，恢复音频控制逻辑
     handleAudioControl()
     obj.logger.i("Screensaver stopped, audio control restored")
   elseif eventType == hs.caffeinate.watcher.screensDidLock then
-    -- 屏幕锁定，静音
     setVolume(obj.untrustedVolume)
     obj.logger.i("Screen locked, audio muted")
   elseif eventType == hs.caffeinate.watcher.screensDidUnlock then
-    -- 屏幕解锁，恢复音频控制逻辑
     handleAudioControl()
     obj.logger.i("Screen unlocked, audio control restored")
   elseif eventType == hs.caffeinate.watcher.systemWillPowerOff then
-    -- 系统即将关机或注销，静音
     setVolume(obj.untrustedVolume)
     obj.logger.i("System shutting down or logging out, audio muted")
   end
@@ -312,18 +276,14 @@ function obj:start()
     self.isSSIDCurrentlyUnavailable = false
   end
 
-  -- 创建 WiFi 监听器
   self.wifiWatcher = hs.wifi.watcher.new(handleAudioControl)
   self.wifiWatcher:start()
 
-  -- 创建 caffeinate 监听器（睡眠/唤醒事件）
   self.caffeinateWatcher = hs.caffeinate.watcher.new(handleCaffeinateEvent)
   self.caffeinateWatcher:start()
 
-  -- 创建音频设备监听器
   local function audioDeviceCallback(event)
     if event and (string.find(event, "dOut") or string.find(event, "dev")) then
-      -- 延迟一点执行，确保设备状态已更新
       hs.timer.doAfter(0.5, handleAudioControl)
     end
   end
@@ -331,7 +291,6 @@ function obj:start()
   hs.audiodevice.watcher.setCallback(audioDeviceCallback)
   hs.audiodevice.watcher.start()
 
-  -- 设置初始状态
   handleAudioControl()
 
   self.logger.i("AudioControl started")

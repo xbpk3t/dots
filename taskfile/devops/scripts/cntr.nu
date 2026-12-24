@@ -11,19 +11,10 @@ use ../../.nu/mod.nu [
     shjoin
 ]
 
-# .cntr compose control-plane helper.
-#
-# Docker Compose remains the single lifecycle owner. This script only:
-#   - reconciles every stack with `docker compose up -d --remove-orphans`
-#   - reports status / config-hash drift
-#   - ensures the shared `edge` network exists
-#
-# It never edits compose files and never removes volumes.
 
 const DEV_STACKS = ['golang']
 const EDGE_NETWORK = 'edge'
 
-# Resolve the directory that holds one subdirectory per compose stack.
 def resolve-cntr-dir [cntr_dir: string]: nothing -> string {
     let from_env = ($env | get -o 'CNTR_DIR' | default '')
     let dir = if not ($cntr_dir | is-empty) {
@@ -41,24 +32,28 @@ def resolve-cntr-dir [cntr_dir: string]: nothing -> string {
     $dir | path expand
 }
 
-# Resolve the sops-rendered env file. An explicitly passed path must exist;
-# the default path is optional so the script stays backward compatible.
+def require-env-file [path: string]: nothing -> string {
+    if not ($path | path exists) {
+        fail $'env file not found: ($path)'
+    }
+    $path | path expand
+}
+
+def optional-default-env-file []: nothing -> string {
+    let default = ($env.HOME | path join '.config' 'cntr' 'env')
+    if ($default | path exists) { $default | path expand } else { '' }
+}
+
 def resolve-env-file [env_file: string]: nothing -> string {
     let from_env = ($env | get -o 'CNTR_ENV_FILE' | default '')
-    let candidate = if not ($env_file | is-empty) { $env_file } else { $from_env }
-
-    if not ($candidate | is-empty) {
-        if not ($candidate | path exists) {
-            fail $'env file not found: ($candidate)'
-        }
-        $candidate | path expand
+    let explicit = if not ($env_file | is-empty) { $env_file } else { $from_env }
+    if not ($explicit | is-empty) {
+        require-env-file $explicit
     } else {
-        let default = ($env.HOME | path join '.config' 'cntr' 'env')
-        if ($default | path exists) { $default } else { '' }
+        optional-default-env-file
     }
 }
 
-# Discover stacks by looking for <stack>/compose.yml.
 def discover-stacks [root: string, --include-dev]: nothing -> list<record> {
     let files = (glob ($root | path join '*/compose.yml'))
     let stacks = ($files | each {|file|
@@ -77,7 +72,6 @@ def discover-stacks [root: string, --include-dev]: nothing -> list<record> {
     }
 }
 
-# Aggregate root, stacks and env file for all subcommands.
 def get-cntr-config [
     cntr_dir: string
     env_file: string
@@ -91,17 +85,13 @@ def get-cntr-config [
     }
 }
 
-# The shared ingress network is external to every stack and has no compose
-# owner. Create it idempotently before any `up`.
 def ensure-edge-network []: nothing -> nothing {
     let inspect = (run-capture ['docker' 'network' 'inspect' $EDGE_NETWORK])
     if $inspect.exit_code == 0 { return }
     run-checked ['docker' 'network' 'create' $EDGE_NETWORK] | ignore
 }
 
-# `docker compose ps --format json` is NDJSON in Compose v2 and a JSON array
-# in newer releases. Accept both.
-def parse-json-lines [raw: string]: nothing -> list<record> {
+def parse-json-array-or-lines [raw: string]: nothing -> list<record> {
     let text = ($raw | str trim)
     if ($text | is-empty) {
         []
@@ -131,7 +121,7 @@ def ps-rows [stack: record, env_file: string, --all]: nothing -> list<record> {
     if $result.exit_code != 0 {
         fail $'docker compose ps failed for ($stack.name): ($result.stderr | str trim)'
     }
-    parse-json-lines $result.stdout
+    parse-json-array-or-lines $result.stdout
 }
 
 def desired-services [stack: record, env_file: string]: nothing -> list<string> {
@@ -142,7 +132,6 @@ def desired-services [stack: record, env_file: string]: nothing -> list<string> 
     $result.stdout | lines | each {|line| $line | str trim } | where {|line| $line != '' }
 }
 
-# Compare desired services from the compose file with actual containers.
 def status-rows [stack: record, env_file: string]: nothing -> list<record> {
     let desired = (desired-services $stack $env_file)
     let actual = (ps-rows $stack $env_file --all)

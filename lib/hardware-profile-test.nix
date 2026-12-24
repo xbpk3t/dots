@@ -1,7 +1,3 @@
-# nix-unit suite：硬件事实 -> 调优档位映射。
-#
-# 事实来源是 hostMeta.hardware.memGiB；sysctl mode 与 limits profile
-# 必须始终由同一个映射产生，避免两处阈值漂移。
 { hardwareProfile }:
 let
   profile = hardwareProfile.profileFor;

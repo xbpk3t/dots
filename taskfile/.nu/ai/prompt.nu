@@ -1,8 +1,3 @@
-# zzz prompt parsing, directory indexing, and routing.
-#
-# Mirrors docs-alfred cmd/skx/internal/skx/prompt.go: markdown prompts carry
-# YAML frontmatter; routing name is the file stem; dot-segments and
-# `internal: true` files are cross-ref targets, not routable entries.
 
 use ../base/mod.nu [fail err-msg]
 

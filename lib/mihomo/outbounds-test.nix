@@ -1,5 +1,3 @@
-# nix-unit suite：mihomo outbounds 的协议映射。
-# 被测：lib/mihomo/outbounds.nix（与源码同目录）。
 { lib }:
 let
   uuid = "00000000-0000-0000-0000-000000000000";

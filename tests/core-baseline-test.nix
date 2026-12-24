@@ -1,12 +1,3 @@
-# nix-unit suite: home/core minimal-baseline allowlist.
-#
-# home/core is imported by every host as the minimal baseline. Non-baseline
-# modules must live under home/base with an opt-in option. This test catches
-# accidental additions to core.
-#
-# Baseline scope: HM bootstrap + interactive shell layer (zsh/fzf/atuin/
-# starship/nushell/session/btop/jq) + git core config + platform option modules
-# (nh/networking/ssh-hosts/fetch/stray-bins). Tooling lives under home/base.
 { lib }:
 let
   root = ../home/core;

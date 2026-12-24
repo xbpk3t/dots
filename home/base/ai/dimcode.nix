@@ -8,6 +8,8 @@
 let
   cfg = config.modules.AI.dimcode;
 
+  mcpSpecs = import ../../../lib/meta/facts/mcp-servers.nix;
+
   # 原生 CLI 只认这几个 env（npm 启动器就是这么传的；它本身不用装，见
   # pkgs/dimcode 里的注释）。
   nativeCli = "${pkgs.dimcode}/libexec/dimcode/bin/dimcode";
@@ -60,10 +62,6 @@ let
     JSON
   '';
 
-  # <home>/mcp.json 只收 stdio 条目（实测 http 条目写在文件里一律解不出来，
-  # 报 "No MCP server is configured"），http 条目必须走 `dima mcp import` 落库。
-  # 好消息：header 里的 ${VAR} 会在请求时展开（实测 context7 带模板真连上并
-  # 列出了工具），所以 secret 不用进 store。
   mcpImportFile = pkgs.writeText "dim-mcp.json" (builtins.toJSON { inherit (cfg) mcpServers; });
 in
 {
@@ -108,27 +106,17 @@ in
 
     mcpServers = mkOption {
       type = types.attrsOf types.attrs;
-      default = {
-        # 与 mcp.nix 的共享搜索层对齐（那边是 mcp-servers-nix flavor，
-        # dim 吃标准 mcpServers 文档，只能各写一份）。
-        context7 = {
+      default = lib.genAttrs [ "context7" "magpie-web-search" "linear" ] (
+        name:
+        let
+          spec = mcpSpecs.${name};
+        in
+        {
           type = "http";
-          url = "https://mcp.context7.com/mcp";
-          headers.CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
-        };
-        "magpie-web-search" = {
-          type = "http";
-          url = "${globals.llmGateway}/mcp/magpie/web-search";
-          headers.Authorization = "Bearer \${LLM_GATEWAY}";
-        };
-        # linear 不在 mcp.nix 的 hostedServers 里（那里只给 Claude Code 单独
-        # 覆盖），dim 这份必须自己写，否则 dim 完全看不到 linear。
-        linear = {
-          type = "http";
-          url = "https://mcp.linear.app/mcp";
-          headers.Authorization = "Bearer \${LINEAR_API_KEY}";
-        };
-      };
+          url = spec.url or "${globals.llmGateway}${spec.path}";
+          headers = spec.claudeHeaders;
+        }
+      );
       description = ''
         dim 的 MCP 条目（标准 mcpServers 文档）。这里是声明式来源，实际落地由
         activation 跑 `dima mcp import --yes` + `mcp enable`（幂等），因为 dim
@@ -146,13 +134,10 @@ in
     home = {
       packages = [ dima ];
 
-      # 日常命令还是叫 dima（上游 alpha 通道的 bin 名）。
       shellAliases.dimcode = "dima";
     };
 
-    # 和 claude/codex 共用同一份 gateway 声明，别再手改 json。
     home.file.".config/dim/model.json" = lib.mkIf (cfg.mode == "model-config") {
-      # 该文件原本是 `dima` 自己写出来的（用户手改过），force 直接接管。
       force = true;
       text = builtins.toJSON {
         defaultModel = {
@@ -163,8 +148,6 @@ in
           {
             id = "magpie";
             kind = "openai-chat";
-            # 只写 env 名，真值由 sops → sessionVariables 提供
-            # （LLM_GATEWAY 由 claude.nix 设置，单独开 dimcode 的 host 需自带）。
             apiKeyEnv = "LLM_GATEWAY";
             baseUrl = "${globals.llmGateway}/v1";
             models =
@@ -188,15 +171,11 @@ in
       };
     };
 
-    # 只能落库的两块：MCP、skills。两段都幂等，重复 activation 不会重复写。
     home.activation.dimcode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       _dim=${dima}/bin/dima
 
       if [ -x "$_dim" ]; then
         ${lib.optionalString (cfg.mcpServers != { }) ''
-          # import 本身幂等（内容相同报 identical），但导入后默认 disabled。
-          # 守卫不能静默：旧 daemon 在跑（model profile 不一致）时这里必然失败，
-          # 静默会让 activation 看起来成功、实际什么都没写。
           if ! _err=$("$_dim" mcp import ${mcpImportFile} --yes 2>&1); then
             echo "dimcode: mcp import 未执行（daemon 可能在跑旧配置）：$_err" >&2
           else
@@ -206,7 +185,6 @@ in
           fi
         ''}
 
-        # skills：只有 plugin 能提供；已装过就不再装。
         if ! "$_dim" plugin list 2>/dev/null | grep -q '^dots-skills '; then
           if ! _err=$("$_dim" plugin install ${skillsPlugin} 2>&1); then
             echo "dimcode: plugin install 未执行：$_err" >&2
@@ -215,13 +193,5 @@ in
       fi
     '';
 
-    # 已知不可声明式（都在 ~/.dimcode-alpha/rust/dimcode.sqlite 的
-    # settings_documents 表里，没有对应的配置文件）：
-    #   - user/permission  → commandRules，只能用 `dima permissions add/remove`
-    #   - user/hooks       → `dima hooks set PATH`
-    #   - user/schedule    → `dima scheduled set/add`
-    #   - ~/.dimcode-alpha/config.json 是 legacy CLI 设置入口（二进制里写作
-    #     "Legacy CLI settings"），启动时读一次做迁移，写它没有预期效果；
-    #     skills.json / plugins.json 同样不被当作配置源。
   };
 }

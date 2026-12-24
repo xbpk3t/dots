@@ -1,13 +1,3 @@
-# 系统级加固（CHANGES-TODO T6 的优先 4 项）。
-#
-# 同目录有两个 hardening 模块，边界是「动内核参数」还是「动系统服务」：
-#   kernel-hardening.nix 只管 boot.kernel.sysctl 与模块黑名单；
-#   本文件动的是 systemd / nix-daemon / nix-ld / AppImage，属于「系统服务与
-#   运行时兼容层」。混在一起会让两边的 diff 互相干扰。
-#
-# 分层：全部由 modules.os.hardening.enable 控制，默认 false。
-# 由 desktop 类型层打开；VPS 按机器需要单独开（enableStrictShellChecks 在
-# 小内存机器上会让一次 rebuild 变慢，见下）。
 {
   config,
   lib,
@@ -63,7 +53,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # ── 1. speechd ────────────────────────────────────────────────────────
     # speech-dispatcher 默认随 GNOME 拉进来，常驻约 700MiB（含依赖与语音数据）。
     # 本 fleet 不用屏幕阅读器；需要时在节点上单独打开。
     # 必须用 mkForce：GNOME 模块（nixos/modules/services/desktop-managers/gnome.nix）
@@ -72,26 +61,18 @@ in
     # 注意这只关 speechd，不关 orca 本身；orca 需要 speechd 时在节点上覆盖回来。
     services.speechd.enable = lib.mkForce false;
 
-    # ── 2. nix-daemon OOM 保护 ────────────────────────────────────────────
-    # 让 OOM killer 优先挑别的进程，而不是正在做 GC/构建的 nix-daemon。
-    # systemd 的 OOMScoreAdjust 是「越大越容易被杀」：正值（0~1000）提高
-    # 被杀概率，负值（-1000~0）降低。这里必须用负值；-350 与原来的 350
-    # 档位对应，但方向相反。
     systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = lib.mkDefault (-350);
 
-    # ── 3. systemd shell 严格检查 ─────────────────────────────────────────
     systemd.enableStrictShellChecks = lib.mkDefault cfg.strictShellChecks;
 
-    # ── 4. nix-ld + AppImage binfmt ───────────────────────────────────────
     programs.nix-ld = lib.mkIf cfg.nixLd.enable {
       enable = true;
       libraries =
         (with pkgs; [
-          stdenv.cc.cc.lib # 自带 libgcc 运行时（libstdc++/libgcc_s）
+          stdenv.cc.cc.lib
           glibc
           zlib
           openssl
-          # 常见预编译二进制的运行时依赖
           curl
           libxml2
           libxcrypt
@@ -99,7 +80,6 @@ in
         ++ cfg.nixLd.extraLibraries;
     };
 
-    # nixpkgs 自带的 binfmt 注册；不要手写 interpreter 路径。
     programs.appimage = lib.mkIf cfg.appimage {
       enable = true;
       binfmt = true;

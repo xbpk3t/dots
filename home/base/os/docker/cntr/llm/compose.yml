@@ -27,6 +27,5 @@ services:
         max-file: "5"
 
 volumes:
-  # 固定卷名：跨 stack 生命周期的东西不跟目录名走（同 container_name 约定）。
   magpie_config:
     name: magpie_config

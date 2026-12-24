@@ -8,10 +8,6 @@
 let
   cfg = config.modules.os.yazi;
   defaultEditor = "${pkgs.helix}/bin/${editorMeta.command}";
-  # writeShellApplication：构建期加 `set -euo pipefail` + shellcheck，
-  # 并把依赖固化进 PATH（runtimeInputs）。
-  # $EDITOR 可能是裸命令名（如 `hx`），把 helix 放进 runtimeInputs，
-  # 不依赖调用方 PATH 恰好有它；默认值本身已是 store 绝对路径。
   yaziEditWrapper = pkgs.writeShellApplication {
     name = "yazi-open-editor";
     runtimeInputs = [ pkgs.helix ];
@@ -27,8 +23,6 @@ in
   config.programs.yazi = lib.mkIf cfg.enable {
     enable = true;
     enableZshIntegration = true;
-    # enableZshIntegration = true;
-    # enableFishIntegration = true;
 
     shellWrapperName = "yy";
 
@@ -175,15 +169,6 @@ in
           }
         ];
 
-        # 图片预览
-        # Use yazi's built-in image preview instead of external viewers
-        # This allows arrow key navigation between images
-        # Yazi automatically selects the appropriate preview method based on terminal capabilities
-        # Supported protocols: Kitty, iTerm2, WezTerm, Sixel, etc.
-        # For more info: https://yazi-rs.github.io/docs/image-preview/
-        #
-        # Note: Removed imv external viewer as it doesn't support arrow key navigation
-        # Yazi's built-in preview works with j/k or arrow keys to navigate between images
         preview_image = [ ];
       };
       open = {
@@ -203,10 +188,6 @@ in
               "reveal"
             ];
           }
-          #          {
-          #            mime = "image/*";
-          #            use = ["open" "reveal"];
-          #          }
           {
             mime = "image/*";
             use = [
@@ -557,8 +538,6 @@ in
       };
     };
 
-    #I don't get that.. normally it's a add file (touch) or A for add folder (or mkdir) r for RENAME (R for rename the file extension) y for yank (vim wording for copy) x for cut (like windoof Ctrl + x) v for visual mode (select more files or folders for copy or delete) d for delete trash and D for perma delete. I think it's quite intuitive and way faster than typing the command.
-    #我不明白……通常情况下，它是添加文件（touch）或 A 添加文件夹（或 mkdir），r 重命名（R 重命名文件扩展名），y 复制（vim 中复制的写法），x 剪切（类似 windows 的 Ctrl + x），v 可视模式（选择更多文件或文件夹进行复制或删除），d 删除垃圾文件，D 永久删除。我觉得这很直观，而且比直接输入命令快得多。
     keymap = {
       keymap = [
         {
@@ -694,11 +673,6 @@ in
           run = "forward";
           desc = "Go forward to the next directory";
         }
-        #  {
-        #    on = "<Space>";
-        #    run = ["toggle" "arrow 1"];
-        #    desc = "Toggle the current selection state";
-        #  }
 
         {
           on = "<Space>";
@@ -1227,20 +1201,12 @@ in
       ];
     };
 
-    # [yaziPlugins - MyNixOS](https://mynixos.com/nixpkgs/packages/yaziPlugins)
-    #  git = pkgs.yaziPlugins.git; 是显式赋值（等价展开：git = (pkgs.yaziPlugins).git;），不需要 inherit 语法糖。inherit (pkgs.yaziPlugins) git; 只是把同名字段搬过来的简写。两者作用相同，只是写法不同。
-    # 另外，注意 plugins = pkgs.yaziPlugins 意味着直接import进来上面所有plugins (但是部分plugin会有兼容性问题（比如说 mactag 只支持darwin，无法在linux下使用），所以不建议这么配置)
     plugins = {
-      # 以下四个被 initLua / keymap 引用，必须安装否则 require/plugin 调用失败
       git = pkgs.yaziPlugins.git;
       lazygit = pkgs.yaziPlugins.lazygit;
       full-border = pkgs.yaziPlugins.full-border;
       smart-enter = pkgs.yaziPlugins.smart-enter;
-      # duckdb = pkgs.yaziPlugins.duckdb;
 
-      # 之所以使用 system-clipboard.yazi
-      # 用的是 cb 这个跨平台 clipboard 工具，所以理论上 Linux / macOS / Windows 统一一套调用方式，不用管 X11 / Wayland / macOS 命令差异。复制的是 文件路径传给 cb，然后由 Clipboard 这个程序负责和系统剪贴板交互，你也可以借它的历史、多剪贴板等高级功能（取决于你怎么用 cb）。
-      # wl-clipboard = pkgs.yaziPlugins.wl-clipboard;
     };
 
     initLua = ''

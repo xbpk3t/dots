@@ -65,7 +65,6 @@ with-temp-dir {|dir|
 }
 
 with-temp-dir {|dir|
-    # three-cycle and duplicate edges dedup
     write-file ($dir | path join 'a.md') (prompt-content 'composite' ['b' 'b'])
     write-file ($dir | path join 'b.md') (prompt-content 'composite' ['c'])
     write-file ($dir | path join 'c.md') (prompt-content 'composite' ['a'])

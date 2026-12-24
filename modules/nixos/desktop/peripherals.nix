@@ -1,7 +1,3 @@
-# 笔记本硬件外设：固件更新、散热、打印/扫描、指纹。
-#
-# 这些不是 GNOME 的功能，而是「桌面机器有实体外设」这一事实带来的系统能力，
-# 所以单独成模块，不塞进 gnome.nix。VPS 验证体不开这个开关。
 {
   lib,
   config,
@@ -39,7 +35,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # 固件更新：BIOS/EC/SSD 固件走 fwupd 比手动刷安全。
     # 散热：Intel 专属，补 TLP 不覆盖的热控策略；非 Intel 机器上服务自行退出。
     services = {
       fwupd.enable = true;

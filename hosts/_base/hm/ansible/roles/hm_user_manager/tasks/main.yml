@@ -1,5 +1,4 @@
 ---
-# The user manager is the prerequisite for sops/mihomo/atuin/nezha user units.
 - name: Check libpam-systemd
   ansible.builtin.find:
     paths: /usr/lib

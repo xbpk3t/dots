@@ -11,7 +11,6 @@ use ./stats.nu [
     target-exists
 ]
 
-# rank order and suggestion rules
 let rankings = (rank-stats [{name: a, count: 2}, {name: b, count: 100}, {name: c, count: 1}] 400)
 assert equal ($rankings | length) 3
 assert equal $rankings.0?.name 'b'
@@ -22,7 +21,6 @@ assert equal $rankings.0?.sug 'keep'
 assert equal $rankings.1?.sug 'demote'
 assert equal $rankings.2?.sug 'demote'
 
-# total derived from entries when zero
 let derived = (rank-stats [{name: x, count: 30}, {name: y, count: 10}] 0)
 assert equal $derived.0?.name 'x'
 assert equal $derived.0?.pct 75.0
@@ -58,10 +56,8 @@ with-temp-dir {|dir|
     let new = ($after | where {|e| ($e | get -o name) == 'uu'} | first)
     assert equal $new.count 1
     assert equal $new.target 'analysis/uu'
-    # last_ts is RFC3339 with colon offset (not +0800)
     assert ($new.last_ts =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$')
 
-    # empty target does not clobber existing target
     record-hit $path brk ''
     let kept = (load-stats $path | where {|e| $e.name == 'brk'} | first)
     assert equal $kept.target 'analysis/brk'
@@ -74,7 +70,6 @@ with-temp-dir {|dir|
     assert (target-exists ($dir | path join 'refs') 'a')
     assert (target-exists ($dir | path join 'refs') 'sub/X')
     assert (not (target-exists ($dir | path join 'refs') 'ghost'))
-    # path traversal outside refs dir is rejected
     'x' | save --force ($dir | path join 'outside.md')
     assert (not (target-exists ($dir | path join 'refs') '../outside'))
     assert (not (target-exists ($dir | path join 'refs') ($dir | path join 'outside')))

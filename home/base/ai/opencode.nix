@@ -9,6 +9,8 @@ let
   webCfg = cfg.web;
 in
 {
+  imports = [ ./mcp.nix ];
+
   options.modules.AI.opencode = with lib; {
     enable = mkEnableOption "OpenCode";
 
@@ -31,17 +33,14 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      # 消费共享 MCP 配置；新增 agent 时自己声明，不用改 mcp.nix 的谓词。
       modules.AI.mcp.enable = lib.mkDefault true;
 
       programs.opencode = {
         enable = true;
 
-        # 与 claude/codex/dsh 复用同一份 programs.mcp.servers，避免四端漂移。
         enableMcpIntegration = true;
 
         settings = {
-          # 网关是 OpenAI-compatible；[1m] 是 Claude Code 侧标记，这里用裸 id。
           model = "magpie/${globals.models.dsf}";
 
           provider.magpie = {
@@ -49,7 +48,6 @@ in
             name = "Magpie";
             options = {
               baseURL = "${globals.llmGateway}/v1";
-              # 密钥由 web service 的 environmentFile 注入，不进 Nix store。
               apiKey = "{env:LLM_GATEWAY}";
             };
             models.${globals.models.dsf}.name = globals.models.dsf;
@@ -58,7 +56,6 @@ in
       };
     })
 
-    # 只有显式开 web 的 host 才生成 systemd/launchd 服务与 sops 环境文件。
     (lib.mkIf (cfg.enable && webCfg.enable) {
       programs.opencode.web = {
         enable = true;
@@ -71,8 +68,6 @@ in
         environmentFile = config.sops.templates."opencode-env".path;
       };
 
-      # v1 用 OPENCODE_SERVER_PASSWORD（不是新文档里的 OPENCODE_PASSWORD）。
-      # 复用 me/sk，避免新增 secret；LLM_GATEWAY 供 provider 的 {env:...} 解析。
       sops.templates."opencode-env".content = ''
         OPENCODE_SERVER_PASSWORD=${config.sops.placeholder.ME_SK}
         LLM_GATEWAY=${config.sops.placeholder.LLM_GATEWAY}

@@ -27,7 +27,6 @@ systemd.services.old-unit.serviceConfig = { };' | save ($home | path join "x.nix
     assert equal $findings.0?.status "unknown"
     assert equal $findings.0?.coverage "unregistered"
 
-    # guard evidence 必须是 hit list；report 会按 option/unit/file 渲染。
     let report = {
         reportHash: "test"
         generatedAt: "2026-01-01T00:00:00Z"

@@ -5,9 +5,6 @@
     dest: "{{ hm_generation_file }}"
     mode: "0644"
 
-# The old bootstrap wrote this as a regular file; HM's force flag did not
-# replace it, so the Nix-owned symlink stayed shadowed. Remove the legacy
-# regular file once; HM activation recreates the symlink.
 - name: Check legacy herdr config
   ansible.builtin.stat:
     path: "{{ hm_home }}/.config/herdr-core/config.toml"
@@ -18,9 +15,8 @@
   ansible.builtin.file:
     path: "{{ hm_home }}/.config/herdr-core/config.toml"
     state: absent
-  when: hm_legacy_cleanup and hm_activate_herdr_config.stat.exists and not hm_activate_herdr_config.stat.islnk
+  when: hm_activate_herdr_config.stat.exists and not hm_activate_herdr_config.stat.islnk
 
-# Same collision class as herdr: a legacy regular config shadows HM's link.
 - name: Check legacy nezha config
   ansible.builtin.stat:
     path: "{{ hm_home }}/.config/nezha/config.json"
@@ -31,7 +27,7 @@
   ansible.builtin.file:
     path: "{{ hm_home }}/.config/nezha/config.json"
     state: absent
-  when: hm_legacy_cleanup and hm_activate_nezha_config.stat.exists and not hm_activate_nezha_config.stat.islnk
+  when: hm_activate_nezha_config.stat.exists and not hm_activate_nezha_config.stat.islnk
 
 - name: Activate HM generation  # noqa: command-instead-of-shell
   ansible.builtin.shell:

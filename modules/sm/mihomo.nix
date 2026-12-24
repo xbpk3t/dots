@@ -33,9 +33,6 @@ in
 {
   _file = ./mihomo.nix;
 
-  # 显式默认关闭：hosts/_base/sm-vps/default.nix 曾声明 modules.networking.mihomo-client.enable = false
-  # （直连公网 VPS 上无认证开放代理暴露面，S1）；该声明在 shared 下因模块不 import
-  # 引发 unknown option。默认值收进模块自身后 hosts 无需再声明。
   options.modules.networking.mihomo-client = {
     enable = lib.mkOption {
       type = lib.types.bool;
@@ -47,7 +44,6 @@ in
   config = lib.mkIf cfg.enable (
     let
       # 完整复用 client-config.nix（与 nixos 轨同一份代理正确性逻辑）。
-      # 路径：modules/sm/mihomo.nix → 上 2 层到仓库根 → lib/mihomo/client-config.nix
       client = import ../../lib/mihomo/client-config.nix {
         inherit
           config
@@ -60,7 +56,6 @@ in
     in
     {
       # ── 静态 mihomo 用户（sops 渲染文件需显式 owner）──
-      # 对应 nixos mihomo-client.nix 的 users.users.mihomo
       users.users.mihomo = {
         isSystemUser = true;
         group = "mihomo";
@@ -83,7 +78,6 @@ in
       };
 
       # ── mihomo systemd unit（sm 能力面手写）──
-      # 对应 nixos services.mihomo + systemd.services.mihomo
       # WorkingDirectory=/var/lib/mihomo 需目录先存在（tmpfiles 建），否则 CHDIR 失败。
       systemd.tmpfiles.rules = [
         "d /var/lib/mihomo 0755 mihomo mihomo - -"

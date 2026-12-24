@@ -1,8 +1,4 @@
 ---
-# Build egress: a reset can leave an existing HM generation with mihomo but
-# the user units stopped. Bring up sops/mihomo before the build so GitHub/
-# nix-index-database downloads use the TUN instead of hanging on direct access.
-# Best-effort: a fresh PA has no unit yet.
 - name: Check existing mihomo user unit
   ansible.builtin.stat:
     path: "{{ hm_home }}/.config/systemd/user/mihomo.service"
@@ -17,7 +13,7 @@
   failed_when: false
   changed_when: false
 
-- name: Wait for mihomo TUN  # noqa: command-instead-of-module, ignore-errors
+- name: Wait for mihomo TUN (best effort)  # noqa: command-instead-of-module
   ansible.builtin.command:
     cmd: ip link show Meta
   register: hm_build_mihomo_tun

@@ -36,7 +36,7 @@ in
 
         logs = {
           timestamps = false;
-          since = "60m"; # set to '' to show all logs
+          since = "60m";
           tail = "";
         };
 
@@ -45,7 +45,6 @@ in
           restartService = "{{ .DockerCompose }} restart {{ .Service.Name }}";
           up = "{{ .DockerCompose }} up -d";
           down = "{{ .DockerCompose }} down";
-          # 危险：-v 会删除 compose 声明的 named volumes（postgres_data 等），有状态服务禁用于日常，仅明确要清空数据时用
           downWithVolumes = "{{ .DockerCompose }} down --volumes";
           upService = "{{ .DockerCompose }} up -d {{ .Service.Name }}";
           startService = "{{ .DockerCompose }} start {{ .Service.Name }}";
@@ -53,7 +52,6 @@ in
           serviceLogs = "{{ .DockerCompose }} logs --since=60m --follow {{ .Service.Name }}";
           viewServiceLogs = "{{ .DockerCompose }} logs --follow {{ .Service.Name }}";
           rebuildService = "{{ .DockerCompose }} up -d --build {{ .Service.Name }}";
-          # 内置 `R` 菜单的 Recreate 选项用的就是此模板：带上 --remove-orphans 清掉旧 compose 遗留容器，不删数据卷
           recreateService = "{{ .DockerCompose }} up -d --force-recreate --remove-orphans {{ .Service.Name }}";
           allLogs = "{{ .DockerCompose }} logs --tail=300 --follow";
           viewAlLogs = "{{ .DockerCompose }} logs";
@@ -68,7 +66,6 @@ in
               name = "safe-upgrade (pull + recreate + remove orphans)";
               attach = true;
               shell = true;
-              # 安全升级：拉新镜像 → 重建应用最新配置 → 清孤儿容器；不会删 named volumes
               command = "{{ .DockerCompose }} pull {{ .Service.Name }} && {{ .DockerCompose }} up -d --force-recreate --remove-orphans {{ .Service.Name }}";
               serviceNames = [ ];
             }
@@ -80,8 +77,6 @@ in
               attach = true;
               shell = true;
 
-              # docker inspect --format='{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker ps -aq)
-              # 查看所有容器IP地址
               command = "docker ps -aq | xargs -r docker inspect | jq -r '.[] | \"\\(.Name) - \\(.NetworkSettings.Networks | to_entries | map(.value.IPAddress) | join(\" \"))\"'";
               serviceNames = [ ];
             }
@@ -89,8 +84,6 @@ in
               name = "exit-code (selected container)";
               attach = true;
               shell = false;
-              # 检查容器退出码
-              # docker inspect --format='{{.ExitCode}}' {{.CONTAINER}}
               command = "docker inspect {{ .Container.ID }} | jq -r '.[0].State.ExitCode'";
               serviceNames = [ ];
             }
@@ -119,7 +112,6 @@ in
 
           images = [
             {
-              # 查看镜像构建历史
               name = "image-history (selected image)";
               attach = true;
               shell = false;
@@ -138,7 +130,6 @@ in
               attach = true;
               shell = true;
 
-              # docker inspect {{.IMAGE_NAME}}:{{.IMAGE_TAG}} --format='{{"{{.Size}}"}}' | numfmt --to=iec
               command = "docker image inspect {{ .Image.ID }} | jq -r '.[0].Size' | numfmt --to=iec";
               serviceNames = [ ];
             }

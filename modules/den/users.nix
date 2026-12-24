@@ -21,7 +21,6 @@ let
     sharedHomeFor
     ;
 
-  # Shared extra modules for host-nested HM users (see _home-extras.nix).
   homeExtraModules = import ./_home-extras.nix { inherit inputs; };
 
   # nixos/darwin are the classes with a host config; systemManager has no

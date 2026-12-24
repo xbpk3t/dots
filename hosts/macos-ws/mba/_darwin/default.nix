@@ -8,8 +8,6 @@
 let
   inherit (userMeta) username;
 
-  # launchd 的 ProgramArguments 要的是可执行文件路径；writeShellApplication 在
-  # build 时跑 shellcheck（set -euo pipefail 也由它注入）。
   pruneScript = pkgs.writeShellApplication {
     name = "nix-prune-generations";
     text = ''
@@ -29,15 +27,11 @@ in
     infra.nezha.agent = {
       enable = true;
       server = mylib.fleet.nezha.server;
-      # Stable per-host identity; generated once with uuidgen.
       uuid = "aed69b58-0786-46e6-ba6d-8600d394a911";
     };
 
     networking.mihomo-client = {
-      # Mihomo (Clash.Meta) proxy service (client)
-      # wild 订阅源由 sops 自动发现（SUB_* secrets → sub.<name>），host 无需配置
       enable = true;
-      # workstation focus policy：与 VPS 的 DIRECT 策略相反，这里主动阻断。
       extraRules = [
         # mac 更新要 direct：softwareupdated 经 TUN 代理会被拖慢
         "DOMAIN-SUFFIX,apple.com,DIRECT"
@@ -58,17 +52,9 @@ in
     tailscale-client.enable = true;
   };
 
-  # https://mynixos.com/nix-darwin/options/launchd
-  # 之所以放在这里，因为不同host的launchd本就不同
-  #
-  # ——— [2026-08-18] 磁盘治理：根权限清理 ———
-  # 用户态清理（go-build / docker prune / var/folders / mole cleanup）走 dagu（home/base/ai/dagu/mac.yml，每月）；
-  # 这里只放需要 root 的系统内容（nix generations 裁剪）。
   launchd = {
     daemons = {
 
-      # TODO: [2026-09-03] 等 Determinate-Nix 原生支持GC + prune system generations 之后，可以把这个launchd踢掉
-      #
       # Determinate Nixd 的 automatic GC 负责 store 级回收，不会自动裁剪旧 system generations。
       # 这里在 Darwin host 层补一条最小化 retention policy：保留最近 3 代 + 7 天。
       # 由于 system daemon 本身以 root 运行，脚本即等价于手动

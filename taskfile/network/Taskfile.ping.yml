@@ -1,68 +1,8 @@
 ---
 version: '3'
 
-# [2026-03-31] 把 fping、mtr 整合到了 Taskfile.ping.yml 里
-#
-# 本轮移除的工具级 task：
-# - fping
-# - mtr
-#
-# 为什么把 fping 收进这里：
-# - fping 在“批量 host 探测 / CIDR sweep”上仍然有独立价值，但它并不需要继续单独占
-#   一个 Taskfile。
-# - 对当前仓库来说，单主机连通性以 ping 为主，批量探测只是同一类问题下的延伸场景。
-# - 因此把 fping 收成 ping:batch / ping:sweep，更符合“一个主入口 + 少量高频动作”的方向。
-#
-# 为什么把 mtr 收进这里：
-# - mtr 本质上是“持续路径探测 + 时延 / 丢包观察”，它和 ping、traceroute 属于同一类
-#   日常排障动作。
-# - 继续把 mtr 单独放成一个文件，会让连通性与路径质量观察分散在多个入口里。
-# - 因此本轮把 mtr 收成 ping:path / ping:path:v6，统一到连通性诊断入口下。
-#
-# 当前这个文件保留的是“连通性 / 批量探测 / 路径质量观察”这组高频动作，不再追求按
-# 工具逐个拆文件。
-#
-# 进一步说明：
-# - 这里不是把 ping、fping、mtr 当成完全等价的工具，而是把它们收拢成同一组高频诊
-#   断动作。
-# - ping 负责最基础的单目标连通性检查。
-# - fping 负责批量 host probe 和 CIDR sweep，这两类动作仍然保留，但不再值得单独维
-#   护一个 Taskfile。
-# - mtr 负责持续路径质量观察，适合看 latency、loss、path stability，也因此被收成
-#   ping:path / ping:path:v6。
-# - 这轮整合的重点不是“保留所有命令”，而是把最常重复使用的 connectivity workflow
-#   放到一个稳定入口里。
-
-
-
-# [2026-03-31] 把 tracepath 整合到 Taskfile.traceroute.yml 里
-# 本轮移除的工具级 task：
-# - tracepath
-#
-# 为什么把 tracepath 收进这里：
-# - tracepath 和 traceroute 都是“路径探测”工具，问题域高度一致，继续拆成两个文件的
-#   收益很低。
-# - tracepath 更轻，也更贴近 PMTU 相关场景；traceroute 更通用，保留了 ICMP / TCP
-#   等模式化路径查看。
-# - 因此本轮不再单独保留 Taskfile.tracepath.yml，而是把它收成 traceroute:tracepath
-#   和 traceroute:tracepath:v6 两个 task。
-#
-# 当前这个文件保留的是“路径探测”这一组动作：traceroute 的通用模式，以及 tracepath
-# 的轻量路径 / PMTU 视角。
-#
-# 进一步说明：
-# - 这里保留 traceroute，不是因为它比 tracepath 更“高级”，而是因为它仍然提供了
-#   ICMP / TCP 等模式化路径探测能力。
-# - 这里保留 tracepath，不是因为它需要继续单独成文件，而是因为它在轻量路径查看和
-#   PMTU 相关场景里仍然有很高的实际价值。
-# - 因此本轮的处理方式不是二选一删除，而是把两者合并到同一个 path tracing 入口中，
-#   让“通用路径探测”和“轻量 PMTU 视角”同时存在，但不再分散到两个文件里。
-
-
-
 tasks:
   default:
-    # score: 5 — recommend: public, ICMP echo 最基础连通性检查，高频
     desc: ICMP echo (IPv4)
     summary: "task -g ping HOST=<host> [COUNT=5] [SIZE=56] [INTERVAL=1]"
     platforms: [linux]
@@ -78,58 +18,20 @@ tasks:
     cmds:
       - ping -c {{.COUNT}} -s {{.SIZE}} -i {{.INTERVAL}} {{.HOST}}
 
-#  v6:
-#    # score: 3 — recommend: public, IPv6 ping，场景明确但非最高频
-#    desc: ICMP echo (IPv6)
-#    summary: "task -g v6 HOST=<host> [COUNT=5] [SIZE=56] [INTERVAL=1]"
-#    platforms: [linux]
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      COUNT: '{{.COUNT | default "5"}}'
-#      # SIZE 是 payload（bytes），不含 IPv6+ICMPv6 头
-#      SIZE: '{{.SIZE | default "56"}}'
-#      # INTERVAL 单位为秒（seconds）
-#      INTERVAL: '{{.INTERVAL | default "1"}}'
-#      HOST: ''
-#    cmds:
-#      - ping -6 -c {{.COUNT}} -s {{.SIZE}} -i {{.INTERVAL}} {{.HOST}}
-
   pmtu:
-    # score: 3 — recommend: public, PMTU 探测，特定场景有用
     desc: IPv4 DF ping for PMTU probing
     summary: "task -g ping:pmtu HOST=<host> [SIZE=1472] [COUNT=3]"
     platforms: [linux]
     requires:
       vars: [HOST]
     vars:
-      # DF (Don't Fragment) 用于触发 PMTU 反馈
       SIZE: '{{.SIZE | default "1472"}}'
       COUNT: '{{.COUNT | default "3"}}'
       HOST: ''
     cmds:
       - ping -M do -s {{.SIZE}} -c {{.COUNT}} {{.HOST}}
 
-#  darwin:
-#    # score: 3 — recommend: public, macOS 上 ping，参数不同单独处理
-#    desc: ICMP echo (IPv4, darwin)
-#    summary: "task -g darwin HOST=<host> [COUNT=30] [SIZE=56] [INTERVAL=1]"
-#    platforms: [darwin]
-#    interactive: true
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      COUNT: '{{.COUNT | default "30"}}'
-#      # SIZE 是 payload（bytes），不含 IPv4+ICMP 头
-#      SIZE: '{{.SIZE | default "56"}}'
-#      # INTERVAL 单位为秒（seconds）
-#      INTERVAL: '{{.INTERVAL | default "1"}}'
-#      HOST: ''
-#    cmds:
-#      - ping -c {{.COUNT}} -s {{.SIZE}} -i {{.INTERVAL}} {{.HOST}}
-
   batch:
-    # score: 3 — recommend: public, 批量 host probe，fping 替代方案特定场景
     desc: Batch host probe via fping
     summary: "task -g ping:batch HOSTS='<hosts>' [COUNT=5]"
     platforms: [linux]
@@ -143,27 +45,9 @@ tasks:
       - sh: command -v fping >/dev/null 2>&1
         msg: fping not found
     cmds:
-      # -c: probe count, 适合快速批量存活检查
       - fping -c {{.COUNT}} {{.HOSTS}}
 
-#  sweep:
-#    # score: 2 — recommend: internal, CIDR 网段存活探测，场景窄
-#    desc: CIDR sweep via fping
-#    summary: "task -g sweep CIDR=<cidr>"
-#    platforms: [linux]
-#    requires:
-#      vars: [CIDR]
-#    vars:
-#      CIDR: '{{.CIDR | default ""}}'
-#    preconditions:
-#      - sh: command -v fping >/dev/null 2>&1
-#        msg: fping not found
-#    cmds:
-#      # -a: only alive, -g: generate targets from CIDR
-#      - fping -a -g {{.CIDR}}
-
   path:
-    # score: 4 — recommend: public, mtr 路径质量报告，排查丢包/抖动高频
     desc: Path quality report via mtr (IPv4)
     summary: "task -g ping:path HOST=<host> [COUNT=50]"
     platforms: [linux]
@@ -171,38 +55,14 @@ tasks:
       vars: [HOST]
     vars:
       HOST: '{{.HOST | default ""}}'
-      # COUNT 为 probe 次数，建议保留较高值以观察抖动 / 丢包趋势
       COUNT: '{{.COUNT | default "50"}}'
     preconditions:
       - sh: command -v mtr >/dev/null 2>&1
         msg: mtr not found
     cmds:
-      # -r: report mode, -w: wide, -z: AS info, -c: probe count
       - mtr -rwzc {{.COUNT}} {{.HOST}}
 
-#  path:v6:
-#    # score: 2 — recommend: internal, IPv6 mtr 路径质量，场景更窄
-#    desc: Path quality report via mtr (IPv6)
-#    summary: "task -g path:v6 HOST=<host> [COUNT=50]"
-#    platforms: [linux]
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      HOST: '{{.HOST | default ""}}'
-#      COUNT: '{{.COUNT | default "50"}}'
-#    preconditions:
-#      - sh: command -v mtr >/dev/null 2>&1
-#        msg: mtr not found
-#    cmds:
-#      - mtr -6 -rwzc {{.COUNT}} {{.HOST}}
-
-
-
   arping:
-    # arping
-    # - 用来做二层可达性/ARP 邻居探测。
-    # - 关注“这个 IP 在这个二层上能不能回应 ARP”。
-    # score: 3 — recommend: public, 二层可达性排查，特定场景有用但非日常
     desc: arping (L2 reachability)
     summary: "task -g ping:arping HOST=<host> [COUNT=5] [IFACE=<iface>]"
     platforms: [linux]
@@ -216,56 +76,9 @@ tasks:
       - sh: command -v arping
         msg: arping not found
     cmds:
-      # -I: 指定 interface
       - arping -c {{.COUNT}} {{ if .IFACE }}-I {{.IFACE}} {{ end }}{{.HOST}}
 
-
-  # [jsdelivr/globalping-cli: A simple CLI tool to run networking commands remotely from hundreds of globally distributed servers](https://github.com/jsdelivr/globalping-cli)
-#  global-ping:
-#    # score: 3 — recommend: public, 全球分布式节点探测，特定场景有用
-#    desc: Run globalping ping from distributed probes
-#    summary: "task -g nz:global-ping [CLI_ARGS]"
-#    cmd: globalping ping {{.CLI_ARGS}}
-
-
-#  nping:
-#    # score: 3 — recommend: public, PMTU 探测专用，场景明确但非高频
-#    desc: nping ICMP for PMTU probing
-#    summary: "task -g pmtu HOST=<host> [SIZE=1472]"
-#    platforms: [linux]
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      # SIZE 是 payload，1472 = 1500 - 20(IPv4) - 8(ICMP)
-#      SIZE: '{{.SIZE | default "1472"}}'
-#      HOST: ''
-#    preconditions:
-#      - sh: command -v nping
-#        msg: nping not found
-#    cmds:
-#      # PMTU probing 默认不额外限制 count，适合手动观察反馈
-#      - sudo nping --icmp {{.HOST}} --data-length {{.SIZE}}
-
-      # score: 3 — recommend: public, nping ICMP probe，有 ping 可替代但提供额外数据长度控制
-      # --icmp: ICMP probe, --data-length: payload bytes
-      # - sudo nping --icmp {{.HOST}} --data-length {{.SIZE}} -c {{.COUNT}}
-
-#  stats:
-#    # score: 2 — recommend: internal, nstat ICMP 内核计数器，诊断时补充证据用
-#    desc: Show ICMP/IP fragment counters via nstat
-#    summary: "task -g stats"
-#    platforms: [linux]
-#    preconditions:
-#      - sh: command -v nstat >/dev/null 2>&1
-#        msg: nstat not found
-#    cmds:
-#      # 关注 ICMP / IPv4 / IPv6 fragment 相关 counters
-#      - nstat -az | egrep 'Icmp|Icmp6|IpFrag|Ip6Frag'
-
-
-
   traceroute:
-    # score: 5 — recommend: public, 路径探测最基础入口，排障高频
     desc: traceroute (IPv4)
     summary: "task -g ping:traceroute HOST=<host>"
     vars:
@@ -277,7 +90,6 @@ tasks:
       - traceroute -n {{.HOST}}
 
   icmp:
-    # score: 4 — recommend: public, ICMP 模式 traceroute，默认 UDP 不通时备用
     desc: traceroute (ICMP mode)
     summary: "task -g ping:icmp HOST=<host>"
     vars:
@@ -286,11 +98,9 @@ tasks:
     requires:
       vars: [HOST]
     cmds:
-      # -I: 使用 ICMP 探测
       - traceroute -I -n {{.HOST}}
 
   tcp:
-    # score: 4 — recommend: public, TCP SYN 模式 traceroute，防火墙环境替代方案
     desc: traceroute (TCP SYN)
     summary: "task -g ping:tcp HOST=<host> [PORT=443]"
     platforms: [linux]
@@ -302,61 +112,3 @@ tasks:
       HOST: ''
     cmds:
       - traceroute -T -p {{.PORT}} -n {{.HOST}}
-
-#  darwin:
-#    # score: 3 — recommend: public, macOS traceroute，参数不同
-#    desc: traceroute (IPv4, darwin)
-#    summary: "task -g darwin HOST=<host>"
-#    vars:
-#      HOST: ''
-#    platforms: [darwin]
-#    requires:
-#      vars: [HOST]
-#    cmds:
-#      # darwin traceroute 不支持 -n
-#      - traceroute {{.HOST}}
-
-
-#  tracepath:
-#    # score: 3 — recommend: public, 轻量路径探测+PMTU 视角，补充 traceroute
-#    desc: tracepath (IPv4, no DNS)
-#    summary: "task -g tracepath HOST=<host>"
-#    platforms: [linux]
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      HOST: '{{.HOST | default ""}}'
-#    preconditions:
-#      - sh: command -v tracepath >/dev/null 2>&1
-#        msg: tracepath not found
-#    cmds:
-#      # -n: 不做 DNS resolve，输出更稳定，也更适合 PMTU 观察
-#      - tracepath -n {{.HOST}}
-
-#  tracepath:v6:
-#    # score: 2 — recommend: internal, IPv6 tracepath，场景窄
-#    desc: tracepath (IPv6, no DNS)
-#    summary: "task -g tracepath:v6 HOST=<host>"
-#    platforms: [linux]
-#    requires:
-#      vars: [HOST]
-#    vars:
-#      HOST: '{{.HOST | default ""}}'
-#    preconditions:
-#      - sh: command -v tracepath6 >/dev/null 2>&1
-#        msg: tracepath6 not found
-#    cmds:
-#      - tracepath6 -n {{.HOST}}
-
-#  icmp:darwin:
-#    # score: 2 — recommend: internal, macOS + ICMP 组合场景太窄
-#    desc: traceroute (ICMP mode, darwin)
-#    summary: "task -g icmp:darwin HOST=<host>"
-#    vars:
-#      HOST: ''
-#    platforms: [darwin]
-#    requires:
-#      vars: [HOST]
-#    cmds:
-#      # -I: 使用 ICMP 探测
-#      - traceroute -I {{.HOST}}

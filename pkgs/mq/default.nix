@@ -42,6 +42,5 @@ stdenv.mkDerivation {
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 
-  # 本地打包只因为 nixpkgs 没有它。nixpkgs 收编后把来源切回上游并删掉本地包。
   passthru.absentFromNixpkgs = "mq";
 }

@@ -1,10 +1,4 @@
 ---
-# nixpkgs 归属与 closure size（跨平台）
-#
-# absent: 本地打包的包是否已被 nixpkgs 收编（纯求值，不构建）。
-# has:    指定 attr 是否存在于 flake-locked nixpkgs。
-# size:   量每个已启用包自己的 closure（home.packages），和 size-budgets.yaml 比对。
-# 数据来自 cache.nixos.org 的 narinfo，不下载、不构建。
 
 version: '3'
 

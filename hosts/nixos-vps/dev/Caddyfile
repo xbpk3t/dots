@@ -1,5 +1,3 @@
-# dev relay Caddyfile.
-# 只接受 tailnet 源地址；agt 通过保留原始 Host 选择后端。
 :8082 {
 	@tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
 	@llm host llm.lucc.dev

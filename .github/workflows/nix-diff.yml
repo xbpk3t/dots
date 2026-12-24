@@ -1,15 +1,5 @@
 name: nix-diff
 
-# 可审计的 nixpkgs 升级报告：只在 flake.lock 变化时跑，把 base 与 PR 的
-# per-host toplevel 差异作为一条 PR 评论（comment-strategy: update）。
-#
-# 为什么不塞进 maintenance.yml：
-#   生成 PR 的维护任务跑在 schedule/dispatch 事件上，没有 pull_request 的
-#   base/head 上下文，nix-diff-action 无法工作。PR 由 PAT 创建，所以这个
-#   pull_request workflow 能正常触发。
-#
-# 不阻断合并：update-flake-lock 在 flake-check 绿后自动 squash；本 workflow
-# 只记录差异。要当门禁，把 nix-diff 加进 ruleset 的 required checks。
 
 on:
   pull_request:
@@ -31,14 +21,14 @@ jobs:
       hosts: ${{ steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Nix CI (ci-task)
         uses: ./.github/actions/nix-ci
         with:
           shell: ci-task
       - id: hosts
         name: Discover auto-deploy hosts
-        # 与 hydraJobs 共用 host meta 的 deploy.auto 开关，新增自动部署节点
-        # 不需要改本文件。
         run: |
           set -euo pipefail
           echo "hosts=$(task nix:hosts:auto)" >> "$GITHUB_OUTPUT"
@@ -56,10 +46,10 @@ jobs:
         host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Nix CI
         uses: ./.github/actions/nix-ci
-      # 默认只比 .drv（不构建）；要看 closure size 和 systemPackages 高亮
-      # 再加 build: true，代价是两边 toplevel 都要构建。
       - uses: natsukium/nix-diff-action@v1.2.1
         with:
           mode: diff-only
@@ -77,6 +67,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: natsukium/nix-diff-action@v1.2.1
         with:
           mode: comment-only

@@ -15,10 +15,6 @@ in
     environment.systemPackages = [ pkgs.rustnet ];
 
     # wrapper 会覆盖同名 PATH 项，所以装了包之后 `rustnet` 直接就是带 cap 的版本。
-    #
-    # 为什么需要 sudo / capabilities：读原始包与内核 BPF 需要
-    # cap_net_raw / cap_bpf / cap_perfmon。直接装包的话每次都要 `sudo rustnet`，
-    # 这里用 security.wrappers 生成带 cap 的 /run/wrappers/bin/rustnet。
     security.wrappers.rustnet = {
       source = "${pkgs.rustnet}/bin/rustnet";
       owner = "root";

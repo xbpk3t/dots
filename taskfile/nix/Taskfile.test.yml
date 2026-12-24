@@ -1,12 +1,9 @@
 ---
-# 测试/验证相关任务（跨平台）
 
 version: '3'
 
 tasks:
 
-  # `task nix:test` 以前直接跑 `nix flake check`（4G 机器会 OOM）。现在它是
-  # 「只 eval 当前 host」的日常入口；全量 flake check 改叫 full，带内存门禁。
   default:
     desc: "验证当前 host 的 Nix 配置（仅评估，不下载无关依赖）"
     summary: |
@@ -15,7 +12,6 @@ tasks:
 
       全量 flake check 在 nix:test:full，它只给 CI / ≥16G 内存的机器用。
     vars:
-      # EVAL_CONFIG_TYPE / EVAL_HOST 用于在 Mac 上验证远端 host。
       CONFIG_TYPE:
         sh: 'echo "${EVAL_CONFIG_TYPE:-$( [ "{{OS}}" = darwin ] && echo darwinConfigurations || echo nixosConfigurations )}"'
       HOST:
@@ -64,13 +60,3 @@ tasks:
       HOST: '{{.HOST | default "sm-vps-hk"}}'
     cmds:
       - nix eval --impure ".#systemConfigs.{{.HOST}}.config.build.toplevel.drvPath"
-
-
-
-  # 从 Justfile 移植的通用 Nix 任务
-#  test:
-#    desc: "运行 eval 测试"
-#    summary: "task -g test"
-#    cmds:
-#      - echo "🧪 正在运行 eval 测试..."
-#      - nix eval .#evalTests --show-trace --print-build-logs --verbose

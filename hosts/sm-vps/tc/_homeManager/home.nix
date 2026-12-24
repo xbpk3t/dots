@@ -1,10 +1,3 @@
-# sm-vps-tc：dedicated VPS 用户态声明（standalone HM）。
-#
-# 组合在这里收口：
-#   - group HM base（无 sops 副作用的公共项）
-#   - home/core 全量（最小基线）
-#   - 迁移到 home/base 的 opt-in 组
-#   - secrets/default.nix
 { inputs, mylib, ... }:
 {
   imports = [

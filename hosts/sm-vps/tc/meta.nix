@@ -1,5 +1,3 @@
-# sm-vps-tc: fleet-visible facts only.
-# 腾讯云 Debian 13 真机（system-manager 平行轨）。
 {
   kind = "sm";
   system = "x86_64-linux";
@@ -25,17 +23,14 @@
     rttMs = 207;
   };
 
-  # sm-vps 都是 VPS 角色（fleet 角色事实；sm 的 join 由 ansible bootstrap 完成）。
   tailscale = {
     role = "vps";
   };
 
-  # 公网 IPv4：tc 目前不跑 derper，没有 DERP/DNS 消费者；保留供未来服务记录使用。
   publicIpv4 = "43.156.103.43";
 
   deploy = {
     remoteBuild = true;
-    # 机器已下线；保留配置/Ansible 工具，但不参与 auto。
     auto = false;
   };
 

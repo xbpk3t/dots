@@ -1,14 +1,6 @@
---- === ChromeTabLimit ===
----
---- Chrome 标签页数量限制 Spoon
---- 监控 Chrome 标签页数量，超出限制时强制关闭多余标签页
----
---- Download: [https://github.com/your-repo/ChromeTabLimit.spoon](https://github.com/your-repo/ChromeTabLimit.spoon)
-
 local obj = {}
 obj.__index = obj
 
--- Metadata
 obj.name = "ChromeTabLimit"
 obj.version = "1.0.0"
 obj.author = "Your Name <your.email@example.com>"
@@ -25,7 +17,6 @@ obj.enabled = true
 --- ChromeTabLimit.maxTabs
 --- Variable
 --- 最大允许的标签页数量
--- [2026-04-26] 由 25 -> 35
 obj.maxTabs = 35
 
 --- ChromeTabLimit.checkInterval
@@ -43,12 +34,10 @@ obj.chromeAppName = "Google Chrome"
 --- 是否自动关闭多余的标签页（true: 自动关闭，false: 仅提醒）
 obj.autoCloseExcessTabs = false
 
--- 内部状态
 obj.appWatcher = nil
 
 local notifs = dofile(hs.configdir .. "/Spoons/ChromeTabLimit.spoon/notifs.lua")
 
--- 获取 Chrome 标签页数量
 local function getChromeTabCount()
   local script = [[
         tell application "Google Chrome"
@@ -76,13 +65,11 @@ local function getChromeTabCount()
   end
 end
 
--- 检查 Chrome 是否正在运行
 local function isChromeRunning()
   local app = hs.application.get(obj.chromeAppName)
   return app ~= nil and app:isRunning()
 end
 
--- 关闭多余的标签页
 local function closeExcessTabs(excessCount)
   local script = string.format(
     [[
@@ -92,12 +79,10 @@ local function closeExcessTabs(excessCount)
                 set tabsToClose to %d
                 set closedCount to 0
 
-                -- 从最后一个窗口的最后一个标签页开始关闭
                 repeat with w in reverse of windowList
                     set tabList to every tab in w
                     repeat with t in reverse of tabList
                         if closedCount < tabsToClose then
-                            -- 不关闭最后一个标签页（避免关闭窗口）
                             if (count of tabs in w) > 1 then
                                 close t
                                 set closedCount to closedCount + 1
@@ -128,7 +113,6 @@ local function closeExcessTabs(excessCount)
   end
 end
 
--- 显示警告并处理超出限制的情况
 local function handleTabLimitExceeded(tabCount, excessCount)
   if obj.autoCloseExcessTabs then
     local closedCount = closeExcessTabs(excessCount)
@@ -145,7 +129,6 @@ local function handleTabLimitExceeded(tabCount, excessCount)
   end
 end
 
--- 主要检查函数
 local function checkTabLimit()
   if not obj.enabled then
     return
@@ -186,7 +169,6 @@ function obj:start()
     return self
   end
 
-  -- Chrome launch 后 2s 单独 check（可单独弹 Chrome，不带动 Claude）
   if self.appWatcher then
     self.appWatcher:stop()
     self.appWatcher = nil

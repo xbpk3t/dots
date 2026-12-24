@@ -9,13 +9,8 @@
 with lib;
 let
   cfg = config.modules.infra.singbox-server;
-  # 端口/path/协议参数由 lib/fleet 的 normalizeSingbox 归一化后保证存在；
-  # 这里直接读取，缺字段会在 eval 阶段报错，而不是静默回退到第二份默认值。
   port = singbox.vlessPort;
-  # 伪装握手目标域名（随便换一个稳定的大站都行）
   handshakeServer = "www.bing.com";
-  # 本机发布的 singbox 能力；由 fleet registry 同步给所有 client。
-  # 不再按 hostname 去 inventory 里反查，host 改名不会静默失效。
   singbox = hostMeta.singbox or { };
   hy2Enabled = singbox ? hy2;
   hy2Domain = singbox.hy2.domain;
@@ -32,8 +27,6 @@ let
   anytlsDomain = singbox.anytls.domain;
   anytlsPort = singbox.anytls.port;
   anytlsAlpn = singbox.anytls.alpn;
-  # 本模块需要的 TLS 证书域名；acme ensure units 和 security.acme.certs
-  # 都从这一份列表派生，新增协议只需改一处。
   acmeDomains =
     optional hy2Enabled hy2Domain
     ++ optional vmessEnabled vmessDomain
@@ -49,8 +42,6 @@ in
     enable = mkEnableOption "sing-box server (Reality)";
   };
 
-  # vless+reality
-
   config = mkIf cfg.enable {
     assertions = [
       {
@@ -59,16 +50,6 @@ in
       }
     ];
 
-    # 通过以下命令生成 singbox node 的相应metadata，直接放到sops里，并且分发到所有nodes里。没必要分开配置，方便client端组装。
-    # sing-box generate uuid
-    # sing-box generate reality-keypair
-    # sing-box generate rand 8 --hex
-
-    # !!!
-    # 1. 注意里面的 `sops` + `_secret` 写法。先后尝试了几种写法（sops直接从 uuid = config.sops. 读取secret，但是这里不接受 filepath，只要明文secret，所以在evaluate时就失败。之后换成了 sops template写法和从 /run/secrets/xxx里直接 builtins.readFile（这个写法需要本地先有相应文件） ）
-
-    # 冷启动时 acme-<domain>.service 先创建证书文件（或 self-signed
-    # fallback），再让 sing-box 启动；只等 ensure，不等真实 lego 签发。
     systemd.services.sing-box = {
       after = acmeServices;
       wants = acmeServices;
@@ -128,12 +109,10 @@ in
                   server_port = 443;
                 };
 
-                # 从 sops 文件读入
                 private_key = {
                   _secret = config.sops.secrets.PROXY_PRI_KEY.path;
                 };
 
-                # short_id 允许多个，这里只用一个
                 short_id = [
                   { _secret = config.sops.secrets.PROXY_ID.path; }
                 ];
@@ -267,7 +246,6 @@ in
       };
     };
 
-    # 放行端口
     networking.firewall.allowedTCPPorts = [
       port
     ]
@@ -288,7 +266,6 @@ in
         dnsProvider = "cloudflare";
         environmentFile = config.sops.secrets.ACME_CF_ENV.path;
         group = "sing-box";
-        # 证书更新后自动 reload，避免继续使用旧证书。
         reloadServices = [ "sing-box.service" ];
         extraLegoFlags = [ "--dns.propagation.disable-rns" ];
       });

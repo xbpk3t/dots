@@ -1,16 +1,3 @@
-# terranix: xbpk3t/dots 的 main ruleset、Actions secrets/variables。
-#
-# 生成：
-#   task tf:terranix
-# 回退：git revert 会恢复同目录被删除的 HCL 文件。
-#
-# ruleset 与 .github/workflows 强耦合：required check 名称改了但这里没跟着改，
-# 保护会静默失效。bypass actor 用 RepositoryRole admin 而不是某个具体用户：
-# provider 文档不支持 User 类型，个人仓库 admin 只有本人，语义等价。
-#
-# Actions secrets 的值不写在这里：plan/apply 时由 Taskfile 把本地 sops-nix 环境变量
-# （CI 里是 repo secrets）映射为 TF_VAR_*，generated.tf.json 只含 var 引用。
-# 注意 provider 会把 secret 明文存进 R2 state。
 { lib, ... }:
 let
   facts = import ../../../facts.nix;
@@ -18,7 +5,11 @@ let
 
   repository = "dots";
 
-  # 与 infra/taskfile/Taskfile.stack.yml 的 TF_VAR_* 映射配套。
+  preCommitWorkflow = builtins.readFile ../../../../.github/workflows/pre-commit.yml;
+  tfPlanWorkflow = builtins.readFile ../../../../.github/workflows/tf-plan.yml;
+  flakeCheckWorkflow = builtins.readFile ../../../../.github/workflows/flake-check.yml;
+  stackTaskfile = builtins.readFile ../../../taskfile/Taskfile.stack.yml;
+
   secretNames = [
     "CF_R2_AK"
     "CF_R2_SK"
@@ -29,7 +20,119 @@ let
     "OPENCODE_API_KEY"
   ];
   secretResource = name: "secret_${name}";
+
+  requiredChecks = [
+    {
+      context = "pre-commit";
+      workflowText = preCommitWorkflow;
+    }
+    {
+      context = "infra-gate";
+      workflowText = tfPlanWorkflow;
+    }
+  ];
+  workflowSystems = lib.unique (
+    builtins.foldl' (
+      acc: line:
+      let
+        matched = builtins.match ".*- system: ([A-Za-z0-9_-]+).*" line;
+      in
+      if matched == null then acc else acc ++ [ (builtins.head matched) ]
+    ) [ ] (lib.splitString "\n" flakeCheckWorkflow)
+  );
+  githubActionsIntegrationId = 15368;
+  requiredCheckContexts =
+    map (check: check.context) requiredChecks
+    ++ map (system: "flake-check (${system})") workflowSystems;
+  requiredCheckSpecs = map (context: {
+    inherit context;
+    integration_id = githubActionsIntegrationId;
+  }) requiredCheckContexts;
+  repositoryAdminRoleId = 5;
+
+  hasJobName =
+    workflowText: context:
+    lib.any (line: line == "    name: ${context}") (lib.splitString "\n" workflowText);
+  missingCheckMarkers = lib.filter (
+    check: !(hasJobName check.workflowText check.context)
+  ) requiredChecks;
+
+  parseTaskfileEnvs =
+    lines:
+    let
+      step =
+        state: line:
+        let
+          taskMatch = builtins.match "  ([A-Za-z0-9_-]+):" line;
+          keyMatch = builtins.match "      ([A-Za-z0-9_]+):.*" line;
+        in
+        if line == "    env:" then
+          state // { inEnv = true; }
+        else if taskMatch != null then
+          state
+          // {
+            currentTask = builtins.head taskMatch;
+            inEnv = false;
+          }
+        else if state.inEnv && keyMatch != null then
+          let
+            key = builtins.head keyMatch;
+          in
+          state
+          // {
+            envs = state.envs // {
+              ${state.currentTask} = (state.envs.${state.currentTask} or [ ]) ++ [ key ];
+            };
+          }
+        else if state.inEnv && !(lib.hasPrefix "      " line) then
+          state // { inEnv = false; }
+        else
+          state;
+    in
+    (builtins.foldl' step {
+      currentTask = null;
+      inEnv = false;
+      envs = { };
+    } lines).envs;
+  taskfileEnvs = parseTaskfileEnvs (lib.splitString "\n" stackTaskfile);
+  requiredEnvTasks = [
+    "plan-stack"
+    "drift"
+    "plan-tag"
+    "apply"
+  ];
+  missingSecretBindings = lib.unique (
+    lib.concatMap (
+      task:
+      let
+        bound = taskfileEnvs.${task} or [ ];
+      in
+      map (name: "${task}:${name}") (
+        lib.filter (name: !(builtins.elem "TF_VAR_${name}" bound)) secretNames
+      )
+    ) requiredEnvTasks
+  );
+  taskfileVarNames = lib.unique (
+    lib.concatMap (
+      task:
+      map (key: lib.removePrefix "TF_VAR_" key) (
+        lib.filter (key: lib.hasPrefix "TF_VAR_" key) taskfileEnvs.${task}
+      )
+    ) (builtins.attrNames taskfileEnvs)
+  );
+  unexpectedTaskfileVars = lib.subtractLists secretNames taskfileVarNames;
 in
+assert lib.assertMsg (missingCheckMarkers == [ ])
+  "github terranix: required checks missing from workflows: ${
+    lib.concatStringsSep ", " (map (c: c.context) missingCheckMarkers)
+  }";
+assert lib.assertMsg (
+  workflowSystems != [ ] && lib.hasInfix "name: flake-check (" flakeCheckWorkflow
+) "github terranix: flake-check workflow must expose its matrix job name";
+assert lib.assertMsg (missingSecretBindings == [ ])
+  "github terranix: Taskfile.stack.yml missing TF_VAR_* bindings for: ${lib.concatStringsSep ", " missingSecretBindings}";
+assert lib.assertMsg (unexpectedTaskfileVars == [ ])
+  "github terranix: Taskfile.stack.yml has undeclared TF_VAR_*: ${lib.concatStringsSep ", " unexpectedTaskfileVars}";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/github/dots/terraform.tfstate";
@@ -58,7 +161,7 @@ in
 
       bypass_actors = [
         {
-          actor_id = 5; # RepositoryRole: admin
+          actor_id = repositoryAdminRoleId;
           actor_type = "RepositoryRole";
           bypass_mode = "always";
         }
@@ -82,24 +185,7 @@ in
         required_status_checks = {
           strict_required_status_checks_policy = true;
           do_not_enforce_on_create = false;
-          required_check = [
-            {
-              context = "pre-commit";
-              integration_id = 15368;
-            }
-            {
-              context = "infra-gate";
-              integration_id = 15368;
-            }
-            {
-              context = "flake-check (x86_64-linux)";
-              integration_id = 15368;
-            }
-            {
-              context = "flake-check (aarch64-darwin)";
-              integration_id = 15368;
-            }
-          ];
+          required_check = requiredCheckSpecs;
         };
       };
     };

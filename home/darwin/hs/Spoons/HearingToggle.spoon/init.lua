@@ -1,10 +1,3 @@
---- === HearingToggle ===
----
---- Background sounds controller using macOS ComfortSounds assets.
---- Uses Cmd+Shift + media keys (or Cmd+Shift+F7/F8/F9 in standard-function-key mode).
----
---- Dependencies: nushell
-
 local obj = {}
 obj.__index = obj
 
@@ -34,8 +27,6 @@ obj.soundAliases = {
 obj._eventTap = nil
 obj._hotkeys = nil
 obj._noiseTask = nil
-
--- ── helpers ──────────────────────────────────────────────────────────
 
 local function scriptPath()
   return hs.configdir .. "/Spoons/HearingToggle.spoon/bgnoise.nu"
@@ -174,15 +165,12 @@ function obj:_noiseRunning()
     return true
   end
 
-  -- We intentionally inspect the live afplay processes instead of trusting
-  -- only a cached PID. The original detached-shell approach could lose track
-  -- of the launcher while audio kept playing, which is why F8 looked like it
-  -- "did nothing" on the second press.
   return #pgMatches(self.assetRoot) > 0
 end
 
 function obj:_cleanupNoiseProcesses()
   if self:_noiseTaskRunning() then
+    self._plannedStopTask = self._noiseTask
     self._noiseTask:terminate()
     hs.timer.usleep(150000)
   end
@@ -209,10 +197,6 @@ function obj:_startNoise(sound)
     return false
   end
 
-  -- We keep the forever-running worker inside Hammerspoon instead of asking
-  -- Nushell to self-background with `nohup`. That older shape was the source
-  -- of the hard-to-debug behavior here: empty PID files, orphaned afplay
-  -- children, and hotkeys that could no longer tell whether noise was on.
   self:_cleanupNoiseProcesses()
   saveCurrentSound(normalized)
 
@@ -233,16 +217,12 @@ function obj:_startNoise(sound)
       self.logger.e(err)
     end
 
-    -- SIGTERM from stopNoise()/toggle-off is the expected shutdown path for the
-    -- managed worker. We suppress that case so the console only shows genuine
-    -- failures, not every normal F8-off action.
+    local plannedStop = self._plannedStopTask == task
+    if plannedStop then
+      self._plannedStopTask = nil
+    end
     local reason = task and task:terminationReason() or false
-    -- We suppress exit code 15 unconditionally here. In practice that is the
-    -- normal shutdown path for this managed worker, but Hammerspoon's task
-    -- callback does not always report the termination reason consistently at
-    -- the instant the callback fires. Keeping the check at "exitCode == 15"
-    -- avoids spurious warnings on ordinary F8/F7/F9 actions.
-    if exitCode ~= 0 and err == "" and exitCode ~= 15 and reason ~= "interrupt" then
+    if not plannedStop and exitCode ~= 0 and err == "" and reason ~= "interrupt" then
       self.logger.w("noise worker exited with code " .. tostring(exitCode))
     end
   end, { sp, "loop", normalized })
@@ -312,8 +292,6 @@ function obj:_handleMediaSystemKey(systemKey, flags)
   return false
 end
 
--- ── public methods ───────────────────────────────────────────────────
-
 function obj:toggle()
   if self:_noiseRunning() then
     self:stopNoise()
@@ -345,15 +323,11 @@ function obj:status()
   return record
 end
 
--- ── lifecycle ────────────────────────────────────────────────────────
-
 function obj:start()
   if self._hotkeys or self._eventTap then
     return self
   end
 
-  -- Primary path: intercept Cmd+Shift + top-row media keys directly, so users
-  -- do not need to hold Fn just to reach white-noise control.
   self._eventTap = hs.eventtap
     .new({ hs.eventtap.event.types.systemDefined }, function(event)
       local systemKey = event:systemKey()

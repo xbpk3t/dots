@@ -1,10 +1,3 @@
-# sm 轨 system-manager 模块树（与 modules/nixos/** 分树；禁止 import nixos 模块）。
-# 命名对齐：modules/{nixos,darwin,sm} 三轨平台，sm = 非 NixOS Linux 的系统管理面。
-# 组织：按能力分文件。
-#   - 基线能力（sops/sshd/systemd/i18n/tailscale）：模块暴露 modules.sm.*.enable，由 host 显式开启。
-#   - 服务角色（mihomo-client/singbox-server）：各模块声明 services.*.enable 开关。
-# hostPlatform / allowAnyDistro 由 modules/den/instantiate.nix 显式设置（LUC-645 起）。
-#
 # ⚠️ 通用坑：environment.etc 对「已存在的 unmanaged 路径」默认静默跳过
 # （激活日志 "Unmanaged path already exists"，需 replaceExisting=true 才覆盖；
 # timezone 就是栽在这个坑上——声明了但没生效，见 i18n.nix）。
@@ -18,9 +11,6 @@
 {
   _file = ./default.nix;
 
-  # 共享机（shared=true）裁剪：基线能力按 host 显式选择。
-  # shared 是 host 自己的策略（hosts/sm-vps/hk/_systemManager/default.nix 设置），
-  # 不再由 outputs 透传 specialArg；各模块读 config.modules.sm.shared。
   options.modules.sm.shared = lib.mkEnableOption ''
     shared-host mode: disable global side effects that would affect other tenants
     (system sops, sshd hardening drop-in, userborn)

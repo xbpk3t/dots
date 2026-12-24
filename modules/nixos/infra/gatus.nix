@@ -1,13 +1,3 @@
-# Gatus：状态页 + external-endpoints 心跳 + Resend 告警。
-#
-# 已取代 Healthchecks.io（原 modules/nixos/infra/healthchecks.nix）：
-#   - server 在 dev；各 VPS 的 gatus-push.timer 每分钟把 磁盘/待重启/systemd 状态
-#     与关键 unit（与 comin 同源 healthUnits）与 comin 两组检查分别 POST 到
-#     /api/v1/endpoints/vps_<host>/external 和 /api/v1/endpoints/comin_<host>/external。
-#   - 端点、心跳、阈值、收件人由 fleet facts + sops 派生，不再需要外部 Dashboard 配置。
-#   - Resend API key / push token 经 sops.templates 渲染成 environmentFile，运行时
-#     由 Gatus 的 os.ExpandEnv 注入，不落 /nix/store。
-#   - 已知边界：server 在 dev 故障域内，dev 整机/网络失联时无外部观察者。
 {
   config,
   globals,
@@ -21,12 +11,10 @@ let
   cfg = config.modules.infra.gatus;
   ports = import ../../../lib/meta/facts/infra-ports.nix;
 
-  # 与 Hydra tested channel 同一集合：只有 auto-deploy 节点需要 comin 心跳。
   autoHosts = lib.filter (name: (mylib.fleet.nodes.${name}.deploy or { }).auto or false) (
     lib.attrNames mylib.fleet.nodes
   );
 
-  # 本机就是 server 时走 loopback（dev 的推送不需要 ACL）；其它节点走 tailnet。
   pushHost =
     if config.networking.hostName == cfg.serverHost then
       "127.0.0.1"
@@ -106,7 +94,6 @@ let
           host_errors+=("reboot pending: running $running_kernel != generation $current_kernel")
         fi
       ''}
-      # systemd / 关键 unit：所有 VPS 共用，不按 host 开关。
       systemd_state="$(${pkgs.systemd}/bin/systemctl is-system-running 2>/dev/null || true)"
       if [ "$systemd_state" != "running" ]; then
         systemd_error="systemd state: ''${systemd_state:-unknown}"
@@ -138,8 +125,6 @@ let
       done
 
       ${lib.optionalString cfg.check.comin.enable ''
-        # comin 没有单一 ready 标志：读 status JSON，汇总成一条 error 字符串。
-        # 正常部署/收敛窗口由 Gatus 的 failure-threshold 去抖，主机失联由 heartbeat 兜底。
         if ! comin_json="$(${config.services.comin.package}/bin/comin status --json 2>/dev/null)"; then
           comin_errors+=("comin status failed")
         else
@@ -279,21 +264,17 @@ in
         settings = {
           web.port = cfg.port;
 
-          # 默认 memory 无历史；sqlite 落 StateDirectory（/var/lib/gatus）。
           storage = {
             type = "sqlite";
             path = "/var/lib/gatus/gatus.db";
           };
 
           alerting.resend = {
-            # environmentFile 里用 ${RESEND_TOKEN} 替换，secret 不进 store。
             "api-key" = "\${RESEND_TOKEN}";
             inherit (cfg) from to;
           };
 
           # Gatus 要求至少一个 pull endpoint/suite 才接受配置。
-          # 公开服务（services）与 dev 本机内部服务（infra）都走 pull；
-          # HTTPS 端点附带证书过期检查（240h 留足 ACME 重试窗口）。
           endpoints = [
             (mkPullEndpoint {
               name = "llm-gateway";
@@ -332,16 +313,11 @@ in
             description = "Nezha dashboard health check failed";
           });
 
-          # 每个自动部署主机两条 external endpoint：主机聚合健康（vps）与
-          # comin 收敛检查（comin）分开告警。comin 端点按 deploy.auto 生成
-          # （当前与各机 check.comin.enable 默认同源）。
           external-endpoints =
             map (host: mkExternalEndpoint "vps" host "${host} health check failed") autoHosts
             ++ map (host: mkExternalEndpoint "comin" host "${host} comin health check failed") autoHosts;
         };
 
-        # sops.templates 渲染 RESEND_TOKEN / GATUS_PUSH_TOKEN 的实际值；
-        # systemd 以 root 读 environmentFile 后再降权给 DynamicUser。
         environmentFile = config.sops.templates."gatus-env".path;
       };
 

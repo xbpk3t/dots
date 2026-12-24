@@ -9,9 +9,6 @@ let
   cfg = config.modules.os.kernel;
   system = pkgs.stdenv.hostPlatform.system;
 
-  # Keep the kernel choice in one place so a host only flips `variant`.
-  # `default` intentionally assigns nothing: the nixpkgs kernel remains the
-  # baseline, and every experiment is one line away from being rolled back.
   kernelPackages = {
     default = pkgs.linuxPackages;
     xanmod = pkgs.linuxPackages_xanmod;
@@ -55,7 +52,6 @@ in
   };
 
   config = lib.mkIf (cfg.variant != "default") {
-    # mkDefault so a host can still override without mkForce.
     boot.kernelPackages = lib.mkDefault kernelPackages.${cfg.variant};
   };
 }

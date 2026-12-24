@@ -15,9 +15,6 @@
 #
 # 幂等：sm switch 时 iptables-restore 全量应用（--noflush 语义由 -n 承担）。
 # 与 cloud-init 的 YJ-FIREWALL-INPUT 链共存（保留它，不覆盖）。
-#
-# 这是 sm-vps 基线能力（安全硬化必需）；由 hosts/_base/sm-vps/default.nix 显式开启
-# modules.sm.firewall.enable。
 {
   pkgs,
   lib,
@@ -40,18 +37,14 @@ in
       :OUTPUT ACCEPT [0:0]
       :YJ-FIREWALL-INPUT - [0:0]
       :f2b-sshd - [0:0]
-      # 已建连/回环/云盾
       -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
       -A INPUT -i lo -j ACCEPT
       -A INPUT -j YJ-FIREWALL-INPUT
       -A INPUT -i tailscale0 -j ACCEPT
       -A INPUT -p icmp -j ACCEPT
-      # fail2ban 动态 ban 链（先于放行）
       -A INPUT -j f2b-sshd
-      # 放行服务端口
       -A INPUT -p tcp --dport 22 -j ACCEPT
       -A INPUT -p tcp --dport 8443 -j ACCEPT
-      # 其余拒绝并记录
       -A INPUT -j LOG --log-prefix "sm-input-dropped: " --log-level 4
       -A INPUT -j DROP
       COMMIT

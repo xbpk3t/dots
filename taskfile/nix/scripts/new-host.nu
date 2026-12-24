@@ -2,31 +2,10 @@
 
 use ../../.nu/mod.nu [assert-dir fail find-repo-root print-plan require-command run-capture]
 
-# 新 host 骨架生成器（CHANGES-TODO T15）。
-#
-#   task nix:prov:new-host FAMILY=<family> MACHINE=<machine> [BASE=<_base 名称>] [DRY_RUN=true]
-#   或：nu taskfile/nix/scripts/new-host.nu <family> <machine> [--base <_base 名称>] [--dry-run]
-#
-# 只做四件事：
-#   1. 校验 family / machine 匹配 [a-z0-9]+(-[a-z0-9]+)*（它们会拼成 hostname）
-#   2. 从 hosts/_base/<base>/ 复制骨架，生成 meta.nix / _nixos/default.nix / _homeManager/home.nix
-#   3. 立刻跑 `nix eval` 验证 toplevel.drvPath；失败就删掉刚建的目录
-#   4. 打印下一步两条命令
-#
-# 刻意不做的事：
-#   - 不生成 deploy 块：能不能远程部署、auto 与否是运维决策，不是模板能猜的
-#   - 不猜 tailscale.ip：要等设备真的 join 之后 `tailscale ip -4` 才有值
-#   - 不写 hardware 四件套：facter/磁盘/GPU 都是到货后实测的事实
-#
-# 目录契约（lib/fleet/nodes.nix 会在 eval 时强制）：
-#   hosts/<family>/<machine>/   节点在 leaf；节点名 = "<family>-<machine>"
-#   hosts/_base/<name>/         共享层，永远不是节点
-#
-# 为什么要检查 base：desktop 与 vps 两套 base 各带一套磁盘布局，
-# 同时 import 会在 fileSystems."/".fsType 上冲突（见 hosts/nixos-ws/vps）。
-# 所以 --base 必须是一个真实存在的 hosts/_base/<name>/。
 
 const NAME_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$'
+const REQUIRED_BASE_FILES = ['default.nix' 'home.nix']
+const SYSTEM_MANAGER_BASES = ['sm-vps']
 
 def validate-segment [label: string, value: string]: nothing -> nothing {
     if ($value | is-empty) {
@@ -40,8 +19,6 @@ def validate-segment [label: string, value: string]: nothing -> nothing {
 def validate-base [root: path, base: string]: nothing -> path {
     let base_root = $root | path join 'hosts' '_base'
     assert-dir $base_root --label 'hosts/_base' | ignore
-    # 本脚本只生成 NixOS host（kind = "nixos"）：base 必须有 default.nix +
-    # home.nix；sm-vps 是 systemManager，hm/nixos-wsl 缺模板文件，都不能选。
     let entries = (try {
         ls $base_root
     } catch {|err|
@@ -54,11 +31,10 @@ def validate-base [root: path, base: string]: nothing -> path {
         | each {|p| $p | path basename }
         | where {|b|
             let dir = $base_root | path join $b
-            [
-                ($b != 'sm-vps')
-                (($dir | path join 'default.nix') | path exists)
-                (($dir | path join 'home.nix') | path exists)
-            ] | all {|ok| $ok }
+            (
+                ($b not-in $SYSTEM_MANAGER_BASES)
+                and ($REQUIRED_BASE_FILES | all {|f| (($dir | path join $f) | path exists) })
+            )
         }
         | sort
     )
@@ -72,12 +48,8 @@ def validate-base [root: path, base: string]: nothing -> path {
     $path
 }
 
-# meta.nix 只写「跨机事实」里模板能确定的部分；hostName/name/path 由路径派生，
-# 写进去会被 lib/fleet/nodes.nix 的 forbidden 断言拦下。
 def render-meta [family: string, machine: string, state_version: string, base: string]: nothing -> string {
-    # role 会决定 tailscale auth key / device tag：VPS base → vps，其余 → ws。
     let role = if $base == 'nixos-vps' { 'vps' } else { 'ws' }
-    # 机器形态与 tailscale.role 正交：desktop base 是物理机，其余先按 vm 起。
     let form = if $base == 'nixos-desktop' { 'physical' } else { 'vm' }
     $'# ($machine): fleet-visible facts only.
 # 节点名由路径 hosts/($family)/($machine) 派生为 "($family)-($machine)"。
@@ -153,8 +125,6 @@ def render-home [base: string]: nothing -> string {
 '
 }
 
-# 先校验 base 再 mkdir：base 缺文件时不能在目标路径留下半成品目录。
-# （实际文件由 render-* 生成；这里只确保模板来源存在并建目录。）
 def create-target [root: path, base: string, target: path]: nothing -> nothing {
     let base_dir = $root | path join 'hosts' '_base' $base
     for f in ['default.nix' 'home.nix'] {
@@ -164,7 +134,6 @@ def create-target [root: path, base: string, target: path]: nothing -> nothing {
         }
     }
     try {
-        # den class-directory layout: OS modules under _nixos/, HM under _homeManager/.
         mkdir ($target | path join '_nixos') ($target | path join '_homeManager')
     } catch {|err|
         fail $'failed to create target directory ($target): ($err.msg)'
@@ -193,13 +162,12 @@ def require-git []: nothing -> string {
 def main [
     family: string
     machine: string
-    --base: string = 'nixos-vps'   # 骨架来源：hosts/_base/<base>/
-    --dry-run                       # 只打印计划，不落盘
+    --base: string = 'nixos-vps'
+    --dry-run
 ] {
     validate-segment 'family' $family
     validate-segment 'machine' $machine
 
-    # 先查依赖，再动文件系统：缺 git 时不应该建出任何目录。
     let git = require-git
 
     let root = (find-repo-root)
@@ -216,7 +184,6 @@ def main [
     let family_dir = $root | path join 'hosts' $family
     let family_preexisting = ($family_dir | path exists)
     if ($family_dir | path exists) {
-        # 家族目录必须同 kind；混 kind 会被 lib/fleet/nodes.nix 断言拦下。
         let existing = (
             try { ls $family_dir } catch {|_| [] }
             | where type == dir
@@ -252,8 +219,6 @@ def main [
         return
     }
 
-    # 从这一刻起，任何失败都必须回滚（目录 + git 索引）。
-    # 用 try/catch 包住，避免 git 缺失 / eval 报错时留下半成品目录。
     try {
         create-target $root $base $target
         let state_version = '26.05'
@@ -273,8 +238,6 @@ def main [
     } catch {|err|
         # 先删工作区目录，再从索引里移除（顺序反了 git rm --cached 会抱怨文件不存在）。
         if ($target | path exists) { rm --recursive $target }
-        # 本次才新建的 family 目录也要删：空 family 会触发 nodes.nix 的
-        # "family has no machines" 断言，让整个 flake eval 失败。
         if (not $family_preexisting) and ($family_dir | path exists) and ((ls $family_dir | is-empty)) {
             rm --recursive $family_dir
         }

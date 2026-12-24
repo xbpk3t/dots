@@ -1,6 +1,5 @@
 use ../base/mod.nu *
 
-# 同一 key 被多条 inventory 记录管理 -> fail finding。
 def duplicate-findings [
     rows: list
     key: closure

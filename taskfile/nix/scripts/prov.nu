@@ -1,24 +1,5 @@
 #!/usr/bin/env nu
 
-# NixOS 远程装机/刷机脚本（nixos-anywhere wrapper）
-#
-# 设计要点:
-#   - 默认 dry-run：只做本地/远端 preflight 并打印命令，不 staging、不安装
-#   - STAGED=true：kexec -> installer 检查/自动启用旧 swap -> 确认 ->
-#     disko,install -> 安装后检查（不自动 reboot）；检测到阻塞问题会中止
-#   - PHASES 是唯一阶段来源；NA_ARGS 只放额外 nixos-anywhere flags
-#   - 主 preflight 在 *单次 SSH 连接* 中完成 → 只输一次密码；key-auth 用 BatchMode 单独探测
-#   - age key 只在 --execute 时 staging；/tmp 下 700 目录 + 600 文件，shell trap 保证 Ctrl-C 也清理
-#   - 本地已有 nixos-anywhere 则直接调用，否则用 nix run 回退（--refresh 不锁版本）
-#
-# 用法:
-#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --disk /dev/vda
-#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --staged
-#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" --phases kexec
-#   nu taskfile/nix/scripts/prov.nu --flake "path#host" --host "root@ip" \
-#     --age-key "$HOME/Library/Application Support/sops/age/keys.txt" --execute
-#
-# NA_ARGS 按空格拆分；值里含空格/引号时无法可靠传参，请避免。
 
 const INSTALL_CHECK_FAILED = '安装后检查未通过；请勿 reboot，先人工检查 /mnt/boot/initrd 与 /mnt/etc/fstab'
 const NONINTERACTIVE_MSG = '非交互环境请用 PHASES=kexec + PHASES=disko,install，或 STAGED_YES=true'
@@ -37,17 +18,17 @@ use ../../.nu/mod.nu [
 ]
 
 def main [
-    --flake: string = ''                # flake 引用（<flakeref>#<NODE>）
-    --host: string = ''                 # 目标 SSH（root@ip）
-    --phases: string = ''               # 逗号分隔；空则默认 kexec,disko,install
-    --staged                            # kexec -> 检查/启旧 swap -> 确认 -> disko,install
-    --yes                               # STAGED 模式下跳过 Enter 确认
+    --flake: string = ''
+    --host: string = ''
+    --phases: string = ''
+    --staged
+    --yes
     # Why 加 --option pure-eval false：仓库依赖 impure eval（未 track 源码目录），
     # nixos-anywhere 没有 --impure，但可以把该选项透传给内部 nix。
-    --na-args: string = '--debug --option pure-eval false'  # 透传给 nixos-anywhere 的额外参数（按空格拆分）
-    --age-key: string = ''              # 可选：age key 路径；注入 home/luck/.config/sops/age/keys.txt
-    --disk: string = '/dev/vda'         # 目标盘；必须与目标 host 的 disko.nix 一致
-    --execute                           # 设此标志则真正执行，否则 dry-run
+    --na-args: string = '--debug --option pure-eval false'
+    --age-key: string = ''
+    --disk: string = '/dev/vda'
+    --execute
 ]: nothing -> nothing {
     let phases_explicit = not ($phases | str trim | is-empty)
     if $staged and $phases_explicit {
@@ -56,7 +37,6 @@ def main [
     if $yes and not $staged {
         error make {msg: '--yes 只能与 --staged 一起使用'}
     }
-    # 只在入口解析一次；下游按 list 做成员判断，传给 nixos-anywhere 时再 join。
     let phase_list = (
         (if $phases_explicit { $phases } else { 'kexec,disko,install' })
         | split row ','
@@ -65,7 +45,6 @@ def main [
     )
     let phases = $phase_list | str join ','
 
-    # ── [1/3] 本地 preflight ──────────────────────────
     print '◆ [1/3] 本地环境检查'
     (check-local
         $flake
@@ -84,12 +63,10 @@ def main [
     print ''
     print ''
 
-    # ── [2/3] 远端 preflight（单次 SSH）───────────────
     print '◆ [2/3] 远端环境检查'
     let key_auth = (check-remote $host $disk)
     print ''
 
-    # ── [3/3] 执行 ──────────────────────────────────
     print '◆ [3/3] prov 计划'
 
     if not $execute {
@@ -99,7 +76,6 @@ def main [
         return
     }
 
-    # execute 前最后一道本地门禁：host 必须可 eval（dry-run 不跑，避免慢 eval）
     check-flake-attr $flake
 
     print ''
@@ -136,7 +112,6 @@ def main [
 
     print '✓ 完成'
 
-    # 只有实际执行了 install，首启验收清单才有意义；kexec/reboot-only 不打印。
     if (has-phase $phase_list 'install') {
         print ''
         print '后续（首启验收）:'
@@ -147,7 +122,6 @@ def main [
     }
 }
 
-# ═══════════════  helpers  ═══════════════
 
 def validate-phases [phases: list<string>]: nothing -> nothing {
     let allowed = ['kexec' 'disko' 'install' 'reboot']
@@ -175,7 +149,10 @@ def ssh-installer [host: string, script: string]: nothing -> record {
     ]
 }
 
-# installer 不可达时的统一策略：STAGED 或 key auth 正常 → 阻塞；否则降级为告警。
+def installer-unreachable-is-blocking [key_auth: bool, staged: bool]: nothing -> bool {
+    $key_auth or $staged
+}
+
 def handle-installer-unreachable [
     res: record
     key_auth: bool
@@ -183,7 +160,7 @@ def handle-installer-unreachable [
     what: string
     manual: string
 ]: nothing -> bool {
-    if $key_auth or $staged {
+    if (installer-unreachable-is-blocking $key_auth $staged) {
         print $'  ✗ 无法 SSH 到 installer: ($res.stderr | str trim)'
         false
     } else {
@@ -222,7 +199,6 @@ def print-na-command [
     print '  ──────────────────────────────────────────────'
 }
 
-# dry-run 与 execute 共用同一份 staged 步骤定义，避免计划与实际执行漂移。
 def staged-plan [age_key: string]: nothing -> record {
     {
         kexec: {
@@ -306,7 +282,6 @@ def run-na [
 
     try {
         if ($age.dir | is-not-empty) {
-            # shell trap：正常退出、INT、TERM 都清理明文 key
             let trap_script = '
 cleanup() { s=$?; trap - EXIT INT TERM; rm -rf "$STAGE_DIR"; exit $s; }
 trap cleanup EXIT
@@ -439,7 +414,6 @@ def post-install-check [host: string, key_auth: bool, staged: bool]: nothing -> 
     true
 }
 
-# 本地环境检查：格式、flake 可见性、age key、disk、phases
 def check-local [
     flake: string
     host: string
@@ -481,7 +455,6 @@ def check-local [
     }
 
     validate-phases $phases
-    # reboot 只能单独使用；install 后立刻 reboot 会跳过安装后检查。
     if (has-phase $phases 'reboot') and ($phases | length) > 1 {
         fail 'reboot 只能单独使用；install 后请先验证 initrd/fstab，再手动 reboot'
     }
@@ -535,7 +508,6 @@ def check-flake-visibility [flake: string]: nothing -> nothing {
     }
 }
 
-# flake attr 可评估性：提前暴露 host 未注册/配置错误
 def check-flake-attr [flake: string]: nothing -> nothing {
     let parts = $flake | split row '#'
     if ($parts | length) < 2 {
@@ -597,7 +569,6 @@ def check-age-key [age_key: string]: nothing -> nothing {
     }
 }
 
-# 把 age key staging 到 /tmp，返回注入参数；未指定则返回空列表
 def stage-age-key [age_key: string]: nothing -> record {
     if ($age_key | str trim | is-empty) {
         return {
@@ -628,25 +599,12 @@ def stage-age-key [age_key: string]: nothing -> record {
     }
 }
 
-# 清理 age key staging（正常/异常路径的兜底；shell trap 覆盖 INT/TERM）
 def cleanup-stage [dir: path]: nothing -> nothing {
     if ($dir | str trim | is-not-empty) {
         try { rm -rf $dir } catch {|_| null }
     }
 }
 
-# 远端环境检查：单次 SSH 连接执行全部检查
-#
-# 远端用 POSIX sh（set -e）依次执行:
-#   1. SSH 连通性
-#   2. uname -s = Linux
-#   3. 架构（与目标 host 的 system 对齐）
-#   4. setsid --wait（避免 BusyBox 版 setsid 无 --wait 导致 kexec 失败）
-#   5. kexec_load_disabled（确认 kexec 未被内核禁用）
-#   6. passwordless sudo（避免 nixos-anywhere 多次要密码）
-#   7. 目标盘存在（test -b）+ 型号/序列号（人工核对 disko.nix）
-#   8. 内存 / 虚拟化（closure 门禁和排查用）
-#
 # SSH 直接输出到终端；不要 pipe（如 | complete），否则 SSH 无法访问 /dev/tty 读密码。
 def check-remote [host: string, disk: string]: nothing -> bool {
     let script = '
@@ -691,7 +649,6 @@ echo "✓ 远端 preflight 全部通过"
         fail $'远端 preflight 失败，请检查目标机状态: ($err.msg)'
     }
 
-    # key auth 单独探测（BatchMode 不会弹密码）；失败只提示，不阻断
     let auth = (ssh-capture $host 'true' --opts ['-o' 'ConnectTimeout=5' '-o' 'StrictHostKeyChecking=accept-new'])
     if $auth.exit_code != 0 {
         print '  ⚠ key auth 未配置（先 ssh-copy-id）；installer 检查将降级为告警'

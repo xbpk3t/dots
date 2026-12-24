@@ -1,13 +1,5 @@
 name: pr-summary
 
-# PR 盖棺定论后（merged 或 closed）自动总结全部 commits 与 diff，并回帖到 PR。
-#
-# 用 OpenCode Go 的 Anthropic 兼容网关跑官方 claude-code-action，不依赖 Claude
-# 订阅。action 在 closed PR 上会拒绝 track_progress，这里用 automation 模式，
-# 把总结写文件后由下一步 gh pr comment 回帖。
-#
-# Commits 由 REST API 原样生成后注入，不经过模型改写；正文长度按 commits/diff
-# 规模计算预算，why 会读取 PR/commits/正文引用的 issue 及其评论。
 
 on:
   pull_request:

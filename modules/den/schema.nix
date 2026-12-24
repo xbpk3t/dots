@@ -67,6 +67,7 @@ let
     options = {
       driver = maybe (lib.types.enum deployDrivers);
       auto = opt lib.types.bool false;
+      hydraJob = opt lib.types.bool false;
       remoteBuild = opt lib.types.bool true;
       magicRollback = opt lib.types.bool true;
     };
@@ -207,7 +208,7 @@ in
       publicIpv4 = maybe lib.types.str;
 
       # 生命周期 / 运维归属 / 付费信息（人工维护，见 commentsType）。
-      comments = maybe commentsType;
+      comments = opt commentsType { };
     };
   };
 }

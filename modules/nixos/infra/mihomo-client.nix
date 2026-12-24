@@ -115,7 +115,6 @@ in
       tunMode = true;
     };
 
-    # self provider 已在构建时转为 YAML 且使用绝对路径，无需拷贝。
     # services.mihomo 默认 WorkingDirectory 是 /var/lib/mihomo
     systemd.services.mihomo = {
       # 只有 host 显式启用 systemd-networkd 时才绑定；否则（dhcpcd/NetworkManager）
@@ -127,7 +126,6 @@ in
       partOf = lib.optionals config.networking.useNetworkd [ "systemd-networkd.service" ];
       bindsTo = lib.optionals config.networking.useNetworkd [ "systemd-networkd.service" ];
       serviceConfig = {
-        # 关掉 DynamicUser，与上面的静态 user 配套
         DynamicUser = lib.mkForce false;
         User = "mihomo";
         Group = "mihomo";
@@ -147,7 +145,6 @@ in
       };
     };
 
-    # DNS 防污染
     services.resolved = {
       enable = true;
       settings.Resolve = {

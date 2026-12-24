@@ -2,8 +2,8 @@
 version: '3'
 
 vars:
-  RCLONE_REMOTE: "r2"                     # rclone.conf 中的存储配置名
-  TREE_SIG_SCRIPT: '{{.TASKFILE_DIR}}/scripts/tree-sig.nu' # 重要：tree signature 逻辑统一收敛到 nushell script，Taskfile 只负责 orchestration
+  RCLONE_REMOTE: "r2"
+  TREE_SIG_SCRIPT: '{{.TASKFILE_DIR}}/scripts/tree-sig.nu'
 
 
 
@@ -24,7 +24,6 @@ tasks:
     requires:
       vars: [BUCKET, LOCAL_PATH]
     cmds:
-      #      - 'rclone sync --update --checksum --fast-list --transfers 30 --s3-upload-concurrency 30 "{{.LOCAL_PATH}}" "{{.RCLONE_REMOTE}}:{{.BUCKET}}" --stats=10s --progress {{.DRY_RUN_FLAG}}'
       - 'rclone sync --update --checksum --fast-list --transfers 30 --s3-upload-concurrency 30 "{{.LOCAL_PATH}}" "{{.RCLONE_REMOTE}}:{{.BUCKET}}" --stats-one-line -v {{.EXCLUDE_FLAGS}} {{.DRY_RUN_FLAG}}'
 
   bisync:
@@ -50,18 +49,15 @@ tasks:
     summary: "task -g rclone:sync-docs-images"
     vars:
       DOCS_IMAGES_LOCAL_PATH: "$HOME/Desktop/docs/docs-images"
-      DOCS_IMAGES_SYNC_STAMP: "docs-images-sync.stamp" # 重要：这里只传 stamp 文件名；最终路径由 tree-sig.nu 基于 folder 解析到父目录 `.task/`
+      DOCS_IMAGES_SYNC_STAMP_NAME: "docs-images-sync.stamp"
 
-      # 重要参数：排除 Git metadata、本地 IDE/cache 与 macOS Finder 元数据噪音
       # 注意 --delete-excluded 用来移除掉掉目前已经上传到remote的exclude文件，保证remote跟local完全一致
       DOCS_IMAGES_EXCLUDE_FLAGS: '--exclude ".git/**" --exclude ".idea/**" --exclude ".cache/**" --exclude ".DS_Store" --exclude "**/.DS_Store" --exclude "._*" --exclude "**/._*" --delete-excluded'
     status:
-      # 重要：status 调用 nushell script 做布尔判断。
-      # 这样 status 仍然符合 Task 的 shell contract，同时把复杂逻辑留在 script 层维护。
       - |
         nu "{{.TREE_SIG_SCRIPT}}" check \
           --folder "{{.DOCS_IMAGES_LOCAL_PATH}}" \
-          --stamp "{{.DOCS_IMAGES_SYNC_STAMP}}"
+          --stamp "{{.DOCS_IMAGES_SYNC_STAMP_NAME}}"
     cmds:
       - task: sync
         vars:
@@ -72,7 +68,7 @@ tasks:
       - |
         nu "{{.TREE_SIG_SCRIPT}}" write \
           --folder "{{.DOCS_IMAGES_LOCAL_PATH}}" \
-          --stamp "{{.DOCS_IMAGES_SYNC_STAMP}}"
+          --stamp "{{.DOCS_IMAGES_SYNC_STAMP_NAME}}"
       - echo "Execute sync-docs task success"
     preconditions:
       - sh: command -v "rclone" >/dev/null
@@ -117,7 +113,7 @@ tasks:
       - 'rclone size {{.RCLONE_REMOTE}}:{{.BUCKET}}'
       - echo "列出所有配置的远程存储"
       - 'rclone listremotes'
-      - echo "列出远程文件详情（含大小/时间）" # 列出指定路径下的所有的文件以及文件大小和路径，并且显示上传时间
+      - echo "列出远程文件详情（含大小/时间）"
       - 'rclone lsl {{.RCLONE_REMOTE}}:{{.BUCKET}}/{{.TARGET_PATH}}'
 
 
@@ -128,7 +124,7 @@ tasks:
     cmds:
       - 'rclone sync {{.RCLONE_REMOTE}}:{{.BUCKET}}/{{.REMOTE_PATH}} {{.LOCAL_PATH}} {{.DRY_RUN_FLAG}}'
     vars:
-      REMOTE_PATH: "docs"  # 指定远程路径
+      REMOTE_PATH: "docs"
       BUCKET: ''
       DRY_RUN_FLAG: ''
       LOCAL_PATH: ''
@@ -142,7 +138,7 @@ tasks:
     cmds:
       - 'rclone delete {{.RCLONE_REMOTE}}:{{.BUCKET}}/{{.TARGET_PATH}} {{.DRY_RUN_FLAG}}'
     vars:
-      TARGET_PATH: "x"  # 需删除的路径
+      TARGET_PATH: "x"
       BUCKET: ''
       DRY_RUN_FLAG: ''
     requires:

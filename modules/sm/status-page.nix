@@ -1,8 +1,4 @@
-# sm 轨 nginx 状态页（SGP fleet 状态）。
 # sm 官方适配 services.nginx（upstream/nixpkgs 模块薄封装），可直接用。
-# 状态数据：systemd timer 定期跑 `tailscale status --json` → 生成 fleet.json，
-# nginx 静态提供（SGP 视角看 fleet 在线状态）。
-# 这是「服务角色」，走 modules.infra.status-page.enable 开关。
 {
   config,
   lib,
@@ -73,7 +69,6 @@ in
         root = stateDir;
         locations."/".extraConfig = ''
           default_type application/json;
-          # 纯 JSON 状态页，直接 serve fleet.json
           try_files /fleet.json =404;
         '';
       };

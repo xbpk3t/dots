@@ -13,8 +13,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # scx already owns CPU scheduling; layering ananicy's nice/ionice rules on
-    # top makes attribution impossible. Keep them as alternative experiments.
     assertions = [
       {
         assertion = !config.modules.desktop.scx.enable;

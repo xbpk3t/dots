@@ -1,9 +1,6 @@
 ---
 version: "3"
 
-# nix-android：手机 apps/settings 的声明式入口。
-# 与 legacy android 轨（Taskfile.android.yml 的 debloat/diag）分开维护，
-# 在 nix 命名空间下暴露为 nix:phone:*。
 
 vars:
   # nix run 需要仓库根；全局 task -g 的 taskfile 在 Nix store 里，不能用 TASKFILE_DIR 推导。

@@ -11,22 +11,18 @@
     (mylib.relativeToRoot "secrets/default.nix")
   ]
   ++ map mylib.relativeToRoot [
-    # 透明出网：mihomo TUN（HM user service，复用 lib/mihomo/client-config.nix）。
     "home/hm/mihomo.nix"
 
-    # dev 环境：与 macos-ws / vps-dev 同一套 home/base 开关，节点显式 import。
     "home/base/os/shell/direnv.nix"
     "home/base/os/shell/helix.nix"
     "home/base/os/nix-tools.nix"
 
-    # host 的 modules.AI.* 开关需要这些 option 定义；不 import dagu
-    # （它的顶层 config 引用在 standalone HM 里会触发 infinite recursion）。
     "home/base/ai/apm.nix"
     "home/base/ai/claude.nix"
     "home/base/ai/dimcode.nix"
     "home/base/ai/codex.nix"
     "home/base/ai/dsh.nix"
-    "home/base/ai/mcp.nix"
+    "home/base/ai/dagu.nix"
     "home/base/ai/deja.nix"
     "home/base/ai/ocr.nix"
     "home/base/ai/opencode.nix"
@@ -34,9 +30,6 @@
   ]
   ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base/langs")) ];
 
-  # 厂商 PA 当前授权的是 root（hermes-workbench-client）；不建 luck。
-  # home.username 由 home/hm/default.nix 从 meta.nix 的 ssh.user 派生；
-  # homeDirectory/stateVersion 由 home/core/init.nix 派生。
   home = {
     # Claude Code 2.1.325 refuses bypassPermissions when getuid()==0 unless
     # IS_SANDBOX=1. The PA is the vendor's systemd-nspawn sandbox and root is
@@ -45,11 +38,8 @@
     sessionVariables.IS_SANDBOX = "1";
   };
 
-  # Single fleet secret file; the PA uses the fleet master key.
-  # Derive from homeDirectory so a non-root platform user only changes meta.nix.
   sops.age.keyFile = lib.mkForce "${config.home.homeDirectory}/.config/sops/age/keys.txt";
 
-  # `ff` 系统信息入口；其他 host 走 modules.os.fetch，hm 轨也补上。
   modules = {
     works = {
       cicd.pre-commit.formatter.enable = true;
@@ -83,10 +73,8 @@
       lua.runtime.enable = false;
       langs.cli.enable = false;
 
-      # 只装 Go / Python 三个语言服务：gopls / pyright / ruff。
       golang = {
         enable = true;
-        # 核心 + lint 保留；codegen / release / test / gotools 按需再开。
         codegen.enable = false;
         release.enable = false;
         test.enable = false;
@@ -98,10 +86,6 @@
 
       ts = {
         enable = true;
-        # nodejs / pnpm / typescript + lint/format 保留；
-        # bun/tsx、npm-check、yaml LSP 不开。
-        # 原 runtime.enable=false 控制额外 runtime（tsx/bun），对应新 runtimeExtra leaf；
-        # nodejs 仍由 langs.ts.runtime leaf 保留。
         runtimeExtra.enable = false;
         deps.enable = false;
         lsp.enable = false;

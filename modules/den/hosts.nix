@@ -41,12 +41,8 @@ let
   smNodesWithHome = lib.filterAttrs (_: node: node.kind == "sm" && hasHome node) nodes;
   standaloneHomeNodes = homeOnlyNodes // smNodesWithHome;
 
-  # The fleet's single human user. `globals.identity.user.username` is the
-  # source of truth (flake.nix); meta.nix must not repeat it.
   defaultUser = primaryUser;
 
-  # meta.nix already carries `system`, so group by it instead of hardcoding
-  # the supported system list.
   bySystem = lib.groupBy (node: node.system) (lib.attrValues hostNodes);
 
   # Home Manager presence per user.
@@ -59,8 +55,6 @@ let
   homeContentFor =
     node: user: if user == primaryUser then hasHome node else builtins.pathExists (sharedHomeFor user);
 
-  # The primary user is always present; meta.nix `users` ADDS accounts, it does
-  # not replace the primary one.
   usersFor =
     node: if node.kind == "sm" then { } else { ${primaryUser} = { }; } // (node.users or { });
 
@@ -128,8 +122,6 @@ in
     # produces both a system config and a home).
     homes = homesFlat;
 
-    # Walk exactly the systems that actually have nodes; adding a host on a new
-    # platform needs no edit here.
     systems = lib.unique (map (node: node.system) (lib.attrValues nodes));
 
     # Output names are den's defaults for hosts (nixosConfigurations /

@@ -1,8 +1,5 @@
 #!/usr/bin/env nu
 
-# List `layer-infra` Terramate stacks as a compact JSON array for CI matrices.
-#
-#   nu taskfile/.nu/ci/infra-stacks.nu [--stack all|infra/stacks/...]
 
 use ../base/mod.nu *
 

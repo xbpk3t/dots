@@ -38,25 +38,6 @@ in
     };
   };
 
-  ###################################################################################
-  #
-  #  Virtualisation - Libvirt(QEMU/KVM) / Docker / LXD / WayDroid
-  #
-  ###################################################################################
-
-  # Enable nested virtualization, required by security containers and nested vm.
-  # This should be set per host in /hosts, not here.
-  #
-  ## For AMD CPU, add "kvm-amd" to kernelModules.
-  # boot.kernelModules = ["kvm-amd"];
-  # boot.extraModprobeConfig = "options kvm_amd nested=1";  # for amd cpu
-  #
-  ## For Intel CPU, add "kvm-intel" to kernelModules.
-  # boot.kernelModules = ["kvm-intel"];
-  # boot.extraModprobeConfig = "options kvm_intel nested=1"; # for intel cpu
-
-  # https://get.docker.com/
-
   config = lib.mkIf cfg.enable {
     boot.kernelModules = [ "vfio-pci" ];
 
@@ -69,12 +50,10 @@ in
       firewall = {
         filterForward = true;
         extraForwardRules = ''
-          # 容器/VM 互通（docker/podman/libvirt bridge、Docker 自定义 br-*、NixOS container ve-*）
           iifname { "docker0", "podman0", "virbr0" } oifname { "docker0", "podman0", "virbr0" } accept
           iifname "br-*" oifname "br-*" accept
           iifname "ve-*" oifname "ve-*" accept
 
-          # 容器/VM 出公网：只放行目的地不在 RFC1918/tailnet/link-local 的流量
           iifname { "docker0", "podman0", "virbr0" } ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } accept
           iifname { "docker0", "podman0", "virbr0" } ip6 daddr != { fc00::/7, fe80::/10, fd7a:115c:a1e0::/48 } accept
           iifname "br-*" ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } accept
@@ -82,7 +61,6 @@ in
           iifname "ve-*" ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } accept
           iifname "ve-*" ip6 daddr != { fc00::/7, fe80::/10, fd7a:115c:a1e0::/48 } accept
 
-          # host 级显式 service IP 例外（覆盖所有容器/VM bridge）
           ${lib.concatMapStringsSep "\n" (
             cidr:
             "iifname { \"docker0\", \"podman0\", \"virbr0\" } ip daddr ${cidr} accept\n"
@@ -93,8 +71,6 @@ in
       };
     };
 
-    # https://mynixos.com/nixpkgs/options/virtualisation
-    # https://mynixos.com/nixpkgs/options/virtualisation.docker
     virtualisation = {
       podman.enable = false;
       docker = {
@@ -102,18 +78,9 @@ in
         # 打开；不能用普通赋值，否则 docker.enable=false + containers 会
         # 变成 defined-multiple-times 的 hard eval conflict。
         enable = lib.mkDefault cfg.docker.enable;
-        # Create a `docker` alias for podman, to use it as a drop-in replacement
-        # dockerCompat = true;
-
-        #      rootless = {
-        #        enable = true;
-        #        setSocketVariable = true; # expose DOCKER_HOST/PODMAN_SOCKET for the user session
-        #      };
 
         daemon = {
           settings = {
-            # 明确写死 journald，和当前实际行为一致；容器日志受 journald
-            # SystemMaxUse=1G 约束，不依赖 Docker 自己的 json-file 轮转。
             log-driver = "journald";
             registry-mirrors = [
               "https://dockerproxy.com"
@@ -124,9 +91,6 @@ in
           };
         };
 
-        # Required for containers under podman-compose to be able to talk to each other.
-        # defaultNetwork.settings.dns_enabled = true;
-        # Periodically prune Podman resources
         autoPrune = {
           enable = true;
           dates = "weekly";
@@ -134,23 +98,9 @@ in
         };
       };
 
-      # https://mynixos.com/nixpkgs/options/virtualisation.oci-containers
       oci-containers.backend = "docker";
-
-      # Usage: https://wiki.nixos.org/wiki/Waydroid
-      # waydroid.enable = true;
-
-      # libvirtd = {
-      #   enable = true;
-      #   # hanging this option to false may cause file permission issues for existing guests.
-      #   # To fix these, manually change ownership of affected files in /var/lib/libvirt/qemu to qemu-libvirtd.
-      #   qemu.runAsRoot = true;
-      # };
-
-      # lxd.enable = true;
     };
 
-    # Service-scoped user/group wiring
     users.groups = mkMerge [
       (mkIf config.virtualisation.docker.enable { docker = { }; })
       (mkIf config.virtualisation.podman.enable { podman = { }; })
@@ -162,31 +112,4 @@ in
       ++ optionals config.virtualisation.podman.enable [ "podman" ]
       ++ optionals config.virtualisation.libvirtd.enable [ "libvirtd" ];
   };
-
-  # 只在桌面模块中定义 containers，避免 VPS 场景占用磁盘
-
-  #  environment.systemPackages = with pkgs; [
-  #    # This script is used to install the arm translation layer for waydroid
-  #    # so that we can install arm apks on x86_64 waydroid
-  #    #
-  #    # nur-ataraxiasjel.packages.${pkgs.system}.waydroid-script
-  #
-  #    # Need to add [File (in the menu bar) -> Add connection] when start for the first time
-  #    # virt-manager
-  #
-  #    # QEMU/KVM(HostCpuOnly), provides:
-  #    #   qemu-storage-daemon qemu-edid qemu-ga
-  #    #   qemu-pr-helper qemu-nbd elf2dmp qemu-img qemu-io
-  #    #   qemu-kvm qemu-system-x86_64 qemu-system-aarch64 qemu-system-i386
-  #    qemu_kvm
-  #
-  #    # Install QEMU(other architectures), provides:
-  #    #   ......
-  #    #   qemu-loongarch64 qemu-system-loongarch64
-  #    #   qemu-riscv64 qemu-system-riscv64 qemu-riscv32  qemu-system-riscv32
-  #    #   qemu-system-arm qemu-arm qemu-armeb qemu-system-aarch64 qemu-aarch64 qemu-aarch64_be
-  #    #   qemu-system-xtensa qemu-xtensa qemu-system-xtensaeb qemu-xtensaeb
-  #    #   ......
-  #    qemu
-  #  ];
 }

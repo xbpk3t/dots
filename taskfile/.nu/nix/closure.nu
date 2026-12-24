@@ -1,7 +1,3 @@
-# 候选包节点大小计算（纯函数，便于测试）。
-#
-# graph 形如 { "<store path>": { narSize: <int>, references: [<store path>] } }，
-# 与 `nix path-info -r --json --json-format 1` 的输出一致；键即完整闭包。
 
 # 从 root 沿 references 展开闭包（含 root 自身）。
 # 仅用于 baseline 图：baseline 的 -r 以 profile 为根，查其中已安装包的子闭包时用。

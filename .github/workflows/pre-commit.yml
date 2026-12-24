@@ -7,7 +7,6 @@ permissions:
   contents: read
 
 concurrency:
-  # 避免同一分支上的旧任务继续占用 runner。
   group: pre-commit-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -21,6 +20,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Nix CI (ci-pc)
         uses: ./.github/actions/nix-ci
@@ -28,13 +28,6 @@ jobs:
           shell: ci-pc
 
       - name: Run pre-commit hooks and secret scan
-        # 与本地 `.pre-commit-config.yaml` 完全同源：工具清单来自
-        # lib/meta/facts/pkgs.nix + lib/meta/deriv/pkgs-views.nix（本地 home-manager 也引用同一份）。
-        # runner 用 prek（pre-commit 的 Rust 重写，同一份配置，单二进制）。
-        # 注意：CI 默认只跑 `pre-commit` stage 的 hooks；commit-msg / pre-push
-        # stage（commitizen 等）不属于文件级 lint，需要时另行显式触发。
-        # PR commit range 的 secrets 扫描由 pc task 的 GITLEAKS_RANGE 附带完成
-        # （hook 里的 gitleaks 只扫 staged，CI checkout 下扫不到东西）。
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |

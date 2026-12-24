@@ -1,8 +1,3 @@
-# PAM 登录资源限制（limits.conf / pam_limits）。
-#
-# 这不是内核 sysctl：它控制每个登录用户/进程的 RLIMIT_*。
-# 默认档位与 sysctl mode 共用同一个硬件事实 `hostMeta.hardware.memGiB`，
-# 由 lib/hardware-profile.nix 统一派生；host 仍可显式覆盖 profile。
 {
   config,
   hostMeta,
@@ -15,7 +10,6 @@ let
   memGiB = hostMeta.hardware.memGiB or null;
   derived = mylib.hardwareProfile.profileFor memGiB;
 
-  # 保守基线：禁止 core dump，避免敏感内存落盘。
   baseline = [
     {
       domain = "*";
@@ -25,11 +19,6 @@ let
     }
   ];
 
-  # 高负载/构建/调试主机档。数值保持有界：
-  # - core 仍为 0（需要 core dump 时再单独加 debug profile）
-  # - memlock 64 GiB（limits.conf 的 memlock 单位是 KB）
-  # - nproc 65536，避免 fork bomb 拖死整机
-  # - rss 不设置：现代内核已不强制 RLIMIT_RSS
   high = [
     {
       domain = "*";

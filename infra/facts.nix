@@ -1,13 +1,4 @@
-# 跨 Nix / Terraform 共享的 infra facts。
-#
-# 设计原则：
-# - 能从 hosts/*/meta.nix 派生的事实，不在 Terraform locals 里重复写。
-# - 只放 NixOS 与云资源都需要的事实；纯 Terraform provider 细节不要进来。
-# - terranix stack 直接 import 本文件；不再生成中间 JSON。
 let
-  # facts 只消费 agt tailnet IP（as/rsshub 的 tailnet relay）。
-  # llm 别名不走 facts，直接在 dns/terranix.nix 的 relayRecords 里构造。
-  # 其他 host 的 DERP 事实由 lib/fleet 负责，不在这里重复。
   agt = import ../hosts/nixos-vps/agt/meta.nix;
 
   account_id = "96540bd100b82adba941163704660c31";
@@ -51,8 +42,6 @@ in
     };
 
     kv.namespaces = {
-      # docs-session 由 docs 相关 Worker 使用；__me-workers_sites_assets 是
-      # Workers Sites 自动创建的 assets namespace，刻意不纳管。
       docs-session = {
         id = "bb27afbe4c4b4083a126def401be39e3";
         title = "docs-session";
@@ -65,12 +54,7 @@ in
   };
 
   dns = {
-    # 这些记录的内容来自 hosts/*/meta.nix；手写记录（MX/DKIM/apex 占位等）
-    # 留在 dns/terranix.nix 的 manualRecords 里。
     shared_records = {
-      # 只保留 tailnet 服务别名：DNS-only A 指向 agt relay 的 tailnet IP。
-      # 注意：as（OpenList）大文件下载走 agt relay，受 agt 4G 上行
-      # （meta bwMbps=6）限制；需要高吞吐时再考虑 dev 直连入口。
       as = aRecord "as.${zone_name}" agt_ip false "OpenList (ASMR, tailnet relay)";
       rsshub = (aRecord "rsshub.${zone_name}" agt_ip false "RSSHub (tailnet relay)") // {
         id = "1eb043e1ffe747891513e47be11b0a6f";

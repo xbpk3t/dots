@@ -1,6 +1,3 @@
-# treefmt configuration
-# Deployed globally via home-manager to ~/.config/linters/treefmt.toml
-# Docs: https://treefmt.com/latest/configuration/
 
 [global]
 on-unmatched = "debug"

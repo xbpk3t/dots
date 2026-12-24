@@ -1,7 +1,4 @@
 ---
-# Tailscale is agent-installed on current PAs, not platform-provided. Install
-# it when missing (Debian/Ubuntu contract) and join when a local auth key is
-# supplied; a PA that is already joined is left untouched.
 - name: Check tailscale binary
   ansible.builtin.stat:
     path: /usr/bin/tailscale

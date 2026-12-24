@@ -1,18 +1,6 @@
 ---
 version: "3"
 
-# hm-only PAs: build the HM generation on the PA itself, then activate.
-# Build egress comes from the PA's own mihomo TUN (GitHub and cache.nixos.org
-# match the Manual proxy rules, CN mirrors go direct). The one-time bootstrap
-# before mihomo existed ran manually through the agt proxy.
-#
-# Inventory is generated from flake `deployRoutes`: every node whose
-# `deploy.driver` is `ansible-hm` is included automatically. A new
-# `hosts/hm/<name>/` node therefore needs no Taskfile or inventory edit.
-# The static `inventory/hm.ini` remains as an optional manual override.
-#
-# The build/activate logic lives in scripts/deploy.nu hm; these tasks are
-# thin wrappers around it.
 
 vars:
   INVENTORY: '{{.INVENTORY | default ""}}'

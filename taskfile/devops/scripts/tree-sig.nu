@@ -4,12 +4,10 @@ use ../../.nu/mod.nu [assert-dir assert-under fail print-plan split-csv]
 
 const default_exclude_dirs = '.git,.idea,.cache'
 
-# 解析 exclude 目录列表。约定使用逗号分隔。
 def parse-exclude-dirs [exclude_dirs_csv: string]: nothing -> list<string> {
     split-csv $exclude_dirs_csv
 }
 
-# 构造 glob exclude patterns。同时排除目录本身与其子树。
 def build-exclude-patterns [...exclude_dirs: string]: nothing -> list<string> {
     $exclude_dirs
     | each {|dir|
@@ -21,7 +19,6 @@ def build-exclude-patterns [...exclude_dirs: string]: nothing -> list<string> {
     | flatten
 }
 
-# 列出参与签名的文件。统一返回 absolute path。
 def list-tree-files [folder_abs: path, exclude_dirs_csv: string]: nothing -> list<string> {
     let exclude_dirs = (parse-exclude-dirs $exclude_dirs_csv)
     let exclude_patterns = (build-exclude-patterns ...$exclude_dirs)
@@ -30,9 +27,6 @@ def list-tree-files [folder_abs: path, exclude_dirs_csv: string]: nothing -> lis
     | sort
 }
 
-# 解析 stamp 的最终落盘路径。
-# 纯文件名落到 folder 父目录的 .task/；显式路径默认必须留在 folder 父目录内，
-# 需要写到别处时显式加 --allow-outside。
 def resolve-stamp-path [
     folder_abs: path
     stamp: path
@@ -64,7 +58,6 @@ def resolve-stamp-path [
     }
 }
 
-# 计算目录树 signature。聚合内容包含 file content hash 与 relative path。
 def compute-tree-signature [folder_abs: path, exclude_dirs_csv: string]: nothing -> string {
     let sig_lines = (
         list-tree-files $folder_abs $exclude_dirs_csv

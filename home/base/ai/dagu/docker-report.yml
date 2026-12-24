@@ -1,7 +1,7 @@
 ---
 
 description: "Docker 月度报表（dev）：卷/容器/镜像现状，只读不删"
-schedule: "40 4 1 * *" # 每月 1 号 04:40，避开 04:00 GC 和 04:30 清理
+schedule: "40 4 1 * *"
 max_active_runs: 1
 
 preconditions:

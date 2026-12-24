@@ -1,18 +1,3 @@
-# Node discovery: hosts/**/meta.nix -> node-keyed attrset.
-#
-# This is the ONLY place that walks the hosts/ tree. Both consumers read it:
-#   - modules/den/hosts.nix  -> den.hosts.<system>.<name> = <node>   (entity)
-#   - lib/fleet/{views,deploy}.nix -> derived fleet views (derper/singbox/nezha/deploy)
-#   - infra/**/terranix.nix  -> fleet facts for Terraform
-#
-# Layout contract (strictly two levels, violations fail at eval time):
-#   hosts/<family>/<machine>/    node lives at the leaf; node name = "<family>-<machine>"
-#   hosts/_base/<name>/          shared layers (type/family), never a node
-#
-# meta.nix IS the host entity: whatever it declares becomes the node's freeform
-# attributes verbatim. This module only adds identity derived from the path
-# (name / hostName / path) and deployDriver, and normalizes singbox defaults.
-# Adding a field to meta.nix therefore needs no change here.
 {
   lib,
   hostsDir ? ../../hosts,
@@ -22,15 +7,8 @@ let
 
   topEntries = builtins.readDir hostsDir;
 
-  # Family / machine names allow lowercase letters, digits and single dashes
-  # (they are concatenated into hostnames).
   nameSegment = name: builtins.match "[a-z0-9]+(-[a-z0-9]+)*" name != null;
 
-  # kind -> den host class. `home` has no OS class (null).
-  # Single source: modules/den/{hosts,aspects}.nix read this map, and knownKinds
-  # is derived from it, so validation and mapping cannot drift.
-  # Unknown kinds throw instead of mapping to null: a null would silently drop
-  # the node from den.hosts, with no config and no error.
   kindToClass = {
     nixos = "nixos";
     darwin = "darwin";
@@ -39,32 +17,31 @@ let
   };
   knownKinds = builtins.attrNames kindToClass;
 
-  hostClassOf =
-    kind:
-    kindToClass.${toString kind}
-    or (throw "fleet: unknown kind '${toString kind}' (expected one of ${lib.concatStringsSep ", " knownKinds})");
+  kindError =
+    name: kind:
+    let
+      prefix = if name == null then "fleet: unknown kind" else "fleet: '${name}' has unknown kind";
+    in
+    "${prefix} '${toString kind}' (expected one of ${lib.concatStringsSep ", " knownKinds})";
 
-  # Home Manager content lives in `<node>/_homeManager`; additional users follow
-  # the shared `home/<user>/default.nix` convention.
+  isKnownKind = kind: kindToClass ? ${toString kind};
+
+  hostClassOf =
+    kind: if isKnownKind kind then kindToClass.${toString kind} else throw (kindError null kind);
+
   homeDir = node: node.path + "/_homeManager";
   hasHome = node: builtins.pathExists (homeDir node + "/home.nix");
   sharedHomeFor = user: ../../home + "/${user}/default.nix";
 
-  # Single source for the fleet's human user (lib/meta/facts/globals.nix).
   primaryUser = (import ../meta/facts/globals.nix).identity.user.username;
 
-  # Nodes that produce an OS-class configuration (nixos / darwin / sm).
   hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) allNodes;
 
-  # Remote deploy drivers. Derived per node below; exported so
-  # modules/den/schema.nix uses the same enum instead of repeating the list.
   deployDrivers = [
     "deploy-rs"
     "ansible-hm"
   ];
 
-  # sing-box protocol ports/paths are fleet conventions, not per-machine facts:
-  # defaults live only here, meta declares just the fields that actually vary.
   singboxProtocolDefaults = {
     hy2 = {
       port = 8500;
@@ -86,9 +63,6 @@ let
     };
   };
 
-  # Only fill defaults for protocols the meta actually declares, so we never
-  # conjure an unenabled protocol (singbox-server tests `singbox ? hy2`).
-  # `domain` has no default: declaring a protocol requires a non-empty domain.
   normalizeSingbox =
     name: meta:
     if !(meta ? singbox) then
@@ -113,8 +87,6 @@ let
           // lib.mapAttrs (protocol: defaults: defaults // sb.${protocol}) declaredDefaults;
       };
 
-  # Tailscale 设备名（MagicDNS label）默认等于节点名；只有设备名与节点名
-  # 不同的 host 才需要显式写 tailscale.hostname（例如 hm-lightvela → hermes-wb）。
   # 注意：`tailscale status` 的 HostName 是 OS hostname，DNSName 才是设备名；
   # 这里对齐的是后者。
   normalizeTailscale =
@@ -140,12 +112,6 @@ let
         "deployDriver"
       ];
 
-      # The deploy driver is part of node identity but is derived from kind and
-      # the deploy block, so no machine repeats it:
-      #   - explicit deploy.driver wins (extension point for future drivers)
-      #   - kind = "home" (vendor-managed PA) -> ansible-hm
-      #   - any other node with a deploy block -> deploy-rs
-      #   - no deploy block and not home -> not remotely deployable
       deployDriver =
         if meta ? deploy && meta.deploy ? driver then
           meta.deploy.driver
@@ -160,15 +126,13 @@ let
 
       homeDriverValid = !(meta.kind == "home" && deployDriver == "deploy-rs");
 
-      # Cheap pre-check for a friendly error with the node name; hostClassOf
-      # itself now throws on unknown kinds, so this cannot drift into a
-      # silent drop even if the assert is removed.
-      kindKnown = builtins.elem meta.kind knownKinds;
+      kindKnown = isKnownKind meta.kind;
+      commentsValid = builtins.isAttrs (meta.comments or null);
     in
-    assert lib.assertMsg kindKnown
-      "fleet: '${name}' has unknown kind '${toString meta.kind}' (expected one of ${lib.concatStringsSep ", " knownKinds})";
+    assert lib.assertMsg kindKnown (kindError name meta.kind);
     assert lib.assertMsg (forbidden == [ ])
       "fleet: '${name}' meta.nix must not declare ${lib.concatStringsSep ", " forbidden} (derived from the hosts path)";
+    assert lib.assertMsg commentsValid "fleet: '${name}' meta.nix must declare comments as an attrset";
     assert lib.assertMsg driverKnown
       "fleet: '${name}' has unknown deploy.driver '${toString deployDriver}' (expected deploy-rs or ansible-hm)";
     assert lib.assertMsg homeDriverValid
@@ -180,10 +144,6 @@ let
       inherit deployDriver;
     };
 
-  # Directory contract (strictly two levels; violation = eval error):
-  #   hosts/<family>/<machine>/   node always at the leaf; name = "<family>-<machine>"
-  #   hosts/_base/<name>/         shared layer (type/family), not part of a hostname
-  # A family directory may not contain non-node dirs (shared layers go to _base/).
   scanTop =
     topName:
     let
@@ -228,9 +188,6 @@ let
     lib.filter (name: isDir topEntries.${name} && !(lib.hasPrefix "_" name)) (lib.attrNames topEntries)
   );
 
-  # Node names must be globally unique: "<group>-<node>" derived from a group
-  # subdir can collide with a top-level node dir, and foldl' `//` would silently
-  # keep one -> fail loudly instead of letting a host vanish from outputs.
   allNodes = lib.foldl' (
     acc: group:
     let

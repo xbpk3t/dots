@@ -1,10 +1,3 @@
-# cgroup 内存压力采样：把 memory.current / memory.events / memory.pressure
-# 周期性地写进 journal，供事后复盘。
-#
-# 背景（LUC-562）：agt 前后三次内存假死，事后的 journal 里只有
-# 「零 OOM kill、零 hung task」，没有任何 PSI 曲线，只能靠间接证据反推
-# 根因。这个服务补上这一层观测：journald 是 Storage=persistent，
-# 重启后数据还在，下次假死可以直接看压力是怎么涨上去的。
 {
   config,
   lib,
@@ -42,7 +35,6 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "systemd-journald.socket" ];
 
-      # 只读 /proc 与 /sys/fs/cgroup，无需任何特权。
       path = [
         pkgs.coreutils
         pkgs.gawk
@@ -70,7 +62,6 @@ in
       script = ''
         set -u
 
-        # 每个 cgroup 一行：占用（含 page cache）、swap、节流/OOM 计数、PSI 全停滞。
         cgroup_line() {
           cg=$1
           d=/sys/fs/cgroup/$cg
@@ -94,7 +85,6 @@ in
             cgroup_line "$cg"
           done
 
-          # 全局视角：MemAvailable 决定 earlyoom 是否可能触发。
           avail=$(( $(awk '$1 == "MemAvailable:" { print int($2 / 1024) }' /proc/meminfo) ))
           swapfree=$(( $(awk '$1 == "SwapFree:" { print int($2 / 1024) }' /proc/meminfo) ))
           psi=$(awk '$1 == "full" { sub(/avg10=/, "", $2); print $2 }' /proc/pressure/memory)

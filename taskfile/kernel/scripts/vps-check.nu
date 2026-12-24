@@ -1,12 +1,5 @@
 #!/usr/bin/env nu
 
-# vps-check.nu — ecs-only VPS triage
-#
-# fresh:   newly bought VPS; installs core deps via the distro package manager
-# managed: NixOS; never installs; run through nix-shell (see Taskfile.vps.yml)
-#
-# Must run as root.
-#
 # The mihomo stop/restore uses try/finally. Ctrl-C (SIGINT) does enter finally;
 # SIGTERM/SIGHUP do not, so a hard kill may require manual `systemctl start mihomo`.
 
@@ -48,13 +41,11 @@ const PROXY_ENV_NAMES = [
     ALL_PROXY
 ]
 
-# ── logging ────────────────────────────────────────────────────────────────
 
 def iso-now []: nothing -> string {
     date now | format date '%Y-%m-%dT%H:%M:%S%z'
 }
 
-# ── helpers ────────────────────────────────────────────────────────────────
 
 def have [cmd: string]: nothing -> bool {
     (which $cmd | is-not-empty)
@@ -83,7 +74,6 @@ def init-report-dir-at [dir: path]: nothing -> path {
     $dir
 }
 
-# ── proxy / TUN ────────────────────────────────────────────────────────────
 
 def detect-proxy-env []: nothing -> list<string> {
     $PROXY_ENV_NAMES | each {|name|
@@ -125,6 +115,14 @@ def tun-present [iface: string]: nothing -> bool {
     ($dev == $iface) or ($dev | str starts-with 'tun')
 }
 
+def mark-proxy-stopped [marker: string]: nothing -> nothing {
+    try {
+        'stopped' | save --force $marker
+    } catch {|err|
+        fail $"Cannot write proxy marker ($marker): ($err.msg)"
+    }
+}
+
 def stop-proxy-stack [cfg: record]: nothing -> nothing {
     let service = $cfg.service
     let iface = $cfg.iface
@@ -132,12 +130,7 @@ def stop-proxy-stack [cfg: record]: nothing -> nothing {
 
     if (mihomo-active $service) {
         log-line $"Stopping ($service); will restore on exit..."
-        # Write the marker before stopping: finally restores even if stop crashes.
-        try {
-            'stopped' | save --force $marker
-        } catch {|err|
-            fail $"Cannot write proxy marker ($marker): ($err.msg)"
-        }
+        mark-proxy-stopped $marker
 
         let r = (^systemctl stop $service | complete)
         if $r.exit_code != 0 {
@@ -192,7 +185,6 @@ def prepare-network [cfg: record]: nothing -> nothing {
     }
 }
 
-# ── dependencies ───────────────────────────────────────────────────────────
 
 def hints-fresh []: nothing -> nothing {
     let lines = [
@@ -392,7 +384,6 @@ def ensure-deps [cfg: record]: nothing -> nothing {
     }
 }
 
-# ── ecs ────────────────────────────────────────────────────────────────────
 
 def direct-ip []: nothing -> string {
     for url in [https://api.ipify.org https://ifconfig.me/ip https://ipv4.icanhazip.com] {
@@ -565,7 +556,6 @@ def run-ecs [cfg: record]: nothing -> record {
     }
 }
 
-# ── summary ────────────────────────────────────────────────────────────────
 
 def write-summary [cfg: record]: nothing -> nothing {
     let report_dir = $cfg.report_dir
@@ -644,7 +634,6 @@ def write-summary [cfg: record]: nothing -> nothing {
     }
 }
 
-# ── CLI ────────────────────────────────────────────────────────────────────
 
 def plan-deps-commands [profile: string, no_install: bool]: nothing -> list<string> {
     if ($profile != 'fresh') or $no_install {

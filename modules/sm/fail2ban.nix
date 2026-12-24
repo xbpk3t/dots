@@ -11,9 +11,6 @@
 #   2. 不需要给 fail2ban 打补丁：干净启动（无 ExecStartPost 客户端连接）实测正常，
 #      与 NixOS 行为一致。版本 1.1.1/master 同样未修这个 bug，但正常路径不触发。
 #   3. Type=simple（shipped unit 就是 simple，不是 forking——forking + 前台会卡 activating）。
-#
-# 这是 sm-vps 基线能力（安全硬化必需）；由 hosts/_base/sm-vps/default.nix 显式开启
-# modules.sm.fail2ban.enable。
 {
   pkgs,
   lib,
@@ -85,7 +82,6 @@ in
       ];
 
       # 参照 nixpkgs shipped fail2ban.service（Type=simple，无 ExecStartPost）。
-      # 注意：不要加 ExecStartPost client 连接（见文件头教训）。
       services.fail2ban = {
         enable = true;
         description = "fail2ban: ban IPs after repeated failed logins";

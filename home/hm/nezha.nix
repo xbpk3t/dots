@@ -1,8 +1,3 @@
-# Nezha agent as a Home Manager user service for hm-only PAs.
-#
-# The default path is a user unit: it lives in ~/.config/systemd/user, follows
-# the platform user, and is recreated by HM after a platform reset. It needs
-# the user manager + linger, which the Ansible bootstrap ensures.
 {
   config,
   lib,

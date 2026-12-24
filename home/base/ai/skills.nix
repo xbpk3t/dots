@@ -29,8 +29,6 @@ in
       };
     };
 
-    # APM 全局 skill manifest — 声明式管理，Nix 负责放置，APM 负责安装
-    # 第三方 global skills 由 APM 管理；rebuild 后跑 `apm install -g` 同步。
     home.file.".apm/apm.yml" = {
       source = ./apm.yml;
       force = true;

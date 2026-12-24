@@ -1,4 +1,3 @@
-# Shared helpers for CI-only GitHub CLI scripts.
 
 use ../base/mod.nu *
 

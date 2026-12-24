@@ -1,9 +1,3 @@
-# nix-unit suite: facts/pkgs.nix ownership invariants.
-#
-# 1. every leaf is a non-empty list (纯数据：facts 里不允许出现聚合)
-# 2. no package appears in two slices
-#
-# 派生视图的断言在 pkgs-views-test.nix，方向是 derived -> facts。
 {
   pkgs,
   lib,

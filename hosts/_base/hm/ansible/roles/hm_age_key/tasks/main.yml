@@ -1,6 +1,4 @@
 ---
-# Copy the fleet age key from the control node. The key stays local; it is
-# never stored in the repo. force: false keeps an existing key on the PA.
 - name: Check local age key source
   ansible.builtin.stat:
     path: "{{ hm_age_key_src }}"
