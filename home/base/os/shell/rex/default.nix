@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.modules.os.rex;
+  linuxServer = cfg.server && pkgs.stdenv.hostPlatform.isLinux;
 in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
@@ -56,11 +57,11 @@ in
     }
     // lib.optionalAttrs (!cfg.installCli) { package = null; };
 
-    services.rex.enable = cfg.server && pkgs.stdenv.hostPlatform.isLinux;
+    services.rex.enable = linuxServer;
 
     assertions = [
       {
-        assertion = !(cfg.server && !cfg.installCli && pkgs.stdenv.hostPlatform.isLinux);
+        assertion = !(linuxServer && !cfg.installCli);
         message = "modules.os.rex: Linux 上 server=true 时 installCli 也必须为 true（否则 service 会跑 flake 自带 rex，与 app 二进制抢 socket）";
       }
     ];

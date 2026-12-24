@@ -33,13 +33,18 @@ let
       [ ]
     else
       lib.filter (name: !(lib.hasPrefix "." name)) (builtins.attrNames (builtins.readDir dirPath));
+
+  mkConfigLink = relPath: {
+    source = config.lib.file.mkOutOfStoreSymlink (rawDir + "/${relPath}");
+    force = true;
+  };
 in
 {
   options.modules.os.herdr-app = {
     enable = lib.mkEnableOption "Herdr desktop app (config files symlinked back into the repo when present)";
 
     repoRoot = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.strMatching "/.*";
       default = "${config.home.homeDirectory}/Desktop/dots";
       description = ''
         Absolute path of the dots checkout that holds `files/herdr-app/`.
@@ -61,10 +66,7 @@ in
       (lib.listToAttrs (
         map (name: {
           name = ".config/herdr-app/${name}";
-          value = {
-            source = config.lib.file.mkOutOfStoreSymlink (rawDir + "/${name}");
-            force = true;
-          };
+          value = mkConfigLink name;
         }) existing
       ))
       (lib.mkMerge (
@@ -73,10 +75,7 @@ in
           lib.listToAttrs (
             map (entry: {
               name = ".config/herdr-app/${dir}/${entry}";
-              value = {
-                source = config.lib.file.mkOutOfStoreSymlink (rawDir + "/${dir}/${entry}");
-                force = true;
-              };
+              value = mkConfigLink "${dir}/${entry}";
             }) (existingEntries dir)
           )
         ) entryDirs

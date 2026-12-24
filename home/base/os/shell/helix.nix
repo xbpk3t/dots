@@ -3,7 +3,15 @@ let
   cfg = config.modules.os.helix;
 in
 {
-  options.modules.os.helix.enable = lib.mkEnableOption "Helix editor (default editor)";
+  options.modules.os.helix = {
+    enable = lib.mkEnableOption "Helix editor (default editor)";
+
+    clipboardProvider = lib.mkOption {
+      type = lib.types.str;
+      default = "termcode";
+      description = "Helix clipboard provider; termcode uses OSC 52 for remote sessions.";
+    };
+  };
 
   config.programs.helix = lib.mkIf cfg.enable {
     enable = true;
@@ -17,7 +25,7 @@ in
         color-modes = true;
         bufferline = "multiple";
 
-        clipboard-provider = "termcode";
+        clipboard-provider = cfg.clipboardProvider;
 
         soft-wrap = {
           enable = true;

@@ -19,6 +19,7 @@ in
       profiles.default = {
         isActive = true;
         isService = false;
+        mutableSettings = true;
         setDockerHost = true;
 
         settings = {
@@ -312,5 +313,12 @@ in
         };
       };
     };
+
+    assertions = [
+      {
+        assertion = !config.services.colima.profiles.default.isService;
+        message = "modules.os.colima: keep profiles.default.isService=false; HM launchd bootstrap fails with I/O error 5 while colima -f shuts down.";
+      }
+    ];
   };
 }

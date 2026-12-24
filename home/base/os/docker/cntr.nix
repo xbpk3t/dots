@@ -20,7 +20,6 @@ in
         DEFAULT_SK=${config.sops.placeholder.ME_SK}
         GITHUB_TOKEN=${config.sops.placeholder.GITHUB_TOKEN}
         RESEND_TOKEN=${config.sops.placeholder.RESEND_TOKEN}
-        EDGE_NETWORK_EXTERNAL=true
       '';
     };
 

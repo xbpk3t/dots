@@ -10,7 +10,13 @@ let
   cfgLsp = config.modules.os.nix-tools.lsp;
   cfgPackaging = config.modules.os.nix-tools.packaging;
   nt = config.modules.os.nix-tools;
-  anyEnabled = nt.lint.enable || nt.lsp.enable || nt.packaging.enable || nt.analysis.enable;
+  nixUnitLeaves = [
+    nt.analysis
+    nt.lint
+    nt.lsp
+    nt.packaging
+  ];
+  anyEnabled = lib.any (leaf: leaf.enable) nixUnitLeaves;
   g = mylib.pkgsMeta { inherit pkgs; };
 in
 {
