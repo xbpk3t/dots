@@ -35,26 +35,6 @@
     {
       "id": "dots:INFRA_AUTO_APPLY",
       "to": "github_actions_variable.infra_auto_apply"
-    },
-    {
-      "id": "dots:archon-plan",
-      "to": "github_issue_label.archon_plan"
-    },
-    {
-      "id": "dots:archon-ready",
-      "to": "github_issue_label.archon_ready"
-    },
-    {
-      "id": "dots:archon-size-s",
-      "to": "github_issue_label.archon_size_s"
-    },
-    {
-      "id": "dots:archon-triage",
-      "to": "github_issue_label.archon_triage"
-    },
-    {
-      "id": "dots:archon-type-feature",
-      "to": "github_issue_label.archon_type_feature"
     }
   ],
   "provider": {

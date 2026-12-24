@@ -206,13 +206,8 @@ let
   };
   labelResource = name: lib.replaceStrings [ "-" ] [ "_" ] name;
   # 仓库里已存在的 archon-* label（import 而非重建）。
-  importedLabels = [
-    "archon-plan"
-    "archon-ready"
-    "archon-size-s"
-    "archon-triage"
-    "archon-type-feature"
-  ];
+  # 当前 GitHub 上只有 config-drift / flake-lock，19 个 archon-* 都由本 stack 创建。
+  importedLabels = [ ];
 in
 assert lib.assertMsg (missingCheckMarkers == [ ])
   "github terranix: required checks missing from workflows: ${
