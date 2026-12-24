@@ -22,14 +22,56 @@ let
     "tailscaled.service"
   ];
 
+  rollbackScript = pkgs.writeShellApplication {
+    name = "comin-post-deploy-rollback";
+    runtimeInputs = [
+      pkgs.systemd
+      pkgs.coreutils
+      pkgs.nix
+      pkgs.util-linux
+    ];
+    text = ''
+      set -uo pipefail
+
+      ${lib.getExe' cfg.package "comin"} suspend 2>/dev/null || true
+      echo "comin suspended; run 'comin resume' after fixing the configuration" >&2
+
+      # 回滚 comin 自己的 profile，不是 /nix/var/nix/profiles/system。
+      # comin 用 `nix-env --profile system-profiles/comin --set` 管理代，
+      # 它从不写 system 这个 profile（见 internal/profile/profile.go）。
+      # 回滚 system 会回到「最后一次 push 模式部署」的上一代，不是本次的上一代。
+      profile=/nix/var/nix/profiles/system-profiles/comin
+      echo "rolling back $profile" >&2
+      if nix-env --profile "$profile" --rollback 2>/dev/null; then
+        previous="$(readlink -f "$profile")"
+      else
+        previous="$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true)"
+        echo "no earlier comin generation; falling back to system profile" >&2
+      fi
+
+      if [ -z "$previous" ] || [ ! -x "$previous/bin/switch-to-configuration" ]; then
+        echo "FATAL: no usable rollback target (resolved to '$previous')." >&2
+        echo "Machine stays on the failed generation and comin is suspended." >&2
+        echo "Fix forward or switch manually, then 'comin resume'." >&2
+        exit 1
+      fi
+      echo "rolling back to $previous" >&2
+
+      # 用 setsid 脱离 comin 的 cgroup：这次 switch 会重启 comin.service
+      # 自己，留在同一会话里会被一起杀掉。
+      setsid --fork "$previous/bin/switch-to-configuration" switch </dev/null >/dev/null 2>&1 || true
+
+      # 非 0 退出让 comin 把这次 deployment 标成 failed，便于在 status 里看到。
+      exit 1
+    '';
+  };
+
   healthCheck = pkgs.writeShellApplication {
     name = "comin-post-deploy";
     runtimeInputs = [
       pkgs.systemd
       pkgs.coreutils
       pkgs.gnugrep
-      pkgs.nix
-      pkgs.util-linux
     ];
     text = ''
       set -uo pipefail
@@ -79,40 +121,11 @@ let
       echo "post-deploy health check FAILED:$failures" >&2
 
       if [ "$check_only" -eq 1 ]; then
-        echo "--check: 只报告，不回滚（也没有 suspend）" >&2
+        echo "--check: report only; no suspend/rollback" >&2
         exit 1
       fi
 
-      ${lib.getExe' cfg.package "comin"} suspend 2>/dev/null || true
-      echo "comin suspended; run 'comin resume' after fixing the configuration" >&2
-
-      # 回滚 comin 自己的 profile，不是 /nix/var/nix/profiles/system。
-      # comin 用 `nix-env --profile system-profiles/comin --set` 管理代，
-      # 它从不写 system 这个 profile（见 internal/profile/profile.go）。
-      # 回滚 system 会回到「最后一次 push 模式部署」的上一代，不是本次的上一代。
-      profile=/nix/var/nix/profiles/system-profiles/comin
-      echo "rolling back $profile" >&2
-      if nix-env --profile "$profile" --rollback 2>/dev/null; then
-        previous="$(readlink -f "$profile")"
-      else
-        previous="$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true)"
-        echo "no earlier comin generation; falling back to system profile" >&2
-      fi
-
-      if [ -z "$previous" ] || [ ! -x "$previous/bin/switch-to-configuration" ]; then
-        echo "FATAL: no usable rollback target (resolved to '$previous')." >&2
-        echo "Machine stays on the failed generation and comin is suspended." >&2
-        echo "Fix forward or switch manually, then 'comin resume'." >&2
-        exit 1
-      fi
-      echo "rolling back to $previous" >&2
-
-      # 用 setsid 脱离 comin 的 cgroup：这次 switch 会重启 comin.service
-      # 自己，留在同一会话里会被一起杀掉。
-      setsid --fork "$previous/bin/switch-to-configuration" switch </dev/null >/dev/null 2>&1 || true
-
-      # 非 0 退出让 comin 把这次 deployment 标成 failed，便于在 status 里看到。
-      exit 1
+      exec ${lib.getExe rollbackScript}
     '';
   };
 in
