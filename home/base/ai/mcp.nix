@@ -9,31 +9,13 @@
 let
   cfg = config.modules.AI.mcp;
 
+  mcpSpecs = import ../../../lib/meta/facts/mcp-servers.nix;
+
   dejaVu = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
 
-  hostedServers = {
-    github = {
-      url = "https://api.githubcopilot.com/mcp/";
-      tokenEnv = "GITHUB_TOKEN";
-      claudeHeaders.Authorization = "Bearer \${GITHUB_TOKEN}";
-    };
-    context7 = {
-      url = "https://mcp.context7.com/mcp";
-      tokenEnv = "CONTEXT7_API_KEY";
-      claudeHeaders.CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
-    };
-  };
-  stdioServers = {
-    github = {
-      env = "GITHUB_PERSONAL_ACCESS_TOKEN";
-      secret = "GITHUB_TOKEN";
-    };
-    context7 = {
-      env = "CONTEXT7_API_KEY";
-      secret = "API_CONTEXT7";
-    };
-  };
-  magpieSearchUrl = "${globals.llmGateway}/mcp/magpie/web-search";
+  hostedServers = lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs;
+  stdioServers = lib.mapAttrs (_: spec: spec.stdio) hostedServers;
+  magpieSearchUrl = "${globals.llmGateway}${mcpSpecs."magpie-web-search".path}";
   isHttp = name: builtins.elem name cfg.httpServers;
 
   declaresMcp = [
@@ -123,28 +105,26 @@ assert lib.assertMsg (
       programs = {
         mcp.enable = true;
 
-        claude-code.mcpServers = {
-          linear = lib.mkIf config.modules.AI.claude.enable {
-            type = "http";
-            url = "https://mcp.linear.app/mcp";
-            headers.Authorization = "Bearer \${LINEAR_API_KEY}";
-          };
-          "magpie-web-search" = lib.mkIf config.modules.AI.claude.enable {
-            type = "http";
-            url = magpieSearchUrl;
-            headers.Authorization = "Bearer \${LLM_GATEWAY}";
-          };
-        }
-        // lib.mapAttrs' (
-          name: server:
-          lib.nameValuePair name (
-            lib.mkIf (config.modules.AI.claude.enable && isHttp name) {
-              type = "http";
-              inherit (server) url;
-              headers = server.claudeHeaders;
-            }
-          )
-        ) (lib.filterAttrs (_: server: server ? claudeHeaders) hostedServers);
+        claude-code.mcpServers =
+          lib.genAttrs
+            (
+              [
+                "linear"
+                "magpie-web-search"
+              ]
+              ++ lib.filter isHttp (builtins.attrNames hostedServers)
+            )
+            (
+              name:
+              let
+                spec = mcpSpecs.${name};
+              in
+              lib.mkIf config.modules.AI.claude.enable {
+                type = "http";
+                url = spec.url or "${globals.llmGateway}${spec.path}";
+                headers = spec.claudeHeaders;
+              }
+            );
       };
 
       mcp-servers = {
@@ -169,8 +149,8 @@ assert lib.assertMsg (
 
           github = lib.mkIf (isHttp "github") {
             type = "http";
-            inherit (hostedServers.github) url;
-            bearer_token_env_var = hostedServers.github.tokenEnv;
+            inherit (mcpSpecs.github) url;
+            bearer_token_env_var = mcpSpecs.github.tokenEnv;
             default_tools_approval_mode = "approve";
           };
 
@@ -179,24 +159,22 @@ assert lib.assertMsg (
           }
           // lib.optionalAttrs (isHttp "context7") {
             type = "http";
-            inherit (hostedServers.context7) url;
-            bearer_token_env_var = hostedServers.context7.tokenEnv;
+            inherit (mcpSpecs.context7) url;
+            bearer_token_env_var = mcpSpecs.context7.tokenEnv;
           };
 
           "magpie-web-search" = {
             type = "http";
             url = magpieSearchUrl;
-            bearer_token_env_var = "LLM_GATEWAY";
+            bearer_token_env_var = mcpSpecs."magpie-web-search".tokenEnv;
             default_tools_approval_mode = "approve";
           };
 
           "linear" = {
             type = "http";
-            url = "https://mcp.linear.app/mcp";
+            inherit (mcpSpecs.linear) url;
+            bearer_token_env_var = mcpSpecs.linear.tokenEnv;
             default_tools_approval_mode = "approve";
-          }
-          // lib.optionalAttrs (config.modules.AI.codex.enable or false) {
-            bearer_token_env_var = "LINEAR_API_KEY";
           };
 
           deepwiki = {

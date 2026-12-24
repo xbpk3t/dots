@@ -8,10 +8,28 @@
 let
   cfg = config.modules.AI.dimcode;
 
+  mcpSpecs = import ../../../lib/meta/facts/mcp-servers.nix;
+
+  # 原生 CLI 只认这几个 env（npm 启动器就是这么传的；它本身不用装，见
+  # pkgs/dimcode 里的注释）。
   nativeCli = "${pkgs.dimcode}/libexec/dimcode/bin/dimcode";
   webAssets = "${pkgs.dimcode}/share/dimcode/web";
   modelConfigPath = "${config.home.homeDirectory}/.config/dim/model.json";
 
+  # 实测 model.json 不是默认路径：把 HOME 指到临时目录并放好 model.json 后，
+  # `account` / `models` 仍报 provider_not_found，必须显式传参。
+  #
+  # 注意 effort：`--effort` / DIM_EFFORT_LEVEL 只接受"有 capability 声明的
+  # product provider"，配 --model-config 会直接报错（实测），所以 effort 只能
+  # 写进 model.json 的 config.reasoning.effort。
+
+  # 上游还没有 home-manager 模块（已提 issue），这里用一层 wrapper 顶替 npm
+  # 启动器原本做的三件事：传 web 资源、关自更新、固定 --model-config。
+  # 不写进 pkgs/dimcode：mode 是 home 级选择，不该让包的 hash 跟着变。
+  #
+  # writeShellApplication：构建期加 `set -euo pipefail` + shellcheck。
+  # 脚本里只有 export / 数组拼接 / exec，没有依赖「失败继续」的逻辑；
+  # 依赖全部是 store 绝对路径，不需要 runtimeInputs。
   dima = pkgs.writeShellApplication {
     name = "dima";
     text = ''
@@ -88,23 +106,17 @@ in
 
     mcpServers = mkOption {
       type = types.attrsOf types.attrs;
-      default = {
-        context7 = {
+      default = lib.genAttrs [ "context7" "magpie-web-search" "linear" ] (
+        name:
+        let
+          spec = mcpSpecs.${name};
+        in
+        {
           type = "http";
-          url = "https://mcp.context7.com/mcp";
-          headers.CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
-        };
-        "magpie-web-search" = {
-          type = "http";
-          url = "${globals.llmGateway}/mcp/magpie/web-search";
-          headers.Authorization = "Bearer \${LLM_GATEWAY}";
-        };
-        linear = {
-          type = "http";
-          url = "https://mcp.linear.app/mcp";
-          headers.Authorization = "Bearer \${LINEAR_API_KEY}";
-        };
-      };
+          url = spec.url or "${globals.llmGateway}${spec.path}";
+          headers = spec.claudeHeaders;
+        }
+      );
       description = ''
         dim 的 MCP 条目（标准 mcpServers 文档）。这里是声明式来源，实际落地由
         activation 跑 `dima mcp import --yes` + `mcp enable`（幂等），因为 dim

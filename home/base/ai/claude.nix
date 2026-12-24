@@ -8,8 +8,14 @@
 }:
 let
   cfg = config.modules.AI.claude;
+  ccxEnv = import ../../../lib/meta/facts/ccx-env.nix {
+    inherit globals;
+    homeDirectory = config.home.homeDirectory;
+  };
 in
 {
+  imports = [ ./mcp.nix ];
+
   options.modules.AI.claude = with lib; {
     enable = mkEnableOption "Enable Claude Code";
     permissionMode = mkOption {
@@ -126,11 +132,8 @@ in
               ANTHROPIC_CUSTOM_MODEL_OPTION = globals.models.glm;
 
               CLAUDE_CODE_ATTRIBUTION_HEADER = "0";
-
-              CCX_WIKI_ROOT = "${config.home.homeDirectory}/Desktop/docs/wiki";
-              CCX_AI_MODEL = globals.models.dsf;
-              CCX_AI_BASE_URL = "${globals.llmGateway}/v1";
-            };
+            }
+            // ccxEnv;
 
             attribution = {
               commit = "";

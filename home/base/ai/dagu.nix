@@ -6,74 +6,6 @@
 }:
 let
   cfg = config.modules.AI.dagu;
-
-  dagFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yml" name) (
-    builtins.readDir ./dagu
-  );
-
-  daguBin = "${pkgs.dagu}/bin/dagu";
-
-  schedulerPath = lib.concatStringsSep ":" (
-    [
-      "${config.home.profileDirectory}/bin"
-      "${config.home.homeDirectory}/.nix-profile/bin"
-      "${config.home.homeDirectory}/go/bin"
-      "${config.programs.pnpm.pnpmHome}/bin"
-    ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "/opt/homebrew/bin" ]
-    ++ [
-      "/run/current-system/sw/bin"
-      "/usr/local/bin"
-      "/usr/bin"
-      "/bin"
-      "/usr/sbin"
-      "/sbin"
-    ]
-  );
-
-  daguScript =
-    name: command:
-    pkgs.writeShellApplication {
-      inherit name;
-      # source 的是 store 里的 hm-session-vars.sh；shellcheck 不跟随 source，
-      # 放过 SC1090/SC1091。
-      excludeShellChecks = [
-        "SC1090"
-        "SC1091"
-      ];
-      text = ''
-        export PATH=${schedulerPath}
-        # hm-session-vars.sh 是给交互式登录 shell 生成的，会无条件展开
-        # $TERMINFO_DIRS / $TERM 等变量；launchd agent 只给 HOME，而
-        # writeShellApplication 注入的 `set -u` 会让 source 直接以
-        # "unbound variable" 退出（scheduler 于是被 launchd 反复重启）。
-        # 只在 source 这段关掉 nounset。
-        set +u
-        source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
-        set -u
-        exec ${daguBin} ${command} "$@"
-      '';
-    };
-
-  schedulerScript = daguScript "dagu-scheduler" "scheduler --dags=${config.home.homeDirectory}/.dagu/dags";
-  serverScript = daguScript "dagu-server" "server";
-
-  mkDaguService = description: script: {
-    Unit = {
-      Description = description;
-      After = [ "sops-nix.service" ];
-    };
-    Service = {
-      ExecStart = lib.getExe script;
-      Restart = "always";
-      RestartSec = 10;
-      WorkingDirectory = config.home.homeDirectory;
-      Environment = [ "HOME=${config.home.homeDirectory}" ];
-    }
-    // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
-    // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
-    Install.WantedBy = [ "default.target" ];
-  };
 in
 {
   options.modules.AI.dagu = with lib; {
@@ -118,8 +50,77 @@ in
     };
   };
 
-  config = lib.mkMerge [
-    (lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable (
+    let
+      dagFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yml" name) (
+        builtins.readDir ./dagu
+      );
+
+      daguBin = "${pkgs.dagu}/bin/dagu";
+
+      schedulerPath = lib.concatStringsSep ":" (
+        [
+          "${config.home.profileDirectory}/bin"
+          "${config.home.homeDirectory}/.nix-profile/bin"
+          "${config.home.homeDirectory}/go/bin"
+          "${config.programs.pnpm.pnpmHome}/bin"
+        ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "/opt/homebrew/bin" ]
+        ++ [
+          "/run/current-system/sw/bin"
+          "/usr/local/bin"
+          "/usr/bin"
+          "/bin"
+          "/usr/sbin"
+          "/sbin"
+        ]
+      );
+
+      daguScript =
+        name: command:
+        pkgs.writeShellApplication {
+          inherit name;
+          # source 的是 store 里的 hm-session-vars.sh；shellcheck 不跟随 source，
+          # 放过 SC1090/SC1091。
+          excludeShellChecks = [
+            "SC1090"
+            "SC1091"
+          ];
+          text = ''
+            export PATH=${schedulerPath}
+            # hm-session-vars.sh 是给交互式登录 shell 生成的，会无条件展开
+            # $TERMINFO_DIRS / $TERM 等变量；launchd agent 只给 HOME，而
+            # writeShellApplication 注入的 `set -u` 会让 source 直接以
+            # "unbound variable" 退出（scheduler 于是被 launchd 反复重启）。
+            # 只在 source 这段关掉 nounset。
+            set +u
+            source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
+            set -u
+            exec ${daguBin} ${command} "$@"
+          '';
+        };
+
+      schedulerScript = daguScript "dagu-scheduler" "scheduler --dags=${config.home.homeDirectory}/.dagu/dags";
+      serverScript = daguScript "dagu-server" "server";
+
+      mkDaguService = description: script: {
+        Unit = {
+          Description = description;
+          After = [ "sops-nix.service" ];
+        };
+        Service = {
+          ExecStart = lib.getExe script;
+          Restart = "always";
+          RestartSec = 10;
+          WorkingDirectory = config.home.homeDirectory;
+          Environment = [ "HOME=${config.home.homeDirectory}" ];
+        }
+        // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
+        // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
+        Install.WantedBy = [ "default.target" ];
+      };
+    in
+    {
       home.packages = [ pkgs.dagu ];
       modules.os.shell-tools.urls.enable = lib.mkDefault true;
 
@@ -159,10 +160,8 @@ in
           force = true;
         }
       ) dagFiles;
-    })
 
-    (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      launchd.agents.dagu-scheduler = lib.mkIf cfg.enable {
+      launchd.agents.dagu-scheduler = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         enable = true;
         domain = "user";
         config = {
@@ -179,16 +178,14 @@ in
           };
         };
       };
-    })
 
-    (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-      systemd.user.services.dagu-scheduler = lib.mkIf cfg.enable (
+      systemd.user.services.dagu-scheduler = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
         mkDaguService "Dagu scheduler" schedulerScript
       );
 
-      systemd.user.services.dagu-web = lib.mkIf (cfg.enable && cfg.web.enable) (
+      systemd.user.services.dagu-web = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.web.enable) (
         mkDaguService "Dagu web UI" serverScript
       );
-    })
-  ];
+    }
+  );
 }

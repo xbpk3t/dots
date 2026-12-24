@@ -7,6 +7,7 @@
 let
   cfg = config.modules.desktop.zed;
   lspPackages = config.modules.langs.lsp.packages;
+  excludeLanguageServer = name: "!${name}";
   fontFeatures = {
     calt = false;
     liga = false;
@@ -391,7 +392,7 @@ let
         tab_size = 2;
         language_servers = [
           "yaml-language-server"
-          "!docker-compose"
+          (excludeLanguageServer "docker-compose")
         ];
         formatter = "language_server";
       };
@@ -485,8 +486,6 @@ let
           nix = {
             flake = {
               autoArchive = true;
-
-              autoEvalInputs = false;
             };
           };
         };
@@ -539,71 +538,79 @@ let
     };
   };
 
+  editorKeymap = {
+    context = "Editor";
+    bindings = {
+      ctrl-h = "workspace::ActivatePaneLeft";
+      ctrl-l = "workspace::ActivatePaneRight";
+      ctrl-k = "workspace::ActivatePaneUp";
+      ctrl-j = "workspace::ActivatePaneDown";
+    };
+  };
+  projectPanelKeymap = {
+    context = "ProjectPanel && not_editing";
+    bindings = {
+      a = "project_panel::NewFile";
+      A = "project_panel::NewDirectory";
+      r = "project_panel::Rename";
+      d = [
+        "project_panel::Trash"
+        { skip_prompt = false; }
+      ];
+      x = "project_panel::Cut";
+      c = "project_panel::Copy";
+      p = "project_panel::Paste";
+      ctrl-h = "workspace::ActivatePaneLeft";
+      ctrl-l = "workspace::ActivatePaneRight";
+      ctrl-k = "workspace::ActivatePaneUp";
+      ctrl-j = "workspace::ActivatePaneDown";
+    };
+  };
+  dockKeymap = {
+    context = "Dock";
+    bindings = {
+      "ctrl-w h" = "workspace::ActivatePaneLeft";
+      "ctrl-w l" = "workspace::ActivatePaneRight";
+      "ctrl-w k" = "workspace::ActivatePaneUp";
+      "ctrl-w j" = "workspace::ActivatePaneDown";
+    };
+  };
+  workspaceKeymap = {
+    context = "Workspace";
+    bindings = {
+      "cmd-b" = null;
+    };
+  };
+  paneToggleKeymap = {
+    bindings = {
+      "ctrl-1" = "project_panel::ToggleFocus";
+      "ctrl-7" = "outline_panel::ToggleFocus";
+      "ctrl-8" = "terminal_panel::Toggle";
+      "ctrl-9" = "git_panel::ToggleFocus";
+    };
+  };
+  textFinderKeymap = {
+    bindings = {
+      "cmd-shift-f" = "text_finder::Toggle";
+    };
+  };
+  fontSizeKeymap = {
+    bindings = {
+      "cmd-=" = null;
+      "cmd-+" = null;
+      "cmd--" = null;
+      "cmd-0" = null;
+    };
+  };
+
   keymaps = [
-    {
-      context = "Editor";
-      bindings = {
-        ctrl-h = "workspace::ActivatePaneLeft";
-        ctrl-l = "workspace::ActivatePaneRight";
-        ctrl-k = "workspace::ActivatePaneUp";
-        ctrl-j = "workspace::ActivatePaneDown";
-      };
-    }
-    {
-      context = "ProjectPanel && not_editing";
-      bindings = {
-        a = "project_panel::NewFile";
-        A = "project_panel::NewDirectory";
-        r = "project_panel::Rename";
-        d = [
-          "project_panel::Trash"
-          { skip_prompt = false; }
-        ];
-        x = "project_panel::Cut";
-        c = "project_panel::Copy";
-        p = "project_panel::Paste";
-        ctrl-h = "workspace::ActivatePaneLeft";
-        ctrl-l = "workspace::ActivatePaneRight";
-        ctrl-k = "workspace::ActivatePaneUp";
-        ctrl-j = "workspace::ActivatePaneDown";
-      };
-    }
-    {
-      context = "Dock";
-      bindings = {
-        "ctrl-w h" = "workspace::ActivatePaneLeft";
-        "ctrl-w l" = "workspace::ActivatePaneRight";
-        "ctrl-w k" = "workspace::ActivatePaneUp";
-        "ctrl-w j" = "workspace::ActivatePaneDown";
-      };
-    }
-    {
-      context = "Workspace";
-      bindings = {
-        "cmd-b" = null;
-      };
-    }
-    {
-      bindings = {
-        "ctrl-1" = "project_panel::ToggleFocus";
-        "ctrl-7" = "outline_panel::ToggleFocus";
-        "ctrl-8" = "terminal_panel::Toggle";
-        "ctrl-9" = "git_panel::ToggleFocus";
-      };
-    }
-    {
-      bindings = {
-        "cmd-shift-f" = "text_finder::Toggle";
-      };
-    }
-    {
-      bindings = {
-        "cmd-=" = null;
-        "cmd-+" = null;
-        "cmd--" = null;
-        "cmd-0" = null;
-      };
-    }
+    editorKeymap
+    projectPanelKeymap
+    dockKeymap
+    workspaceKeymap
+    paneToggleKeymap
+    textFinderKeymap
+    fontSizeKeymap
   ];
 
   tasks = [
@@ -896,10 +903,6 @@ in
         package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux pkgs.zed-editor;
 
         extraPackages = lspPackages;
-
-        userSettings = { };
-        userKeymaps = [ ];
-        userTasks = [ ];
       };
 
       home.file = {

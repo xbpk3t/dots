@@ -9,6 +9,8 @@ let
   webCfg = cfg.web;
 in
 {
+  imports = [ ./mcp.nix ];
+
   options.modules.AI.opencode = with lib; {
     enable = mkEnableOption "OpenCode";
 

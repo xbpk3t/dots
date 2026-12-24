@@ -8,6 +8,27 @@
 let
   cfg = config.modules.works.devops.git.worktree;
   tomlFormat = pkgs.formats.toml { };
+
+  wtprScript = pkgs.writeShellApplication {
+    name = "wtpr";
+    runtimeInputs = [
+      pkgs.git
+      pkgs.gh
+    ];
+    text = ''
+      test -f "$(git rev-parse --show-toplevel 2>/dev/null)/.git" || {
+        echo "Error: not a linked worktree" >&2
+        exit 1
+      }
+      if [ -n "$(git status --porcelain)" ]; then
+        echo "Error: working tree not clean" >&2
+        git status --short
+        exit 1
+      fi
+      git push -u origin HEAD
+      gh pr create --title "$(git branch --show-current)" --body ""
+    '';
+  };
 in
 {
   config = lib.mkIf cfg.enable {
@@ -75,19 +96,7 @@ in
     };
 
     home.shellAliases = {
-      wtpr = ''
-        test -f "$(git rev-parse --show-toplevel 2>/dev/null)/.git" || {
-          echo "Error: not a linked worktree"
-          false
-        } &&
-        test -z "$(git status --porcelain)" || {
-          echo "Error: working tree not clean"
-          git status --short
-          false
-        } &&
-        git push -u origin HEAD &&
-        gh pr create --title "$(git branch --show-current)" --body ""
-      '';
+      wtpr = lib.getExe wtprScript;
       wtc = "wt remove --reap";
     };
 

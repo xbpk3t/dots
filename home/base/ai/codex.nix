@@ -8,9 +8,14 @@
 }:
 let
   cfg = config.modules.AI.codex;
+  ccxEnv = import ../../../lib/meta/facts/ccx-env.nix {
+    inherit globals;
+    homeDirectory = config.home.homeDirectory;
+  };
   codexDefaultModel = globals.models.gpt;
 in
 {
+  imports = [ ./mcp.nix ];
 
   options.modules.AI.codex = with lib; {
     enable = mkEnableOption "Enable Codex";
@@ -99,11 +104,8 @@ in
         OPENAI_MODEL = "";
 
         LLM_GATEWAY = "$(cat ${config.sops.secrets.LLM_GATEWAY.path})";
-
-        CCX_WIKI_ROOT = "${config.home.homeDirectory}/Desktop/docs/wiki";
-        CCX_AI_MODEL = globals.models.dsf;
-        CCX_AI_BASE_URL = "${globals.llmGateway}/v1";
-      };
+      }
+      // ccxEnv;
       shellAliases = {
       };
     };
