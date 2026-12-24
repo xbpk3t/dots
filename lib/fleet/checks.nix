@@ -61,6 +61,15 @@ in
     builtins.isBool a && (!a || node.kind == "nixos")
   );
 
+  "test-deploy-hydra-job-implies-auto" = every (
+    node:
+    let
+      deploy = node.deploy or { };
+      hydraJob = deploy.hydraJob or false;
+    in
+    builtins.isBool hydraJob && (!hydraJob || (deploy.auto or false))
+  );
+
   "test-lifecycle-valid" = every (
     node:
     builtins.elem (lifecycleOf node) [

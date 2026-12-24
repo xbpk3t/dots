@@ -60,13 +60,14 @@ let
       type = "AAAA";
       content = "100::";
     };
-    root = mkRecord {
-      id = "01663f7a1946bf5b32ab169b39fc2940";
-      name = "lucc.dev";
-      type = "AAAA";
-      content = "100::";
-      comment = "Worker route lucc.dev/* -> me (apex placeholder)";
-    };
+    root = mkRecord (
+      {
+        id = "01663f7a1946bf5b32ab169b39fc2940";
+        name = "lucc.dev";
+        comment = "Worker route lucc.dev/* -> me (apex placeholder)";
+      }
+      // workerRoutePlaceholder
+    );
     mx_route3 = mkRecord {
       id = "3bfffe44f3323a9fdbbb8b455622f113";
       name = "lucc.dev";
@@ -152,25 +153,47 @@ let
     })
   ) serviceDomains.devUi;
 
-  records = facts.dns.shared_records // derpRecords // manualRecords // relayRecords // uiRecords;
+  recordLayers = [
+    {
+      name = "shared";
+      records = facts.dns.shared_records;
+    }
+    {
+      name = "derp";
+      records = derpRecords;
+    }
+    {
+      name = "manual";
+      records = manualRecords;
+    }
+    {
+      name = "relay";
+      records = relayRecords;
+    }
+    {
+      name = "ui";
+      records = uiRecords;
+    }
+  ];
+  allRecordKeys = lib.concatMap (layer: builtins.attrNames layer.records) recordLayers;
+  duplicateRecordKeys = lib.unique (
+    builtins.filter (key: (lib.count (candidate: candidate == key) allRecordKeys) > 1) allRecordKeys
+  );
+  records = lib.foldl' (acc: layer: acc // layer.records) { } recordLayers;
   importable = lib.filterAttrs (_: record: record.id != null) records;
 
-  derpKeyCollisions = lib.intersectLists (builtins.attrNames derpRecords) (
-    builtins.attrNames (facts.dns.shared_records // manualRecords)
-  );
-  relayKeyCollisions = lib.intersectLists (builtins.attrNames relayRecords) (
-    builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords)
-  );
-  uiKeyCollisions = lib.intersectLists (builtins.attrNames uiRecords) (
-    builtins.attrNames (facts.dns.shared_records // derpRecords // manualRecords // relayRecords)
-  );
+  workerRoutePlaceholder = {
+    type = "AAAA";
+    content = "100::";
+  };
 in
-assert lib.assertMsg (derpKeyCollisions == [ ])
-  "dns terranix: derp dnsKey collides with manual records: ${lib.concatStringsSep ", " derpKeyCollisions}";
-assert lib.assertMsg (relayKeyCollisions == [ ])
-  "dns terranix: relay record collides with shared/derp/manual records: ${lib.concatStringsSep ", " relayKeyCollisions}";
-assert lib.assertMsg (uiKeyCollisions == [ ])
-  "dns terranix: ui record collides with existing records: ${lib.concatStringsSep ", " uiKeyCollisions}";
+assert lib.assertMsg (duplicateRecordKeys == [ ])
+  "dns terranix: duplicate record keys across layers: ${lib.concatStringsSep ", " duplicateRecordKeys}";
+assert lib.assertMsg (
+  records.root.type == workerRoutePlaceholder.type
+  && records.root.content == workerRoutePlaceholder.content
+  && records.root.proxied
+) "dns terranix: root record must stay the proxied AAAA placeholder for the Worker route";
 assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
   "dns terranix: service-domains zone ${serviceDomains.zone} != cloudflare zone ${facts.cloudflare.zone_name}";
 {

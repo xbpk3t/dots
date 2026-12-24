@@ -39,6 +39,7 @@
   deploy = {
     remoteBuild = true;
     auto = true;
+    hydraJob = true;
   };
 
   ssh.multiplex = true;

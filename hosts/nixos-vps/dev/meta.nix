@@ -35,6 +35,7 @@
   deploy = {
     remoteBuild = true;
     auto = true;
+    hydraJob = true;
   };
 
   nezha.hub = true;

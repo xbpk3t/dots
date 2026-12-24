@@ -58,7 +58,7 @@ in
         lib.nameValuePair "${system}.${name}" cfg.config.system.build.toplevel
       )
       (
-        lib.filterAttrs (name: _: (mylib.fleet.nodes.${name}.deploy or { }).auto or false) (
+        lib.filterAttrs (name: _: (mylib.fleet.nodes.${name}.deploy or { }).hydraJob or false) (
           config.flake.nixosConfigurations or { }
         )
       );

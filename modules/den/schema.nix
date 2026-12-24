@@ -67,6 +67,7 @@ let
     options = {
       driver = maybe (lib.types.enum deployDrivers);
       auto = opt lib.types.bool false;
+      hydraJob = opt lib.types.bool false;
       remoteBuild = opt lib.types.bool true;
       magicRollback = opt lib.types.bool true;
     };

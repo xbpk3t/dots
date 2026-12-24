@@ -43,9 +43,8 @@ let
       allHosts = (arch.nixosConfigurations or { }) // (arch.darwinConfigurations or { });
       allSystems = arch.systemConfigs or { };
       allHomes = arch.homeConfigurations or { };
-      mkEvalCheck =
-        prefix: drvPath:
-        pkgs.runCommandLocal "${prefix}" { } (builtins.seq drvPath ''echo "eval-ok" > $out'');
+      evalOnlyScript = drvPath: builtins.seq drvPath ''echo "eval-ok" > $out'';
+      mkEvalCheck = prefix: drvPath: pkgs.runCommandLocal "${prefix}" { } (evalOnlyScript drvPath);
       mkHostEval =
         name: cfg:
         lib.nameValuePair "host-eval-${name}" (

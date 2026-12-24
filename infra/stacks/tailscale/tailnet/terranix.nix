@@ -246,19 +246,19 @@ let
     ];
   };
 
+  allowAllGrant = {
+    src = [ "*" ];
+    dst = [ "*" ];
+    ip = [ "*" ];
+  };
+
   aclTagging = aclFinal // {
-    grants = [
-      {
-        src = [ "*" ];
-        dst = [ "*" ];
-        ip = [ "*" ];
-      }
-    ]
-    ++ aclFinal.grants;
+    grants = [ allowAllGrant ] ++ aclFinal.grants;
     tests = [ ];
   };
 
-  asHclString = acl: builtins.toJSON (builtins.toJSON acl);
+  hclStringLiteral = text: builtins.toJSON text;
+  asHclString = acl: hclStringLiteral (builtins.toJSON acl);
 
   joinKeyPolicy = {
     reusable = true;
@@ -291,7 +291,16 @@ let
       tags = capabilityTags ++ [ role.tag ];
     }
   ) deviceCapabilityTags;
+
+  missingRenameTargets = lib.subtractLists (lib.attrNames devices) renamedTargets;
 in
+assert lib.assertMsg (missingRenameTargets == [ ])
+  "tailnet terranix: deviceRenames targets missing from managed devices: ${lib.concatStringsSep ", " missingRenameTargets}";
+assert lib.assertMsg (lib.all (
+  grant: !(lib.elem "*" (grant.src or [ ])) && !(lib.elem "*" (grant.dst or [ ]))
+) aclFinal.grants) "tailnet terranix: wildcard grant leaked into aclFinal";
+assert lib.assertMsg (lib.elem allowAllGrant aclTagging.grants)
+  "tailnet terranix: aclTagging must include the explicit wildcard grant";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/tailscale/tailnet/terraform.tfstate";
@@ -360,33 +369,32 @@ in
     name = "\${each.key}.${tailnetDnsSuffix}";
   };
 
-  moved =
-    lib.concatMap (device: [
+  moved = lib.concatMap (
+    device:
+    let
+      oldName = lib.findFirst (old: deviceRenames.${old} == device) null (lib.attrNames deviceRenames);
+      keyFrom =
+        if oldName != null then
+          "tailscale_device_key.servers[\"${oldName}\"]"
+        else
+          "tailscale_device_key.devices[\"${device}\"]";
+      tagsFrom =
+        if oldName != null then
+          "tailscale_device_tags.${tfName oldName}"
+        else
+          "tailscale_device_tags.devices[\"${device}\"]";
+    in
+    [
       {
-        from = "tailscale_device_key.devices[\"${device}\"]";
+        from = keyFrom;
         to = "tailscale_device_key.servers[\"${device}\"]";
       }
       {
-        from = "tailscale_device_tags.devices[\"${device}\"]";
+        from = tagsFrom;
         to = "tailscale_device_tags.${tfName device}";
       }
-    ]) (builtins.filter (d: !(builtins.elem d renamedTargets)) (lib.attrNames devices))
-    ++ lib.concatMap (
-      old:
-      let
-        new = deviceRenames.${old};
-      in
-      [
-        {
-          from = "tailscale_device_key.servers[\"${old}\"]";
-          to = "tailscale_device_key.servers[\"${new}\"]";
-        }
-        {
-          from = "tailscale_device_tags.${tfName old}";
-          to = "tailscale_device_tags.${tfName new}";
-        }
-      ]
-    ) (lib.attrNames deviceRenames);
+    ]
+  ) (lib.attrNames devices);
 
   output = {
     vps_join_key = {

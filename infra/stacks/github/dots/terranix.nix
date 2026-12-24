@@ -5,6 +5,11 @@ let
 
   repository = "dots";
 
+  preCommitWorkflow = builtins.readFile ../../../../.github/workflows/pre-commit.yml;
+  tfPlanWorkflow = builtins.readFile ../../../../.github/workflows/tf-plan.yml;
+  flakeCheckWorkflow = builtins.readFile ../../../../.github/workflows/flake-check.yml;
+  stackTaskfile = builtins.readFile ../../../taskfile/Taskfile.stack.yml;
+
   secretNames = [
     "CF_R2_AK"
     "CF_R2_SK"
@@ -15,7 +20,64 @@ let
     "OPENCODE_API_KEY"
   ];
   secretResource = name: "secret_${name}";
+
+  requiredChecks = [
+    {
+      context = "pre-commit";
+      workflowText = preCommitWorkflow;
+    }
+    {
+      context = "infra-gate";
+      workflowText = tfPlanWorkflow;
+    }
+  ];
+  workflowSystems = lib.unique (
+    builtins.foldl' (
+      acc: line:
+      let
+        matched = builtins.match ".*- system: ([A-Za-z0-9_-]+).*" line;
+      in
+      if matched == null then acc else acc ++ [ (builtins.head matched) ]
+    ) [ ] (lib.splitString "\n" flakeCheckWorkflow)
+  );
+  githubActionsIntegrationId = 15368;
+  requiredCheckContexts =
+    map (check: check.context) requiredChecks
+    ++ map (system: "flake-check (${system})") workflowSystems;
+  requiredCheckSpecs = map (context: {
+    inherit context;
+    integration_id = githubActionsIntegrationId;
+  }) requiredCheckContexts;
+  repositoryAdminRoleId = 5;
+
+  missingCheckMarkers = lib.filter (
+    check: !(lib.hasInfix "name: ${check.context}" check.workflowText)
+  ) requiredChecks;
+  missingSecretBindings = lib.filter (
+    name: !(lib.hasInfix "TF_VAR_${name}:" stackTaskfile)
+  ) secretNames;
+  taskfileVarNames = lib.unique (
+    builtins.foldl' (
+      acc: line:
+      let
+        matched = builtins.match ".*TF_VAR_([A-Za-z0-9_]+):.*" line;
+      in
+      if matched == null then acc else acc ++ [ (builtins.head matched) ]
+    ) [ ] (lib.splitString "\n" stackTaskfile)
+  );
+  unexpectedTaskfileVars = lib.subtractLists secretNames taskfileVarNames;
 in
+assert lib.assertMsg (missingCheckMarkers == [ ])
+  "github terranix: required checks missing from workflows: ${
+    lib.concatStringsSep ", " (map (c: c.context) missingCheckMarkers)
+  }";
+assert lib.assertMsg (
+  workflowSystems != [ ] && lib.hasInfix "name: flake-check (" flakeCheckWorkflow
+) "github terranix: flake-check workflow must expose its matrix job name";
+assert lib.assertMsg (missingSecretBindings == [ ])
+  "github terranix: Taskfile.stack.yml missing TF_VAR_* bindings for: ${lib.concatStringsSep ", " missingSecretBindings}";
+assert lib.assertMsg (unexpectedTaskfileVars == [ ])
+  "github terranix: Taskfile.stack.yml has undeclared TF_VAR_*: ${lib.concatStringsSep ", " unexpectedTaskfileVars}";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/github/dots/terraform.tfstate";
@@ -44,7 +106,7 @@ in
 
       bypass_actors = [
         {
-          actor_id = 5;
+          actor_id = repositoryAdminRoleId;
           actor_type = "RepositoryRole";
           bypass_mode = "always";
         }
@@ -68,24 +130,7 @@ in
         required_status_checks = {
           strict_required_status_checks_policy = true;
           do_not_enforce_on_create = false;
-          required_check = [
-            {
-              context = "pre-commit";
-              integration_id = 15368;
-            }
-            {
-              context = "infra-gate";
-              integration_id = 15368;
-            }
-            {
-              context = "flake-check (x86_64-linux)";
-              integration_id = 15368;
-            }
-            {
-              context = "flake-check (aarch64-darwin)";
-              integration_id = 15368;
-            }
-          ];
+          required_check = requiredCheckSpecs;
         };
       };
     };
