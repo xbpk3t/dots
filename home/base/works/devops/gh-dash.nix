@@ -195,18 +195,6 @@ in
               name = "worktree + lazygit";
               command = "cd {{.RepoPath}} && wt switch pr:{{.PrNumber}} -x lazygit";
             }
-            # gh-dash 4.27 的 y/Y 走 atotto/clipboard，远程无 xclip 会报错；
-            # TODO(gh-dash #559 / PR #786): oscClipboard 进 nixpkgs 后改用 native 配置并删除本块覆盖
-            {
-              key = "y";
-              name = "copy PR number";
-              command = "printf '%s' '{{.PrNumber}}' | gh-clip-copy";
-            }
-            {
-              key = "Y";
-              name = "copy PR URL";
-              command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
-            }
           ]
           ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
             {
@@ -220,16 +208,6 @@ in
               key = "N";
               name = "new issue";
               command = "gh issue create --repo {{.RepoName}}";
-            }
-            {
-              key = "y";
-              name = "copy issue number";
-              command = "printf '%s' '{{.IssueNumber}}' | gh-clip-copy";
-            }
-            {
-              key = "Y";
-              name = "copy issue URL";
-              command = "printf '%s' 'https://github.com/{{.RepoName}}/issues/{{.IssueNumber}}' | gh-clip-copy";
             }
           ];
         };
