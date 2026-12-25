@@ -11,23 +11,21 @@ let
   uiUpstreams = {
     nezha = config.modules.infra.nezha.hub.port;
     gatus = config.modules.infra.gatus.port;
-    archon = ports.archonServePort;
   };
 
   uiMatchers = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: host: "	@ui_${name} host ${host}") serviceDomains.devUi
+    lib.mapAttrsToList (name: _: "	@ui_${name} host ${serviceDomains.devUi.${name}}") uiUpstreams
   );
 
   uiHandles = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: _: ''
+    lib.mapAttrsToList (name: upstream: ''
       		handle @ui_${name} {
       			encode zstd gzip
-      			reverse_proxy http://127.0.0.1:${toString uiUpstreams.${name}} {
+      			reverse_proxy http://127.0.0.1:${toString upstream} {
       				header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
-          ${lib.optionalString (name == "archon") "flush_interval -1"}
       			}
       		}
-    '') serviceDomains.devUi
+    '') uiUpstreams
   );
 
   caddyfile = lib.replaceStrings [ "# __UI_MATCHERS__" "# __UI_HANDLES__" ] [ uiMatchers uiHandles ] (
@@ -59,12 +57,8 @@ in
           "nezha.service"
           "nezha-agent.service"
           "tailscale-serve.service"
-          "archon-postgres.service"
         ];
       };
-
-      # Archon 共享 install 的专用 PostgreSQL（不与 Hydra 的 PG16 共用）。
-      archonPostgres.enable = true;
 
       gatus = {
         enable = true;
@@ -82,8 +76,6 @@ in
   # `restic-nezha` wrapper; no custom timer.
   sops.templates = {
     "restic-nezha-repository".content = "s3:${config.sops.placeholder.CF_R2_ENDPOINT}/agt-backup/nezha";
-    "restic-archon-repository".content =
-      "s3:${config.sops.placeholder.CF_R2_ENDPOINT}/agt-backup/archon";
     "restic-nezha-env".content = ''
       AWS_ACCESS_KEY_ID=${config.sops.placeholder.CF_R2_AK}
       AWS_SECRET_ACCESS_KEY=${config.sops.placeholder.CF_R2_SK}
@@ -138,42 +130,6 @@ in
         checkOpts = [ "--read-data-subset=1%" ];
         extraBackupArgs = [ "--tag nezha" ];
       };
-
-      # Archon 共享 PostgreSQL 的逻辑备份：pg_dump 走本地 socket（peer 认证，
-      # 不需要库密码），再交给已有 R2/restic 仓库；PG 模式下 Archon 自己的
-      # home backup 不支持，这里补上。
-      archon = {
-        repositoryFile = config.sops.templates."restic-archon-repository".path;
-        passwordFile = config.sops.secrets.RESTIC_PASSWORD.path;
-        environmentFile = config.sops.templates."restic-nezha-env".path;
-
-        backupPrepareCommand = ''
-          ${pkgs.util-linux}/bin/runuser -u archon-postgres -- \
-            ${pkgs.postgresql_17}/bin/pg_dump \
-              -h /run/postgresql-archon \
-              -p ${toString config.modules.infra.archonPostgres.port} \
-              ${config.modules.infra.archonPostgres.database} > /run/restic-backups-archon/archon.sql
-        '';
-        paths = [ "/run/restic-backups-archon" ];
-        backupCleanupCommand = ''
-          ${pkgs.coreutils}/bin/rm -f /run/restic-backups-archon/archon.sql
-        '';
-
-        initialize = true;
-        timerConfig = {
-          OnCalendar = "hourly";
-          Persistent = true;
-          RandomizedDelaySec = "5m";
-        };
-        pruneOpts = [
-          "--keep-hourly 24"
-          "--keep-daily 7"
-          "--keep-weekly 4"
-          "--keep-monthly 3"
-        ];
-        checkOpts = [ "--read-data-subset=1%" ];
-        extraBackupArgs = [ "--tag archon" ];
-      };
     };
 
     caddy = {
@@ -189,9 +145,4 @@ in
       };
     };
   };
-
-  # archon-init 在 HM activation 里注册 project/trigger，必须先等共享 PG 就绪。
-  # 用 HM unit 的 wants/after 把 setup 拉进同一事务，首次 switch 也会先建库。
-  systemd.services.home-manager-luck.after = [ "archon-postgres-setup.service" ];
-  systemd.services.home-manager-luck.wants = [ "archon-postgres-setup.service" ];
 }

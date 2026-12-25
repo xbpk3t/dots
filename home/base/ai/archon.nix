@@ -1,15 +1,12 @@
 {
   config,
   lib,
-  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.AI.archon;
   infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
-  # dev 是共享 PostgreSQL 的宿主；SSOT 是 dev meta.nix 的 tailscale.ip。
-  archonPgHost = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
   homeDir = config.home.homeDirectory;
   checkout = "${homeDir}/Desktop/dots";
   sdlcRepo = "github.com/xbpk3t/dots";
@@ -52,7 +49,7 @@ let
     set -u
   '';
 
-  # worker 用 `workflow wake --watch` 做 continuation host；dev 用 `serve` 同时托管
+  # worker 用 `workflow wake --watch` 做 continuation host；serve 同时托管
   # Web/API 与 continuation。两者互斥（见 assertions），避免重复继续 paused run。
   wakeScript = pkgs.writeShellApplication {
     name = "archon-wake";
@@ -106,6 +103,83 @@ let
     text = ''
       export ARCHON_TELEMETRY_DISABLED=1
       exec archon isolation cleanup --merged
+    '';
+  };
+
+  # 把 ~/Desktop/dots/.worktrees/* 同步成 folder project（如 dots-optimize-herdr-app）。
+  # worktree 是动态状态，写不进 Nix；脚本幂等：已存在跳过，已消失的 worktree 项目移除
+  # （只移除 path 已不存在的，不 --force；运行中的会被 CLI 拒绝）。
+  worktreesSyncScript = pkgs.writeShellApplication {
+    name = "archon-worktrees-sync";
+    runtimeInputs = [
+      pkgs.archon
+      pkgs.git
+      pkgs.jq
+      pkgs.coreutils
+    ];
+    text = ''
+      export ARCHON_TELEMETRY_DISABLED=1
+      checkout=${lib.escapeShellArg checkout}
+      if [ ! -d "$checkout" ] || ! git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        exit 0
+      fi
+
+      worktree_prefix="$checkout/.worktrees/"
+      declare -a worktrees=()
+      while IFS= read -r line; do
+        case "$line" in
+          "worktree "*) path=''${line#worktree } ;;
+          *) continue ;;
+        esac
+        [ -d "$path" ] || continue
+        case "$path" in
+          "$worktree_prefix"*) worktrees+=("$path") ;;
+        esac
+      done < <(git -C "$checkout" worktree list --porcelain)
+
+      if ! projects=$(archon project list --json 2>/dev/null); then
+        exit 0
+      fi
+
+      declare -A current=()
+      for path in "''${worktrees[@]}"; do
+        current["$path"]=1
+      done
+
+      while IFS=$'\t' read -r id name path; do
+        [ -n "$id" ] || continue
+        if [ -z "''${current[$path]:-}" ] || [ ! -d "$path" ]; then
+          echo "archon-worktrees-sync: remove $name ($path)" >&2
+          if ! archon project remove --project "$id" --json >/dev/null 2>&1; then
+            echo "archon-worktrees-sync: could not remove $name (in use?)" >&2
+          fi
+        fi
+      done < <(jq -r --arg prefix "$worktree_prefix" '
+        .projects[]
+        | select(.kind == "folder")
+        | select(.key | startswith("_folder/dots-"))
+        | select(.path | startswith($prefix))
+        | [.id, .name, .path] | @tsv
+      ' <<<"$projects")
+
+      if ! projects=$(archon project list --json 2>/dev/null); then
+        exit 0
+      fi
+
+      for path in "''${worktrees[@]}"; do
+        name="dots-$(basename "$path")"
+        if jq -e --arg name "$name" --arg path "$path" '
+          .projects[]
+          | select(.kind == "folder" and .name == $name and .path == $path)
+        ' >/dev/null <<<"$projects"; then
+          continue
+        fi
+        if archon project add --path "$path" --folder --name "$name" --json >/dev/null 2>&1; then
+          echo "archon-worktrees-sync: add $name ($path)"
+        else
+          echo "archon-worktrees-sync: failed to add $name ($path)" >&2
+        fi
+      done
     '';
   };
 
@@ -209,6 +283,8 @@ let
           fi
         fi
       ''}
+      # 立即同步一次 worktree folder project；之后由 timer/launchd 周期同步。
+      ${lib.getExe worktreesSyncScript} || true
     '';
   };
 
@@ -247,7 +323,7 @@ let
 in
 {
   options.modules.AI.archon = with lib; {
-    cli.enable = mkEnableOption "Archon CLI, plugins, home config, init and cleanup timer";
+    cli.enable = mkEnableOption "Archon CLI, plugins, home config, init, cleanup and worktree sync";
 
     wake.enable = mkEnableOption "Archon wake service (worker continuation host; requires cli)";
 
@@ -276,35 +352,7 @@ in
     hostId = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Explicit ARCHON_TRIGGER_HOST for this host; fleet node name in shared PostgreSQL installs.";
-    };
-
-    database = {
-      enable = mkEnableOption "shared PostgreSQL database (DATABASE_URL rendered from sops into ~/.archon/.env)";
-
-      host = mkOption {
-        type = types.str;
-        default = archonPgHost;
-        description = "PostgreSQL host (dev tailnet IP, from fleet facts).";
-      };
-
-      port = mkOption {
-        type = types.port;
-        default = infraPorts.archonPgPort;
-        description = "Dedicated Archon PostgreSQL port on dev.";
-      };
-
-      name = mkOption {
-        type = types.str;
-        default = "archon";
-        description = "Database name.";
-      };
-
-      user = mkOption {
-        type = types.str;
-        default = "archon";
-        description = "Database role.";
-      };
+      description = "Explicit ARCHON_TRIGGER_HOST for this host (fleet node name).";
     };
 
     memoryHigh = mkOption {
@@ -352,8 +400,8 @@ in
           pkgs.archon
           initScript
         ]
-        # Archon 的 SDLC script 节点用 `runtime: bun`；部分 curated host（如 dev）
-        # 不 import langs/ts.nix，需要由 Archon 模块自己保证 PATH 上有 bun。
+        # Archon 的 SDLC script 节点用 `runtime: bun`；未启用 bun 的 host
+        # 需要由 Archon 模块自己保证 PATH 上有 bun。
         ++ lib.optional (!config.programs.bun.enable) pkgs.bun;
 
         # 固定关闭匿名 telemetry（更新检查无 opt-out，保留）。
@@ -382,22 +430,10 @@ in
         };
 
         # project 注册 + trigger binding 需要调 archon CLI 写 ~/.archon 状态。
-        # 等 linkGeneration 把 ~/.archon/.env 和 config.yaml 链好，否则会落回本地 SQLite。
+        # 等 linkGeneration 把 ~/.archon/config.yaml 链好；新状态默认落本地 SQLite。
         activation.archonInit = lib.hm.dag.entryAfter [ "writeBoundary" "linkGeneration" ] ''
           run ${lib.getExe initScript}
         '';
-      };
-    })
-
-    (lib.mkIf (cfg.cli.enable && cfg.database.enable) {
-      # Archon 每个进程（CLI/wake/serve/trigger execute）都加载 ~/.archon/.env，
-      # 这样交互式命令和 user service 共用同一 DATABASE_URL，不依赖 shell 环境。
-      sops.templates."archon-env".content = ''
-        DATABASE_URL=postgresql://${cfg.database.user}:${config.sops.placeholder.ARCHON_DB_PASSWORD}@${cfg.database.host}:${toString cfg.database.port}/${cfg.database.name}
-      '';
-      home.file.".archon/.env" = {
-        force = true;
-        source = config.lib.file.mkOutOfStoreSymlink config.sops.templates."archon-env".path;
       };
     })
 
@@ -470,6 +506,16 @@ in
               Environment = [ "HOME=${homeDir}" ];
             };
           };
+
+          archon-worktrees-sync = {
+            Unit.Description = "Archon: sync dots worktree folder projects";
+            Service = {
+              Type = "oneshot";
+              ExecStart = lib.getExe worktreesSyncScript;
+              WorkingDirectory = homeDir;
+              Environment = [ "HOME=${homeDir}" ];
+            };
+          };
         };
 
         timers.archon-cleanup = {
@@ -478,6 +524,15 @@ in
           Timer = {
             OnBootSec = "5min";
             OnUnitActiveSec = "6h";
+          };
+          Install.WantedBy = [ "timers.target" ];
+        };
+
+        timers.archon-worktrees-sync = {
+          Unit.Description = "Archon worktree folder project sync every 2 minutes";
+          Timer = {
+            OnBootSec = "1min";
+            OnUnitActiveSec = "2min";
           };
           Install.WantedBy = [ "timers.target" ];
         };
@@ -530,6 +585,22 @@ in
             WorkingDirectory = homeDir;
             StandardOutPath = "${homeDir}/Library/Logs/archon-cleanup.log";
             StandardErrorPath = "${homeDir}/Library/Logs/archon-cleanup.log";
+            EnvironmentVariables.HOME = homeDir;
+          };
+        };
+
+        archon-worktrees-sync = {
+          enable = true;
+          domain = "user";
+          config = {
+            Label = "local.archon.worktrees-sync";
+            ProgramArguments = [ (lib.getExe worktreesSyncScript) ];
+            StartInterval = 120;
+            RunAtLoad = true;
+            ProcessType = "Background";
+            WorkingDirectory = homeDir;
+            StandardOutPath = "${homeDir}/Library/Logs/archon-worktrees-sync.log";
+            StandardErrorPath = "${homeDir}/Library/Logs/archon-worktrees-sync.log";
             EnvironmentVariables.HOME = homeDir;
           };
         };

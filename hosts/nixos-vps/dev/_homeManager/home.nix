@@ -22,7 +22,6 @@ in
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
-    "home/base/ai/archon.nix"
     "home/base/os/docker/cntr.nix"
     "home/base/os/docker/lazydocker.nix"
     "home/base/os/journalctl.nix"
@@ -70,18 +69,6 @@ in
         host = tailnetIp;
         port = 8081;
         schedulerPort = 8091;
-      };
-      archon = {
-        cli.enable = true;
-        serve = {
-          enable = true;
-          publicUrl = "https://archon.lucc.dev";
-        };
-        database = {
-          enable = true;
-          host = "127.0.0.1";
-        };
-        hostId = "nixos-vps-dev";
       };
     };
   };

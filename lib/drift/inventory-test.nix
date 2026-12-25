@@ -31,6 +31,7 @@
       "archon-wake"
       "archon-serve"
       "archon-cleanup"
+      "archon-worktrees-sync"
     ];
   };
 
