@@ -263,12 +263,41 @@ let
         done
 
         if [ -n "$event_binding" ]; then
-          if ! err=$(jq -n --slurpfile b "$event_binding" '{
+          if ! err=$(jq -n --slurpfile b "$event_binding" --arg cwd ${lib.escapeShellArg checkout} '{
             version: 1,
             sources: [{
               sourceInstanceId: "sdlc-xbpk3t-dots-github",
               module: "archon:github",
-              config: { version: 1, host: "github.com", bindings: [$b[0].binding] },
+              config: {
+                version: 1,
+                host: "github.com",
+                bindings: [
+                  $b[0].binding,
+                  {
+                    bindingId: "sdlc-xbpk3t-dots-pr-summary",
+                    hostId: $b[0].binding.hostId,
+                    runAsUserId: $b[0].binding.runAsUserId,
+                    resource: "sdlc:github.com/xbpk3t/dots:pr-summary",
+                    capacity: 1,
+                    overlap: "queue",
+                    launch: {
+                      cwd: $cwd,
+                      workflowName: "pr-summary",
+                      inputs: {},
+                      isolation: { kind: "default" }
+                    },
+                    selector: {
+                      kind: "issue.lifecycle",
+                      actions: ["opened"],
+                      repository: { host: "github.com", path: "xbpk3t/dots" }
+                    },
+                    inputMapping: {
+                      issue_number: { source: "field", field: "subject.number" },
+                      repo_path: { source: "field", field: "repository.path" }
+                    }
+                  }
+                ]
+              },
               observe: { everySeconds: 60 }
             }]
           }' 2>&1 > "$tmp/observe/webhook-sources.json"); then

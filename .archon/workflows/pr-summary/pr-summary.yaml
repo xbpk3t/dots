@@ -1,0 +1,131 @@
+name: pr-summary
+description: |
+  Summarize a merged pull request into a <!-- pr-summary --> comment.
+  Started by the issue that .github/workflows/pr-summary.yml opens after a merge.
+
+inputs:
+  issue_number:
+    description: "The queue issue opened by the pr-summary workflow."
+  repo_path:
+    description: "The GitHub repository in owner/name form."
+
+mutates_checkout: false
+
+nodes:
+  - id: resolve
+    timeout: 300000
+    bash: |
+      set -euo pipefail
+      issue="$INPUTS_ISSUE_NUMBER"
+      repo="$INPUTS_REPO_PATH"
+      issue_json=$(gh issue view "$issue" --repo "$repo" --json title,body,state)
+      if [ "$(jq -r .state <<<"$issue_json")" != "OPEN" ]; then
+        echo skip
+        exit 0
+      fi
+      body=$(jq -r .body <<<"$issue_json")
+      if ! grep -qF '<!-- archon-pr-summary -->' <<<"$body"; then
+        echo skip
+        exit 0
+      fi
+      pr=$(grep -oE 'PR #[0-9]+' <<<"$body" | head -n1 | tr -dc '0-9')
+      if [ -z "$pr" ]; then
+        echo skip
+        exit 0
+      fi
+      pr_json=$(gh pr view "$pr" --repo "$repo" \
+        --json baseRefOid,headRefOid,state,url,title,body,changedFiles,additions,deletions,commits,closingIssuesReferences,comments)
+      if [ "$(jq -r .state <<<"$pr_json")" != "MERGED" ]; then
+        echo skip
+        exit 0
+      fi
+      params=$(jq -c --argjson pr_number "$pr" --arg repo "$repo" '
+        def target: (((200 * (.commits | length)) + ((.additions + .deletions) / 50)) | floor
+          | if . < 200 then 200 elif . > 6000 then 6000 else . end);
+        def refs: ([.title, (.body // ""), (.commits[] | ((.messageHeadline // "") + " " + (.messageBody // "")))]
+          | join(" ")
+          | gsub("[^0-9A-Za-z#]"; " ")
+          | split(" ")
+          | map(select(test("^#[0-9]{1,5}$"))));
+        {
+          pr_number: $pr_number,
+          repo: $repo,
+          state: .state,
+          url: .url,
+          base_sha: .baseRefOid,
+          head_sha: .headRefOid,
+          changed_files: .changedFiles,
+          changed_lines: (.additions + .deletions),
+          commit_count: (.commits | length),
+          target_chars: target,
+          compact: (target < 1000),
+          max_bullet_chars: (((60 + 3 * (.commits | length)) | if . > 120 then 120 else . end)),
+          max_what_bullets: ((((.commits | length) + 1) | if . < 4 then 4 elif . > 24 then 24 else . end)),
+          large: (.changedFiles >= 10 or (.additions + .deletions) >= 300 or (.commits | length) >= 4),
+          issue_refs: (([.closingIssuesReferences[].number | "#" + tostring] + (refs | .[0:5]))
+            | unique | map(select(. != "#" + ($pr_number | tostring))) | .[0:5] | join(" "))
+        }' <<<"$pr_json")
+      printf '%s\n' "$pr_json" | jq . > "$ARTIFACTS_DIR/pr.json"
+      printf '%s\n' "$params" > "$ARTIFACTS_DIR/params.json"
+      gh api "repos/$repo/pulls/$pr/commits" --paginate \
+        --jq '.[] | .commit.message | split("\n")[0] | "- **" + . + "**"' > "$ARTIFACTS_DIR/commits.md"
+      gh api "repos/$repo/pulls/$pr/files" --paginate \
+        --jq '.[] | "\(.additions)\t\(.deletions)\t\(.filename)"' > "$ARTIFACTS_DIR/files.txt"
+      gh pr diff "$pr" --repo "$repo" > "$ARTIFACTS_DIR/diff.patch"
+      for ref in $(jq -r .issue_refs "$ARTIFACTS_DIR/params.json"); do
+        n=${ref#\#}
+        if ! gh issue view "$n" --repo "$repo" --json title,body,comments \
+          > "$ARTIFACTS_DIR/issue-$n.json" 2>/dev/null; then
+          printf '{"error":"issue unavailable"}\n' > "$ARTIFACTS_DIR/issue-$n.json"
+        fi
+      done
+      echo run
+
+  - id: summary
+    command: pr-summary
+    model: large
+    context: fresh
+    depends_on: [resolve]
+    when: "$resolve.output == 'run'"
+
+  - id: post
+    depends_on: [resolve, summary]
+    when: "$resolve.output == 'run'"
+    timeout: 300000
+    bash: |
+      set -euo pipefail
+      issue="$INPUTS_ISSUE_NUMBER"
+      repo="$INPUTS_REPO_PATH"
+      pr=$(jq -r .pr_number "$ARTIFACTS_DIR/params.json")
+      summary="$ARTIFACTS_DIR/summary.md"
+      if [ ! -s "$summary" ]; then
+        echo "pr-summary: summary.md missing or empty" >&2
+        exit 1
+      fi
+      for h in summary why what; do
+        if ! grep -Eq "^## ${h}[[:space:]]*$" "$summary"; then
+          echo "pr-summary: summary.md is missing '## $h'" >&2
+          exit 1
+        fi
+      done
+      {
+        printf '%s\n' '<!-- pr-summary -->'
+        printf '%s\n' '## commits'
+        cat "$ARTIFACTS_DIR/commits.md"
+        printf '\n'
+        cat "$summary"
+      } > "$ARTIFACTS_DIR/comment.md"
+      me=$(gh api user --jq .login)
+      id=$(gh api "repos/$repo/issues/$pr/comments" --paginate --slurp | jq -r --arg me "$me" '
+        [.[][] | select(
+          (.user.login == $me or .user.login == "github-actions[bot]" or .user.login == "github-actions")
+          and (.body | contains("<!-- pr-summary -->"))
+        ) | .id] | first // empty')
+      payload=$(jq -n --rawfile body "$ARTIFACTS_DIR/comment.md" '{body: $body}')
+      if [ -n "$id" ]; then
+        printf '%s' "$payload" | gh api --method PATCH "repos/$repo/issues/comments/$id" --input - >/dev/null
+      else
+        printf '%s' "$payload" | gh api --method POST "repos/$repo/issues/$pr/comments" --input - >/dev/null
+      fi
+      gh issue close "$issue" --repo "$repo" --reason completed >/dev/null
+      echo posted
