@@ -96,7 +96,12 @@ in
     ++ extraUiHosts;
     group = "caddy";
     reloadServices = [ "caddy.service" ];
-    extraLegoFlags = [ "--dns.propagation.disable-rns" ];
+    # agt 的 mihomo TUN 会劫持 53 端口，lego 的权威 NS 传播检查对新域名会读到
+    # 负缓存 NXDOMAIN；Cloudflare TXT 实测 ~4s 生效，直接固定等 10s 再验证。
+    extraLegoFlags = [
+      "--dns.propagation.wait"
+      "10s"
+    ];
   };
 
   systemd = {

@@ -72,6 +72,8 @@ in
         holdMemorySwapMax = "1G";
       };
 
+      rex-server.enable = true;
+
       ssh-hosts = {
         enable = true;
         github.enable = true;
@@ -112,6 +114,7 @@ in
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       skills.enable = true;
 
       deja = {
@@ -133,6 +136,17 @@ in
         host = tailnetIp;
         port = 8081;
         schedulerPort = 8091;
+        memoryHigh = "1000M";
+        memoryMax = "1500M";
+      };
+      # Archon 4G 机器同 dagu 限制：serve/cgroup 内含 panel 与节点子进程。
+      archon = {
+        cli.enable = true;
+        serve = {
+          enable = true;
+          publicUrl = "https://archon.lucc.dev";
+        };
+        hostId = "nixos-vps-agt";
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };
@@ -191,6 +205,23 @@ in
         "${config.home.homeDirectory}/.codex"
         "${config.home.homeDirectory}/.config/opencode"
       ];
+      # Archon SQLite 状态用 SQLite 在线备份 API 快照到 systemd 运行时目录，
+      # 再交给 restic；避免直接复制 WAL 中的实时文件。
+      backupPrepareCommand = ''
+        if [ -f "${config.home.homeDirectory}/.archon/archon.db" ]; then
+          ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 5000" \
+            "${config.home.homeDirectory}/.archon/archon.db" \
+            ".backup '$RUNTIME_DIRECTORY/archon.db'"
+        fi
+      '';
+      dynamicFilesFrom = ''
+        if [ -f "$RUNTIME_DIRECTORY/archon.db" ]; then
+          echo "$RUNTIME_DIRECTORY/archon.db"
+        fi
+      '';
+      backupCleanupCommand = ''
+        rm -f "$RUNTIME_DIRECTORY/archon.db"
+      '';
       exclude = [
         ".git"
         "node_modules"

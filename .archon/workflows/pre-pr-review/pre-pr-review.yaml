@@ -1,0 +1,180 @@
+name: pre-pr-review
+description: |
+  Review unpushed commits with ocr, triage findings, simplify the diff, run tests,
+  then commit any fixes and push. Run from a clean worktree before creating a PR.
+
+inputs:
+  test_command:
+    default: ""
+    description: "Override the default test command (default: task -g pc twice + task nix:test)"
+  ocr_model:
+    default: ""
+    description: "Optional ocr model override, e.g. free"
+  base_ref:
+    default: ""
+    description: "Override the review base, e.g. origin/main (default: upstream, else origin/main)"
+  run_simplify:
+    default: "false"
+    description: "Run the composed pre-pr-simplify workflow (apply audit fixes + simplify)"
+
+nodes:
+  - id: prep
+    bash: |
+      set -euo pipefail
+      if [ -n "$(git status --porcelain)" ]; then
+        echo "pre-pr-review: working tree is not clean; commit or stash first" >&2
+        git status --short >&2
+        exit 1
+      fi
+      if [ -n "${INPUTS_BASE_REF:-}" ]; then
+        base_ref="$INPUTS_BASE_REF"
+        git rev-parse --verify -q "$base_ref^{commit}" >/dev/null || { echo "pre-pr-review: invalid base ref: $base_ref" >&2; exit 1; }
+      else
+        base_ref=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
+        if [ -z "$base_ref" ]; then
+          if git rev-parse --verify -q origin/main >/dev/null; then
+            base_ref=origin/main
+          else
+            base_ref=main
+          fi
+        fi
+      fi
+      count=$(git rev-list --count "$base_ref..HEAD")
+      if [ "$count" -eq 0 ]; then
+        echo "pre-pr-review: no unpushed commits against $base_ref" >&2
+        exit 1
+      fi
+      printf '%s\n' "$base_ref" > "$ARTIFACTS_DIR/base_ref"
+      git log --format='%h %s%n%b' "$base_ref..HEAD" > "$ARTIFACTS_DIR/intent.md"
+      git diff "$base_ref...HEAD" > "$ARTIFACTS_DIR/diff.patch"
+      instructions=""
+      if [ -f AGENTS.md ]; then
+        instructions=AGENTS.md
+      elif [ -f .apm/instructions/dots.instructions.md ]; then
+        instructions=.apm/instructions/dots.instructions.md
+      fi
+      python3 - "$ARTIFACTS_DIR/background.md" "$instructions" "$ARTIFACTS_DIR/intent.md" <<'PY'
+      import sys
+
+      out, instructions_path, intent_path = sys.argv[1:4]
+      parts = []
+      if instructions_path:
+          with open(instructions_path, encoding="utf-8") as f:
+              parts.append(f.read())
+      with open(intent_path, encoding="utf-8") as f:
+          intent = f.read()
+      header = "\n\n# Unpushed change intent\n\n"
+      base = "\n\n".join(parts)
+      limit = 7800
+      budget = limit - len(base) - len(header)
+      if budget < 0:
+          base = base[:limit]
+          intent = ""
+      else:
+          intent = intent[:budget]
+      with open(out, "w", encoding="utf-8") as f:
+          f.write(base + (header + intent if intent else ""))
+      PY
+      printf '%s\n' "$base_ref"
+
+  - id: ocr
+    depends_on: [prep]
+    timeout: 3600000
+    bash: |
+      set -euo pipefail
+      base_ref=$(cat "$ARTIFACTS_DIR/base_ref")
+      args=(review --from "$base_ref" --to HEAD --format json --audience agent
+            --background-file "$ARTIFACTS_DIR/background.md"
+            --output "$ARTIFACTS_DIR/ocr.json")
+      if [ -n "${INPUTS_OCR_MODEL:-}" ]; then
+        args+=(--model "$INPUTS_OCR_MODEL")
+      fi
+      ocr "${args[@]}"
+
+  - id: audit
+    depends_on: [ocr]
+    command: pre-pr-audit
+    model: large
+    context: fresh
+    mutates_checkout: false
+    output_format:
+      type: object
+      properties:
+        decisions:
+          type: array
+          items:
+            type: object
+            properties:
+              file: {type: string}
+              line: {type: string}
+              verdict: {type: string, enum: [fix, dismiss, ask]}
+              reason: {type: string}
+              fix_hint: {type: string}
+            required: [file, line, verdict, reason, fix_hint]
+            additionalProperties: false
+        summary: {type: string}
+      required: [decisions, summary]
+      additionalProperties: false
+
+  - id: simplify
+    include: pre-pr-simplify
+    depends_on: [audit]
+    when: "$INPUTS.run_simplify == 'true'"
+    with:
+      base_ref: $prep.output
+      audit: $audit.output
+
+  - id: test
+    depends_on: [audit, simplify]
+    trigger_rule: none_failed_min_one_success
+    timeout: 1800000
+    bash: |
+      set -uo pipefail
+      untracked_before=$(git ls-files -z --others --exclude-standard | tr '\0' '\n' | sort)
+      cmd="${INPUTS_TEST_COMMAND:-}"
+      if [ -n "$cmd" ]; then
+        sh -c "$cmd"
+        rc=$?
+      else
+        task -g pc || task -g pc
+        rc=$?
+        if [ "$rc" -eq 0 ]; then
+          task nix:test
+          rc=$?
+        fi
+      fi
+      snapshot="$ARTIFACTS_DIR/test_untracked.txt"
+      comm -13 <(printf '%s\n' "$untracked_before") \
+        <(git ls-files -z --others --exclude-standard | tr '\0' '\n' | sort) \
+        > "$snapshot"
+      # commit 节点只在测试通过时消费快照；失败时在这里清掉测试生成的
+      # untracked 文件，否则下次运行会在 prep 的 clean-tree 守卫卡住。
+      if [ "$rc" -ne 0 ]; then
+        while IFS= read -r f; do
+          [ -n "$f" ] && rm -rf -- "$f"
+        done < "$snapshot"
+      fi
+      exit "$rc"
+
+  - id: commit
+    depends_on: [test]
+    bash: |
+      set -euo pipefail
+      if [ -s "$ARTIFACTS_DIR/test_untracked.txt" ]; then
+        echo "pre-pr-review: removing untracked files generated by tests:" >&2
+        while IFS= read -r f; do
+          echo "  $f" >&2
+          rm -rf -- "$f"
+        done < "$ARTIFACTS_DIR/test_untracked.txt"
+      fi
+      if [ -n "$(git status --porcelain)" ]; then
+        git status --short
+        git add -A
+        git commit -m "chore(review): apply ocr+simplify fixes"
+      fi
+      if git rev-parse --abbrev-ref --symbolic-full-name @{u} >/dev/null 2>&1; then
+        git push
+      else
+        git push -u origin HEAD
+      fi
+      git rev-parse HEAD > "$(git rev-parse --git-dir)/reviewed-head"

@@ -99,22 +99,18 @@ def query-size [path: string, cache: string]: nothing -> record {
     { path: $path, size: ($entry | get -o closureSize) }
 }
 
-def profile-candidates []: nothing -> list<string> {
+def detect-profile []: nothing -> string {
     let home = ($env.HOME? | default '')
     let user = (
         if ($env.USER? | is-empty) {
             try { ^id -un | str trim } catch { '' }
         } else { $env.USER }
     )
-    [
+    pick-profile [
         $"/etc/profiles/per-user/($user)"
         $"($home)/.nix-profile"
         $"($home)/.local/state/nix/profiles/home-manager"
     ]
-}
-
-def detect-profile []: nothing -> string {
-    pick-profile (profile-candidates)
 }
 
 # 取 closure 图：优先 cache（不下载/不构建），失败再试本地；--local-first 反序。

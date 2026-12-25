@@ -85,6 +85,122 @@
         "variable_name": "INFRA_AUTO_APPLY"
       }
     },
+    "github_issue_label": {
+      "archon_blocked": {
+        "color": "b60205",
+        "description": "Triage: a prerequisite or human decision must land first",
+        "name": "archon-blocked",
+        "repository": "dots"
+      },
+      "archon_close": {
+        "color": "6a737d",
+        "description": "Triage: a duplicate, or already delivered",
+        "name": "archon-close",
+        "repository": "dots"
+      },
+      "archon_investigate": {
+        "color": "c5def5",
+        "description": "Triage: ready; an investigation comes before delivery",
+        "name": "archon-investigate",
+        "repository": "dots"
+      },
+      "archon_needs_contract": {
+        "color": "d93f0b",
+        "description": "Triage: no route can start until the author answers its questions",
+        "name": "archon-needs-contract",
+        "repository": "dots"
+      },
+      "archon_needs_maintainer": {
+        "color": "fbca04",
+        "description": "Intake: an outside item waits for a maintainer to promote it",
+        "name": "archon-needs-maintainer",
+        "repository": "dots"
+      },
+      "archon_plan": {
+        "color": "1d76db",
+        "description": "Triage: ready; a plan comes before delivery",
+        "name": "archon-plan",
+        "repository": "dots"
+      },
+      "archon_prd": {
+        "color": "006b75",
+        "description": "Split: a PRD split into issues; open until its hypothesis has a verdict",
+        "name": "archon-prd",
+        "repository": "dots"
+      },
+      "archon_ready": {
+        "color": "0e8a16",
+        "description": "Triage: ready to deliver",
+        "name": "archon-ready",
+        "repository": "dots"
+      },
+      "archon_size_l": {
+        "color": "f9d0c4",
+        "description": "Triage: several packages, schemas, or surfaces",
+        "name": "archon-size-l",
+        "repository": "dots"
+      },
+      "archon_size_m": {
+        "color": "fef2c0",
+        "description": "Triage: several files or two surfaces",
+        "name": "archon-size-m",
+        "repository": "dots"
+      },
+      "archon_size_s": {
+        "color": "c2e0c6",
+        "description": "Triage: a few files on one surface",
+        "name": "archon-size-s",
+        "repository": "dots"
+      },
+      "archon_split": {
+        "color": "bfdadc",
+        "description": "Triage: ready; a large item to split into issues, because one work item would not work",
+        "name": "archon-split",
+        "repository": "dots"
+      },
+      "archon_triage": {
+        "color": "5319E7",
+        "description": "Intake: a request to triage this item; intake removes it when done",
+        "name": "archon-triage",
+        "repository": "dots"
+      },
+      "archon_type_bug": {
+        "color": "d73a4a",
+        "description": "Triage: something that worked is broken",
+        "name": "archon-type-bug",
+        "repository": "dots"
+      },
+      "archon_type_docs": {
+        "color": "0075ca",
+        "description": "Triage: documentation only",
+        "name": "archon-type-docs",
+        "repository": "dots"
+      },
+      "archon_type_feature": {
+        "color": "a2eeef",
+        "description": "Triage: new behavior",
+        "name": "archon-type-feature",
+        "repository": "dots"
+      },
+      "archon_type_maintenance": {
+        "color": "d4c5f9",
+        "description": "Triage: dependencies, tooling, CI, or upkeep",
+        "name": "archon-type-maintenance",
+        "repository": "dots"
+      },
+      "archon_type_question": {
+        "color": "d876e3",
+        "description": "Triage: a question for a person",
+        "name": "archon-type-question",
+        "repository": "dots"
+      },
+      "archon_type_refactor": {
+        "color": "bfd4f2",
+        "description": "Triage: same behavior, better structure",
+        "name": "archon-type-refactor",
+        "repository": "dots"
+      }
+    },
     "github_repository_ruleset": {
       "main": {
         "bypass_actors": [

@@ -123,18 +123,14 @@ def render-options [path: list<string>, indent: int]: record -> list<string> {
     | flatten
 }
 
-def render-inherit-enable [parent: string, indent: int]: nothing -> string {
-    let pad = (indent-str ($indent + 2))
-    let cond = $'config.modules.($parent).enable'
-    $pad + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);'
-}
-
 def render-inherit [path: list<string>, indent: int]: record -> list<string> {
     let tree = $in
     let pad = (indent-str $indent)
+    # 子开关默认跟随父节点 enable。
     let inherit_lines = if ($path | is-not-empty) {
         let parent = ($path | str join .)
-        [ (render-inherit-enable $parent $indent) ]
+        let cond = $'config.modules.($parent).enable'
+        [ ((indent-str ($indent + 2)) + 'enable = lib.mkIf ' + $cond + ' (lib.mkDefault true);') ]
     } else {
         []
     }

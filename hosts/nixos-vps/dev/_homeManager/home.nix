@@ -12,11 +12,13 @@ in
   ]
   ++ map mylib.relativeToRoot [
     "home/base/os/shell/herdr-core.nix"
+    "home/base/os/shell/rex/default.nix"
     "home/base/os/shell/yazi.nix"
     "home/base/langs/lsp.nix"
     "home/base/os/shell/helix.nix"
     "home/base/ai/apm.nix"
     "home/base/ai/claude.nix"
+    "home/base/ai/pi.nix"
     "home/base/ai/deja.nix"
     "home/base/ai/skills.nix"
     "home/base/ai/dagu.nix"
@@ -50,12 +52,15 @@ in
         settings.restore_screen = true;
       };
 
+      rex-server.enable = true;
+
       ssh-hosts.enable = false;
     };
 
     AI = {
       apm.enable = true;
       claude.enable = true;
+      pi.enable = true;
       deja.enable = true;
       skills.enable = true;
       dagu = {

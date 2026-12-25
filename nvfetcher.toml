@@ -35,6 +35,86 @@ src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://github.com/dagucloud/dagu/releases/download/v$ver/dagu_$ver_darwin_arm64.tar.gz"
 
+# archon: upstream release binaries（Bun build --compile）。每个二进制各自内嵌完整
+# Bun runtime（~105MiB），无法在 Nix store 去重；pkgs/archon 把 CLI + forge/provider
+# 插件合成一个包，serve 的 server binary + web dist 走独立 archon-serve-assets 派生。
+# 平台资产分开建 entry：CLI / forge / provider / server × linux / darwin，web 单包。
+[archon-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-linux-x64"
+
+[archon-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-darwin-arm64"
+
+[archon-forge-github-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-forge-github-linux-x64"
+
+[archon-forge-github-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-forge-github-darwin-arm64"
+
+[archon-provider-claude-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-claude-linux-x64"
+
+[archon-provider-claude-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-claude-darwin-arm64"
+
+[archon-provider-pi-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-linux-x64"
+
+[archon-provider-pi-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-darwin-arm64"
+
+# provider-pi 的 companion wasm：release 资产名带 executable 前缀，安装后放回 executable 同目录的
+# photon_rs_bg.wasm（plugin manifest 的 companions 字段只写文件名）。
+[archon-provider-pi-wasm]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-provider-pi-photon_rs_bg.wasm"
+
+[archon-server-x86_64-linux]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-server-linux-x64"
+
+[archon-server-aarch64-darwin]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-server-darwin-arm64"
+
+[archon-web]
+src.github = "coleam00/Archon"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/coleam00/Archon/releases/download/v$ver/archon-web.tar.gz"
+
+# mq: 上游 release 直接给静态二进制（Linux 用 musl，Darwin 用 arm64）。
+# 只装主 CLI，不装 mq-lsp；两个平台分开建 entry，由 pkgs/mq 按 hostPlatform 选。
 [mq-x86_64-linux]
 src.github = "harehare/mq"
 src.from_pattern = "^v"
@@ -58,3 +138,18 @@ src.github = "jackwener/OpenCLI"
 src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v$ver/package-lock.json"
+
+# sesh: 终端会话管理器；上游 release 提供预编译二进制。
+# nixpkgs 已有 sesh（当前 2.34.0），但该版本还没有 Rex multiplexer 支持
+# （`sesh rex` 不存在）；本地包临时改为上游 v2.39.0，见 pkgs/sesh/default.nix NOTE。
+[sesh-x86_64-linux]
+src.github = "joshmedeski/sesh"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/joshmedeski/sesh/releases/download/v$ver/sesh_Linux_x86_64.tar.gz"
+
+[sesh-aarch64-darwin]
+src.github = "joshmedeski/sesh"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/joshmedeski/sesh/releases/download/v$ver/sesh_Darwin_arm64.tar.gz"

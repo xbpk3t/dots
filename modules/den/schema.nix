@@ -208,7 +208,10 @@ in
       publicIpv4 = maybe lib.types.str;
 
       # 生命周期 / 运维归属 / 付费信息（人工维护，见 commentsType）。
-      comments = opt commentsType { };
+      # 必填（无 default）：lib/fleet/checks.nix 的 test-online-present 无条件读
+      # comments.online，且 lib/fleet/nodes.nix 断言 comments 是 attrset ——
+      # 缺省 {} 只会把失败推迟到 fleet 层。
+      comments = lib.mkOption { type = commentsType; };
     };
   };
 }

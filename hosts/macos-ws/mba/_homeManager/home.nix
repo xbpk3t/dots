@@ -50,15 +50,15 @@
       nh.enable = true;
       networking.enable = true;
       helix.enable = true;
+      # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
+      nvim.enable = true;
       yazi.enable = false;
       ssh-hosts = {
         enable = true;
       };
-      rex = {
-        enable = true;
-        server = false;
-        installCli = false;
-      };
+      rex-server.enable = true;
+      # sesh：终端会话管理器（multiplexer 层，和 rex 同放 os/shell）；试用期只在 mba 开。
+      sesh.enable = true;
       fetch = {
         enable = true;
         driver = "macchina";
@@ -115,6 +115,7 @@
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       dsh.enable = false;
 
       dimcode.enable = true;
@@ -124,6 +125,10 @@
       dagu = {
         enable = true;
         schedulerPort = 0;
+      };
+      archon = {
+        cli.enable = true;
+        wake.enable = true;
       };
 
       skills.enable = true;
@@ -161,6 +166,5 @@
 
     zzz.enable = true;
     darwin.baseline.enable = true;
-    darwin.default-apps.enable = true;
   };
 }

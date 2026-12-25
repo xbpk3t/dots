@@ -230,3 +230,95 @@ tasks:
     interactive: true
     silent: true
     dir: '{{.USER_WORKING_DIR}}'
+
+  # 对未 push commits 跑本地 pre-PR review：Archon folder-project workflow
+  # （ocr → audit → simplify → 真机测试 → commit/push）。默认后台运行，打印 runId。
+  pre-pr:
+    desc: 对未 push commits 跑本地 pre-PR review（ocr + audit + simplify + 测试 + 推送）
+    summary: |
+      task -g git:pre-pr                              # 后台启动，打印 runId 与查看命令
+      task -g git:pre-pr FOLLOW=true                  # 前台 follow 日志
+      task -g git:pre-pr MODEL=free OCR_MODEL=free    # 覆盖模型（测试轮用 free）
+      task -g git:pre-pr TEST_COMMAND="..."           # 覆盖真机测试命令
+      task -g git:pre-pr BASE=origin/main             # 已 push 的分支按 origin/main 审全部 commit
+
+      依赖 archon（~/.local/bin/archon 或 PATH）与 python3（后台模式解析 runId）；
+      需干净工作区、非 detached HEAD 且存在未 push commits；完整 workflow 耗时较长。
+      BASE 非空时按该 ref 审全部 commit（默认只审 upstream 之后的未 push commits）。
+    vars:
+      MODEL: '{{.MODEL | default ""}}'
+      OCR_MODEL: '{{.OCR_MODEL | default ""}}'
+      TEST_COMMAND: '{{.TEST_COMMAND | default ""}}'
+      FOLLOW: '{{.FOLLOW | default "false"}}'
+      BASE: '{{.BASE | default ""}}'
+    env:
+      MODEL: '{{.MODEL}}'
+      OCR_MODEL: '{{.OCR_MODEL}}'
+      TEST_COMMAND: '{{.TEST_COMMAND}}'
+      FOLLOW: '{{.FOLLOW}}'
+      BASE: '{{.BASE}}'
+    preconditions:
+      - sh: 'git rev-parse --is-inside-work-tree >/dev/null 2>&1'
+        msg: "当前目录不是 Git 仓库"
+      - sh: 'test -z "${BASE:-}" || git rev-parse --verify -q "${BASE}^{commit}" >/dev/null'
+        msg: "BASE 不是有效的 commit ref"
+      - sh: 'test -z "$(git status --porcelain)"'
+        msg: "工作区不干净；请先 commit 或 stash"
+      - sh: 'test -x "$HOME/.local/bin/archon" || command -v archon >/dev/null 2>&1'
+        msg: "archon 未安装（期望 ~/.local/bin/archon）"
+      - sh: 'test "{{.FOLLOW}}" = "true" || command -v python3 >/dev/null 2>&1'
+        msg: "python3 未安装（后台模式需要解析 runId；可改用 FOLLOW=true）"
+    set: [pipefail]
+    cmds:
+      - |
+        archon_bin="$HOME/.local/bin/archon"
+        if [ ! -x "$archon_bin" ]; then archon_bin=$(command -v archon); fi
+        root=$(git rev-parse --show-toplevel)
+        branch=$(git branch --show-current)
+        if [ -z "$branch" ]; then echo "detached HEAD; checkout a branch first" >&2; exit 1; fi
+        if [ -n "${BASE:-}" ]; then
+          base_ref="$BASE"
+        else
+          base_ref=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
+          if [ -z "$base_ref" ]; then
+            if git rev-parse --verify -q origin/main >/dev/null; then base_ref=origin/main; else base_ref=main; fi
+          fi
+        fi
+        count=$(git rev-list --count "$base_ref..HEAD")
+        if [ "$count" -eq 0 ]; then
+          echo "no unpushed commits against $base_ref; nothing to review"
+          exit 0
+        fi
+        project="dots-$(printf '%s' "$branch" | tr '/' '-')"
+        for wf in pre-pr-review pre-pr-simplify; do
+          src="$root/.archon/workflows/$wf"
+          if [ -f "$src/$wf.yaml" ]; then
+            dst="$HOME/.archon/workflows/$wf"
+            mkdir -p "$(dirname "$dst")" "$HOME/.archon/commands"
+            rm -rf "$dst"
+            cp -R "$src" "$dst"
+          fi
+        done
+        for f in pre-pr-audit.md pre-pr-simplify.md; do
+          if [ -f "$root/.archon/commands/$f" ]; then
+            cp "$root/.archon/commands/$f" "$HOME/.archon/commands/$f"
+          fi
+        done
+        "$archon_bin" project add --path "$root" --folder --name "$project" >/dev/null
+        args=(workflow run --workflow pre-pr-review --project "$project")
+        if [ -n "${TEST_COMMAND:-}" ]; then args+=(--input "test_command=$TEST_COMMAND"); fi
+        if [ -n "${OCR_MODEL:-}" ]; then args+=(--input "ocr_model=$OCR_MODEL"); fi
+        if [ -n "${BASE:-}" ]; then args+=(--input "base_ref=$BASE"); fi
+        if [ -n "${MODEL:-}" ]; then args+=(--model "large=$MODEL"); fi
+        if [ "${FOLLOW:-false}" = "true" ]; then
+          "$archon_bin" "${args[@]}"
+        else
+          out=$("$archon_bin" "${args[@]}" --no-follow --json)
+          echo "$out"
+          run_id=$(printf '%s' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("runId") or "")')
+          if [ -z "$run_id" ]; then echo "failed to parse runId from archon output" >&2; exit 1; fi
+          echo "runId: $run_id"
+          echo "logs:  $archon_bin workflow logs $run_id --follow"
+          echo "wait:  $archon_bin workflow wait $run_id"
+        fi
+    dir: '{{.USER_WORKING_DIR}}'

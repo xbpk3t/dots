@@ -116,11 +116,98 @@ let
     lib.concatMap (
       task:
       map (key: lib.removePrefix "TF_VAR_" key) (
-        lib.filter (key: lib.hasPrefix "TF_VAR_" key) taskfileEnvs.${task}
+        lib.filter (key: lib.hasPrefix "TF_VAR_" key) (taskfileEnvs.${task} or [ ])
       )
-    ) (builtins.attrNames taskfileEnvs)
+    ) requiredEnvTasks
   );
   unexpectedTaskfileVars = lib.subtractLists secretNames taskfileVarNames;
+
+  # Archon SDLC pack 的 issue label；上游是 bundled pack 的 `.shared/labels.ts` PACK_LABELS。
+  # pack 升级改了颜色/描述时同步这里并重跑 task tf:terranix。
+  # pack 的 repo.label.ensure 只在 label 缺失时创建，不会覆盖这里声明的已存在 label。
+  # 既有 label 的颜色按 GitHub 返回值保留大小写，避免 import 后 plan 出现无意义 diff。
+  packLabels = {
+    "archon-ready" = {
+      color = "0e8a16";
+      description = "Triage: ready to deliver";
+    };
+    "archon-plan" = {
+      color = "1d76db";
+      description = "Triage: ready; a plan comes before delivery";
+    };
+    "archon-investigate" = {
+      color = "c5def5";
+      description = "Triage: ready; an investigation comes before delivery";
+    };
+    "archon-split" = {
+      color = "bfdadc";
+      description = "Triage: ready; a large item to split into issues, because one work item would not work";
+    };
+    "archon-prd" = {
+      color = "006b75";
+      description = "Split: a PRD split into issues; open until its hypothesis has a verdict";
+    };
+    "archon-needs-contract" = {
+      color = "d93f0b";
+      description = "Triage: no route can start until the author answers its questions";
+    };
+    "archon-blocked" = {
+      color = "b60205";
+      description = "Triage: a prerequisite or human decision must land first";
+    };
+    "archon-close" = {
+      color = "6a737d";
+      description = "Triage: a duplicate, or already delivered";
+    };
+    "archon-type-bug" = {
+      color = "d73a4a";
+      description = "Triage: something that worked is broken";
+    };
+    "archon-type-feature" = {
+      color = "a2eeef";
+      description = "Triage: new behavior";
+    };
+    "archon-type-refactor" = {
+      color = "bfd4f2";
+      description = "Triage: same behavior, better structure";
+    };
+    "archon-type-maintenance" = {
+      color = "d4c5f9";
+      description = "Triage: dependencies, tooling, CI, or upkeep";
+    };
+    "archon-type-docs" = {
+      color = "0075ca";
+      description = "Triage: documentation only";
+    };
+    "archon-type-question" = {
+      color = "d876e3";
+      description = "Triage: a question for a person";
+    };
+    "archon-size-s" = {
+      color = "c2e0c6";
+      description = "Triage: a few files on one surface";
+    };
+    "archon-size-m" = {
+      color = "fef2c0";
+      description = "Triage: several files or two surfaces";
+    };
+    "archon-size-l" = {
+      color = "f9d0c4";
+      description = "Triage: several packages, schemas, or surfaces";
+    };
+    "archon-needs-maintainer" = {
+      color = "fbca04";
+      description = "Intake: an outside item waits for a maintainer to promote it";
+    };
+    "archon-triage" = {
+      color = "5319E7";
+      description = "Intake: a request to triage this item; intake removes it when done";
+    };
+  };
+  labelResource = name: lib.replaceStrings [ "-" ] [ "_" ] name;
+  # 仓库里已存在的 archon-* label（import 而非重建）。
+  # 当前 GitHub 上只有 config-drift / flake-lock，19 个 archon-* 都由本 stack 创建。
+  importedLabels = [ ];
 in
 assert lib.assertMsg (missingCheckMarkers == [ ])
   "github terranix: required checks missing from workflows: ${
@@ -190,6 +277,15 @@ assert lib.assertMsg (unexpectedTaskfileVars == [ ])
       };
     };
 
+    github_issue_label = lib.mapAttrs' (
+      name: spec:
+      lib.nameValuePair (labelResource name) {
+        inherit repository;
+        inherit name;
+        inherit (spec) color description;
+      }
+    ) packLabels;
+
     github_actions_secret = builtins.listToAttrs (
       map (name: {
         name = secretResource name;
@@ -239,5 +335,9 @@ assert lib.assertMsg (unexpectedTaskfileVars == [ ])
       to = "github_actions_variable.infra_auto_apply";
       id = "${repository}:INFRA_AUTO_APPLY";
     }
-  ];
+  ]
+  ++ map (name: {
+    to = "github_issue_label.${labelResource name}";
+    id = "${repository}:${name}";
+  }) importedLabels;
 }

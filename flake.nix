@@ -66,7 +66,7 @@ rec {
 
     # ⚠ 刻意**不加** `inputs.nixpkgs.follows`：它打的是预编译二进制，flake 自己
     # pin 了 nixpkgs-unstable；follow 只会造出不同的 store path，没有收益。
-    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
 
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";

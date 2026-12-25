@@ -51,7 +51,7 @@
       helix.enable = true;
       yazi.enable = true;
       ssh-hosts.enable = true;
-      rex.enable = true;
+      rex-server.enable = true;
       fetch = {
         enable = true;
         driver = "macchina";
@@ -102,10 +102,15 @@
         enable = true;
         permissionMode = "yolo";
       };
+      pi.enable = true;
       dsh.enable = false;
       dagu = {
         enable = true;
         schedulerPort = 0;
+      };
+      archon = {
+        cli.enable = true;
+        wake.enable = true;
       };
       skills.enable = true;
       deja.enable = true;
