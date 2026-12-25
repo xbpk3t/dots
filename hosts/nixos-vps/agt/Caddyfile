@@ -1,8 +1,16 @@
 llm.lucc.dev, rsshub.lucc.dev, as.lucc.dev, ui-site-placeholder.invalid {
 	tls /var/lib/acme/llm.lucc.dev/fullchain.pem /var/lib/acme/llm.lucc.dev/key.pem
 	@tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+	@archon host archon.lucc.dev
 	handle @tailnet {
-		reverse_proxy http://dev-tailnet-ip:8082
+		handle @archon {
+			reverse_proxy http://127.0.0.1:3090 {
+				flush_interval -1
+			}
+		}
+		handle {
+			reverse_proxy http://dev-tailnet-ip:8082
+		}
 	}
 	respond 403
 }

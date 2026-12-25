@@ -254,21 +254,27 @@ in
       plugin = {
         fetchers = [
           {
-            id = "mime";
+            group = "mime";
             url = "*/";
             run = "mime.dir";
             prio = "high";
           }
           {
-            id = "mime";
+            group = "mime";
             url = "local://*";
             run = "mime.local";
             prio = "high";
           }
           {
-            id = "mime";
+            group = "mime";
+            url = "trash://*";
+            run = "mime.trash";
+            prio = "high";
+          }
+          {
+            group = "mime";
             url = "remote://*";
-            run = "mime.local";
+            run = "mime.remote";
             prio = "high";
           }
         ];
@@ -405,12 +411,12 @@ in
         ];
         prepend_fetchers = [
           {
-            id = "git";
+            group = "git";
             url = "*";
             run = "git";
           }
           {
-            id = "git";
+            group = "git";
             url = "*/";
             run = "git";
           }

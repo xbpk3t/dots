@@ -96,6 +96,16 @@
         "comment": "${each.value.comment}",
         "content": "${each.value.content}",
         "for_each": {
+          "archon": {
+            "comment": "Dev UI archon (tailnet relay)",
+            "content": "100.66.22.92",
+            "id": null,
+            "name": "archon.lucc.dev",
+            "priority": null,
+            "proxied": false,
+            "ttl": 1,
+            "type": "A"
+          },
           "as": {
             "comment": "OpenList (ASMR, tailnet relay)",
             "content": "100.66.22.92",

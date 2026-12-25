@@ -81,6 +81,7 @@ let
       dst = [ "dev" ];
       ip = [ "8082" ];
     }
+    # Magpie WebUI（dev host Caddy）。个人设备直连 dev，不走 agt relay。
     {
       src = [ "tag:ws" ];
       dst = [ "dev" ];
@@ -216,7 +217,9 @@ let
       }
       {
         src = "agt";
-        accept = [ "dev:8082" ];
+        accept = [
+          "dev:8082"
+        ];
       }
       {
         src = "tag:vps";
@@ -292,6 +295,7 @@ let
     }
   ) deviceCapabilityTags;
 
+  # subtractLists e list = list 中不在 e 里的元素 → "rename 目标必须都存在于 devices"。
   missingRenameTargets = lib.subtractLists (lib.attrNames devices) renamedTargets;
 in
 assert lib.assertMsg (missingRenameTargets == [ ])

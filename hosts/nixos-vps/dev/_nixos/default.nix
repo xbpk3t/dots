@@ -14,18 +14,18 @@ let
   };
 
   uiMatchers = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: host: "	@ui_${name} host ${host}") serviceDomains.devUi
+    lib.mapAttrsToList (name: _: "	@ui_${name} host ${serviceDomains.devUi.${name}}") uiUpstreams
   );
 
   uiHandles = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: _: ''
+    lib.mapAttrsToList (name: upstream: ''
       		handle @ui_${name} {
       			encode zstd gzip
-      			reverse_proxy http://127.0.0.1:${toString uiUpstreams.${name}} {
+      			reverse_proxy http://127.0.0.1:${toString upstream} {
       				header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
       			}
       		}
-    '') serviceDomains.devUi
+    '') uiUpstreams
   );
 
   caddyfile = lib.replaceStrings [ "# __UI_MATCHERS__" "# __UI_HANDLES__" ] [ uiMatchers uiHandles ] (
@@ -83,47 +83,55 @@ in
     '';
   };
 
-  services.restic.backups.nezha = {
-    repositoryFile = config.sops.templates."restic-nezha-repository".path;
-    passwordFile = config.sops.secrets.RESTIC_PASSWORD.path;
-    environmentFile = config.sops.templates."restic-nezha-env".path;
-
-    # Do not copy a live SQLite file. `.backup` produces a consistent
-    # snapshot inside the service's RuntimeDirectory; restic then backs up
-    # that copy together with the generated dashboard config.
-    backupPrepareCommand = ''
-      ${pkgs.sqlite}/bin/sqlite3 /var/lib/nezha/sqlite.db ".backup '/run/restic-backups-nezha/sqlite.db'"
-      if [ -f /etc/nezha/config.yaml ]; then
-        ${pkgs.coreutils}/bin/cp /etc/nezha/config.yaml /run/restic-backups-nezha/config.yaml
-      fi
-    '';
-    paths = [ "/run/restic-backups-nezha" ];
-    backupCleanupCommand = ''
-      ${pkgs.coreutils}/bin/rm -f /run/restic-backups-nezha/sqlite.db /run/restic-backups-nezha/config.yaml
-    '';
-
-    initialize = true;
-    timerConfig = {
-      OnCalendar = "hourly";
-      Persistent = true;
-      RandomizedDelaySec = "5m";
-    };
-    pruneOpts = [
-      "--keep-hourly 24"
-      "--keep-daily 7"
-      "--keep-weekly 4"
-      "--keep-monthly 3"
-    ];
-    checkOpts = [ "--read-data-subset=1%" ];
-    extraBackupArgs = [ "--tag nezha" ];
-  };
-
+  # LUC-585：China client → agt Caddy → dev 的 kernel-TCP relay。
+  # 用 host Caddy（不是 Docker 容器）避免容器启动时 tailnet IP 尚未就绪导致
+  # `100.101.189.7:8082` bind 失败；`:8082` 全接口 + 防火墙只放行 tailscale0，
+  # 再加 remote_ip 兜底。8080 保留给 qbittorrent（见 home.nix）；8081/8091 被 dagu 占用。
+  # 3430 是 Magpie WebUI：Docker 发布到 tailnet IP 时走 userland-proxy，流量进 INPUT，
+  # 因此必须在 tailscale0 放行，否则从 tailnet 访问表现为 TCP closed。
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     8082
     ports.magpiePort
   ];
 
   services = {
+    restic.backups = {
+      nezha = {
+        repositoryFile = config.sops.templates."restic-nezha-repository".path;
+        passwordFile = config.sops.secrets.RESTIC_PASSWORD.path;
+        environmentFile = config.sops.templates."restic-nezha-env".path;
+
+        # Do not copy a live SQLite file. `.backup` produces a consistent
+        # snapshot inside the service's RuntimeDirectory; restic then backs up
+        # that copy together with the generated dashboard config.
+        backupPrepareCommand = ''
+          ${pkgs.sqlite}/bin/sqlite3 /var/lib/nezha/sqlite.db ".backup '/run/restic-backups-nezha/sqlite.db'"
+          if [ -f /etc/nezha/config.yaml ]; then
+            ${pkgs.coreutils}/bin/cp /etc/nezha/config.yaml /run/restic-backups-nezha/config.yaml
+          fi
+        '';
+        paths = [ "/run/restic-backups-nezha" ];
+        backupCleanupCommand = ''
+          ${pkgs.coreutils}/bin/rm -f /run/restic-backups-nezha/sqlite.db /run/restic-backups-nezha/config.yaml
+        '';
+
+        initialize = true;
+        timerConfig = {
+          OnCalendar = "hourly";
+          Persistent = true;
+          RandomizedDelaySec = "5m";
+        };
+        pruneOpts = [
+          "--keep-hourly 24"
+          "--keep-daily 7"
+          "--keep-weekly 4"
+          "--keep-monthly 3"
+        ];
+        checkOpts = [ "--read-data-subset=1%" ];
+        extraBackupArgs = [ "--tag nezha" ];
+      };
+    };
+
     caddy = {
       enable = true;
       openFirewall = false;

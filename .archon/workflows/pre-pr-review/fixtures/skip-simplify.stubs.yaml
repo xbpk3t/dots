@@ -1,0 +1,10 @@
+prep: origin/main
+ocr: "ok"
+audit:
+  decisions: []
+  summary: "no findings"
+test: "ok"
+commit: "pushed"
+fixture:
+  expect: completed
+  reached: [prep, ocr, audit, test, commit]

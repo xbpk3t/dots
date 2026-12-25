@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-Cv/Pe+8XHEclN0xrArT0jWappbJHxri0taKrYFtSZx8=",
+            "sha256": "sha256-9c0KwP0vyxU3ZWPGJi6Jqt2zTftyx6lMDPpiBhSLRJA=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-arm64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-arm64.tar.gz"
         },
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     "apm-bin-aarch64-linux": {
         "cargoLock": null,
@@ -23,11 +23,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-xHm6MEfO5BbK4waJI51upO041eraOnv3HaLXa0TXwls=",
+            "sha256": "sha256-85fNaF7tP9kdOo72oYMOiAjio9KK3Q/YXXHvDTW4QeA=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-arm64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-arm64.tar.gz"
         },
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     "apm-bin-x86_64-darwin": {
         "cargoLock": null,
@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-q4+Uz7i7MIIaTS4G7y+p65zhNzTPOaMjt1OFWXC1rS8=",
+            "sha256": "sha256-SklgKL2hCZ+VA7QmsrB8FgZVXaxKwaV16UoGl16TYLc=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-darwin-x86_64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-x86_64.tar.gz"
         },
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     "apm-bin-x86_64-linux": {
         "cargoLock": null,
@@ -53,11 +53,191 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-GeQJEYnL1kTVW5NxqbX2tVpie5dNfKPFnRF26XnnpQ0=",
+            "sha256": "sha256-Xmmvv9Z26oeHx3ukNxQEnxmjwdHUXyuL4MB6HhDyTKs=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.0/apm-linux-x86_64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-x86_64.tar.gz"
         },
-        "version": "1.0.0"
+        "version": "1.0.1"
+    },
+    "archon-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-T5qLB5KYnfv0sB3DCjl9DrPNo7HrxFiAFClbDB2Y5P0=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-forge-github-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-forge-github-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Hm54lLxmVbRbjPclTj8hbr4HIwlbGIjXE0H+qlH4A2I=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-forge-github-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-forge-github-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-forge-github-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-Hx/hmJgv6i8cpWxejjvmdDJWNfq3vRjvJUTvtXNwsC4=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-forge-github-linux-x64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-claude-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-claude-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-sE4t+fGzacuO/ZtFIldiKsnrry+NsPqoViQg/3X/eis=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-claude-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-claude-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-claude-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-9wMgB7sImBXmGb15Xhu/4paTLxCG80Tqm5URNDeRgF4=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-claude-linux-x64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-pi-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-4ze/mlbOqWhdBqjxyYRNinqNGENR14p0QSDqfMVs+OY=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-pi-wasm": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-wasm",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-EEaBgVZcVgBMhn86SvlviaDvWmOnLytfsSwfGZKjYVw=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-photon_rs_bg.wasm"
+        },
+        "version": "0.20.2"
+    },
+    "archon-provider-pi-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-provider-pi-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-KYwW3ngdia0dz7q7nlmueNCMSr717jguyYLf4IZeZDU=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-provider-pi-linux-x64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-server-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-server-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-4gaCVXyLqYCoVOuyfswrP5M9aecKqBJAZHD0HOASO2U=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-server-darwin-arm64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-server-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-server-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xlxLxyqWQZK1Iq6fBNGnYsoN+Wsnrk0Tt+d0BK9Umpg=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-server-linux-x64"
+        },
+        "version": "0.20.2"
+    },
+    "archon-web": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-web",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-fsZj1E2buaEBoJR5cxA9C07rn1U2UworXly/qHO8uCA=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-web.tar.gz"
+        },
+        "version": "0.20.2"
+    },
+    "archon-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "archon-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-njBxWCLFNoqOTdGQ2VIeOeZlFLqK5dDAE79elmDLbO4=",
+            "type": "url",
+            "url": "https://github.com/coleam00/Archon/releases/download/v0.20.2/archon-linux-x64"
+        },
+        "version": "0.20.2"
     },
     "dagu-aarch64-darwin": {
         "cargoLock": null,
@@ -128,11 +308,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-QQkedAOxgKGrWstVkKA4bHGeVWW3bpijjDkTB0WXzrY=",
+            "sha256": "sha256-Dw7CJ158JOMgesBtbcFW3JDuvb6AY34P27b0p6UbZvE=",
             "type": "url",
-            "url": "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.1.0.tgz"
+            "url": "https://registry.npmjs.org/@jackwener/opencli/-/opencli-2.2.0.tgz"
         },
-        "version": "2.1.0"
+        "version": "2.2.0"
     },
     "opencli-lock": {
         "cargoLock": null,
@@ -143,10 +323,40 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-mVcCVjuiKAwVMDK4vYitr7ihFQh9zXIL3u3rhwt3D08=",
+            "sha256": "sha256-DeRvWzJItXxgXB4vnmp/6FD0OndaU8qcBv9oJDekc48=",
             "type": "url",
-            "url": "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.1.0/package-lock.json"
+            "url": "https://raw.githubusercontent.com/jackwener/OpenCLI/v2.2.0/package-lock.json"
         },
-        "version": "2.1.0"
+        "version": "2.2.0"
+    },
+    "sesh-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "sesh-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-pkLF2eyqtEoJJqtiP38FdYSZ/ac31lit6fIKdM0unFA=",
+            "type": "url",
+            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Darwin_arm64.tar.gz"
+        },
+        "version": "2.39.0"
+    },
+    "sesh-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "sesh-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xRoEPEq33QbshC4Q/dhpM67Px3Ixdy5QtKWncFtluuA=",
+            "type": "url",
+            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Linux_x86_64.tar.gz"
+        },
+        "version": "2.39.0"
     }
 }

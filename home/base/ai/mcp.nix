@@ -13,8 +13,12 @@ let
 
   dejaVu = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.deja-vu;
 
-  hostedServers = lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs;
-  stdioServers = lib.mapAttrs (_: spec: spec.stdio) hostedServers;
+  # hosted = 有 url 的 HTTP 端点；stdio = 本地 stdio 进程。两个谓词正交，
+  # 从 mcpSpecs 分别推导（不要用其中一个当另一个的过滤源）。
+  hostedServers = lib.filterAttrs (_: spec: spec ? url) mcpSpecs;
+  stdioServers = lib.mapAttrs (_: spec: spec.stdio) (
+    lib.filterAttrs (_: spec: spec ? stdio) mcpSpecs
+  );
   serverUrl = name: mcpSpecs.${name}.url or "${globals.llmGateway}${mcpSpecs.${name}.path}";
   mkHttpServer = name: {
     type = "http";
@@ -29,9 +33,11 @@ let
     "codex"
     "dsh"
     "opencode"
+    "pi"
   ];
   noMcp = [
     "apm"
+    "archon"
     "dagu"
     "deja"
     "dimcode"
@@ -42,9 +48,6 @@ let
   ];
   unclassifiedAiModules = lib.subtractLists (declaresMcp ++ noMcp);
 in
-assert lib.assertMsg (
-  builtins.attrNames hostedServers == builtins.attrNames stdioServers
-) "modules.AI.mcp: hostedServers and stdioServers must expose the same server names";
 {
   imports = [
     inputs.mcp-servers-nix.homeManagerModules.default
@@ -83,6 +86,13 @@ assert lib.assertMsg (
       internal = true;
       description = "mcp-servers-nix codex-flavor server view shared by Codex and dsh.";
     };
+
+    piServers = mkOption {
+      type = types.attrs;
+      readOnly = true;
+      internal = true;
+      description = "Pi-native mcp.json mcpServers view derived from the shared MCP servers.";
+    };
   };
 
   config = lib.mkMerge [
@@ -107,6 +117,36 @@ assert lib.assertMsg (
           inherit (config.mcp-servers) programs settings;
           flavor = "codex";
         }).config.settings.servers;
+
+      modules.AI.mcp.piServers =
+        let
+          servers =
+            (inputs.mcp-servers-nix.lib.evalModule pkgs {
+              inherit (config.mcp-servers) programs settings;
+              flavor = "claude-code";
+            }).config.settings.servers;
+        in
+        lib.filterAttrs (_: server: server != { }) (
+          lib.mapAttrs (
+            name: server:
+            if server ? url then
+              {
+                inherit (server) url;
+              }
+              // lib.optionalAttrs (builtins.hasAttr name mcpSpecs && mcpSpecs.${name} ? claudeHeaders) {
+                headers = mcpSpecs.${name}.claudeHeaders;
+              }
+            else
+              lib.filterAttrs (
+                key: _:
+                lib.elem key [
+                  "command"
+                  "args"
+                  "env"
+                ]
+              ) server
+          ) servers
+        );
 
       programs = {
         mcp.enable = true;

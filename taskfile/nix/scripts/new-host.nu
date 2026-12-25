@@ -127,7 +127,7 @@ def render-home [base: string]: nothing -> string {
 
 def create-target [root: path, base: string, target: path]: nothing -> nothing {
     let base_dir = $root | path join 'hosts' '_base' $base
-    for f in ['default.nix' 'home.nix'] {
+    for f in $REQUIRED_BASE_FILES {
         let src = $base_dir | path join $f
         if not ($src | path exists) {
             fail $'base 缺少模板文件: ($src)'

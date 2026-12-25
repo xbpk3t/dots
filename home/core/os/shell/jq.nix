@@ -19,7 +19,4 @@
       objectKeys = "1;34";
     };
   };
-
-  programs.zsh.shellAliases = {
-  };
 }

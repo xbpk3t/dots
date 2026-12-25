@@ -15,7 +15,7 @@ buildNpmPackage {
     cp ${opencli-lock.src} package-lock.json
   '';
 
-  npmDepsHash = "sha256-bUZiCGtNu4j3CNKsxPrlv+EeU7t6k3sZd0YOTAv5fQo=";
+  npmDepsHash = "sha256-A9mvDa4rbAtgjJWH7x/Pbl4EKTRaYDsQtdY6+xWyYOE=";
 
   # npm 包已带编译好的 dist/，不需要再跑 TypeScript 构建。
   dontNpmBuild = true;

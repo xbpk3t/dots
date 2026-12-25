@@ -1,0 +1,9 @@
+# Claude provider 的结构化输出对非 Anthropic 模型不兼容（DeepSeek 会出占位符，见 #441）；
+# Pi provider 走 ~/.pi/agent/models.json 的 magpie/deepseek-v4.1-flash。
+tiers:
+  small: {provider: pi, model: magpie/deepseek-v4.1-flash}
+  medium: {provider: pi, model: magpie/deepseek-v4.1-flash}
+  large: {provider: pi, model: magpie/deepseek-v4.1-flash}
+assistants:
+  pi:
+    model: magpie/deepseek-v4.1-flash

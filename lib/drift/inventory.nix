@@ -22,6 +22,21 @@
     reason = "no HM module; custom session env and DAG paths";
   };
 
+  archon-hm = {
+    kind = "service";
+    track = "hm";
+    subject = "archon";
+    units = [
+      "archon-wake"
+      "archon-serve"
+      "archon-cleanup"
+      "archon-worktrees-sync"
+    ];
+    source = "home/base/ai/archon.nix";
+    status = "accepted";
+    reason = "no HM module; wake/serve continuation services with HM PATH and sops ordering, merged-worktree cleanup and worktree folder project sync timers";
+  };
+
   deja-hm = {
     kind = "service";
     track = "hm";
@@ -175,6 +190,16 @@
     source = "pkgs/dagu/default.nix";
     status = "candidate";
     reason = "local package kept until nixpkgs lands dagu";
+  };
+
+  archon-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "archon";
+    marker = "archon";
+    source = "pkgs/archon/default.nix";
+    status = "candidate";
+    reason = "upstream ships Bun-compiled release binaries; local package (CLI/plugins plus serveAssets output) kept until nixpkgs lands archon";
   };
 
   dimcode-package = {
