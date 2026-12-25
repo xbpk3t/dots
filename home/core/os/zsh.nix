@@ -44,6 +44,9 @@
     setOptions = [
       "hist_verify"
       "hist_no_store"
+      "hist_find_no_dups"
+      "hist_reduce_blanks"
+      "no_beep"
 
       "correct"
       "cdable_vars"
@@ -96,6 +99,7 @@
       save = 10000;
       ignoreDups = true;
       ignoreSpace = true;
+      expireDuplicatesFirst = true;
     };
 
     initContent = lib.mkMerge [
