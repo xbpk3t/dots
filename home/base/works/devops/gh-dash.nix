@@ -64,27 +64,31 @@ in
         issuesSections = [
           {
             title = "My Issues";
-            filters = "is:open author:@me";
+            filters = "is:open author:@me no:parent-issue";
           }
           {
             title = "Assigned";
-            filters = "is:open assignee:@me";
+            filters = "is:open assignee:@me no:parent-issue";
           }
           {
             title = "Involved";
-            filters = "is:open involves:@me -author:@me";
+            filters = "is:open involves:@me -author:@me no:parent-issue";
           }
           {
             title = "Recent";
-            filters = "is:open updated:>={{ nowModify \"-2w\" }} sort:updated-desc";
+            filters = "is:open user:xbpk3t updated:>={{ nowModify \"-2w\" }} sort:updated-desc no:parent-issue";
           }
           {
             title = "Triage";
-            filters = "is:open no:assignee sort:updated-desc";
+            filters = "is:open user:xbpk3t no:assignee sort:updated-desc no:parent-issue";
+          }
+          {
+            title = "Dots";
+            filters = "is:open repo:xbpk3t/dots sort:updated-desc no:parent-issue";
           }
           {
             title = "Docs";
-            filters = "is:open repo:xbpk3t/docs sort:updated-desc";
+            filters = "is:open repo:xbpk3t/docs sort:updated-desc no:parent-issue";
           }
         ];
         notificationsSections = [
@@ -208,6 +212,11 @@ in
               key = "N";
               name = "new issue";
               command = "gh issue create --repo {{.RepoName}}";
+            }
+            {
+              key = "S";
+              name = "sub-issues";
+              command = "gh issue view {{.IssueNumber}} --repo {{.RepoName}}";
             }
           ];
         };
