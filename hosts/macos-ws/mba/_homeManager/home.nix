@@ -50,6 +50,8 @@
       nh.enable = true;
       networking.enable = true;
       helix.enable = true;
+      # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
+      nvim.enable = true;
       yazi.enable = false;
       ssh-hosts = {
         enable = true;

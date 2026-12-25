@@ -58,7 +58,7 @@ def inspect_provider(executable):
         proc.stdin.write(json.dumps(request) + "\n")
         proc.stdin.flush()
         # readline 无超时；provider 挂住或改协议时必须 fail fast，否则 Nix 构建永久卡死。
-        ready, _, _ = select.select([proc.stdout], [], [], timeout=60)
+        ready, _, _ = select.select([proc.stdout], [], [], 60)
         if not ready:
             raise RuntimeError("provider initialize timed out after 60s")
         line = proc.stdout.readline()
