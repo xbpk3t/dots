@@ -98,6 +98,7 @@ in
     home.shellAliases = {
       wtpr = lib.getExe wtprScript;
       wtc = "wt remove --reap";
+      wsc = "wt switch --create";
     };
 
     programs.zsh.initContent = lib.mkAfter ''
