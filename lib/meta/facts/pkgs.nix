@@ -359,19 +359,17 @@ let
     };
 
     infra = {
-      baseline = {
-        tools = [
-          openssh
-          openssl
-          age
-          sops
-        ];
-      };
+      baseline = [
+        openssh
+        openssl
+        age
+        sops
+      ];
 
-      cloud-platform = {
-        cloudflare = [ (pkgs.lib.hiPrio cf) ];
-        rclone = [ rclone ];
-      };
+      cloud-platform = [
+        (pkgs.lib.hiPrio cf)
+        rclone
+      ];
 
       k8s = {
         kubectl = [
@@ -384,18 +382,20 @@ let
           kubecm
           kubecfg
           kustomize
+          kustomize-sops
           stern
         ];
         cluster = [
           compose2nix
           kompose
-          kube-linter
-          kubernetes-polaris
-          conftest
           cilium-cli
           kubebuilder
           kubevirt
-          kustomize-sops
+        ];
+        security = [
+          kube-linter
+          kubernetes-polaris
+          conftest
         ];
         helm = [
           helm-dashboard

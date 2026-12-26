@@ -13,10 +13,12 @@
     os.stray-bins.enable = true;
 
     infra = {
-      baseline.tools.enable = true;
+      baseline.enable = true;
       k8s.enable = true;
-      cloud-platform.enable = true;
-      tailscale-token.enable = true;
+      cloud-platform = {
+        enable = true;
+        tailscale-token.enable = true;
+      };
     };
 
     os = {

@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.modules.infra.cloud-platform.rclone;
+  cfg = config.modules.infra.cloud-platform;
   infraFacts = import (mylib.relativeToRoot "infra/facts.nix");
   rcloneConfPath = config.sops.templates."rclone.conf".path;
 in

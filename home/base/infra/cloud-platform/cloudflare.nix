@@ -4,7 +4,7 @@
   ...
 }:
 let
-  cfg = config.modules.infra.cloud-platform.cloudflare;
+  cfg = config.modules.infra.cloud-platform;
 in
 {
   config = lib.mkIf cfg.enable {

@@ -16,18 +16,9 @@ in
         enable = lib.mkEnableOption "infra packages";
         baseline = {
           enable = lib.mkEnableOption "infra.baseline packages";
-          tools = {
-            enable = lib.mkEnableOption "infra.baseline.tools packages";
-          };
         };
         cloud-platform = {
           enable = lib.mkEnableOption "infra.cloud-platform packages";
-          cloudflare = {
-            enable = lib.mkEnableOption "infra.cloud-platform.cloudflare packages";
-          };
-          rclone = {
-            enable = lib.mkEnableOption "infra.cloud-platform.rclone packages";
-          };
         };
         k8s = {
           enable = lib.mkEnableOption "infra.k8s packages";
@@ -39,6 +30,9 @@ in
           };
           kubectl = {
             enable = lib.mkEnableOption "infra.k8s.kubectl packages";
+          };
+          security = {
+            enable = lib.mkEnableOption "infra.k8s.security packages";
           };
         };
       };
@@ -431,18 +425,9 @@ in
       infra = {
         baseline = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.infra.baseline.enable (lib.mkDefault true);
-          };
         };
         cloud-platform = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          cloudflare = {
-            enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
-          };
-          rclone = {
-            enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
-          };
         };
         k8s = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
@@ -453,6 +438,9 @@ in
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
           kubectl = {
+            enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
+          };
+          security = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
         };
@@ -837,12 +825,12 @@ in
     };
 
     home.packages = lib.concatLists [
-      (lib.optionals config.modules.infra.baseline.tools.enable g.infra.baseline.tools)
-      (lib.optionals config.modules.infra.cloud-platform.cloudflare.enable g.infra.cloud-platform.cloudflare)
-      (lib.optionals config.modules.infra.cloud-platform.rclone.enable g.infra.cloud-platform.rclone)
+      (lib.optionals config.modules.infra.baseline.enable g.infra.baseline)
+      (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
       (lib.optionals config.modules.infra.k8s.cluster.enable g.infra.k8s.cluster)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
+      (lib.optionals config.modules.infra.k8s.security.enable g.infra.k8s.security)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
       (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)

@@ -4,10 +4,10 @@
   ...
 }:
 let
-  cfg = config.modules.infra.tailscale-token;
+  cfg = config.modules.infra.cloud-platform.tailscale-token;
 in
 {
-  options.modules.infra.tailscale-token.enable =
+  options.modules.infra.cloud-platform.tailscale-token.enable =
     lib.mkEnableOption "TAILSCALE_API_KEY session env (infra Terraform provider)";
 
   config = lib.mkIf cfg.enable {
