@@ -55,6 +55,7 @@ in
           "docker.service"
           "sing-box.service"
           "nezha.service"
+          "nezha-agent.service"
           "tailscale-serve.service"
         ];
       };
