@@ -8,7 +8,7 @@
 with lib;
 let
   cfg = config.modules.networking.tailscale;
-  tailscaleRoles = import ../../../lib/meta/facts/tailscale.nix { inherit lib; };
+  tailscaleRoles = import ../../../../lib/meta/facts/tailscale.nix { inherit lib; };
 
   role =
     hostMeta.tailscale.role

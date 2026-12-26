@@ -6,7 +6,7 @@
   ...
 }:
 {
-  imports = [ ../pkgs.nix ];
+  imports = [ ../../pkgs.nix ];
 
   home = {
     homeDirectory = lib.mkForce (

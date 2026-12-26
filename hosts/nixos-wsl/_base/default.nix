@@ -15,14 +15,8 @@ in
   imports = [
     inputs.sops-nix.nixosModules.sops
     (mylib.relativeToRoot "secrets/default.nix")
-  ]
-  ++ map mylib.relativeToRoot [
-    "modules/nixos/os/user-group.nix"
-    "modules/nixos/os/i18n.nix"
-    "modules/nixos/os/journald.nix"
-    "modules/nixos/os/openssh.nix"
-    "modules/nixos/infra/nix-tools.nix"
-    "modules/nixos/infra/tailscale-client.nix"
+    (inputs.import-tree ../../../modules/nixos/os/base)
+    (inputs.import-tree ../../../modules/nixos/infra/base)
   ];
 
   options.modules.wsl = {

@@ -55,7 +55,7 @@ in
     # This box is used by someone who logs in as root with a password. The
     # NixOS baseline disables password auth globally; re-enable it for root
     # only, so `luck` remains key-only. The root password is ME_PASS_HASH (the
-    # fleet unified password), set by modules/nixos/os/user-group.nix.
+    # fleet unified password), set by modules/nixos/os/base/user-group.nix.
     openssh.extraConfig = ''
       Match User root
         PasswordAuthentication yes
