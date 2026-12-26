@@ -97,11 +97,17 @@ in
           format = {
             enable = lib.mkEnableOption "langs.lua.format packages";
           };
+          lint = {
+            enable = lib.mkEnableOption "langs.lua.lint packages";
+          };
           lsp = {
             enable = lib.mkEnableOption "langs.lua.lsp packages";
           };
           runtime = {
             enable = lib.mkEnableOption "langs.lua.runtime packages";
+          };
+          tools = {
+            enable = lib.mkEnableOption "langs.lua.tools packages";
           };
         };
         markdown = {
@@ -562,10 +568,16 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
           };
+          tools = {
+            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
+          };
         };
         lua = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           format = {
+            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
+          };
+          lint = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
           lsp = {
@@ -574,16 +586,19 @@ in
           runtime = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
+          tools = {
+            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
+          };
         };
         markdown = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           lint = {
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
-          tools = {
-            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
-          };
           lsp = {
+            enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
+          };
+          tools = {
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
         };
@@ -606,9 +621,6 @@ in
           };
           lint = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
           lsp = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
@@ -652,6 +664,9 @@ in
           lsp = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
           };
+          tools = {
+            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
+          };
         };
         zig = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
@@ -673,9 +688,6 @@ in
             enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
           };
           grpc = {
-          tools = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
             enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
           };
         };
@@ -974,11 +986,15 @@ in
       (lib.optionals config.modules.langs.golang.tools.enable g.langs.golang.tools)
       (lib.optionals config.modules.langs.langs.format.enable g.langs.langs.format)
       (lib.optionals config.modules.langs.langs.lint.enable g.langs.langs.lint)
+      (lib.optionals config.modules.langs.langs.tools.enable g.langs.langs.tools)
       (lib.optionals config.modules.langs.lua.format.enable g.langs.lua.format)
+      (lib.optionals config.modules.langs.lua.lint.enable g.langs.lua.lint)
       (lib.optionals config.modules.langs.lua.lsp.enable g.langs.lua.lsp)
       (lib.optionals config.modules.langs.lua.runtime.enable g.langs.lua.runtime)
+      (lib.optionals config.modules.langs.lua.tools.enable g.langs.lua.tools)
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
+      (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
       (lib.optionals config.modules.langs.python.lsp.enable g.langs.python.lsp)
       (lib.optionals config.modules.langs.python.runtime.enable g.langs.python.runtime)
@@ -995,6 +1011,7 @@ in
       (lib.optionals config.modules.langs.yaml.format.enable g.langs.yaml.format)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
       (lib.optionals config.modules.langs.yaml.lsp.enable g.langs.yaml.lsp)
+      (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
       (lib.optionals config.modules.langs.zig.lsp.enable g.langs.zig.lsp)
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
@@ -1014,14 +1031,12 @@ in
       (lib.optionals config.modules.os.image.lsp.enable g.os.image.lsp)
       (lib.optionals config.modules.os.image.tools.enable g.os.image.tools)
       (lib.optionals config.modules.os.images-cli.tools.enable g.os.images-cli.tools)
-      (lib.optionals config.modules.langs.langs.tools.enable g.langs.langs.tools)
       (lib.optionals config.modules.os.network.tools.enable g.os.network.tools)
       (lib.optionals config.modules.os.nix-tools.analysis.enable g.os.nix-tools.analysis)
       (lib.optionals config.modules.os.nix-tools.cli.enable g.os.nix-tools.cli)
       (lib.optionals config.modules.os.nix-tools.deadnix.enable g.os.nix-tools.deadnix)
       (lib.optionals config.modules.os.nix-tools.format.enable g.os.nix-tools.format)
       (lib.optionals config.modules.os.nix-tools.lint.enable g.os.nix-tools.lint)
-      (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
       (lib.optionals config.modules.os.nix-tools.lsp.enable g.os.nix-tools.lsp)
       (lib.optionals config.modules.os.nix-tools.packaging.enable g.os.nix-tools.packaging)
       (lib.optionals config.modules.os.shell-tools.format.enable g.os.shell-tools.format)
@@ -1039,7 +1054,6 @@ in
       (lib.optionals config.modules.os.zsh.lint.enable g.os.zsh.lint)
       (lib.optionals config.modules.os.zsh.tools.enable g.os.zsh.tools)
       (lib.optionals config.modules.works.cicd.code-quality.tools.enable g.works.cicd.code-quality.tools)
-      (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
       (lib.optionals config.modules.works.cicd.fluxcd.tools.enable g.works.cicd.fluxcd.tools)
       (lib.optionals config.modules.works.cicd.gh-actions.lint.enable g.works.cicd.gh-actions.lint)
       (lib.optionals config.modules.works.cicd.pre-commit.formatter.enable g.works.cicd.pre-commit.formatter)

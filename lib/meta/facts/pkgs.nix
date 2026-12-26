@@ -68,9 +68,14 @@ let
       };
 
       lua = {
-        runtime = [ lua ];
+        runtime = [ luajit ];
+        lint = [ luajitPackages.luacheck ];
         format = [ stylua ];
         lsp = [ lua-language-server ];
+        tools = [
+          luajitPackages.luarocks
+          luajitPackages.busted
+        ];
       };
 
       yaml = {

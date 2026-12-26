@@ -127,7 +127,9 @@
       };
       lua = {
         runtime.enable = true;
+        lint.enable = true;
         lsp.enable = true;
+        tools.enable = true;
       };
       markdown.enable = true;
       pandoc.enable = true;
