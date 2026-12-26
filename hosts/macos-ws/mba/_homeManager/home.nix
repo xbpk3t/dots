@@ -33,6 +33,7 @@
       shell-tools = {
         lint.enable = true;
         format.enable = true;
+        lsp.enable = true;
         interactive.enable = true;
         urls.enable = true;
       };
@@ -136,7 +137,6 @@
     };
 
     langs = {
-      bash.lsp.enable = true;
       cpp.enable = true;
       golang.enable = true;
       json.tools.enable = true;

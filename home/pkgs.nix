@@ -47,12 +47,6 @@ in
       };
       langs = {
         enable = lib.mkEnableOption "langs packages";
-        bash = {
-          enable = lib.mkEnableOption "langs.bash packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.bash.lsp packages";
-          };
-        };
         cpp = {
           enable = lib.mkEnableOption "langs.cpp packages";
           runtime = {
@@ -325,6 +319,9 @@ in
           lint = {
             enable = lib.mkEnableOption "os.shell-tools.lint packages";
           };
+          lsp = {
+            enable = lib.mkEnableOption "os.shell-tools.lsp packages";
+          };
           replace = {
             enable = lib.mkEnableOption "os.shell-tools.replace packages";
           };
@@ -530,12 +527,6 @@ in
         };
       };
       langs = {
-        bash = {
-          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.bash.enable (lib.mkDefault true);
-          };
-        };
         cpp = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           runtime = {
@@ -806,6 +797,9 @@ in
           lint = {
             enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
           };
+          lsp = {
+            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+          };
           replace = {
             enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
           };
@@ -982,7 +976,6 @@ in
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
       (lib.optionals config.modules.infra.k8s.lsp.enable g.infra.k8s.lsp)
-      (lib.optionals config.modules.langs.bash.lsp.enable g.langs.bash.lsp)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
       (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)
@@ -1047,6 +1040,7 @@ in
       (lib.optionals config.modules.os.shell-tools.format.enable g.os.shell-tools.format)
       (lib.optionals config.modules.os.shell-tools.interactive.enable g.os.shell-tools.interactive)
       (lib.optionals config.modules.os.shell-tools.lint.enable g.os.shell-tools.lint)
+      (lib.optionals config.modules.os.shell-tools.lsp.enable g.os.shell-tools.lsp)
       (lib.optionals config.modules.os.shell-tools.replace.enable g.os.shell-tools.replace)
       (lib.optionals config.modules.os.shell-tools.urls.enable g.os.shell-tools.urls)
       (lib.optionals config.modules.os.ssh.tools.enable g.os.ssh.tools)

@@ -101,10 +101,6 @@ let
         runtime = [ gcc ];
       };
 
-      bash = {
-        lsp = [ bash-language-server ];
-      };
-
       tex = {
         lsp = [ texlab ];
       };
@@ -127,6 +123,7 @@ let
       shell-tools = {
         lint = [ shellcheck ];
         format = [ shfmt ];
+        lsp = [ bash-language-server ];
         interactive = [ gum ];
         urls = [ xurls ];
         replace = [ sd ];
