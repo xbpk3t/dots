@@ -71,21 +71,19 @@
       # LSP 组不开。新增分组不会自动进入这里（原 lsp 用显式 groups 列表）。
       cpp.runtime.enable = false;
       lua.runtime.enable = false;
-      langs.cli.enable = false;
+      langs.tools.enable = false;
 
       golang = {
         enable = true;
-        cli.enable = false;
-        codegen.enable = false;
-        test.enable = false;
+        tools.enable = false;
       };
 
       python.enable = true;
 
       ts = {
         enable = true;
-        runner.enable = false;
         lsp.enable = false;
+        tools.enable = false;
       };
     };
 

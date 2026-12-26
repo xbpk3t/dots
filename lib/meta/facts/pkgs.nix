@@ -8,7 +8,6 @@ let
           nodejs
           typescript
         ];
-        runner = [ tsx ];
         lint = [
           eslint
           oxlint
@@ -18,6 +17,7 @@ let
           prettier
         ];
         lsp = [ typescript-language-server ];
+        tools = [ tsx ];
       };
 
       golang = {
@@ -27,23 +27,21 @@ let
           betteralign
         ];
         format = [ goimports-reviser ];
-        codegen = [
+        lsp = [
+          gopls
+          golangci-lint-langserver
+        ];
+        tools = [
           protoc-gen-go
           go-mockery
           templ
           goctl
           go-swag
           cobra-cli
-        ];
-        test = [ tparse ];
-        cli = [
           go-migrate
           go-mod-graph-chart
           gotools
-        ];
-        lsp = [
-          gopls
-          golangci-lint-langserver
+          tparse
         ];
       };
 
@@ -56,7 +54,7 @@ let
       markdown = {
         lint = [ rumdl ];
         lsp = [ markdown-oxide ];
-        cli = [ mq ];
+        tools = [ mq ];
       };
 
       rust = {
@@ -79,7 +77,7 @@ let
         lint = [ yamllint ];
         format = [ taplo ];
         lsp = [ yaml-language-server ];
-        cli = [
+        tools = [
           yq-go
           jq
         ];
@@ -112,8 +110,10 @@ let
           api-linter
         ];
         format = [ kdlfmt ];
-        codegen = [ cookiecutter ];
-        cli = [ miller ];
+        tools = [
+          cookiecutter
+          miller
+        ];
       };
     };
 

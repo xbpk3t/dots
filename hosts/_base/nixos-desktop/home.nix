@@ -122,9 +122,8 @@
       cpp.enable = true;
       golang.enable = true;
       langs = {
-        cli.enable = true;
         lint.enable = true;
-        codegen.enable = true;
+        tools.enable = true;
       };
       lua = {
         runtime.enable = true;

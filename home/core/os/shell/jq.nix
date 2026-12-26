@@ -3,7 +3,7 @@
   ...
 }:
 {
-  modules.langs.yaml.cli.enable = lib.mkDefault true;
+  modules.langs.yaml.tools.enable = lib.mkDefault true;
 
   programs.jq = {
     enable = true;

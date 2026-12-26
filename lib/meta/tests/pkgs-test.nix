@@ -27,14 +27,11 @@ let
   dups = lib.unique (builtins.filter (x: countOf x names > 1) names);
 
   allowedLangsKeys = [
-    "cli"
-    "codegen"
     "format"
     "lint"
     "lsp"
-    "runner"
     "runtime"
-    "test"
+    "tools"
   ];
   unknownLangsKeys = lib.unique (
     lib.concatMap (
