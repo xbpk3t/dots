@@ -23,7 +23,6 @@ allow:
 
 allow-darwin:
   - actionlint
-  - colima
   - cookiecutter
   - csvkit
   - gallery-dl

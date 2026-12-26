@@ -56,7 +56,6 @@
       };
       herdr-app.enable = true;
       container.enable = true;
-      colima.enable = true;
       build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;

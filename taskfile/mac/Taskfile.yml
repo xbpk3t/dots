@@ -37,6 +37,6 @@ tasks:
 
   _docker-prune:
     internal: true
-    desc: colima 运行中时 prune docker 镜像/build cache，不碰 volumes
+    desc: docker daemon 运行中时 prune 镜像/build cache，不碰 volumes
     cmds:
-      - command -v colima >/dev/null && colima status >/dev/null 2>&1 && command -v docker >/dev/null && docker system prune -af --filter "until=168h" || true
+      - command -v docker >/dev/null && docker info >/dev/null 2>&1 && docker system prune -af --filter "until=168h" || true
