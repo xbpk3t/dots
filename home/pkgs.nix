@@ -40,9 +40,6 @@ in
           kubectl = {
             enable = lib.mkEnableOption "infra.k8s.kubectl packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "infra.k8s.lsp packages";
-          };
         };
       };
       langs = {
@@ -60,9 +57,6 @@ in
           };
           lint = {
             enable = lib.mkEnableOption "langs.golang.lint packages";
-          };
-          lsp = {
-            enable = lib.mkEnableOption "langs.golang.lsp packages";
           };
           runtime = {
             enable = lib.mkEnableOption "langs.golang.runtime packages";
@@ -94,9 +88,6 @@ in
           lint = {
             enable = lib.mkEnableOption "langs.lua.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.lua.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.lua.runtime packages";
           };
@@ -121,9 +112,6 @@ in
           lint = {
             enable = lib.mkEnableOption "langs.python.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.python.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.python.runtime packages";
           };
@@ -136,26 +124,14 @@ in
           lint = {
             enable = lib.mkEnableOption "langs.rust.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.rust.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.rust.runtime packages";
-          };
-        };
-        tex = {
-          enable = lib.mkEnableOption "langs.tex packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.tex.lsp packages";
           };
         };
         toml = {
           enable = lib.mkEnableOption "langs.toml packages";
           format = {
             enable = lib.mkEnableOption "langs.toml.format packages";
-          };
-          lsp = {
-            enable = lib.mkEnableOption "langs.toml.lsp packages";
           };
         };
         ts = {
@@ -178,17 +154,8 @@ in
           lint = {
             enable = lib.mkEnableOption "langs.yaml.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.yaml.lsp packages";
-          };
           tools = {
             enable = lib.mkEnableOption "langs.yaml.tools packages";
-          };
-        };
-        zig = {
-          enable = lib.mkEnableOption "langs.zig packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.zig.lsp packages";
           };
         };
       };
@@ -268,9 +235,6 @@ in
         };
         image = {
           enable = lib.mkEnableOption "os.image packages";
-          lsp = {
-            enable = lib.mkEnableOption "os.image.lsp packages";
-          };
           tools = {
             enable = lib.mkEnableOption "os.image.tools packages";
           };
@@ -304,9 +268,6 @@ in
           lint = {
             enable = lib.mkEnableOption "os.nix-tools.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "os.nix-tools.lsp packages";
-          };
           packaging = {
             enable = lib.mkEnableOption "os.nix-tools.packaging packages";
           };
@@ -321,9 +282,6 @@ in
           };
           lint = {
             enable = lib.mkEnableOption "os.shell-tools.lint packages";
-          };
-          lsp = {
-            enable = lib.mkEnableOption "os.shell-tools.lsp packages";
           };
           replace = {
             enable = lib.mkEnableOption "os.shell-tools.replace packages";
@@ -450,9 +408,6 @@ in
             lint = {
               enable = lib.mkEnableOption "works.devops.terraform.lint packages";
             };
-            lsp = {
-              enable = lib.mkEnableOption "works.devops.terraform.lsp packages";
-            };
             opentofu = {
               enable = lib.mkEnableOption "works.devops.terraform.opentofu packages";
             };
@@ -524,9 +479,6 @@ in
           kubectl = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
-          };
         };
       };
       langs = {
@@ -542,9 +494,6 @@ in
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           lint = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          lsp = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           runtime = {
@@ -577,9 +526,6 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
@@ -604,9 +550,6 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.python.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.python.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.python.enable (lib.mkDefault true);
           };
@@ -619,25 +562,13 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
-          };
-        };
-        tex = {
-          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.tex.enable (lib.mkDefault true);
           };
         };
         toml = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           format = {
-            enable = lib.mkIf config.modules.langs.toml.enable (lib.mkDefault true);
-          };
-          lsp = {
             enable = lib.mkIf config.modules.langs.toml.enable (lib.mkDefault true);
           };
         };
@@ -661,17 +592,8 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
           tools = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
-        };
-        zig = {
-          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.zig.enable (lib.mkDefault true);
           };
         };
       };
@@ -749,9 +671,6 @@ in
         };
         image = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.os.image.enable (lib.mkDefault true);
-          };
           tools = {
             enable = lib.mkIf config.modules.os.image.enable (lib.mkDefault true);
           };
@@ -785,9 +704,6 @@ in
           lint = {
             enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
           packaging = {
             enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
           };
@@ -801,9 +717,6 @@ in
             enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
           };
           lint = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
-          lsp = {
             enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
           };
           replace = {
@@ -930,9 +843,6 @@ in
             lint = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
-            lsp = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
             opentofu = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
@@ -981,11 +891,9 @@ in
       (lib.optionals config.modules.infra.k8s.cluster.enable g.infra.k8s.cluster)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
-      (lib.optionals config.modules.infra.k8s.lsp.enable g.infra.k8s.lsp)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
       (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)
-      (lib.optionals config.modules.langs.golang.lsp.enable g.langs.golang.lsp)
       (lib.optionals config.modules.langs.golang.runtime.enable g.langs.golang.runtime)
       (lib.optionals config.modules.langs.golang.tools.enable g.langs.golang.tools)
       (lib.optionals config.modules.langs.json.tools.enable g.langs.json.tools)
@@ -993,30 +901,23 @@ in
       (lib.optionals config.modules.langs.langs.lint.enable g.langs.langs.lint)
       (lib.optionals config.modules.langs.lua.format.enable g.langs.lua.format)
       (lib.optionals config.modules.langs.lua.lint.enable g.langs.lua.lint)
-      (lib.optionals config.modules.langs.lua.lsp.enable g.langs.lua.lsp)
       (lib.optionals config.modules.langs.lua.runtime.enable g.langs.lua.runtime)
       (lib.optionals config.modules.langs.lua.tools.enable g.langs.lua.tools)
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
       (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
-      (lib.optionals config.modules.langs.python.lsp.enable g.langs.python.lsp)
       (lib.optionals config.modules.langs.python.runtime.enable g.langs.python.runtime)
       (lib.optionals config.modules.langs.rust.format.enable g.langs.rust.format)
       (lib.optionals config.modules.langs.rust.lint.enable g.langs.rust.lint)
-      (lib.optionals config.modules.langs.rust.lsp.enable g.langs.rust.lsp)
       (lib.optionals config.modules.langs.rust.runtime.enable g.langs.rust.runtime)
-      (lib.optionals config.modules.langs.tex.lsp.enable g.langs.tex.lsp)
       (lib.optionals config.modules.langs.toml.format.enable g.langs.toml.format)
-      (lib.optionals config.modules.langs.toml.lsp.enable g.langs.toml.lsp)
       (lib.optionals config.modules.langs.ts.format.enable g.langs.ts.format)
       (lib.optionals config.modules.langs.ts.lint.enable g.langs.ts.lint)
       (lib.optionals config.modules.langs.ts.runtime.enable g.langs.ts.runtime)
       (lib.optionals config.modules.langs.ts.tools.enable g.langs.ts.tools)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
-      (lib.optionals config.modules.langs.yaml.lsp.enable g.langs.yaml.lsp)
       (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
-      (lib.optionals config.modules.langs.zig.lsp.enable g.langs.zig.lsp)
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
       (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
@@ -1030,7 +931,6 @@ in
       (lib.optionals config.modules.os.docker.cli.enable g.os.docker.cli)
       (lib.optionals config.modules.os.fetch.microfetch.enable g.os.fetch.microfetch)
       (lib.optionals config.modules.os.http.clients.enable g.os.http.clients)
-      (lib.optionals config.modules.os.image.lsp.enable g.os.image.lsp)
       (lib.optionals config.modules.os.image.tools.enable g.os.image.tools)
       (lib.optionals config.modules.os.images-cli.tools.enable g.os.images-cli.tools)
       (lib.optionals config.modules.os.network.tools.enable g.os.network.tools)
@@ -1039,12 +939,10 @@ in
       (lib.optionals config.modules.os.nix-tools.deadnix.enable g.os.nix-tools.deadnix)
       (lib.optionals config.modules.os.nix-tools.format.enable g.os.nix-tools.format)
       (lib.optionals config.modules.os.nix-tools.lint.enable g.os.nix-tools.lint)
-      (lib.optionals config.modules.os.nix-tools.lsp.enable g.os.nix-tools.lsp)
       (lib.optionals config.modules.os.nix-tools.packaging.enable g.os.nix-tools.packaging)
       (lib.optionals config.modules.os.shell-tools.format.enable g.os.shell-tools.format)
       (lib.optionals config.modules.os.shell-tools.interactive.enable g.os.shell-tools.interactive)
       (lib.optionals config.modules.os.shell-tools.lint.enable g.os.shell-tools.lint)
-      (lib.optionals config.modules.os.shell-tools.lsp.enable g.os.shell-tools.lsp)
       (lib.optionals config.modules.os.shell-tools.replace.enable g.os.shell-tools.replace)
       (lib.optionals config.modules.os.shell-tools.urls.enable g.os.shell-tools.urls)
       (lib.optionals config.modules.os.ssh.tools.enable g.os.ssh.tools)
@@ -1073,7 +971,6 @@ in
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
       (lib.optionals config.modules.works.devops.terraform.ansible.enable g.works.devops.terraform.ansible)
       (lib.optionals config.modules.works.devops.terraform.lint.enable g.works.devops.terraform.lint)
-      (lib.optionals config.modules.works.devops.terraform.lsp.enable g.works.devops.terraform.lsp)
       (lib.optionals config.modules.works.devops.terraform.opentofu.enable g.works.devops.terraform.opentofu)
       (lib.optionals config.modules.works.devops.terraform.terramate.enable g.works.devops.terraform.terramate)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)

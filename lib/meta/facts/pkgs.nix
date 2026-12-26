@@ -26,10 +26,10 @@ let
           betteralign
         ];
         format = [ goimports-reviser ];
-        lsp = [
-          gopls
-          golangci-lint-langserver
-        ];
+        # lsp = [
+        #   gopls
+        #   golangci-lint-langserver
+        # ];
         tools = [
           protoc-gen-go
           go-mockery
@@ -47,7 +47,7 @@ let
       python = {
         runtime = [ python313 ];
         lint = [ ruff ];
-        lsp = [ pyright ];
+        # lsp = [ pyright ];
       };
 
       markdown = {
@@ -63,14 +63,14 @@ let
         ];
         lint = [ clippy ];
         format = [ rustfmt ];
-        lsp = [ rust-analyzer ];
+        # lsp = [ rust-analyzer ];
       };
 
       lua = {
         runtime = [ luajit ];
         lint = [ luajitPackages.luacheck ];
         format = [ stylua ];
-        lsp = [ lua-language-server ];
+        # lsp = [ lua-language-server ];
         tools = [
           luajitPackages.luarocks
           luajitPackages.busted
@@ -79,7 +79,7 @@ let
 
       yaml = {
         lint = [ yamllint ];
-        lsp = [ yaml-language-server ];
+        # lsp = [ yaml-language-server ];
         tools = [
           yq-go
         ];
@@ -94,20 +94,20 @@ let
 
       toml = {
         format = [ taplo ];
-        lsp = [ tombi ];
+        # lsp = [ tombi ];
       };
 
       cpp = {
         runtime = [ gcc ];
       };
 
-      tex = {
-        lsp = [ texlab ];
-      };
+      # tex = {
+      #   lsp = [ texlab ];
+      # };
 
-      zig = {
-        lsp = [ zls ];
-      };
+      # zig = {
+      #   lsp = [ zls ];
+      # };
 
       langs = {
         lint = [
@@ -123,7 +123,7 @@ let
       shell-tools = {
         lint = [ shellcheck ];
         format = [ shfmt ];
-        lsp = [ bash-language-server ];
+        # lsp = [ bash-language-server ];
         interactive = [ gum ];
         urls = [ xurls ];
         replace = [ sd ];
@@ -239,7 +239,7 @@ let
           dive
           docker-slim
         ];
-        lsp = [ dockerfile-language-server ];
+        # lsp = [ dockerfile-language-server ];
       };
       cntr-sec.tools = [
         trivy
@@ -251,10 +251,10 @@ let
         format = [ nixfmt ];
         lint = [ statix ];
         deadnix = [ deadnix ];
-        lsp = [
-          nil
-          nixd
-        ];
+        # lsp = [
+        #   nil
+        #   nixd
+        # ];
         packaging = [
           noogle-search
           nvfetcher
@@ -311,7 +311,7 @@ let
             tflint
             terraform-docs
           ];
-          lsp = [ terraform-ls ];
+          # lsp = [ terraform-ls ];
           ansible = [
             ansible
             ansible-lint
@@ -415,7 +415,7 @@ let
           helmfile
           kubernetes-helmPlugins.helm-diff
         ];
-        lsp = [ helm-ls ];
+        # lsp = [ helm-ls ];
       };
     };
 

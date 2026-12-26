@@ -23,7 +23,7 @@ in
       baseline.tools.enable = true;
       k8s = {
         helm.enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
       };
       cloud-platform.enable = true;
       tailscale-token.enable = true;
@@ -33,7 +33,7 @@ in
       nix-tools = {
         format.enable = true;
         lint.enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
         packaging.enable = true;
       };
       system.enable = true;
@@ -97,7 +97,7 @@ in
         git.enable = true;
         terraform = {
           enable = true;
-          lsp.enable = false;
+          # lsp.enable = false;
         };
       };
     };
@@ -170,11 +170,11 @@ in
       json.tools.enable = true;
       golang = {
         enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
       };
       python = {
         enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
       };
       rust.enable = false;
       ts.enable = true;

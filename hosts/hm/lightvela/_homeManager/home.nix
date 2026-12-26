@@ -53,7 +53,7 @@
       nix-tools = {
         format.enable = true;
         lint.enable = true;
-        lsp.enable = true;
+        # lsp.enable = true;
       };
       fetch = {
         enable = true;

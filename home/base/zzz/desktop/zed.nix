@@ -7,7 +7,7 @@
 let
   cfg = config.modules.desktop.zed;
   lspPackages = config.modules.langs.lsp.packages;
-  excludeLanguageServer = name: "!${name}";
+  # excludeLanguageServer = name: "!${name}";
   fontFeatures = {
     calt = false;
     liga = false;
@@ -24,17 +24,17 @@ let
     "catppuccin-icons"
     "git-firefly"
     "markdown-oxide"
-    "snippets"
+    # "snippets"
     "toml"
-    "typos"
+    # "typos"
     "zig"
-    "golangci-lint"
+    # "golangci-lint"
     "just"
     "nu"
     "scss"
     "svelte"
     "lua"
-    "tsgo"
+    # "tsgo"
     "ini"
     "astro"
     "docker-compose"
@@ -372,9 +372,10 @@ let
       };
 
       Nix = {
-        language_servers = [
-          "nil"
-        ];
+        # language_servers = [
+        #   "nil"
+        # ];
+        enable_language_server = false;
         format_on_save = "on";
         formatter = {
           external = {
@@ -390,14 +391,16 @@ let
         format_on_save = "off";
         use_on_type_format = false;
         tab_size = 2;
-        language_servers = [
-          "yaml-language-server"
-          (excludeLanguageServer "docker-compose")
-        ];
-        formatter = "language_server";
+        # language_servers = [
+        #   "yaml-language-server"
+        #   (excludeLanguageServer "docker-compose")
+        # ];
+        # formatter = "language_server";
+        enable_language_server = false;
       };
 
       JSON = {
+        enable_language_server = false;
         format_on_save = "on";
         use_on_type_format = true;
         formatter = {
@@ -414,6 +417,7 @@ let
       };
 
       JSONC = {
+        enable_language_server = false;
         format_on_save = "on";
         use_on_type_format = true;
         formatter = {
@@ -430,28 +434,30 @@ let
       };
 
       Go = {
-        language_servers = [
-          "..."
-
-          "gopls"
-
-          "golangci-lint"
-        ];
+        # language_servers = [
+        #   "..."
+        #
+        #   "gopls"
+        #
+        #   "golangci-lint"
+        # ];
+        enable_language_server = false;
       };
 
       Python = {
         tab_size = 4;
-        format_on_save = "on";
-        formatter = {
-          language_server = {
-            name = "ruff";
-          };
-        };
+        format_on_save = "off";
+        # formatter = {
+        #   language_server = {
+        #     name = "ruff";
+        #   };
+        # };
+        enable_language_server = false;
 
-        language_servers = [
-          "pyright"
-          "ruff"
-        ];
+        # language_servers = [
+        #   "pyright"
+        #   "ruff"
+        # ];
       };
 
       JavaScript = {
@@ -477,86 +483,88 @@ let
           show_other_hints = true;
           show_type_hints = true;
         };
-        language_servers = [
-          "typescript-ls"
-          "!vtsls"
-          "!typescript-language-server"
-          "..."
-        ];
+        # language_servers = [
+        #   "typescript-ls"
+        #   "!vtsls"
+        #   "!typescript-language-server"
+        #   "..."
+        # ];
+        enable_language_server = false;
       };
 
       TSX = {
-        language_servers = [
-          "typescript-ls"
-          "!vtsls"
-          "!typescript-language-server"
-          "..."
-        ];
+        # language_servers = [
+        #   "typescript-ls"
+        #   "!vtsls"
+        #   "!typescript-language-server"
+        #   "..."
+        # ];
+        enable_language_server = false;
       };
     };
 
     lsp = {
-      nil = {
-        settings = {
-          nix = {
-            flake = {
-              autoArchive = true;
-              autoEvalInputs = false;
-            };
-          };
-        };
-      };
+      #       nil = {
+      #         settings = {
+      #           nix = {
+      #             flake = {
+      #               autoArchive = true;
+      #               autoEvalInputs = false;
+      #             };
+      #           };
+      #         };
+      #       };
 
-      typescript-ls = {
-        settings = {
-          package_version = "7.0.2";
-        };
-      };
+      #       typescript-ls = {
+      #         settings = {
+      #           package_version = "7.0.2";
+      #         };
+      #       };
 
-      yaml-language-server = {
-        settings = {
-          yaml = {
-            format = {
-              enable = true;
-              printWidth = 3000;
-              bracketSpacing = false;
-            };
-            schemas = {
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
-                [
-                  "**/zzz/references/**/*.yml"
-                  "**/.worktrees/**/zzz/references/**/*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
-                [
-                  "**/data/gh/**/*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
-                [
-                  "**/data/goods/**/*.yml"
-                  "**/data/goods/**/.*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
-                [
-                  "**/data/books/**/*.yml"
-                  "**/data/ntl/**/*.yml"
-                ];
-            };
-            schemaStore.enable = false;
-          };
-        };
-      };
+      #       yaml-language-server = {
+      #         settings = {
+      #           yaml = {
+      #             format = {
+      #               enable = true;
+      #               printWidth = 3000;
+      #               bracketSpacing = false;
+      #             };
+      #             schemas = {
+      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
+      #                 [
+      #                   "**/zzz/references/**/*.yml"
+      #                   "**/.worktrees/**/zzz/references/**/*.yml"
+      #                 ];
+      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
+      #                 [
+      #                   "**/data/gh/**/*.yml"
+      #                 ];
+      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
+      #                 [
+      #                   "**/data/goods/**/*.yml"
+      #                   "**/data/goods/**/.*.yml"
+      #                 ];
+      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
+      #                 [
+      #                   "**/data/books/**/*.yml"
+      #                   "**/data/ntl/**/*.yml"
+      #                 ];
+      #             };
+      #             schemaStore.enable = false;
+      #           };
+      #         };
+      #       };
 
-      tailwindcss-language-server = {
-        settings = {
-          classAttributes = [
-            "class"
-            "className"
-            "ngClass"
-            "styles"
-          ];
-        };
-      };
+      #       tailwindcss-language-server = {
+      #         settings = {
+      #           classAttributes = [
+      #             "class"
+      #             "className"
+      #             "ngClass"
+      #             "styles"
+      #           ];
+      #         };
+      #       };
     };
   };
 

@@ -23,7 +23,7 @@
       nix-tools = {
         format.enable = true;
         lint.enable = true;
-        lsp.enable = true;
+        # lsp.enable = true;
         packaging.enable = true;
         analysis.enable = true;
       };
@@ -32,7 +32,7 @@
       shell-tools = {
         lint.enable = true;
         format.enable = true;
-        lsp.enable = true;
+        # lsp.enable = true;
         interactive.enable = true;
         urls.enable = true;
       };
@@ -125,7 +125,7 @@
       lua = {
         runtime.enable = true;
         lint.enable = true;
-        lsp.enable = true;
+        # lsp.enable = true;
         tools.enable = true;
       };
       markdown.enable = true;
@@ -133,12 +133,12 @@
       python.enable = true;
       rust = {
         enable = false;
-        lsp.enable = true;
+        # lsp.enable = true;
       };
-      tex.lsp.enable = true;
+      # tex.lsp.enable = true;
       ts.enable = true;
-      yaml.lsp.enable = true;
-      zig.lsp.enable = true;
+      # yaml.lsp.enable = true;
+      # zig.lsp.enable = true;
     };
 
     zzz.enable = true;

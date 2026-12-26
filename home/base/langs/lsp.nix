@@ -8,17 +8,17 @@
 let
   g = mylib.pkgsMeta { inherit pkgs; };
   lspSlices = {
-    "langs.golang.lsp" = g.langs.golang.lsp;
-    "langs.lua.lsp" = g.langs.lua.lsp;
+    # "langs.golang.lsp" = g.langs.golang.lsp;
+    # "langs.lua.lsp" = g.langs.lua.lsp;
     "langs.markdown.lsp" = g.langs.markdown.lsp;
-    "langs.python.lsp" = g.langs.python.lsp;
-    "langs.rust.lsp" = g.langs.rust.lsp;
-    "langs.tex.lsp" = g.langs.tex.lsp;
+    # "langs.python.lsp" = g.langs.python.lsp;
+    # "langs.rust.lsp" = g.langs.rust.lsp;
+    # "langs.tex.lsp" = g.langs.tex.lsp;
     "langs.ts.runtime" = g.langs.ts.runtime;
     "langs.toml.format" = g.langs.toml.format;
-    "langs.yaml.lsp" = g.langs.yaml.lsp;
-    "langs.zig.lsp" = g.langs.zig.lsp;
-    "os.shell-tools.lsp" = g.os.shell-tools.lsp;
+    # "langs.yaml.lsp" = g.langs.yaml.lsp;
+    # "langs.zig.lsp" = g.langs.zig.lsp;
+    # "os.shell-tools.lsp" = g.os.shell-tools.lsp;
   };
   enabledPkgs = lib.concatLists (
     lib.mapAttrsToList (
