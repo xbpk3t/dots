@@ -147,6 +147,11 @@ let
         ];
       };
 
+      android.tools = [
+        android-tools
+        scrcpy
+      ];
+
       network = {
         tools = [
           fping
@@ -222,7 +227,6 @@ let
       disk = {
         tools = [ smartmontools ];
         clean = [ bleachbit ];
-        linux = [ nvme-cli ];
       };
 
       docker.cli = [

@@ -40,13 +40,12 @@
       diagram.graph.enable = true;
       disk = {
         tools.enable = true;
-        linux.enable = true;
         clean.enable = false;
       };
       gpg.enable = true;
+      linux-pkgs.enable = true;
       network.tools.enable = true;
       ssh.tools.enable = true;
-      android.enable = false;
       nh.enable = true;
       networking.enable = true;
       helix.enable = true;

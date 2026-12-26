@@ -212,6 +212,12 @@ in
       };
       os = {
         enable = lib.mkEnableOption "os packages";
+        android = {
+          enable = lib.mkEnableOption "os.android packages";
+          tools = {
+            enable = lib.mkEnableOption "os.android.tools packages";
+          };
+        };
         cntr-sec = {
           enable = lib.mkEnableOption "os.cntr-sec packages";
           tools = {
@@ -237,9 +243,6 @@ in
           enable = lib.mkEnableOption "os.disk packages";
           clean = {
             enable = lib.mkEnableOption "os.disk.clean packages";
-          };
-          linux = {
-            enable = lib.mkEnableOption "os.disk.linux packages";
           };
           tools = {
             enable = lib.mkEnableOption "os.disk.tools packages";
@@ -690,6 +693,12 @@ in
         };
       };
       os = {
+        android = {
+          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
+          tools = {
+            enable = lib.mkIf config.modules.os.android.enable (lib.mkDefault true);
+          };
+        };
         cntr-sec = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           tools = {
@@ -714,9 +723,6 @@ in
         disk = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           clean = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-          linux = {
             enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
           };
           tools = {
@@ -1014,14 +1020,12 @@ in
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
       (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
+      (lib.optionals config.modules.os.android.tools.enable g.os.android.tools)
       (lib.optionals config.modules.os.cntr-sec.tools.enable g.os.cntr-sec.tools)
       (lib.optionals config.modules.os.diagram.graph.enable g.os.diagram.graph)
       (lib.optionals config.modules.os.diagram.tools.enable g.os.diagram.tools)
       (lib.optionals config.modules.os.direnv.tools.enable g.os.direnv.tools)
       (lib.optionals config.modules.os.disk.clean.enable g.os.disk.clean)
-      (lib.optionals (
-        config.modules.os.disk.linux.enable && pkgs.stdenv.hostPlatform.isLinux
-      ) g.os.disk.linux)
       (lib.optionals config.modules.os.disk.tools.enable g.os.disk.tools)
       (lib.optionals config.modules.os.docker.cli.enable g.os.docker.cli)
       (lib.optionals config.modules.os.fetch.microfetch.enable g.os.fetch.microfetch)

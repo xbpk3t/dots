@@ -48,14 +48,12 @@ in
       diagram.graph.enable = true;
       disk = {
         tools.enable = true;
-        linux.enable = true;
         clean.enable = false;
       };
-      BPF.enable = true;
       gpg.enable = true;
+      linux-pkgs.enable = true;
       network.tools.enable = true;
       ssh.tools.enable = true;
-      android.enable = false;
       distrobox.enable = true;
       yazi.enable = true;
       fetch = {
