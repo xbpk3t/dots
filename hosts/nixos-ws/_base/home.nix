@@ -66,7 +66,6 @@
       crawler.enable = true;
       pwn.recon.enable = true;
       test.enable = true;
-      e2e.enable = true;
       cicd.enable = true;
       devops = {
         git.enable = true;

@@ -6,10 +6,10 @@
 
   modules.works.devops.git = {
     tui.enable = true;
-    extras.enable = true;
+    tools.enable = true;
     commit.enable = true;
     security.enable = true;
     stats.enable = true;
-    forge.enable = true;
+    glab.enable = true;
   };
 }

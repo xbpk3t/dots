@@ -1,0 +1,2 @@
+# Cocogitto config: ignore non-conventional merge commits in history checks.
+ignore_merge_commits = true

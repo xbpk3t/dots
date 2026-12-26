@@ -3,7 +3,6 @@ size-limit: 300
 allow:
   - git-quick-stats
   - ugit
-  - commitizen
   - nix-init
   - nurl
   - ansible-core

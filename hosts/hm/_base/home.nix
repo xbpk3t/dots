@@ -27,7 +27,7 @@
     works = {
       devops.git = {
         enable = true;
-        tuicr.enable = false;
+        cr.enable = false;
       };
     };
 

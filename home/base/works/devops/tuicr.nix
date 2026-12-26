@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = config.modules.works.devops.git.tuicr;
+  cfg = config.modules.works.devops.git.cr;
 in
 {
   config = lib.mkIf cfg.enable {

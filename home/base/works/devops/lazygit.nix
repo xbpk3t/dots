@@ -93,7 +93,7 @@ in
             output = "terminal";
           }
         ]
-        ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
+        ++ lib.optionals (config.modules.works.devops.git.cr.enable or false) [
           {
             key = "I";
             context = "files";

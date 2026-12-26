@@ -328,19 +328,13 @@ in
         enable = lib.mkEnableOption "works packages";
         cicd = {
           enable = lib.mkEnableOption "works.cicd packages";
-          code-quality = {
-            enable = lib.mkEnableOption "works.cicd.code-quality packages";
-          };
-          fluxcd = {
-            enable = lib.mkEnableOption "works.cicd.fluxcd packages";
-          };
-          gh-actions = {
-            enable = lib.mkEnableOption "works.cicd.gh-actions packages";
-          };
-          pre-commit = {
-            enable = lib.mkEnableOption "works.cicd.pre-commit packages";
-            runner = {
-              enable = lib.mkEnableOption "works.cicd.pre-commit.runner packages";
+          ci = {
+            enable = lib.mkEnableOption "works.cicd.ci packages";
+            gh-actions = {
+              enable = lib.mkEnableOption "works.cicd.ci.gh-actions packages";
+            };
+            pre-commit = {
+              enable = lib.mkEnableOption "works.cicd.ci.pre-commit packages";
             };
           };
         };
@@ -354,17 +348,14 @@ in
             commit = {
               enable = lib.mkEnableOption "works.devops.git.commit packages";
             };
-            download = {
-              enable = lib.mkEnableOption "works.devops.git.download packages";
-            };
-            extras = {
-              enable = lib.mkEnableOption "works.devops.git.extras packages";
-            };
-            forge = {
-              enable = lib.mkEnableOption "works.devops.git.forge packages";
+            cr = {
+              enable = lib.mkEnableOption "works.devops.git.cr packages";
             };
             gh-extensions = {
               enable = lib.mkEnableOption "works.devops.git.gh-extensions packages";
+            };
+            glab = {
+              enable = lib.mkEnableOption "works.devops.git.glab packages";
             };
             security = {
               enable = lib.mkEnableOption "works.devops.git.security packages";
@@ -372,11 +363,11 @@ in
             stats = {
               enable = lib.mkEnableOption "works.devops.git.stats packages";
             };
+            tools = {
+              enable = lib.mkEnableOption "works.devops.git.tools packages";
+            };
             tui = {
               enable = lib.mkEnableOption "works.devops.git.tui packages";
-            };
-            tuicr = {
-              enable = lib.mkEnableOption "works.devops.git.tuicr packages";
             };
             worktree = {
               enable = lib.mkEnableOption "works.devops.git.worktree packages";
@@ -398,23 +389,17 @@ in
             };
           };
         };
-        e2e = {
-          enable = lib.mkEnableOption "works.e2e packages";
-        };
         pwn = {
           enable = lib.mkEnableOption "works.pwn packages";
-          intranet = {
-            enable = lib.mkEnableOption "works.pwn.intranet packages";
-          };
           recon = {
             enable = lib.mkEnableOption "works.pwn.recon packages";
           };
         };
         test = {
           enable = lib.mkEnableOption "works.test packages";
-        };
-        websec = {
-          enable = lib.mkEnableOption "works.websec packages";
+          stress = {
+            enable = lib.mkEnableOption "works.test.stress packages";
+          };
         };
       };
     };
@@ -733,19 +718,13 @@ in
       works = {
         cicd = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          code-quality = {
+          ci = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-          };
-          fluxcd = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-          };
-          gh-actions = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-          };
-          pre-commit = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            runner = {
-              enable = lib.mkIf config.modules.works.cicd.pre-commit.enable (lib.mkDefault true);
+            gh-actions = {
+              enable = lib.mkIf config.modules.works.cicd.ci.enable (lib.mkDefault true);
+            };
+            pre-commit = {
+              enable = lib.mkIf config.modules.works.cicd.ci.enable (lib.mkDefault true);
             };
           };
         };
@@ -759,16 +738,13 @@ in
             commit = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            download = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
-            extras = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
-            forge = {
+            cr = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             gh-extensions = {
+              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
+            };
+            glab = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             security = {
@@ -777,10 +753,10 @@ in
             stats = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            tui = {
+            tools = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            tuicr = {
+            tui = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             worktree = {
@@ -803,23 +779,17 @@ in
             };
           };
         };
-        e2e = {
-          enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-        };
         pwn = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          intranet = {
-            enable = lib.mkIf config.modules.works.pwn.enable (lib.mkDefault true);
-          };
           recon = {
             enable = lib.mkIf config.modules.works.pwn.enable (lib.mkDefault true);
           };
         };
         test = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-        };
-        websec = {
-          enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
+          stress = {
+            enable = lib.mkIf config.modules.works.test.enable (lib.mkDefault true);
+          };
         };
       };
     };
@@ -899,30 +869,24 @@ in
       (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
       (lib.optionals config.modules.os.system.monitor.enable g.os.system.monitor)
       (lib.optionals config.modules.os.system.process.enable g.os.system.process)
-      (lib.optionals config.modules.works.cicd.code-quality.enable g.works.cicd.code-quality)
-      (lib.optionals config.modules.works.cicd.fluxcd.enable g.works.cicd.fluxcd)
-      (lib.optionals config.modules.works.cicd.gh-actions.enable g.works.cicd.gh-actions)
-      (lib.optionals config.modules.works.cicd.pre-commit.runner.enable g.works.cicd.pre-commit.runner)
+      (lib.optionals config.modules.works.cicd.ci.gh-actions.enable g.works.cicd.ci.gh-actions)
+      (lib.optionals config.modules.works.cicd.ci.pre-commit.enable g.works.cicd.ci.pre-commit)
       (lib.optionals config.modules.works.devops.ansible.enable g.works.devops.ansible)
       (lib.optionals config.modules.works.devops.git.commit.enable g.works.devops.git.commit)
-      (lib.optionals config.modules.works.devops.git.download.enable g.works.devops.git.download)
-      (lib.optionals config.modules.works.devops.git.extras.enable g.works.devops.git.extras)
-      (lib.optionals config.modules.works.devops.git.forge.enable g.works.devops.git.forge)
+      (lib.optionals config.modules.works.devops.git.cr.enable g.works.devops.git.cr)
       (lib.optionals config.modules.works.devops.git.gh-extensions.enable g.works.devops.git.gh-extensions)
+      (lib.optionals config.modules.works.devops.git.glab.enable g.works.devops.git.glab)
       (lib.optionals config.modules.works.devops.git.security.enable g.works.devops.git.security)
       (lib.optionals config.modules.works.devops.git.stats.enable g.works.devops.git.stats)
+      (lib.optionals config.modules.works.devops.git.tools.enable g.works.devops.git.tools)
       (lib.optionals config.modules.works.devops.git.tui.enable g.works.devops.git.tui)
-      (lib.optionals config.modules.works.devops.git.tuicr.enable g.works.devops.git.tuicr)
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
       (lib.optionals config.modules.works.devops.terraform.opentofu.enable g.works.devops.terraform.opentofu)
       (lib.optionals config.modules.works.devops.terraform.terramate.enable g.works.devops.terraform.terramate)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
       (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
-      (lib.optionals config.modules.works.e2e.enable g.works.e2e)
-      (lib.optionals config.modules.works.pwn.intranet.enable g.works.pwn.intranet)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)
-      (lib.optionals config.modules.works.test.enable g.works.test)
-      (lib.optionals config.modules.works.websec.enable g.works.websec)
+      (lib.optionals config.modules.works.test.stress.enable g.works.test.stress)
     ];
   };
 }

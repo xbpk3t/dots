@@ -268,15 +268,11 @@ let
     works = {
       devops = {
         git = {
-          extras = [
-            git-filter-repo
-            ugit
-          ];
-          commit = [ commitizen ];
-          download = [ gitsnip ];
+          commit = [ cocogitto ];
+          worktree = [ worktrunk ];
           security = [ gitleaks ];
           stats = [ git-quick-stats ];
-          forge = [ glab ];
+          glab = [ glab ];
           gh-extensions = [
             gh-stack
             gh-dash
@@ -287,8 +283,13 @@ let
             lazygit
             delta
           ];
-          worktree = [ worktrunk ];
-          tuicr = [ tuicr ];
+          cr = [ tuicr ];
+
+          tools = [
+            git-filter-repo
+            ugit
+            gitsnip
+          ];
         };
 
         terraform = {
@@ -309,52 +310,53 @@ let
       };
 
       cicd = {
-        pre-commit = {
-          runner = [
+        ci = {
+          pre-commit = [
             prek
             python3Packages.pre-commit-hooks
           ];
+          gh-actions = [
+            actionlint
+            zizmor
+          ];
         };
-        gh-actions = [
-          actionlint
-          zizmor
-        ];
-        fluxcd = [
-          fluxcd
-          fluxcd-operator
-        ];
-        code-quality = [ lychee ];
+        # cd = {
+        #   fluxcd = [
+        #     fluxcd
+        #     fluxcd-operator
+        #   ];
+        # };
       };
 
-      test = [
-        k6
-        vegeta
-      ];
-      e2e = [ playwright ];
+      test = {
+        stress = [
+          k6
+        ];
+      };
 
       pwn.recon = [
         nmap
         naabu
-        fscan
-        subfinder
-        httpx
-        dnsx
-        gau
+        # fscan
+        # subfinder
+        # httpx
+        # dnsx
+        # gau
       ];
 
-      websec = [
-        katana
-        nuclei
-        nuclei-templates
-        sqlmap
-      ];
-
-      pwn.intranet = [
-        gophish
-        mimikatz
-        python313Packages.impacket
-        chisel
-      ];
+      #   websec = [
+      #     katana
+      #     nuclei
+      #     nuclei-templates
+      #     sqlmap
+      #   ];
+      #
+      #   pwn.intranet = [
+      #     gophish
+      #     mimikatz
+      #     python313Packages.impacket
+      #     chisel
+      #   ];
 
     };
 

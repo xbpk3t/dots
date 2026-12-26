@@ -3,8 +3,8 @@ let
   g = import ../facts/pkgs.nix { inherit pkgs; };
 
   precommitTools =
-    g.works.cicd.pre-commit.runner
-    ++ g.works.cicd.gh-actions
+    g.works.cicd.ci.pre-commit
+    ++ g.works.cicd.ci.gh-actions
     ++ g.works.devops.git.commit
     ++ g.works.devops.git.security
     ++ g.works.devops.terraform.opentofu
@@ -28,7 +28,7 @@ let
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
     terramate = g.works.devops.terraform.terramate;
     tools = g.works.devops.terraform.tools;
-    ci = g.langs.yaml.tools ++ g.works.cicd.gh-actions ++ g.os.build-tool.go-task;
+    ci = g.langs.yaml.tools ++ g.works.cicd.ci.gh-actions ++ g.os.build-tool.go-task;
   };
 in
 {
@@ -45,6 +45,6 @@ in
     {
       inherit task pc;
       infra = infraShell;
-      check = infraShell ++ g.works.cicd.gh-actions;
+      check = infraShell ++ g.works.cicd.ci.gh-actions;
     };
 }

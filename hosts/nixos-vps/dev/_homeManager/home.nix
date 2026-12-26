@@ -7,7 +7,7 @@
   ];
 
   modules = {
-    works.devops.git.tuicr.enable = false;
+    works.devops.git.cr.enable = false;
     os.herdr-core.settings.restore_screen = true;
   };
 
