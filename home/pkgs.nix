@@ -235,14 +235,17 @@ in
         };
         container = {
           enable = lib.mkEnableOption "os.container packages";
-          cli = {
-            enable = lib.mkEnableOption "os.container.cli packages";
+          docker = {
+            enable = lib.mkEnableOption "os.container.docker packages";
           };
           image = {
             enable = lib.mkEnableOption "os.container.image packages";
           };
           security = {
             enable = lib.mkEnableOption "os.container.security packages";
+          };
+          tools = {
+            enable = lib.mkEnableOption "os.container.tools packages";
           };
         };
         media = {
@@ -665,13 +668,16 @@ in
         };
         container = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          cli = {
+          docker = {
             enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
           image = {
             enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
           security = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
+          };
+          tools = {
             enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
         };
@@ -922,9 +928,10 @@ in
       (lib.optionals config.modules.os.android.enable g.os.android)
       (lib.optionals config.modules.os.build-tool.go-task.enable g.os.build-tool.go-task)
       (lib.optionals config.modules.os.build-tool.makefile.enable g.os.build-tool.makefile)
-      (lib.optionals config.modules.os.container.cli.enable g.os.container.cli)
+      (lib.optionals config.modules.os.container.docker.enable g.os.container.docker)
       (lib.optionals config.modules.os.container.image.enable g.os.container.image)
       (lib.optionals config.modules.os.container.security.enable g.os.container.security)
+      (lib.optionals config.modules.os.container.tools.enable g.os.container.tools)
       (lib.optionals config.modules.os.media.images.enable g.os.media.images)
       (lib.optionals config.modules.os.network.capture.enable g.os.network.capture)
       (lib.optionals config.modules.os.network.connect.enable g.os.network.connect)

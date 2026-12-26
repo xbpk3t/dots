@@ -196,11 +196,11 @@ let
       };
 
       container = {
-        cli = [
+        docker = [
           docker
           docker-credential-helpers
-          ctop
         ];
+        tools = [ ctop ];
         image = [
           dive
           docker-slim

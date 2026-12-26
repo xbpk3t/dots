@@ -4,7 +4,7 @@
   ...
 }:
 let
-  cfg = config.modules.os.container.cli;
+  cfg = config.modules.os.container.docker;
 in
 {
   imports = [ ./auth.nix ];
