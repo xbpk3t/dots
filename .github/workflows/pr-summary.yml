@@ -27,7 +27,7 @@ concurrency:
 jobs:
   summarize:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     # 公开仓库的 fork PR 拿不到 secrets，直接跳过。
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     env:
@@ -132,8 +132,8 @@ jobs:
             - Never add a `## notes / risks` or other top-level section; fold important caveats into summary or the relevant topic. Never write placeholder or filler statements such as "正文为空/无评论", "未跳过任何 diff", "无迁移要求", "无破坏性变更", or "没有遗留事项".
           claude_args: |
             --model ${{ inputs.model || 'deepseek-v4.1-flash[1m]' }}
-            --max-turns 60
-            --allowedTools "Read,Write,Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh issue view:*)"
+            --max-turns 200
+            --allowedTools "Read,Write,Grep,Glob,Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh issue view:*)"
 
       - name: Inject exact commit list
         run: sed -e '/^<!-- COMMITS -->$/{r commits.md' -e 'd}' pr-summary.md > pr-summary-final.md
