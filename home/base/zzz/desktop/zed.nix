@@ -21,7 +21,6 @@ let
     "nix"
     "rst"
     "basher"
-    "cargotoml"
     "catppuccin-icons"
     "git-firefly"
     "markdown-oxide"
@@ -30,7 +29,7 @@ let
     "typos"
     "zig"
     "golangci-lint"
-    "justfile"
+    "just"
     "nu"
     "scss"
     "svelte"
@@ -46,13 +45,13 @@ let
     "terraform"
     "comment"
     "log"
-    "oxc"
     "mermaid"
     "plantuml"
   ];
   disabledExts = [
     "biome"
     "marksman"
+    "oxc"
   ];
   exts = lib.genAttrs enabledExts (_: true) // lib.genAttrs disabledExts (_: false);
   autoUpdateExts = lib.genAttrs enabledExts (_: true);
