@@ -336,21 +336,12 @@ in
           enable = lib.mkEnableOption "works.cicd packages";
           code-quality = {
             enable = lib.mkEnableOption "works.cicd.code-quality packages";
-            tools = {
-              enable = lib.mkEnableOption "works.cicd.code-quality.tools packages";
-            };
           };
           fluxcd = {
             enable = lib.mkEnableOption "works.cicd.fluxcd packages";
-            tools = {
-              enable = lib.mkEnableOption "works.cicd.fluxcd.tools packages";
-            };
           };
           gh-actions = {
             enable = lib.mkEnableOption "works.cicd.gh-actions packages";
-            lint = {
-              enable = lib.mkEnableOption "works.cicd.gh-actions.lint packages";
-            };
           };
           pre-commit = {
             enable = lib.mkEnableOption "works.cicd.pre-commit packages";
@@ -364,6 +355,9 @@ in
         };
         devops = {
           enable = lib.mkEnableOption "works.devops packages";
+          ansible = {
+            enable = lib.mkEnableOption "works.devops.ansible packages";
+          };
           git = {
             enable = lib.mkEnableOption "works.devops.git packages";
             commit = {
@@ -399,12 +393,6 @@ in
           };
           terraform = {
             enable = lib.mkEnableOption "works.devops.terraform packages";
-            ansible = {
-              enable = lib.mkEnableOption "works.devops.terraform.ansible packages";
-            };
-            lint = {
-              enable = lib.mkEnableOption "works.devops.terraform.lint packages";
-            };
             opentofu = {
               enable = lib.mkEnableOption "works.devops.terraform.opentofu packages";
             };
@@ -414,13 +402,13 @@ in
             terranix = {
               enable = lib.mkEnableOption "works.devops.terraform.terranix packages";
             };
+            tools = {
+              enable = lib.mkEnableOption "works.devops.terraform.tools packages";
+            };
           };
         };
         e2e = {
           enable = lib.mkEnableOption "works.e2e packages";
-          tools = {
-            enable = lib.mkEnableOption "works.e2e.tools packages";
-          };
         };
         pwn = {
           enable = lib.mkEnableOption "works.pwn packages";
@@ -433,15 +421,9 @@ in
         };
         test = {
           enable = lib.mkEnableOption "works.test packages";
-          stress = {
-            enable = lib.mkEnableOption "works.test.stress packages";
-          };
         };
         websec = {
           enable = lib.mkEnableOption "works.websec packages";
-          tools = {
-            enable = lib.mkEnableOption "works.websec.tools packages";
-          };
         };
       };
     };
@@ -768,21 +750,12 @@ in
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
           code-quality = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            tools = {
-              enable = lib.mkIf config.modules.works.cicd.code-quality.enable (lib.mkDefault true);
-            };
           };
           fluxcd = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            tools = {
-              enable = lib.mkIf config.modules.works.cicd.fluxcd.enable (lib.mkDefault true);
-            };
           };
           gh-actions = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            lint = {
-              enable = lib.mkIf config.modules.works.cicd.gh-actions.enable (lib.mkDefault true);
-            };
           };
           pre-commit = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
@@ -796,6 +769,9 @@ in
         };
         devops = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
+          ansible = {
+            enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
+          };
           git = {
             enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
             commit = {
@@ -831,12 +807,6 @@ in
           };
           terraform = {
             enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
-            ansible = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            lint = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
             opentofu = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
@@ -846,13 +816,13 @@ in
             terranix = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
+            tools = {
+              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
+            };
           };
         };
         e2e = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.works.e2e.enable (lib.mkDefault true);
-          };
         };
         pwn = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
@@ -865,15 +835,9 @@ in
         };
         test = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          stress = {
-            enable = lib.mkIf config.modules.works.test.enable (lib.mkDefault true);
-          };
         };
         websec = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.works.websec.enable (lib.mkDefault true);
-          };
         };
       };
     };
@@ -953,11 +917,12 @@ in
       (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
       (lib.optionals config.modules.os.system.monitor.enable g.os.system.monitor)
       (lib.optionals config.modules.os.system.process.enable g.os.system.process)
-      (lib.optionals config.modules.works.cicd.code-quality.tools.enable g.works.cicd.code-quality.tools)
-      (lib.optionals config.modules.works.cicd.fluxcd.tools.enable g.works.cicd.fluxcd.tools)
-      (lib.optionals config.modules.works.cicd.gh-actions.lint.enable g.works.cicd.gh-actions.lint)
+      (lib.optionals config.modules.works.cicd.code-quality.enable g.works.cicd.code-quality)
+      (lib.optionals config.modules.works.cicd.fluxcd.enable g.works.cicd.fluxcd)
+      (lib.optionals config.modules.works.cicd.gh-actions.enable g.works.cicd.gh-actions)
       (lib.optionals config.modules.works.cicd.pre-commit.formatter.enable g.works.cicd.pre-commit.formatter)
       (lib.optionals config.modules.works.cicd.pre-commit.runner.enable g.works.cicd.pre-commit.runner)
+      (lib.optionals config.modules.works.devops.ansible.enable g.works.devops.ansible)
       (lib.optionals config.modules.works.devops.git.commit.enable g.works.devops.git.commit)
       (lib.optionals config.modules.works.devops.git.download.enable g.works.devops.git.download)
       (lib.optionals config.modules.works.devops.git.extras.enable g.works.devops.git.extras)
@@ -968,16 +933,15 @@ in
       (lib.optionals config.modules.works.devops.git.tui.enable g.works.devops.git.tui)
       (lib.optionals config.modules.works.devops.git.tuicr.enable g.works.devops.git.tuicr)
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
-      (lib.optionals config.modules.works.devops.terraform.ansible.enable g.works.devops.terraform.ansible)
-      (lib.optionals config.modules.works.devops.terraform.lint.enable g.works.devops.terraform.lint)
       (lib.optionals config.modules.works.devops.terraform.opentofu.enable g.works.devops.terraform.opentofu)
       (lib.optionals config.modules.works.devops.terraform.terramate.enable g.works.devops.terraform.terramate)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
-      (lib.optionals config.modules.works.e2e.tools.enable g.works.e2e.tools)
+      (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
+      (lib.optionals config.modules.works.e2e.enable g.works.e2e)
       (lib.optionals config.modules.works.pwn.penetration.enable g.works.pwn.penetration)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)
-      (lib.optionals config.modules.works.test.stress.enable g.works.test.stress)
-      (lib.optionals config.modules.works.websec.tools.enable g.works.websec.tools)
+      (lib.optionals config.modules.works.test.enable g.works.test)
+      (lib.optionals config.modules.works.websec.enable g.works.websec)
     ];
   };
 }

@@ -68,14 +68,15 @@
     works = {
       crawler.enable = true;
       pwn.recon.enable = true;
-      test.stress.enable = true;
-      e2e.tools.enable = true;
+      test.enable = true;
+      e2e.enable = true;
       cicd.enable = true;
       devops = {
         terraform = {
           enable = true;
           # lsp.enable = false;
         };
+        ansible.enable = true;
       };
     };
 

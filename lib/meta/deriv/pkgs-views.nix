@@ -5,7 +5,7 @@ let
   precommitTools =
     g.works.cicd.pre-commit.runner
     ++ g.works.cicd.pre-commit.formatter
-    ++ g.works.cicd.gh-actions.lint
+    ++ g.works.cicd.gh-actions
     ++ g.works.devops.git.commit
     ++ g.works.devops.git.security
     ++ g.works.devops.terraform.opentofu
@@ -28,8 +28,8 @@ let
   infraTools = {
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
     terramate = g.works.devops.terraform.terramate;
-    lint = g.works.devops.terraform.lint;
-    ci = g.langs.yaml.tools ++ g.works.cicd.gh-actions.lint ++ g.os.build-tool.go-task;
+    tools = g.works.devops.terraform.tools;
+    ci = g.langs.yaml.tools ++ g.works.cicd.gh-actions ++ g.os.build-tool.go-task;
   };
 in
 {
@@ -46,6 +46,6 @@ in
     {
       inherit task pc;
       infra = infraShell;
-      check = infraShell ++ g.works.cicd.gh-actions.lint;
+      check = infraShell ++ g.works.cicd.gh-actions;
     };
 }

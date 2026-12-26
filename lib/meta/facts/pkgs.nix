@@ -292,16 +292,17 @@ let
           opentofu = [ opentofu ];
           terranix = [ terranix ];
           terramate = [ terramate ];
-          lint = [
+          tools = [
             tflint
             terraform-docs
           ];
           # lsp = [ terraform-ls ];
-          ansible = [
-            ansible
-            ansible-lint
-          ];
         };
+
+        ansible = [
+          ansible
+          ansible-lint
+        ];
       };
 
       cicd = {
@@ -312,22 +313,22 @@ let
           ];
           formatter = [ treefmt ];
         };
-        gh-actions.lint = [
+        gh-actions = [
           actionlint
           zizmor
         ];
-        fluxcd.tools = [
+        fluxcd = [
           fluxcd
           fluxcd-operator
         ];
-        code-quality.tools = [ lychee ];
+        code-quality = [ lychee ];
       };
 
-      test.stress = [
+      test = [
         k6
         vegeta
       ];
-      e2e.tools = [ playwright ];
+      e2e = [ playwright ];
 
       pwn.recon = [
         nmap
@@ -339,7 +340,7 @@ let
         gau
       ];
 
-      websec.tools = [
+      websec = [
         katana
         nuclei
         nuclei-templates
