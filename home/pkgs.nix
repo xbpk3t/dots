@@ -55,9 +55,6 @@ in
         };
         cpp = {
           enable = lib.mkEnableOption "langs.cpp packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.cpp.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.cpp.runtime packages";
           };
@@ -541,9 +538,6 @@ in
         };
         cpp = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.cpp.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.cpp.enable (lib.mkDefault true);
           };
@@ -989,7 +983,6 @@ in
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
       (lib.optionals config.modules.infra.k8s.lsp.enable g.infra.k8s.lsp)
       (lib.optionals config.modules.langs.bash.lsp.enable g.langs.bash.lsp)
-      (lib.optionals config.modules.langs.cpp.lsp.enable g.langs.cpp.lsp)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
       (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)

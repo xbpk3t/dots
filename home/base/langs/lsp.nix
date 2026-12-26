@@ -9,7 +9,6 @@ let
   g = mylib.pkgsMeta { inherit pkgs; };
   lspSlices = {
     "langs.bash.lsp" = g.langs.bash.lsp;
-    "langs.cpp.lsp" = g.langs.cpp.lsp;
     "langs.golang.lsp" = g.langs.golang.lsp;
     "langs.lua.lsp" = g.langs.lua.lsp;
     "langs.markdown.lsp" = g.langs.markdown.lsp;

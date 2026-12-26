@@ -98,11 +98,7 @@ let
       };
 
       cpp = {
-        runtime = [
-          gcc
-          cmake
-        ];
-        lsp = [ clang-tools ];
+        runtime = [ gcc ];
       };
 
       bash = {
