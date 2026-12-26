@@ -21,10 +21,8 @@ in
       virtio disk, see this file).
 
       Defaults to true to preserve the historical behaviour of every nixos-vps
-      node. Desktop-family bases ship their own layout, so a host that imports
-      both bases (hosts/nixos-ws/vps) must keep exactly one of them enabled:
-      both define `fileSystems."/"`, and leaving both on fails evaluation on
-      conflicting fsType values.
+      node. Desktop-family bases ship their own layout; both define
+      `fileSystems."/"`, so only one layout may be enabled per host.
     '';
   };
 
