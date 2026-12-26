@@ -15,7 +15,7 @@ let
 in
 {
   imports = [
-    ../../../_base/nixos-vps/default.nix
+    ../../_base/default.nix
     ../../../../secrets/default.nix
   ];
 
@@ -48,10 +48,6 @@ in
 
   services = {
     resolved.settings.Resolve.FallbackDNS = lib.mkForce usDns;
-
-    # Match agt: Tailscale SSH would otherwise compete with OpenSSH for
-    # deploy-rs connections over the tailnet.
-    tailscale.extraSetFlags = [ "--ssh=false" ];
 
     # This box is used by someone who logs in as root with a password. The
     # NixOS baseline disables password auth globally; re-enable it for root
@@ -116,7 +112,6 @@ in
         # sshd/tailscaled 基线由模块固定加上，这里只声明本机增量。
         extraHealthUnits = [
           "sing-box.service"
-          "nezha-agent.service"
         ];
       };
     };

@@ -29,7 +29,7 @@ let
 in
 {
   imports = [
-    ../../../_base/nixos-vps/default.nix
+    ../../_base/default.nix
     ../../../../secrets/default.nix
   ];
 
@@ -71,7 +71,6 @@ in
       comin = {
         # sshd/tailscaled 基线由模块固定加上，这里只声明本机增量。
         extraHealthUnits = [
-          "nezha-agent.service"
           "tailscale-derper.service"
           "caddy.service"
         ];
@@ -163,11 +162,6 @@ in
     # （LUC-562：整个 boot 0 次 kill，机器在 reclaim 里假死）。
     # 100 = 去掉 swap 门槛，只按 MemAvailable 触发。
     earlyoom.freeSwapThreshold = 100;
-
-    # Tailscale SSH 已关闭（LUC-556 D 方案）：显式 --ssh=false，因为仅移除
-    # flag 不会改 daemon 的持久偏好。所有 SSH 走 OpenSSH over tailnet；
-    # deploy-rs 的 root 连接恢复正常，手机改用 SSH key（tag:ws + 22 grant）。
-    tailscale.extraSetFlags = [ "--ssh=false" ];
   };
 
   # 本地构建：4G agent 上限制并发，避免 OOM（nix-tools 默认 max-jobs=5）。

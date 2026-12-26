@@ -38,7 +38,7 @@ in
         ];
       message = ''
         VPS initrd 缺少 virtio 驱动：reboot 后会卡在 by-partlabel/NIXOS_ROOT。
-        检查 hosts/_base/nixos-vps/hardware.nix 的 boot.initrd.*（见 2026-04-28 复盘）。
+        检查 hosts/nixos-vps/_base/hardware.nix 的 boot.initrd.*（见 2026-04-28 复盘）。
       '';
     }
   ];
@@ -80,6 +80,10 @@ in
     };
 
     cron.enable = lib.mkDefault false;
+
+    # Tailscale SSH 已关闭（LUC-556 D 方案）：显式 --ssh=false，因为仅移除
+    # flag 不会改 daemon 的持久偏好。所有 SSH 走 OpenSSH over tailnet。
+    tailscale.extraSetFlags = [ "--ssh=false" ];
   };
 
   modules = {
@@ -117,6 +121,8 @@ in
     };
 
     infra = {
+      comin.extraHealthUnits = [ "nezha-agent.service" ];
+
       fail2ban.enable = true;
 
       gatus.check = {

@@ -72,7 +72,7 @@
     track = "nixos";
     subject = "wslg";
     units = [ "wslg-wayland-link" ];
-    source = "hosts/_base/nixos-wsl/default.nix";
+    source = "hosts/nixos-wsl/_base/default.nix";
     status = "accepted";
     reason = "custom WSLg integration; no upstream module";
   };

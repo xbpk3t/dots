@@ -2,7 +2,7 @@
   ...
 }:
 {
-  imports = [ ../../../_base/sm-vps/default.nix ];
+  imports = [ ../../_base/default.nix ];
 
   modules = {
     sm.sops.enable = true;

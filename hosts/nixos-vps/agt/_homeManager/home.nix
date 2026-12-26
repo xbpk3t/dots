@@ -1,17 +1,13 @@
 {
   config,
-  hostMeta,
   inputs,
   mylib,
   pkgs,
   ...
 }:
-let
-  tailnetIp = hostMeta.tailscale.ip;
-in
 {
   imports = [
-    ../../../_base/nixos-vps/home.nix
+    ../../_base/home.nix
   ]
   ++ map (p: inputs.import-tree (mylib.relativeToRoot p)) [
     "home/base"
@@ -41,10 +37,7 @@ in
       };
       images-cli.tools.enable = true;
       diagram.graph.enable = true;
-      disk = {
-        tools.enable = true;
-        clean.enable = false;
-      };
+      disk.tools.enable = true;
       gpg.enable = true;
       linux-pkgs.enable = true;
       network.tools.enable = true;
@@ -56,29 +49,19 @@ in
         driver = "microfetch";
       };
 
-      helix.enable = true;
-
       herdr-core = {
-        enable = true;
         settings.restore_screen = false;
         holdMemoryMax = "2400M";
         holdMemorySwapMax = "1G";
       };
 
-      rex-server.enable = true;
-
       ssh-hosts = {
         enable = true;
         github.enable = true;
       };
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
     };
 
     mw = {
-      db.tools.enable = true;
       db.migrate.enable = true;
       gateway.enable = true;
     };
@@ -90,7 +73,6 @@ in
       e2e.tools.enable = true;
       cicd.enable = true;
       devops = {
-        git.enable = true;
         terraform = {
           enable = true;
           # lsp.enable = false;
@@ -99,37 +81,23 @@ in
     };
 
     AI = {
-      apm.enable = true;
       ocr.enable = true;
 
       dimcode.enable = true;
 
-      claude = {
-        enable = true;
-        permissionMode = "yolo";
-      };
-      pi.enable = true;
-      skills.enable = true;
+      claude.permissionMode = "yolo";
 
-      deja = {
-        enable = true;
-        sync.peers = [
-          "nixos-vps-dev"
-          "macos-ws-mba"
-          "hm-lightvela"
-        ];
-      };
+      deja.sync.peers = [
+        "nixos-vps-dev"
+        "macos-ws-mba"
+        "hm-lightvela"
+      ];
 
       mcp.httpServers = [
         "github"
         "context7"
       ];
       dagu = {
-        enable = true;
-        web.enable = false;
-        host = tailnetIp;
-        port = 8081;
-        schedulerPort = 8091;
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };
@@ -144,18 +112,6 @@ in
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };
-
-      dsh.enable = false;
-
-      opencode = {
-        enable = false;
-        web = {
-          enable = false;
-          bindAddress = tailnetIp;
-          port = 4096;
-        };
-      };
-
     };
 
     xdg.enable = true;
@@ -180,7 +136,6 @@ in
         enable = true;
         # lsp.enable = false;
       };
-      rust.enable = false;
       shell = {
         lint.enable = true;
         format.enable = true;

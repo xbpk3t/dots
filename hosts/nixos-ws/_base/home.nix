@@ -32,10 +32,7 @@
       };
       images-cli.tools.enable = true;
       diagram.graph.enable = true;
-      disk = {
-        tools.enable = true;
-        clean.enable = false;
-      };
+      disk.tools.enable = true;
       gpg.enable = true;
       linux-pkgs.enable = true;
       network.tools.enable = true;
@@ -48,7 +45,6 @@
       fetch = {
         enable = true;
         driver = "macchina";
-        tools.enable = false;
       };
       herdr-app.enable = true;
       sys-mon.tools.enable = true;
@@ -62,8 +58,6 @@
       db.migrate.enable = true;
       gateway.enable = true;
     };
-
-    devops.hunk.enable = false;
 
     works = {
       crawler.enable = true;
@@ -83,21 +77,16 @@
       vicinae.enable = true;
       media.mpv.enable = true;
       chromium.enable = true;
-      zed.enable = false;
-      ghostty.enable = false;
-      firefox.enable = false;
     };
 
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      codex.enable = false;
       claude = {
         enable = true;
         permissionMode = "yolo";
       };
       pi.enable = true;
-      dsh.enable = false;
       dagu = {
         enable = true;
         schedulerPort = 0;
@@ -135,10 +124,6 @@
         tools.enable = true;
       };
       python.enable = true;
-      rust = {
-        enable = false;
-        # lsp.enable = true;
-      };
       shell = {
         lint.enable = true;
         format.enable = true;

@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    ../../../_base/nixos-wsl
+    ../../_base
     inputs.sops-nix.nixosModules.sops
     (mylib.relativeToRoot "secrets/default.nix")
   ];

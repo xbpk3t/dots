@@ -1,3 +1,3 @@
 _: {
-  imports = [ ../../../_base/nixos-desktop/home.nix ];
+  imports = [ ../../_base/home.nix ];
 }

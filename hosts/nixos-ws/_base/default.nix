@@ -23,6 +23,17 @@
   networking = {
     inherit (globals.networking) nameservers;
     useHostResolvConf = lib.mkForce false;
+
+    # GNOME Wi-Fi 依赖 NetworkManager。
+    #
+    # 注意：dns 值最终会被 modules/nixos/infra/mihomo-client.nix mkForce 成
+    # "none"（桌面层默认开 mihomo，NM 不能改 resolv.conf，否则 DHCP DNS 会绕过
+    # TUN）。这里保留 systemd-resolved 是为了不依赖 mihomo 模块时的自解释性；
+    # 若以后关掉 mihomo，删掉 dns 行即可回到默认。
+    networkmanager = {
+      enable = true;
+      dns = "systemd-resolved";
+    };
   };
 
   services.resolved = {
@@ -38,6 +49,14 @@
   users.users.${globals.identity.user.username}.linger = true;
 
   boot.enableContainers = true;
+
+  # 永不睡眠：只阻断 suspend/hibernate，不影响 poweroff / 桌面关机。
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = "no";
+    AllowHibernation = "no";
+    AllowSuspendThenHibernate = "no";
+    AllowHybridSleep = "no";
+  };
 
   modules = {
     hardware.bluetooth.enable = lib.mkDefault true;

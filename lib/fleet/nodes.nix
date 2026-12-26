@@ -168,13 +168,13 @@ let
       ) children;
     in
     assert lib.assertMsg (!(entries ? "meta.nix"))
-      "fleet: '${topName}' is a top-level node; nodes must live at hosts/<family>/<machine>/, shared layers at hosts/_base/<name>/";
+      "fleet: '${topName}' is a top-level node; nodes must live at hosts/<family>/<machine>/, shared layers at hosts/<family>/_base/";
     assert lib.assertMsg (nameSegment topName)
       "fleet: family '${topName}' must be lowercase [a-z0-9-] (it becomes part of every hostname)";
     assert lib.assertMsg (children != { })
       "fleet: family '${topName}' has no machines; add hosts/${topName}/<machine>/ or delete the directory";
     assert lib.assertMsg (strays == [ ])
-      "fleet: hosts/${topName}/ has non-node dirs: ${lib.concatStringsSep ", " strays} (prefix with _ for a non-node dir, or move shared layers to hosts/_base/)";
+      "fleet: hosts/${topName}/ has non-node dirs: ${lib.concatStringsSep ", " strays} (prefix with _ for a non-node dir, or move shared layers to hosts/<family>/_base/)";
     assert lib.assertMsg (lib.all nameSegment (
       lib.attrNames children
     )) "fleet: machine dirs under hosts/${topName}/ must be lowercase [a-z0-9-]";

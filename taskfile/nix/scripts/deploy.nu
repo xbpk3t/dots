@@ -332,7 +332,7 @@ def "main hm" [
     }
 
     let playbook_rel = if ($playbook | is-empty) {
-        'hosts/_base/hm/ansible/bootstrap.yml'
+        'hosts/hm/_base/ansible/bootstrap.yml'
     } else {
         $playbook
     }

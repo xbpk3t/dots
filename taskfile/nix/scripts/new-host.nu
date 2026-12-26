@@ -17,12 +17,12 @@ def validate-segment [label: string, value: string]: nothing -> nothing {
 }
 
 def validate-base [root: path, base: string]: nothing -> path {
-    let base_root = $root | path join 'hosts' '_base'
-    assert-dir $base_root --label 'hosts/_base' | ignore
+    let hosts_root = $root | path join 'hosts'
+    assert-dir $hosts_root --label 'hosts' | ignore
     let entries = (try {
-        ls $base_root
+        ls $hosts_root
     } catch {|err|
-        fail $'failed to list hosts/_base: ($err.msg)'
+        fail $'failed to list hosts: ($err.msg)'
     })
     let available = (
         $entries
@@ -30,7 +30,7 @@ def validate-base [root: path, base: string]: nothing -> path {
         | get name
         | each {|p| $p | path basename }
         | where {|b|
-            let dir = $base_root | path join $b
+            let dir = $hosts_root | path join $b '_base'
             (
                 ($b not-in $SYSTEM_MANAGER_BASES)
                 and ($REQUIRED_BASE_FILES | all {|f| (($dir | path join $f) | path exists) })
@@ -38,19 +38,19 @@ def validate-base [root: path, base: string]: nothing -> path {
         }
         | sort
     )
-    let path = $base_root | path join $base
+    let path = $hosts_root | path join $base '_base'
     if not ($path | path exists) {
-        fail $'base 不存在: hosts/_base/($base)。可选: ($available | str join ", ")'
+        fail $'base 不存在: hosts/($base)/_base。可选: ($available | str join ", ")'
     }
     if not ($base in $available) {
-        fail $'base 不可用: hosts/_base/($base)（需要 default.nix + home.nix，且不能是 systemManager）。可选: ($available | str join ", ")'
+        fail $'base 不可用: hosts/($base)/_base（需要 default.nix + home.nix，且不能是 systemManager）。可选: ($available | str join ", ")'
     }
     $path
 }
 
 def render-meta [family: string, machine: string, state_version: string, base: string]: nothing -> string {
     let role = if $base == 'nixos-vps' { 'vps' } else { 'ws' }
-    let form = if $base == 'nixos-desktop' { 'physical' } else { 'vm' }
+    let form = if $base == 'nixos-ws' { 'physical' } else { 'vm' }
     $'# ($machine): fleet-visible facts only.
 # 节点名由路径 hosts/($family)/($machine) 派生为 "($family)-($machine)"。
 #
@@ -89,18 +89,19 @@ def render-meta [family: string, machine: string, state_version: string, base: s
 '
 }
 
-def render-default [base: string]: nothing -> string {
+def render-default [family: string, base: string]: nothing -> string {
+    let base_import = if $family == $base { '../../_base' } else { $'../../../($base)/_base' }
     $'{ lib, ... }:
 {
   imports = [
-    ../../../_base/($base)
+    ($base_import)
     # sops secrets：user-group.nix 等模块要读 ME_PASS_HASH 等 secret，
     # 缺这一行 eval 会直接报 attribute 缺失。
     ../../../../secrets/default.nix
   ];
 
   # TODO: 机器级差异写在这里（引导器、网卡形态、GPU、电源策略）。
-  # 类型层已经在 _base/($base) 里给了 mkDefault 基线，这里只写覆盖。
+  # 类型层已经在 hosts/($base)/_base 里给了 mkDefault 基线，这里只写覆盖。
 
   # VPS base 默认开 nezha agent，但它要求每台机器一个固定 uuid。
   # 模板默认关掉：新机器先能 eval 通过，要监控时再生成 uuid 并打开。
@@ -113,20 +114,21 @@ def render-default [base: string]: nothing -> string {
 '
 }
 
-def render-home [base: string]: nothing -> string {
+def render-home [family: string, base: string]: nothing -> string {
+    let base_import = if $family == $base { '../../_base/home.nix' } else { $'../../../($base)/_base/home.nix' }
     $'{ ... }:
 {
   imports = [
-    ../../../_base/($base)/home.nix
+    ($base_import)
   ];
 
-  # TODO: 节点级 home 差异写在这里。类型层的开关见 _base/($base)/home.nix。
+  # TODO: 节点级 home 差异写在这里。类型层的开关见 hosts/($base)/_base/home.nix。
 }
 '
 }
 
 def create-target [root: path, base: string, target: path]: nothing -> nothing {
-    let base_dir = $root | path join 'hosts' '_base' $base
+    let base_dir = $root | path join 'hosts' $base '_base'
     for f in $REQUIRED_BASE_FILES {
         let src = $base_dir | path join $f
         if not ($src | path exists) {
@@ -162,7 +164,7 @@ def require-git []: nothing -> string {
 def main [
     family: string
     machine: string
-    --base: string = 'nixos-vps'
+    --base: string = ''
     --dry-run
 ] {
     validate-segment 'family' $family
@@ -171,7 +173,8 @@ def main [
     let git = require-git
 
     let root = (find-repo-root)
-    let base_dir = (validate-base $root $base)
+    let base_name = if ($base | is-empty) { $family } else { $base }
+    let base_dir = (validate-base $root $base_name)
     let node = $'($family)-($machine)'
     let target = $root | path join 'hosts' $family $machine
     # git 要相对仓库根的路径：绝对路径在 git rm 里行为不一致。
@@ -196,14 +199,14 @@ def main [
     }
 
     print $'■ 计划：'
-    print $'  base   : hosts/_base/($base)  (($base_dir))'
+    print $'  base   : hosts/($base_name)/_base  (($base_dir))'
     print $'  target : ($target)'
     print $'  node   : ($node)'
     print $'  文件   : meta.nix _nixos/default.nix _homeManager/home.nix'
 
     if $dry_run {
         print-plan 'new-host' {
-            base: $'hosts/_base/($base)'
+            base: $'hosts/($base_name)/_base'
             target: $target
             node: $node
             files: 'meta.nix _nixos/default.nix _homeManager/home.nix'
@@ -220,11 +223,11 @@ def main [
     }
 
     try {
-        create-target $root $base $target
+        create-target $root $base_name $target
         let state_version = '26.05'
-        render-meta $family $machine $state_version $base | save --force ($target | path join 'meta.nix')
-        render-default $base | save --force ($target | path join '_nixos' 'default.nix')
-        render-home $base | save --force ($target | path join '_homeManager' 'home.nix')
+        render-meta $family $machine $state_version $base_name | save --force ($target | path join 'meta.nix')
+        render-default $family $base_name | save --force ($target | path join '_nixos' 'default.nix')
+        render-home $family $base_name | save --force ($target | path join '_homeManager' 'home.nix')
 
         # flake eval 只看得见 git 索引里的文件；新目录必须先 add 才能被求值。
         let add = (run-capture [$git 'add' '--' $rel] --cwd $root)

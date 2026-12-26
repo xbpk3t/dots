@@ -33,10 +33,7 @@
       };
       images-cli.tools.enable = true;
       diagram.graph.enable = true;
-      disk = {
-        tools.enable = true;
-        clean.enable = false;
-      };
+      disk.tools.enable = true;
       gpg.enable = true;
       network.tools.enable = true;
       ssh.tools.enable = true;
@@ -44,7 +41,6 @@
       helix.enable = true;
       # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
       nvim.enable = true;
-      yazi.enable = false;
       ssh-hosts = {
         enable = true;
       };
@@ -54,7 +50,6 @@
       fetch = {
         enable = true;
         driver = "macchina";
-        tools.enable = false;
       };
       herdr-app.enable = true;
       docker = {
@@ -78,8 +73,6 @@
       gateway.enable = true;
     };
 
-    devops.hunk.enable = false;
-
     works = {
       crawler.enable = true;
       pwn.recon.enable = true;
@@ -94,22 +87,17 @@
 
     desktop = {
       stylix.enable = true;
-
-      ghostty.enable = false;
-
       zed.enable = true;
     };
 
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      codex.enable = false;
       claude = {
         enable = true;
         permissionMode = "yolo";
       };
       pi.enable = true;
-      dsh.enable = false;
 
       dimcode.enable = true;
 
@@ -152,10 +140,6 @@
         tools.enable = true;
       };
       python.enable = true;
-      rust = {
-        enable = false;
-        # lsp.enable = true;
-      };
       shell = {
         lint.enable = true;
         format.enable = true;

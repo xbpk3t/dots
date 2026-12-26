@@ -17,7 +17,7 @@
     ];
   };
 
-  # fileSystems 归 disko 所有（hosts/_base/nixos-desktop/disko.nix）。
+  # fileSystems 归 disko 所有（hosts/nixos-ws/_base/disko.nix）。
   # 这里不能再声明 fileSystems."/" 或 "/boot"：disko 会自己生成，两份定义会在
   # fsType/device 上直接冲突（by-label vs by-partlabel）。
   swapDevices = [ ];

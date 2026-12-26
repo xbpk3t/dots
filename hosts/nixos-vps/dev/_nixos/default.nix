@@ -34,7 +34,7 @@ let
 in
 {
   imports = [
-    ../../../_base/nixos-vps/default.nix
+    ../../_base/default.nix
     ../../../../secrets/default.nix
   ];
 
@@ -55,7 +55,6 @@ in
           "docker.service"
           "sing-box.service"
           "nezha.service"
-          "nezha-agent.service"
           "tailscale-serve.service"
         ];
       };
