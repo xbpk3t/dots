@@ -37,7 +37,6 @@ allow-darwin:
 allow-linux:
   - ffmpeg
   - gallery-dl
-  - kubebuilder
   - qt5ct
   - qt6ct
   - qtstyleplugin-kvantum

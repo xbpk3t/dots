@@ -377,31 +377,17 @@ let
           kubectl
           kubectx
           kubie
-          kubefwd
-          kube-capacity
-          kubectl-graph
-          kubecm
-          kubecfg
           kustomize
           kustomize-sops
           stern
         ];
-        cluster = [
-          compose2nix
-          kompose
-          cilium-cli
-          kubebuilder
-          kubevirt
-        ];
         security = [
-          kube-linter
           kubernetes-polaris
           conftest
         ];
         helm = [
           helm-dashboard
           kubernetes-helm
-          helmfile
           kubernetes-helmPlugins.helm-diff
         ];
         # lsp = [ helm-ls ];

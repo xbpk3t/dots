@@ -19,9 +19,6 @@ in
         };
         k8s = {
           enable = lib.mkEnableOption "infra.k8s packages";
-          cluster = {
-            enable = lib.mkEnableOption "infra.k8s.cluster packages";
-          };
           helm = {
             enable = lib.mkEnableOption "infra.k8s.helm packages";
           };
@@ -413,9 +410,6 @@ in
         };
         k8s = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          cluster = {
-            enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
-          };
           helm = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
@@ -796,7 +790,6 @@ in
 
     home.packages = lib.concatLists [
       (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
-      (lib.optionals config.modules.infra.k8s.cluster.enable g.infra.k8s.cluster)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
       (lib.optionals config.modules.infra.k8s.security.enable g.infra.k8s.security)
