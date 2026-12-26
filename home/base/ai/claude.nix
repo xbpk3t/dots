@@ -152,7 +152,6 @@ in
 
           OPENAI_API_KEY = "$(cat ${config.sops.secrets.LLM_GATEWAY.path})";
           LLM_GATEWAY = "$(cat ${config.sops.secrets.LLM_GATEWAY.path})";
-          OPENCODE_API_KEY = "$(cat ${config.sops.secrets.OPENCODE_API_KEY.path})";
 
           LLM_ANY_TOKEN = "$(cat ${config.sops.secrets.LLM_ANY_TOKEN.path})";
         };

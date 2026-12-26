@@ -29,10 +29,6 @@
       "to": "github_actions_secret.secret_UPDATE_FLAKE_LOCK_PAT"
     },
     {
-      "id": "dots:OPENCODE_API_KEY",
-      "to": "github_actions_secret.secret_OPENCODE_API_KEY"
-    },
-    {
       "id": "dots:LLM_GATEWAY",
       "to": "github_actions_secret.secret_LLM_GATEWAY"
     },
@@ -78,11 +74,6 @@
         "repository": "dots",
         "secret_name": "LLM_GATEWAY",
         "value": "${var.LLM_GATEWAY}"
-      },
-      "secret_OPENCODE_API_KEY": {
-        "repository": "dots",
-        "secret_name": "OPENCODE_API_KEY",
-        "value": "${var.OPENCODE_API_KEY}"
       },
       "secret_TAILSCALE_API_KEY": {
         "repository": "dots",
@@ -364,16 +355,6 @@
         {
           "condition": "${length(var.LLM_GATEWAY) > 0}",
           "error_message": "LLM_GATEWAY 需要由 sops/环境变量注入非空值"
-        }
-      ]
-    },
-    "OPENCODE_API_KEY": {
-      "sensitive": true,
-      "type": "string",
-      "validation": [
-        {
-          "condition": "${length(var.OPENCODE_API_KEY) > 0}",
-          "error_message": "OPENCODE_API_KEY 需要由 sops/环境变量注入非空值"
         }
       ]
     },

@@ -80,7 +80,6 @@ in
 
       LLM_GATEWAY = mkUserSecret "LLM/Gateway";
       LLM_ANY_TOKEN = mkUserSecret "LLM/AnyRouter";
-      OPENCODE_API_KEY = mkUserSecret "LLM/OpenCode";
 
       PROXY_UUID = mkRootSecret "proxy/UUID";
       PROXY_PRI_KEY = mkRootSecret "proxy/pri_key";
