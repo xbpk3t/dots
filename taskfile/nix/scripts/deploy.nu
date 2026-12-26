@@ -285,7 +285,7 @@ def "main hm" [
     --dry-run
 ]: nothing -> nothing {
     if (which ansible-playbook | is-empty) {
-        require-command 'ansible-playbook' --hint 'enable works.devops.ansible' | ignore
+        require-command 'ansible-playbook' --hint 'enable modules.works.devops.ansible.enable' | ignore
     }
 
     let ctx = (get-deploy-context)
