@@ -146,149 +146,119 @@ let
     };
 
     os = {
-      shell-tools = {
+      shell = {
         interactive = [ gum ];
         urls = [ xurls ];
         replace = [ sd ];
-      };
-
-      fetch = {
-        tools = [ microfetch ];
-      };
-
-      direnv = {
-        tools = [
+        completion = [
+          zsh-completions
+          carapace
+        ];
+        dev-env = [
           devbox
           devenv
         ];
       };
 
-      ssh = {
-        tools = [
-          sshpass
-          lazyssh
-        ];
+      build-tool = {
+        go-task = [ go-task ];
+        makefile = [ gnumake ];
       };
-
-      android.tools = [
-        android-tools
-        scrcpy
-      ];
 
       network = {
-        tools = [
-          fping
+        dns = [
           dig
           dnslookup
+        ];
+        probe = [
+          fping
           gping
           trippy
-          lsof
-          tcpdump
-          trzsz-ssh
-          procs
+        ];
+        connect = [
           netcat
           websocat
+        ];
+        capture = [
+          tcpdump
           tcpflow
-          ipcalc
+        ];
+        ip = [ ipcalc ];
+        ssh = [
+          sshpass
+          lazyssh
+          trzsz-ssh
+        ];
+        http = [
+          curl
+          xh
         ];
       };
 
-      zsh = {
-        tools = [
-          zsh-completions
-          carapace
-        ];
-      };
-
-      taskfile = {
-        runner = [ go-task ];
-        make = [ gnumake ];
-      };
-
-      sys-mon.tools = [ lazyjournal ];
-
-      diagram = {
-        tools = [
-          mermaid-cli
-          plantuml
-          pikchr
-          d2
-        ];
-        graph = [ graphviz ];
-      };
-
-      images-cli.tools = [
-        ffmpeg
-        imagemagick
-        libwebp
-        exiftool
-      ];
-
-      http.clients = [
-        curl
-        xh
-      ];
-
-      system = {
-        archive = [
-          ouch-rar
-          xz
-          zstd
-        ];
+      container = {
         cli = [
-          file
-          which
+          docker
+          docker-credential-helpers
+          ctop
         ];
-      };
-
-      disk = {
-        tools = [
-          smartmontools
-          dua
-          gdu
-          dysk
-        ];
-        clean = [ bleachbit ];
-      };
-
-      docker.cli = [
-        docker
-        docker-credential-helpers
-        ctop
-      ];
-      image = {
-        tools = [
+        image = [
           dive
           docker-slim
         ];
         # lsp = [ dockerfile-language-server ];
+        security = [
+          trivy
+          syft
+          grype
+        ];
       };
-      cntr-sec.tools = [
-        trivy
-        syft
-        grype
+
+      system = {
+        compress = [
+          ouch-rar
+          xz
+          zstd
+        ];
+        base = [
+          file
+          which
+        ];
+        disk = {
+          inspect = [
+            smartmontools
+            dua
+            gdu
+            dysk
+          ];
+          clean = [ bleachbit ];
+        };
+        monitor = [ lazyjournal ];
+        process = [
+          lsof
+          procs
+        ];
+      };
+
+      media = {
+        images = [
+          ffmpeg
+          imagemagick
+          libwebp
+          exiftool
+        ];
+      };
+
+      android = [
+        android-tools
+        scrcpy
       ];
 
-      nix-tools = {
-        packaging = [
-          noogle-search
+      nixos = {
+        pack = [
           nvfetcher
-          crane
           nurl
         ];
-        analysis = [
-          nixtract
-          hydra-check
-          nix-melt
-          nix-tree
-          nix-converter
-        ];
-        cli = [
-          nix-output-monitor
-          nixos-anywhere
-          deploy-rs
-          cloudflared
-        ];
+        analysis = [ hydra-check ];
       };
     };
 

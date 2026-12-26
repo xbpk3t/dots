@@ -6,13 +6,13 @@
   ...
 }:
 let
-  cfgPackaging = config.modules.os.nix-tools.packaging;
-  nt = config.modules.os.nix-tools;
+  cfgPack = config.modules.os.nixos.pack;
+  nt = config.modules.os.nixos;
   nixUnitLeaves = [
     nt.analysis
     config.modules.langs.nix.lint
     # config.modules.langs.nix.lsp
-    nt.packaging
+    nt.pack
   ];
   anyEnabled = lib.any (leaf: leaf.enable) nixUnitLeaves;
 in
@@ -24,11 +24,7 @@ in
       ];
     }
 
-    (lib.mkIf cfgPackaging.enable {
-      programs.zsh.shellAliases = {
-        noogle = "noogle-search";
-      };
-
+    (lib.mkIf cfgPack.enable {
       programs.nix-init.enable = true;
     })
   ];

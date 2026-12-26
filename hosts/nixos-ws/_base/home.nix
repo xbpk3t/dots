@@ -20,23 +20,23 @@
     };
 
     os = {
-      nix-tools = {
-        packaging.enable = true;
+      nixos = {
+        pack.enable = true;
         analysis.enable = true;
       };
-      system.enable = true;
-      http.clients.enable = true;
-      shell-tools = {
+      system = {
+        enable = true;
+        disk.clean.enable = false;
+      };
+      shell = {
         interactive.enable = true;
         urls.enable = true;
+        dev-env.enable = true;
       };
-      images-cli.tools.enable = true;
-      diagram.graph.enable = true;
-      disk.tools.enable = true;
+      media.images.enable = true;
       gpg.enable = true;
       linux-pkgs.enable = true;
-      network.tools.enable = true;
-      ssh.tools.enable = true;
+      network.enable = true;
       nh.enable = true;
       helix.enable = true;
       yazi.enable = true;
@@ -47,8 +47,7 @@
         driver = "macchina";
       };
       herdr-app.enable = true;
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
+      build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };

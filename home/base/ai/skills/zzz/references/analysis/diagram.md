@@ -26,7 +26,7 @@ desc: diagram 唯一入口；how-it-works 运行时图 + 固定命名/位置纪�
 2. 命名必须 `<name>.<tool>.<diagram>.<ext>`（例 `repomix-runtime.mermaid.flowchart.mmd`）；`<name>` 用用户提供或英文 slug；SVG 同名同 stem 但扩展名不同。
 3. 复杂度上限：约 ≤12 msg(sequence) 或 ≤12 nodes(flow/state)；更大就收窄问题并注明剪掉的内容。
 4. 每个 participant/node 必须标；edge/message 带动词；禁止无标签箭头；语法最小 ASCII，不加不必要样式。
-5. 渲染默认不做（前端 /api/diagram + Kroki/CDN 运行时渲染）；仅当调用方明确要求本地 SVG 时，才走本地渲染 fallback（Mermaid CLI / plantuml / d2）。
+5. 渲染默认不做（前端 /api/diagram + Kroki/CDN 运行时渲染）；仅当调用方明确要求 SVG 时，通过 Kroki 生成，不依赖本地 CLI。
 6. 用户显式指定类型/工具时优先，除非与 diagram-picker 的默认冲突。
 7. 本步必须调用 Skill 工具尝试加载 diagram-picker；不可因「推测不可用」跳过调用。确认不可用后（拒绝或不可见）才走 fallback。
 8. 向 diagram-picker 传入至少：intent: how-it-works；topic / 要回答的问题（一句）；用户若指定图种或工具，原样转发。

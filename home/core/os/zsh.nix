@@ -6,7 +6,7 @@
   ...
 }:
 {
-  modules.os.zsh.tools.enable = lib.mkDefault true;
+  modules.os.shell.completion.enable = lib.mkDefault true;
 
   programs.zsh = {
     enable = true;

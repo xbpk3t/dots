@@ -39,8 +39,8 @@
       nh.enable = true;
       helix.enable = true;
       herdr-core.enable = true;
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
+      system.monitor.enable = true;
+      build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
       rex-server.enable = true;

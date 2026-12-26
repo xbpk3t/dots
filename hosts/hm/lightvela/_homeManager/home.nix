@@ -15,7 +15,7 @@
 
     "home/base/os/shell/direnv.nix"
     "home/base/os/shell/helix.nix"
-    "home/base/os/nix-tools.nix"
+    "home/base/os/nixos.nix"
 
     "home/base/ai/apm.nix"
     "home/base/ai/claude.nix"
@@ -56,7 +56,8 @@
       };
 
       helix.enable = true;
-      sys-mon.tools.enable = true;
+      shell.dev-env.enable = false;
+      system.monitor.enable = true;
     };
 
     langs = {

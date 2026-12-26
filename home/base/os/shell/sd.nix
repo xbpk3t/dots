@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  modules.os.shell-tools.replace.enable = lib.mkDefault true;
+  modules.os.shell.replace.enable = lib.mkDefault true;
 
   programs.zsh.initContent = lib.mkAfter ''
     replace() {

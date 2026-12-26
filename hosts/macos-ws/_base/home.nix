@@ -22,22 +22,22 @@
     };
 
     os = {
-      nix-tools = {
-        packaging.enable = true;
+      nixos = {
+        pack.enable = true;
         analysis.enable = true;
       };
-      system.enable = true;
-      http.clients.enable = true;
-      shell-tools = {
+      system = {
+        enable = true;
+        disk.clean.enable = false;
+      };
+      shell = {
         interactive.enable = true;
         urls.enable = true;
+        dev-env.enable = true;
       };
-      images-cli.tools.enable = true;
-      diagram.graph.enable = true;
-      disk.tools.enable = true;
+      media.images.enable = true;
       gpg.enable = true;
-      network.tools.enable = true;
-      ssh.tools.enable = true;
+      network.enable = true;
       nh.enable = true;
       helix.enable = true;
       # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
@@ -51,17 +51,9 @@
         driver = "macchina";
       };
       herdr-app.enable = true;
-      docker = {
-        cli.enable = true;
-      };
-      image = {
-        tools.enable = true;
-        # lsp.enable = true;
-      };
-      cntr-sec.tools.enable = true;
+      container.enable = true;
       colima.enable = true;
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
+      build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
     };

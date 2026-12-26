@@ -14,6 +14,8 @@ let
     .${cfg.driver};
 in
 {
+  options.modules.os.fetch.enable = lib.mkEnableOption "system fetch alias";
+
   options.modules.os.fetch.driver = lib.mkOption {
     type = lib.types.enum [
       "microfetch"
@@ -24,7 +26,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    modules.os.fetch.tools.enable = lib.mkIf (cfg.driver == "macchina") (lib.mkOverride 500 false);
+    home.packages = lib.optionals (cfg.driver == "microfetch") [ pkgs.microfetch ];
 
     programs.zsh.shellAliases.ff = lib.mkDefault (lib.getExe driverPkg);
 

@@ -29,7 +29,7 @@ let
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
     terramate = g.works.devops.terraform.terramate;
     lint = g.works.devops.terraform.lint;
-    ci = g.langs.yaml.tools ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
+    ci = g.langs.yaml.tools ++ g.works.cicd.gh-actions.lint ++ g.os.build-tool.go-task;
   };
 in
 {
@@ -39,8 +39,8 @@ in
 
   ci =
     let
-      task = g.os.taskfile.runner ++ g.works.devops.git.security;
-      pc = g.os.taskfile.runner ++ precommitTools;
+      task = g.os.build-tool.go-task ++ g.works.devops.git.security;
+      pc = g.os.build-tool.go-task ++ precommitTools;
       infraShell = task ++ infraTools.opentofu ++ infraTools.terramate;
     in
     {

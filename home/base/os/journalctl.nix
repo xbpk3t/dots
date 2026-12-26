@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.modules.os.sys-mon.tools;
+  cfg = config.modules.os.system.monitor;
   yamlFormat = pkgs.formats.yaml { };
 in
 {

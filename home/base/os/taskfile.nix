@@ -6,8 +6,8 @@
   ...
 }:
 let
-  runner = config.modules.os.taskfile.runner;
-  make = config.modules.os.taskfile.make;
+  runner = config.modules.os.build-tool.go-task;
+  make = config.modules.os.build-tool.makefile;
 in
 {
   config = lib.mkIf (runner.enable || make.enable) {

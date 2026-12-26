@@ -223,134 +223,107 @@ in
         enable = lib.mkEnableOption "os packages";
         android = {
           enable = lib.mkEnableOption "os.android packages";
-          tools = {
-            enable = lib.mkEnableOption "os.android.tools packages";
+        };
+        build-tool = {
+          enable = lib.mkEnableOption "os.build-tool packages";
+          go-task = {
+            enable = lib.mkEnableOption "os.build-tool.go-task packages";
+          };
+          makefile = {
+            enable = lib.mkEnableOption "os.build-tool.makefile packages";
           };
         };
-        cntr-sec = {
-          enable = lib.mkEnableOption "os.cntr-sec packages";
-          tools = {
-            enable = lib.mkEnableOption "os.cntr-sec.tools packages";
-          };
-        };
-        diagram = {
-          enable = lib.mkEnableOption "os.diagram packages";
-          graph = {
-            enable = lib.mkEnableOption "os.diagram.graph packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "os.diagram.tools packages";
-          };
-        };
-        direnv = {
-          enable = lib.mkEnableOption "os.direnv packages";
-          tools = {
-            enable = lib.mkEnableOption "os.direnv.tools packages";
-          };
-        };
-        disk = {
-          enable = lib.mkEnableOption "os.disk packages";
-          clean = {
-            enable = lib.mkEnableOption "os.disk.clean packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "os.disk.tools packages";
-          };
-        };
-        docker = {
-          enable = lib.mkEnableOption "os.docker packages";
+        container = {
+          enable = lib.mkEnableOption "os.container packages";
           cli = {
-            enable = lib.mkEnableOption "os.docker.cli packages";
+            enable = lib.mkEnableOption "os.container.cli packages";
+          };
+          image = {
+            enable = lib.mkEnableOption "os.container.image packages";
+          };
+          security = {
+            enable = lib.mkEnableOption "os.container.security packages";
           };
         };
-        fetch = {
-          enable = lib.mkEnableOption "os.fetch packages";
-          tools = {
-            enable = lib.mkEnableOption "os.fetch.tools packages";
-          };
-        };
-        http = {
-          enable = lib.mkEnableOption "os.http packages";
-          clients = {
-            enable = lib.mkEnableOption "os.http.clients packages";
-          };
-        };
-        image = {
-          enable = lib.mkEnableOption "os.image packages";
-          tools = {
-            enable = lib.mkEnableOption "os.image.tools packages";
-          };
-        };
-        images-cli = {
-          enable = lib.mkEnableOption "os.images-cli packages";
-          tools = {
-            enable = lib.mkEnableOption "os.images-cli.tools packages";
+        media = {
+          enable = lib.mkEnableOption "os.media packages";
+          images = {
+            enable = lib.mkEnableOption "os.media.images packages";
           };
         };
         network = {
           enable = lib.mkEnableOption "os.network packages";
-          tools = {
-            enable = lib.mkEnableOption "os.network.tools packages";
+          capture = {
+            enable = lib.mkEnableOption "os.network.capture packages";
+          };
+          connect = {
+            enable = lib.mkEnableOption "os.network.connect packages";
+          };
+          dns = {
+            enable = lib.mkEnableOption "os.network.dns packages";
+          };
+          http = {
+            enable = lib.mkEnableOption "os.network.http packages";
+          };
+          ip = {
+            enable = lib.mkEnableOption "os.network.ip packages";
+          };
+          probe = {
+            enable = lib.mkEnableOption "os.network.probe packages";
+          };
+          ssh = {
+            enable = lib.mkEnableOption "os.network.ssh packages";
           };
         };
-        nix-tools = {
-          enable = lib.mkEnableOption "os.nix-tools packages";
+        nixos = {
+          enable = lib.mkEnableOption "os.nixos packages";
           analysis = {
-            enable = lib.mkEnableOption "os.nix-tools.analysis packages";
+            enable = lib.mkEnableOption "os.nixos.analysis packages";
           };
-          cli = {
-            enable = lib.mkEnableOption "os.nix-tools.cli packages";
-          };
-          packaging = {
-            enable = lib.mkEnableOption "os.nix-tools.packaging packages";
+          pack = {
+            enable = lib.mkEnableOption "os.nixos.pack packages";
           };
         };
-        shell-tools = {
-          enable = lib.mkEnableOption "os.shell-tools packages";
+        shell = {
+          enable = lib.mkEnableOption "os.shell packages";
+          completion = {
+            enable = lib.mkEnableOption "os.shell.completion packages";
+          };
+          dev-env = {
+            enable = lib.mkEnableOption "os.shell.dev-env packages";
+          };
           interactive = {
-            enable = lib.mkEnableOption "os.shell-tools.interactive packages";
+            enable = lib.mkEnableOption "os.shell.interactive packages";
           };
           replace = {
-            enable = lib.mkEnableOption "os.shell-tools.replace packages";
+            enable = lib.mkEnableOption "os.shell.replace packages";
           };
           urls = {
-            enable = lib.mkEnableOption "os.shell-tools.urls packages";
-          };
-        };
-        ssh = {
-          enable = lib.mkEnableOption "os.ssh packages";
-          tools = {
-            enable = lib.mkEnableOption "os.ssh.tools packages";
-          };
-        };
-        sys-mon = {
-          enable = lib.mkEnableOption "os.sys-mon packages";
-          tools = {
-            enable = lib.mkEnableOption "os.sys-mon.tools packages";
+            enable = lib.mkEnableOption "os.shell.urls packages";
           };
         };
         system = {
           enable = lib.mkEnableOption "os.system packages";
-          archive = {
-            enable = lib.mkEnableOption "os.system.archive packages";
+          base = {
+            enable = lib.mkEnableOption "os.system.base packages";
           };
-          cli = {
-            enable = lib.mkEnableOption "os.system.cli packages";
+          compress = {
+            enable = lib.mkEnableOption "os.system.compress packages";
           };
-        };
-        taskfile = {
-          enable = lib.mkEnableOption "os.taskfile packages";
-          make = {
-            enable = lib.mkEnableOption "os.taskfile.make packages";
+          disk = {
+            enable = lib.mkEnableOption "os.system.disk packages";
+            clean = {
+              enable = lib.mkEnableOption "os.system.disk.clean packages";
+            };
+            inspect = {
+              enable = lib.mkEnableOption "os.system.disk.inspect packages";
+            };
           };
-          runner = {
-            enable = lib.mkEnableOption "os.taskfile.runner packages";
+          monitor = {
+            enable = lib.mkEnableOption "os.system.monitor packages";
           };
-        };
-        zsh = {
-          enable = lib.mkEnableOption "os.zsh packages";
-          tools = {
-            enable = lib.mkEnableOption "os.zsh.tools packages";
+          process = {
+            enable = lib.mkEnableOption "os.system.process packages";
           };
         };
       };
@@ -680,134 +653,107 @@ in
       os = {
         android = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.android.enable (lib.mkDefault true);
-          };
         };
-        cntr-sec = {
+        build-tool = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.cntr-sec.enable (lib.mkDefault true);
+          go-task = {
+            enable = lib.mkIf config.modules.os.build-tool.enable (lib.mkDefault true);
+          };
+          makefile = {
+            enable = lib.mkIf config.modules.os.build-tool.enable (lib.mkDefault true);
           };
         };
-        diagram = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          graph = {
-            enable = lib.mkIf config.modules.os.diagram.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.os.diagram.enable (lib.mkDefault true);
-          };
-        };
-        direnv = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.direnv.enable (lib.mkDefault true);
-          };
-        };
-        disk = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          clean = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-        };
-        docker = {
+        container = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           cli = {
-            enable = lib.mkIf config.modules.os.docker.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
+          };
+          image = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
+          };
+          security = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
         };
-        fetch = {
+        media = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.fetch.enable (lib.mkDefault true);
-          };
-        };
-        http = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          clients = {
-            enable = lib.mkIf config.modules.os.http.enable (lib.mkDefault true);
-          };
-        };
-        image = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.image.enable (lib.mkDefault true);
-          };
-        };
-        images-cli = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.images-cli.enable (lib.mkDefault true);
+          images = {
+            enable = lib.mkIf config.modules.os.media.enable (lib.mkDefault true);
           };
         };
         network = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
+          capture = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          connect = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          dns = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          http = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          ip = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          probe = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          ssh = {
             enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
           };
         };
-        nix-tools = {
+        nixos = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           analysis = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
-          cli = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          packaging = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
+          pack = {
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
         };
-        shell-tools = {
+        shell = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
+          completion = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
+          dev-env = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
           interactive = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           replace = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           urls = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
-        };
-        ssh = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.ssh.enable (lib.mkDefault true);
-          };
-        };
-        sys-mon = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.sys-mon.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
         };
         system = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          archive = {
+          base = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
-          cli = {
+          compress = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
-        };
-        taskfile = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          make = {
-            enable = lib.mkIf config.modules.os.taskfile.enable (lib.mkDefault true);
+          disk = {
+            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
+            clean = {
+              enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
+            };
+            inspect = {
+              enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
+            };
           };
-          runner = {
-            enable = lib.mkIf config.modules.os.taskfile.enable (lib.mkDefault true);
+          monitor = {
+            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
-        };
-        zsh = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.zsh.enable (lib.mkDefault true);
+          process = {
+            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
         };
       };
@@ -973,32 +919,33 @@ in
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
       (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
-      (lib.optionals config.modules.os.android.tools.enable g.os.android.tools)
-      (lib.optionals config.modules.os.cntr-sec.tools.enable g.os.cntr-sec.tools)
-      (lib.optionals config.modules.os.diagram.graph.enable g.os.diagram.graph)
-      (lib.optionals config.modules.os.diagram.tools.enable g.os.diagram.tools)
-      (lib.optionals config.modules.os.direnv.tools.enable g.os.direnv.tools)
-      (lib.optionals config.modules.os.disk.clean.enable g.os.disk.clean)
-      (lib.optionals config.modules.os.disk.tools.enable g.os.disk.tools)
-      (lib.optionals config.modules.os.docker.cli.enable g.os.docker.cli)
-      (lib.optionals config.modules.os.fetch.tools.enable g.os.fetch.tools)
-      (lib.optionals config.modules.os.http.clients.enable g.os.http.clients)
-      (lib.optionals config.modules.os.image.tools.enable g.os.image.tools)
-      (lib.optionals config.modules.os.images-cli.tools.enable g.os.images-cli.tools)
-      (lib.optionals config.modules.os.network.tools.enable g.os.network.tools)
-      (lib.optionals config.modules.os.nix-tools.analysis.enable g.os.nix-tools.analysis)
-      (lib.optionals config.modules.os.nix-tools.cli.enable g.os.nix-tools.cli)
-      (lib.optionals config.modules.os.nix-tools.packaging.enable g.os.nix-tools.packaging)
-      (lib.optionals config.modules.os.shell-tools.interactive.enable g.os.shell-tools.interactive)
-      (lib.optionals config.modules.os.shell-tools.replace.enable g.os.shell-tools.replace)
-      (lib.optionals config.modules.os.shell-tools.urls.enable g.os.shell-tools.urls)
-      (lib.optionals config.modules.os.ssh.tools.enable g.os.ssh.tools)
-      (lib.optionals config.modules.os.sys-mon.tools.enable g.os.sys-mon.tools)
-      (lib.optionals config.modules.os.system.archive.enable g.os.system.archive)
-      (lib.optionals config.modules.os.system.cli.enable g.os.system.cli)
-      (lib.optionals config.modules.os.taskfile.make.enable g.os.taskfile.make)
-      (lib.optionals config.modules.os.taskfile.runner.enable g.os.taskfile.runner)
-      (lib.optionals config.modules.os.zsh.tools.enable g.os.zsh.tools)
+      (lib.optionals config.modules.os.android.enable g.os.android)
+      (lib.optionals config.modules.os.build-tool.go-task.enable g.os.build-tool.go-task)
+      (lib.optionals config.modules.os.build-tool.makefile.enable g.os.build-tool.makefile)
+      (lib.optionals config.modules.os.container.cli.enable g.os.container.cli)
+      (lib.optionals config.modules.os.container.image.enable g.os.container.image)
+      (lib.optionals config.modules.os.container.security.enable g.os.container.security)
+      (lib.optionals config.modules.os.media.images.enable g.os.media.images)
+      (lib.optionals config.modules.os.network.capture.enable g.os.network.capture)
+      (lib.optionals config.modules.os.network.connect.enable g.os.network.connect)
+      (lib.optionals config.modules.os.network.dns.enable g.os.network.dns)
+      (lib.optionals config.modules.os.network.http.enable g.os.network.http)
+      (lib.optionals config.modules.os.network.ip.enable g.os.network.ip)
+      (lib.optionals config.modules.os.network.probe.enable g.os.network.probe)
+      (lib.optionals config.modules.os.network.ssh.enable g.os.network.ssh)
+      (lib.optionals config.modules.os.nixos.analysis.enable g.os.nixos.analysis)
+      (lib.optionals config.modules.os.nixos.pack.enable g.os.nixos.pack)
+      (lib.optionals config.modules.os.shell.completion.enable g.os.shell.completion)
+      (lib.optionals config.modules.os.shell.dev-env.enable g.os.shell.dev-env)
+      (lib.optionals config.modules.os.shell.interactive.enable g.os.shell.interactive)
+      (lib.optionals config.modules.os.shell.replace.enable g.os.shell.replace)
+      (lib.optionals config.modules.os.shell.urls.enable g.os.shell.urls)
+      (lib.optionals config.modules.os.system.base.enable g.os.system.base)
+      (lib.optionals config.modules.os.system.compress.enable g.os.system.compress)
+      (lib.optionals config.modules.os.system.disk.clean.enable g.os.system.disk.clean)
+      (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
+      (lib.optionals config.modules.os.system.monitor.enable g.os.system.monitor)
+      (lib.optionals config.modules.os.system.process.enable g.os.system.process)
       (lib.optionals config.modules.works.cicd.code-quality.tools.enable g.works.cicd.code-quality.tools)
       (lib.optionals config.modules.works.cicd.fluxcd.tools.enable g.works.cicd.fluxcd.tools)
       (lib.optionals config.modules.works.cicd.gh-actions.lint.enable g.works.cicd.gh-actions.lint)

@@ -18,8 +18,8 @@
 
     os = {
       nh.enable = true;
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
+      system.monitor.enable = true;
+      build-tool.enable = true;
       lazydocker.enable = true;
     };
   };

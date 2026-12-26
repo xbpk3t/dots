@@ -26,22 +26,20 @@
     };
 
     os = {
-      nix-tools = {
-        packaging.enable = true;
+      nixos.pack.enable = true;
+      system = {
+        enable = true;
+        disk.clean.enable = false;
       };
-      system.enable = true;
-      http.clients.enable = true;
-      shell-tools = {
+      shell = {
         interactive.enable = true;
         urls.enable = true;
+        dev-env.enable = true;
       };
-      images-cli.tools.enable = true;
-      diagram.graph.enable = true;
-      disk.tools.enable = true;
+      media.images.enable = true;
       gpg.enable = true;
       linux-pkgs.enable = true;
-      network.tools.enable = true;
-      ssh.tools.enable = true;
+      network.enable = true;
       distrobox.enable = true;
       yazi.enable = true;
       fetch = {
