@@ -13,7 +13,6 @@
 
   modules = {
     infra = {
-      baseline.enable = true;
       k8s = {
         helm.enable = true;
       };
@@ -27,6 +26,7 @@
       nixos = {
         pack.enable = true;
         nix-unit.enable = true;
+        secrets.enable = true;
       };
       system = {
         enable = true;
@@ -37,6 +37,7 @@
         urls.enable = true;
         dev-env.enable = true;
         replace.enable = true;
+        file-sync.enable = true;
       };
       media.images.enable = true;
       gpg.enable = true;

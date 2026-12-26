@@ -14,9 +14,6 @@ in
     modules = {
       infra = {
         enable = lib.mkEnableOption "infra packages";
-        baseline = {
-          enable = lib.mkEnableOption "infra.baseline packages";
-        };
         cloud-platform = {
           enable = lib.mkEnableOption "infra.cloud-platform packages";
         };
@@ -271,6 +268,9 @@ in
           ssh = {
             enable = lib.mkEnableOption "os.network.ssh packages";
           };
+          tls = {
+            enable = lib.mkEnableOption "os.network.tls packages";
+          };
         };
         nixos = {
           enable = lib.mkEnableOption "os.nixos packages";
@@ -280,6 +280,9 @@ in
           pack = {
             enable = lib.mkEnableOption "os.nixos.pack packages";
           };
+          secrets = {
+            enable = lib.mkEnableOption "os.nixos.secrets packages";
+          };
         };
         shell = {
           enable = lib.mkEnableOption "os.shell packages";
@@ -288,6 +291,9 @@ in
           };
           dev-env = {
             enable = lib.mkEnableOption "os.shell.dev-env packages";
+          };
+          file-sync = {
+            enable = lib.mkEnableOption "os.shell.file-sync packages";
           };
           interactive = {
             enable = lib.mkEnableOption "os.shell.interactive packages";
@@ -408,9 +414,6 @@ in
   config = {
     modules = {
       infra = {
-        baseline = {
-          enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-        };
         cloud-platform = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
         };
@@ -662,6 +665,9 @@ in
           ssh = {
             enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
           };
+          tls = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
         };
         nixos = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
@@ -671,6 +677,9 @@ in
           pack = {
             enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
+          secrets = {
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
+          };
         };
         shell = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
@@ -678,6 +687,9 @@ in
             enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           dev-env = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
+          file-sync = {
             enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           interactive = {
@@ -795,7 +807,6 @@ in
     };
 
     home.packages = lib.concatLists [
-      (lib.optionals config.modules.infra.baseline.enable g.infra.baseline)
       (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
       (lib.optionals config.modules.infra.k8s.cluster.enable g.infra.k8s.cluster)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
@@ -856,10 +867,13 @@ in
       (lib.optionals config.modules.os.network.ip.enable g.os.network.ip)
       (lib.optionals config.modules.os.network.probe.enable g.os.network.probe)
       (lib.optionals config.modules.os.network.ssh.enable g.os.network.ssh)
+      (lib.optionals config.modules.os.network.tls.enable g.os.network.tls)
       (lib.optionals config.modules.os.nixos.analysis.enable g.os.nixos.analysis)
       (lib.optionals config.modules.os.nixos.pack.enable g.os.nixos.pack)
+      (lib.optionals config.modules.os.nixos.secrets.enable g.os.nixos.secrets)
       (lib.optionals config.modules.os.shell.completion.enable g.os.shell.completion)
       (lib.optionals config.modules.os.shell.dev-env.enable g.os.shell.dev-env)
+      (lib.optionals config.modules.os.shell.file-sync.enable g.os.shell.file-sync)
       (lib.optionals config.modules.os.shell.interactive.enable g.os.shell.interactive)
       (lib.optionals config.modules.os.shell.replace.enable g.os.shell.replace)
       (lib.optionals config.modules.os.shell.urls.enable g.os.shell.urls)

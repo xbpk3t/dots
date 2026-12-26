@@ -161,6 +161,7 @@ let
           devbox
           devenv
         ];
+        file-sync = [ rclone ];
       };
 
       build-tool = {
@@ -191,7 +192,9 @@ let
           sshpass
           lazyssh
           trzsz-ssh
+          openssh
         ];
+        tls = [ openssl ];
         http = [
           curl
           xh
@@ -262,6 +265,10 @@ let
           nurl
         ];
         analysis = [ hydra-check ];
+        secrets = [
+          age
+          sops
+        ];
       };
     };
 
@@ -361,17 +368,7 @@ let
     };
 
     infra = {
-      baseline = [
-        openssh
-        openssl
-        age
-        sops
-      ];
-
-      cloud-platform = [
-        (pkgs.lib.hiPrio cf)
-        rclone
-      ];
+      cloud-platform = [ (pkgs.lib.hiPrio cf) ];
 
       k8s = {
         kubectl = [

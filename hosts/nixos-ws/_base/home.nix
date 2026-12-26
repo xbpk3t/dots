@@ -13,7 +13,6 @@
     os.stray-bins.enable = true;
 
     infra = {
-      baseline.enable = true;
       k8s.enable = true;
       cloud-platform = {
         enable = true;
@@ -26,6 +25,7 @@
         pack.enable = true;
         analysis.enable = true;
         nix-unit.enable = true;
+        secrets.enable = true;
       };
       system = {
         enable = true;
@@ -36,6 +36,7 @@
         urls.enable = true;
         dev-env.enable = true;
         replace.enable = true;
+        file-sync.enable = true;
       };
       media.images.enable = true;
       gpg.enable = true;
