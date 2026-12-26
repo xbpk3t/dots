@@ -64,27 +64,31 @@ in
         issuesSections = [
           {
             title = "My Issues";
-            filters = "is:open author:@me";
+            filters = "is:open author:@me no:parent-issue";
           }
           {
             title = "Assigned";
-            filters = "is:open assignee:@me";
+            filters = "is:open assignee:@me no:parent-issue";
           }
           {
             title = "Involved";
-            filters = "is:open involves:@me -author:@me";
+            filters = "is:open involves:@me -author:@me no:parent-issue";
           }
           {
             title = "Recent";
-            filters = "is:open updated:>={{ nowModify \"-2w\" }} sort:updated-desc";
+            filters = "is:open user:xbpk3t updated:>={{ nowModify \"-2w\" }} sort:updated-desc no:parent-issue";
           }
           {
             title = "Triage";
-            filters = "is:open no:assignee sort:updated-desc";
+            filters = "is:open user:xbpk3t no:assignee sort:updated-desc no:parent-issue";
+          }
+          {
+            title = "Dots";
+            filters = "is:open repo:xbpk3t/dots sort:updated-desc no:parent-issue";
           }
           {
             title = "Docs";
-            filters = "is:open repo:xbpk3t/docs sort:updated-desc";
+            filters = "is:open repo:xbpk3t/docs sort:updated-desc no:parent-issue";
           }
         ];
         notificationsSections = [
@@ -195,18 +199,6 @@ in
               name = "worktree + lazygit";
               command = "cd {{.RepoPath}} && wt switch pr:{{.PrNumber}} -x lazygit";
             }
-            # gh-dash 4.27 的 y/Y 走 atotto/clipboard，远程无 xclip 会报错；
-            # TODO(gh-dash #559 / PR #786): oscClipboard 进 nixpkgs 后改用 native 配置并删除本块覆盖
-            {
-              key = "y";
-              name = "copy PR number";
-              command = "printf '%s' '{{.PrNumber}}' | gh-clip-copy";
-            }
-            {
-              key = "Y";
-              name = "copy PR URL";
-              command = "printf '%s' 'https://github.com/{{.RepoName}}/pull/{{.PrNumber}}' | gh-clip-copy";
-            }
           ]
           ++ lib.optionals (config.modules.works.devops.git.tuicr.enable or false) [
             {
@@ -222,14 +214,9 @@ in
               command = "gh issue create --repo {{.RepoName}}";
             }
             {
-              key = "y";
-              name = "copy issue number";
-              command = "printf '%s' '{{.IssueNumber}}' | gh-clip-copy";
-            }
-            {
-              key = "Y";
-              name = "copy issue URL";
-              command = "printf '%s' 'https://github.com/{{.RepoName}}/issues/{{.IssueNumber}}' | gh-clip-copy";
+              key = "S";
+              name = "sub-issues";
+              command = "gh issue view {{.IssueNumber}} --repo {{.RepoName}}";
             }
           ];
         };
