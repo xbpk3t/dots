@@ -30,17 +30,15 @@ let
         #   gopls
         #   golangci-lint-langserver
         # ];
-        tools = [
-          protoc-gen-go
+        test = [
           go-mockery
-          templ
-          goctl
+          tparse
+        ];
+        tools = [
           go-swag
           cobra-cli
-          go-migrate
           go-mod-graph-chart
           gotools
-          tparse
         ];
       };
 
@@ -71,10 +69,8 @@ let
         lint = [ luajitPackages.luacheck ];
         format = [ stylua ];
         # lsp = [ lua-language-server ];
-        tools = [
-          luajitPackages.luarocks
-          luajitPackages.busted
-        ];
+        test = [ luajitPackages.busted ];
+        tools = [ luajitPackages.luarocks ];
       };
 
       yaml = {
@@ -97,6 +93,15 @@ let
         # lsp = [ tombi ];
       };
 
+      proto = {
+        lint = [ api-linter ];
+        tools = [
+          buf
+          protoc-gen-go
+          protoc-gen-go-grpc
+        ];
+      };
+
       cpp = {
         runtime = [ gcc ];
       };
@@ -113,7 +118,6 @@ let
         lint = [
           typos
           dotenv-linter
-          api-linter
         ];
         format = [ kdlfmt ];
       };
@@ -422,19 +426,18 @@ let
     mw = {
       gateway = {
         caddy = [ caddy ];
-        grpc = [
-          grpcurl
-          buf
-          protoc-gen-go-grpc
-        ];
+        grpc = [ grpcurl ];
       };
 
-      db.tools = [
-        sqlite
-        sqlite-utils
-        duckdb
-        csvkit
-      ];
+      db = {
+        tools = [
+          sqlite
+          sqlite-utils
+          duckdb
+          csvkit
+        ];
+        migrate = [ go-migrate ];
+      };
     };
   };
 in

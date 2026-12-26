@@ -75,6 +75,7 @@
 
       golang = {
         enable = true;
+        test.enable = false;
         tools.enable = false;
       };
 

@@ -31,6 +31,7 @@ let
     "lint"
     "lsp"
     "runtime"
+    "test"
     "tools"
   ];
   unknownLangsKeys = lib.unique (

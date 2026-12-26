@@ -84,6 +84,7 @@ in
 
     mw = {
       db.tools.enable = true;
+      db.migrate.enable = true;
       gateway.enable = true;
     };
 
@@ -171,6 +172,10 @@ in
       golang = {
         enable = true;
         # lsp.enable = false;
+      };
+      proto = {
+        lint.enable = true;
+        tools.enable = true;
       };
       python = {
         enable = true;

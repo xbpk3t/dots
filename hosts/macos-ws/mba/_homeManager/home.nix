@@ -81,6 +81,7 @@
 
     mw = {
       db.tools.enable = true;
+      db.migrate.enable = true;
       gateway.enable = true;
     };
 
@@ -143,10 +144,15 @@
         runtime.enable = true;
         lint.enable = true;
         # lsp.enable = true;
+        test.enable = true;
         tools.enable = true;
       };
       markdown.enable = true;
       pandoc.enable = true;
+      proto = {
+        lint.enable = true;
+        tools.enable = true;
+      };
       python.enable = true;
       rust = {
         enable = false;

@@ -61,6 +61,9 @@ in
           runtime = {
             enable = lib.mkEnableOption "langs.golang.runtime packages";
           };
+          test = {
+            enable = lib.mkEnableOption "langs.golang.test packages";
+          };
           tools = {
             enable = lib.mkEnableOption "langs.golang.tools packages";
           };
@@ -91,6 +94,9 @@ in
           runtime = {
             enable = lib.mkEnableOption "langs.lua.runtime packages";
           };
+          test = {
+            enable = lib.mkEnableOption "langs.lua.test packages";
+          };
           tools = {
             enable = lib.mkEnableOption "langs.lua.tools packages";
           };
@@ -105,6 +111,15 @@ in
           };
           tools = {
             enable = lib.mkEnableOption "langs.markdown.tools packages";
+          };
+        };
+        proto = {
+          enable = lib.mkEnableOption "langs.proto packages";
+          lint = {
+            enable = lib.mkEnableOption "langs.proto.lint packages";
+          };
+          tools = {
+            enable = lib.mkEnableOption "langs.proto.tools packages";
           };
         };
         python = {
@@ -163,6 +178,9 @@ in
         enable = lib.mkEnableOption "mw packages";
         db = {
           enable = lib.mkEnableOption "mw.db packages";
+          migrate = {
+            enable = lib.mkEnableOption "mw.db.migrate packages";
+          };
           tools = {
             enable = lib.mkEnableOption "mw.db.tools packages";
           };
@@ -499,6 +517,9 @@ in
           runtime = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
+          test = {
+            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
+          };
           tools = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
@@ -529,6 +550,9 @@ in
           runtime = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
+          test = {
+            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
+          };
           tools = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
@@ -543,6 +567,15 @@ in
           };
           tools = {
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
+          };
+        };
+        proto = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          lint = {
+            enable = lib.mkIf config.modules.langs.proto.enable (lib.mkDefault true);
+          };
+          tools = {
+            enable = lib.mkIf config.modules.langs.proto.enable (lib.mkDefault true);
           };
         };
         python = {
@@ -600,6 +633,9 @@ in
       mw = {
         db = {
           enable = lib.mkIf config.modules.mw.enable (lib.mkDefault true);
+          migrate = {
+            enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
+          };
           tools = {
             enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
           };
@@ -895,6 +931,7 @@ in
       (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)
       (lib.optionals config.modules.langs.golang.runtime.enable g.langs.golang.runtime)
+      (lib.optionals config.modules.langs.golang.test.enable g.langs.golang.test)
       (lib.optionals config.modules.langs.golang.tools.enable g.langs.golang.tools)
       (lib.optionals config.modules.langs.json.tools.enable g.langs.json.tools)
       (lib.optionals config.modules.langs.langs.format.enable g.langs.langs.format)
@@ -902,10 +939,13 @@ in
       (lib.optionals config.modules.langs.lua.format.enable g.langs.lua.format)
       (lib.optionals config.modules.langs.lua.lint.enable g.langs.lua.lint)
       (lib.optionals config.modules.langs.lua.runtime.enable g.langs.lua.runtime)
+      (lib.optionals config.modules.langs.lua.test.enable g.langs.lua.test)
       (lib.optionals config.modules.langs.lua.tools.enable g.langs.lua.tools)
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
       (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
+      (lib.optionals config.modules.langs.proto.lint.enable g.langs.proto.lint)
+      (lib.optionals config.modules.langs.proto.tools.enable g.langs.proto.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
       (lib.optionals config.modules.langs.python.runtime.enable g.langs.python.runtime)
       (lib.optionals config.modules.langs.rust.format.enable g.langs.rust.format)
@@ -918,6 +958,7 @@ in
       (lib.optionals config.modules.langs.ts.tools.enable g.langs.ts.tools)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
       (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
+      (lib.optionals config.modules.mw.db.migrate.enable g.mw.db.migrate)
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
       (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
