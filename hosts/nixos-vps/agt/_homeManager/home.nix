@@ -75,7 +75,6 @@
       devops = {
         terraform = {
           enable = true;
-          # lsp.enable = false;
         };
         ansible.enable = true;
       };

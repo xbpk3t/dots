@@ -57,9 +57,6 @@ in
       extensions = g.works.devops.git.gh-extensions;
     };
 
-    programs.zsh.shellAliases = {
-    };
-
     home = {
       sessionVariables = {
         GITHUB_TOKEN = lib.mkForce "$(cat ${config.sops.secrets.GITHUB_TOKEN.path})";

@@ -287,7 +287,6 @@ let
           ];
           tui = [
             lazygit
-            delta
           ];
           cr = [ tuicr ];
 

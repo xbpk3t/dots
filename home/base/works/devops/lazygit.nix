@@ -2,7 +2,6 @@
   config,
   editorMeta,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -24,7 +23,7 @@ in
 
     programs.lazygit = {
       enable = true;
-      package = pkgs.lazygit;
+      package = null;
       settings = {
         git = {
           diffRenderers = [
@@ -76,39 +75,42 @@ in
             edit = "<c-r>";
           };
         };
-        customCommands = [
-          {
-            key = "C";
-            context = "files";
-            command = "wt step commit";
-            output = "terminal";
-            loadingText = "Launching wt commit wizard...";
-            description = "Run wt step commit for staged changes";
-          }
-          {
-            key = "U";
-            context = "global";
-            command = "ugit";
-            description = "undo git operations with ugit";
-            output = "terminal";
-          }
-        ]
-        ++ lib.optionals (config.modules.works.devops.git.cr.enable or false) [
-          {
-            key = "I";
-            context = "files";
-            command = "tuicr -w -p {{.SelectedFile.Name | quote}}";
-            description = "review selected file's changes in tuicr";
-            output = "terminal";
-          }
-          {
-            key = "I";
-            context = "commits, subCommits";
-            command = "tuicr -r {{.SelectedCommitRange.From}}^..{{.SelectedCommitRange.To}}";
-            description = "review selected commits in tuicr";
-            output = "terminal";
-          }
-        ];
+        customCommands =
+          lib.optionals (config.modules.works.devops.git.worktree.enable or false) [
+            {
+              key = "C";
+              context = "files";
+              command = "wt step commit";
+              output = "terminal";
+              loadingText = "Launching wt commit wizard...";
+              description = "Run wt step commit for staged changes";
+            }
+          ]
+          ++ lib.optionals (config.modules.works.devops.git.tools.enable or false) [
+            {
+              key = "U";
+              context = "global";
+              command = "ugit";
+              description = "undo git operations with ugit";
+              output = "terminal";
+            }
+          ]
+          ++ lib.optionals (config.modules.works.devops.git.cr.enable or false) [
+            {
+              key = "I";
+              context = "files";
+              command = "tuicr -w -p {{.SelectedFile.Name | quote}}";
+              description = "review selected file's changes in tuicr";
+              output = "terminal";
+            }
+            {
+              key = "I";
+              context = "commits, subCommits";
+              command = "tuicr -r {{.SelectedCommitRange.From}}^..{{.SelectedCommitRange.To}}";
+              description = "review selected commits in tuicr";
+              output = "terminal";
+            }
+          ];
       };
     };
   };
