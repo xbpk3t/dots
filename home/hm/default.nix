@@ -1,5 +1,6 @@
 {
   hostMeta,
+  inputs,
   lib,
   mylib,
   ...
@@ -10,19 +11,7 @@
 
     (mylib.relativeToRoot "home/hm/nezha.nix")
 
-    (mylib.relativeToRoot "home/core/init.nix")
-    (mylib.relativeToRoot "home/core/os/session.nix")
-    (mylib.relativeToRoot "home/core/os/atuin.nix")
-    (mylib.relativeToRoot "home/core/os/fzf.nix")
-    (mylib.relativeToRoot "home/core/os/nushell.nix")
-    (mylib.relativeToRoot "home/core/os/starship.nix")
-    (mylib.relativeToRoot "home/core/os/stray-bins.nix")
-    (mylib.relativeToRoot "home/core/os/zsh.nix")
-    (mylib.relativeToRoot "home/core/os/shell/btop.nix")
-    (mylib.relativeToRoot "home/core/os/shell/fetch.nix")
-    (mylib.relativeToRoot "home/core/os/shell/jq.nix")
-    (mylib.relativeToRoot "home/core/works/devops/git.nix")
-    (mylib.relativeToRoot "home/core/os/shell/ssh.nix")
+    (inputs.import-tree (mylib.relativeToRoot "home/core"))
     (mylib.relativeToRoot "home/base/works/devops/gh.nix")
     (mylib.relativeToRoot "home/base/os/journalctl.nix")
     (mylib.relativeToRoot "home/base/works/devops/lazygit.nix")

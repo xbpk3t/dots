@@ -23,6 +23,7 @@
       nixos = {
         pack.enable = true;
         analysis.enable = true;
+        nix-unit.enable = true;
       };
       system = {
         enable = true;
@@ -32,6 +33,7 @@
         interactive.enable = true;
         urls.enable = true;
         dev-env.enable = true;
+        replace.enable = true;
       };
       media.images.enable = true;
       gpg.enable = true;
@@ -100,6 +102,7 @@
     };
 
     langs = {
+      pnpm.enable = true;
       cpp.enable = true;
       golang.enable = true;
       json.tools.enable = true;

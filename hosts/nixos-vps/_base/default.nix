@@ -20,6 +20,7 @@ in
     inputs.disko.nixosModules.disko
     (inputs.import-tree ../../../modules/nixos/os)
     (inputs.import-tree ../../../modules/nixos/infra)
+    (mylib.relativeToRoot "secrets/default.nix")
     ./disko.nix
     ./hardware.nix
   ];

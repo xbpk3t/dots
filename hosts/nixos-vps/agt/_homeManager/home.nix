@@ -9,10 +9,7 @@
   imports = [
     ../../_base/home.nix
   ]
-  ++ map (p: inputs.import-tree (mylib.relativeToRoot p)) [
-    "home/base"
-    "home/nixos"
-  ];
+  ++ [ (inputs.import-tree (mylib.relativeToRoot "home/nixos")) ];
 
   modules = {
     infra = {
@@ -26,7 +23,10 @@
     };
 
     os = {
-      nixos.pack.enable = true;
+      nixos = {
+        pack.enable = true;
+        nix-unit.enable = true;
+      };
       system = {
         enable = true;
         disk.clean.enable = false;
@@ -35,6 +35,7 @@
         interactive.enable = true;
         urls.enable = true;
         dev-env.enable = true;
+        replace.enable = true;
       };
       media.images.enable = true;
       gpg.enable = true;
@@ -115,6 +116,7 @@
     xdg.enable = true;
 
     langs = {
+      pnpm.enable = true;
       cpp.runtime.enable = true;
       lua.runtime.enable = true;
       json.tools.enable = true;

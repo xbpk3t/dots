@@ -16,7 +16,6 @@ in
 {
   imports = [
     ../../_base/default.nix
-    ../../../../secrets/default.nix
   ];
 
   # RackNerd ships a static IPv4 (no DHCP) and boots the Ubuntu image with

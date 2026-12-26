@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   mylib,
   pkgs,
@@ -11,7 +12,11 @@ let
   cfg = config.modules.wsl;
 in
 {
-  imports = map mylib.relativeToRoot [
+  imports = [
+    inputs.sops-nix.nixosModules.sops
+    (mylib.relativeToRoot "secrets/default.nix")
+  ]
+  ++ map mylib.relativeToRoot [
     "modules/nixos/os/user-group.nix"
     "modules/nixos/os/i18n.nix"
     "modules/nixos/os/journald.nix"

@@ -30,7 +30,6 @@ in
 {
   imports = [
     ../../_base/default.nix
-    ../../../../secrets/default.nix
   ];
 
   assertions = [

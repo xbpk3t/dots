@@ -7,19 +7,14 @@
 }:
 let
   cfgPack = config.modules.os.nixos.pack;
-  nt = config.modules.os.nixos;
-  nixUnitLeaves = [
-    nt.analysis
-    config.modules.langs.nix.lint
-    # config.modules.langs.nix.lsp
-    nt.pack
-  ];
-  anyEnabled = lib.any (leaf: leaf.enable) nixUnitLeaves;
+  cfgNixUnit = config.modules.os.nixos.nix-unit;
 in
 {
+  options.modules.os.nixos.nix-unit.enable = lib.mkEnableOption "nix-unit (run nix unit tests)";
+
   config = lib.mkMerge [
     {
-      home.packages = lib.mkIf anyEnabled [
+      home.packages = lib.mkIf cfgNixUnit.enable [
         inputs.nix-unit.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     }
