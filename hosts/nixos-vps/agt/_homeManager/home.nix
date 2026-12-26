@@ -169,7 +169,7 @@ in
     langs = {
       cpp.runtime.enable = true;
       lua.runtime.enable = true;
-      langs.tools.enable = true;
+      json.tools.enable = true;
       golang = {
         enable = true;
         lsp.enable = false;

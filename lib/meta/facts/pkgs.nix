@@ -80,12 +80,22 @@ let
 
       yaml = {
         lint = [ yamllint ];
-        format = [ taplo ];
         lsp = [ yaml-language-server ];
         tools = [
           yq-go
-          jq
         ];
+      };
+
+      json = {
+        tools = [
+          jq
+          miller
+        ];
+      };
+
+      toml = {
+        format = [ taplo ];
+        lsp = [ tombi ];
       };
 
       cpp = {
@@ -115,10 +125,6 @@ let
           api-linter
         ];
         format = [ kdlfmt ];
-        tools = [
-          cookiecutter
-          miller
-        ];
       };
     };
 

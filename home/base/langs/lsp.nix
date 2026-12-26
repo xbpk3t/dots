@@ -18,7 +18,7 @@ let
     "langs.tex.lsp" = g.langs.tex.lsp;
     "langs.ts.runtime" = g.langs.ts.runtime;
     "langs.ts.lsp" = g.langs.ts.lsp;
-    "langs.yaml.format" = g.langs.yaml.format;
+    "langs.toml.format" = g.langs.toml.format;
     "langs.yaml.lsp" = g.langs.yaml.lsp;
     "langs.zig.lsp" = g.langs.zig.lsp;
   };

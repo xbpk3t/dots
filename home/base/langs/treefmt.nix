@@ -44,10 +44,8 @@ in
           lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
         };
         lua.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-        yaml = {
-          format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-          lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
-        };
+        toml.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
+        yaml.lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
       };
       works.devops.terraform = {
         opentofu.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);

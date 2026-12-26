@@ -15,7 +15,7 @@ let
     ++ g.langs.python.lint
     ++ g.langs.markdown.lint
     ++ g.langs.yaml.lint
-    ++ g.langs.yaml.format
+    ++ g.langs.toml.format
     ++ g.langs.lua.format
     ++ g.langs.langs.lint
     ++ g.langs.langs.format

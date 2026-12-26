@@ -121,10 +121,8 @@
       bash.lsp.enable = true;
       cpp.enable = true;
       golang.enable = true;
-      langs = {
-        lint.enable = true;
-        tools.enable = true;
-      };
+      json.tools.enable = true;
+      langs.lint.enable = true;
       lua = {
         runtime.enable = true;
         lint.enable = true;
@@ -140,10 +138,7 @@
       };
       tex.lsp.enable = true;
       ts.enable = true;
-      yaml = {
-        format.enable = true;
-        lsp.enable = true;
-      };
+      yaml.lsp.enable = true;
       zig.lsp.enable = true;
     };
 
