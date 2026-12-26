@@ -278,7 +278,6 @@ let
           commit = [ cocogitto ];
           worktree = [ worktrunk ];
           security = [ gitleaks ];
-          stats = [ git-quick-stats ];
           glab = [ glab ];
           gh-extensions = [
             gh-stack
@@ -296,13 +295,16 @@ let
             git-filter-repo
             ugit
             gitsnip
+            git-quick-stats
           ];
         };
 
         terraform = {
-          opentofu = [ opentofu ];
+          runtime = [
+            opentofu
+            terramate
+          ];
           terranix = [ terranix ];
-          terramate = [ terramate ];
           tools = [
             tflint
             terraform-docs

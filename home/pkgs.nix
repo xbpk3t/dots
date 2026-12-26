@@ -366,9 +366,6 @@ in
             security = {
               enable = lib.mkEnableOption "works.devops.git.security packages";
             };
-            stats = {
-              enable = lib.mkEnableOption "works.devops.git.stats packages";
-            };
             tools = {
               enable = lib.mkEnableOption "works.devops.git.tools packages";
             };
@@ -381,11 +378,8 @@ in
           };
           terraform = {
             enable = lib.mkEnableOption "works.devops.terraform packages";
-            opentofu = {
-              enable = lib.mkEnableOption "works.devops.terraform.opentofu packages";
-            };
-            terramate = {
-              enable = lib.mkEnableOption "works.devops.terraform.terramate packages";
+            runtime = {
+              enable = lib.mkEnableOption "works.devops.terraform.runtime packages";
             };
             terranix = {
               enable = lib.mkEnableOption "works.devops.terraform.terranix packages";
@@ -762,9 +756,6 @@ in
             security = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            stats = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
             tools = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
@@ -777,10 +768,7 @@ in
           };
           terraform = {
             enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
-            opentofu = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            terramate = {
+            runtime = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
             terranix = {
@@ -891,12 +879,10 @@ in
       (lib.optionals config.modules.works.devops.git.gh-extensions.enable g.works.devops.git.gh-extensions)
       (lib.optionals config.modules.works.devops.git.glab.enable g.works.devops.git.glab)
       (lib.optionals config.modules.works.devops.git.security.enable g.works.devops.git.security)
-      (lib.optionals config.modules.works.devops.git.stats.enable g.works.devops.git.stats)
       (lib.optionals config.modules.works.devops.git.tools.enable g.works.devops.git.tools)
       (lib.optionals config.modules.works.devops.git.tui.enable g.works.devops.git.tui)
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
-      (lib.optionals config.modules.works.devops.terraform.opentofu.enable g.works.devops.terraform.opentofu)
-      (lib.optionals config.modules.works.devops.terraform.terramate.enable g.works.devops.terraform.terramate)
+      (lib.optionals config.modules.works.devops.terraform.runtime.enable g.works.devops.terraform.runtime)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
       (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)

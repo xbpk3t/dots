@@ -44,10 +44,7 @@ in
         toml.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
         yaml.lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
       };
-      works.devops.terraform = {
-        opentofu.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-        terramate.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-      };
+      works.devops.terraform.runtime.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
     };
 
     home.file.".config/linters" = {

@@ -9,7 +9,6 @@
     tools.enable = true;
     commit.enable = true;
     security.enable = true;
-    stats.enable = true;
     glab.enable = true;
   };
 }

@@ -7,8 +7,7 @@ let
     ++ g.works.cicd.ci.gh-actions
     ++ g.works.devops.git.commit
     ++ g.works.devops.git.security
-    ++ g.works.devops.terraform.opentofu
-    ++ g.works.devops.terraform.terramate
+    ++ g.works.devops.terraform.runtime
     ++ g.mw.gateway.caddy
     ++ g.langs.ts.format
     ++ g.langs.python.lint
@@ -25,8 +24,7 @@ let
     ++ g.langs.shell.format;
 
   infraTools = {
-    opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
-    terramate = g.works.devops.terraform.terramate;
+    runtime = g.works.devops.terraform.runtime ++ g.works.devops.terraform.terranix;
     tools = g.works.devops.terraform.tools;
     ci = g.langs.yaml.tools ++ g.works.cicd.ci.gh-actions ++ g.os.build-tool.go-task;
   };
@@ -40,7 +38,7 @@ in
     let
       task = g.os.build-tool.go-task ++ g.works.devops.git.security;
       pc = g.os.build-tool.go-task ++ precommitTools;
-      infraShell = task ++ infraTools.opentofu ++ infraTools.terramate;
+      infraShell = task ++ infraTools.runtime;
     in
     {
       inherit task pc;
