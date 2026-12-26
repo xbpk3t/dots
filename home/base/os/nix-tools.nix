@@ -10,8 +10,8 @@ let
   nt = config.modules.os.nix-tools;
   nixUnitLeaves = [
     nt.analysis
-    nt.lint
-    # nt.lsp
+    config.modules.langs.nix.lint
+    # config.modules.langs.nix.lsp
     nt.packaging
   ];
   anyEnabled = lib.any (leaf: leaf.enable) nixUnitLeaves;

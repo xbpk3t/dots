@@ -22,18 +22,12 @@
 
     os = {
       nix-tools = {
-        format.enable = true;
-        lint.enable = true;
-        # lsp.enable = true;
         packaging.enable = true;
         analysis.enable = true;
       };
       system.enable = true;
       http.clients.enable = true;
       shell-tools = {
-        lint.enable = true;
-        format.enable = true;
-        # lsp.enable = true;
         interactive.enable = true;
         urls.enable = true;
       };
@@ -47,7 +41,6 @@
       network.tools.enable = true;
       ssh.tools.enable = true;
       nh.enable = true;
-      networking.enable = true;
       helix.enable = true;
       # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
       nvim.enable = true;
@@ -61,7 +54,7 @@
       fetch = {
         enable = true;
         driver = "macchina";
-        microfetch.enable = false;
+        tools.enable = false;
       };
       herdr-app.enable = true;
       docker = {
@@ -148,6 +141,11 @@
         tools.enable = true;
       };
       markdown.enable = true;
+      nix = {
+        format.enable = true;
+        lint.enable = true;
+        # lsp.enable = true;
+      };
       pandoc.enable = true;
       proto = {
         lint.enable = true;
@@ -156,6 +154,11 @@
       python.enable = true;
       rust = {
         enable = false;
+        # lsp.enable = true;
+      };
+      shell = {
+        lint.enable = true;
+        format.enable = true;
         # lsp.enable = true;
       };
       # tex.lsp.enable = true;

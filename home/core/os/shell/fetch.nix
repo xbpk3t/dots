@@ -24,7 +24,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    modules.os.fetch.microfetch.enable = lib.mkIf (cfg.driver == "macchina") (lib.mkOverride 500 false);
+    modules.os.fetch.tools.enable = lib.mkIf (cfg.driver == "macchina") (lib.mkOverride 500 false);
 
     programs.zsh.shellAliases.ff = lib.mkDefault (lib.getExe driverPkg);
 

@@ -34,15 +34,13 @@ in
     ];
 
     modules = {
-      os = {
-        nix-tools.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-        shell-tools.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
-      };
       langs = {
         langs = {
           format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
           lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
         };
+        nix.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
+        shell.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
         lua.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
         toml.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
         yaml.lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);

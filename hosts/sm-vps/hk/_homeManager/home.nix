@@ -6,7 +6,6 @@
   ++ map mylib.relativeToRoot [
     "home/core/init.nix"
     "home/core/os/nh.nix"
-    "home/core/os/networking.nix"
     "home/core/os/fzf.nix"
     "home/core/works/devops/git.nix"
     "home/core/os/shell/btop.nix"
@@ -19,7 +18,6 @@
 
   modules = {
     os = {
-      networking.enable = true;
       sys-mon.tools.enable = true;
       taskfile.enable = true;
       lazydocker.enable = true;

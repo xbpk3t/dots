@@ -19,12 +19,11 @@ let
     ++ g.langs.lua.format
     ++ g.langs.langs.lint
     ++ g.langs.langs.format
-    ++ g.os.nix-tools.format
-    ++ g.os.nix-tools.lint
-    ++ g.os.nix-tools.deadnix
-    ++ g.os.zsh.lint
-    ++ g.os.shell-tools.lint
-    ++ g.os.shell-tools.format;
+    ++ g.langs.nix.format
+    ++ g.langs.nix.lint
+    ++ g.langs.nushell.lint
+    ++ g.langs.shell.lint
+    ++ g.langs.shell.format;
 
   infraTools = {
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;

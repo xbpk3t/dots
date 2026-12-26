@@ -8,12 +8,12 @@ let
 in
 {
   options.modules.os.nh.enable =
-    lib.mkEnableOption "Nix helper tools (nix-index / comma / nh; adds nix-tools CLI + deadnix leaves)";
+    lib.mkEnableOption "Nix helper tools (nix-index / comma / nh; adds nix-tools CLI + langs.nix lint leaves)";
 
   config = lib.mkIf cfg.enable {
     modules = {
       os.nix-tools.cli.enable = lib.mkDefault true;
-      os.nix-tools.deadnix.enable = lib.mkDefault true;
+      langs.nix.lint.enable = lib.mkDefault true;
     };
 
     programs = {

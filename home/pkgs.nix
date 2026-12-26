@@ -113,6 +113,21 @@ in
             enable = lib.mkEnableOption "langs.markdown.tools packages";
           };
         };
+        nix = {
+          enable = lib.mkEnableOption "langs.nix packages";
+          format = {
+            enable = lib.mkEnableOption "langs.nix.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.nix.lint packages";
+          };
+        };
+        nushell = {
+          enable = lib.mkEnableOption "langs.nushell packages";
+          lint = {
+            enable = lib.mkEnableOption "langs.nushell.lint packages";
+          };
+        };
         proto = {
           enable = lib.mkEnableOption "langs.proto packages";
           lint = {
@@ -141,6 +156,15 @@ in
           };
           runtime = {
             enable = lib.mkEnableOption "langs.rust.runtime packages";
+          };
+        };
+        shell = {
+          enable = lib.mkEnableOption "langs.shell packages";
+          format = {
+            enable = lib.mkEnableOption "langs.shell.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.shell.lint packages";
           };
         };
         toml = {
@@ -241,8 +265,8 @@ in
         };
         fetch = {
           enable = lib.mkEnableOption "os.fetch packages";
-          microfetch = {
-            enable = lib.mkEnableOption "os.fetch.microfetch packages";
+          tools = {
+            enable = lib.mkEnableOption "os.fetch.tools packages";
           };
         };
         http = {
@@ -277,29 +301,14 @@ in
           cli = {
             enable = lib.mkEnableOption "os.nix-tools.cli packages";
           };
-          deadnix = {
-            enable = lib.mkEnableOption "os.nix-tools.deadnix packages";
-          };
-          format = {
-            enable = lib.mkEnableOption "os.nix-tools.format packages";
-          };
-          lint = {
-            enable = lib.mkEnableOption "os.nix-tools.lint packages";
-          };
           packaging = {
             enable = lib.mkEnableOption "os.nix-tools.packaging packages";
           };
         };
         shell-tools = {
           enable = lib.mkEnableOption "os.shell-tools packages";
-          format = {
-            enable = lib.mkEnableOption "os.shell-tools.format packages";
-          };
           interactive = {
             enable = lib.mkEnableOption "os.shell-tools.interactive packages";
-          };
-          lint = {
-            enable = lib.mkEnableOption "os.shell-tools.lint packages";
           };
           replace = {
             enable = lib.mkEnableOption "os.shell-tools.replace packages";
@@ -328,9 +337,6 @@ in
           cli = {
             enable = lib.mkEnableOption "os.system.cli packages";
           };
-          disk = {
-            enable = lib.mkEnableOption "os.system.disk packages";
-          };
         };
         taskfile = {
           enable = lib.mkEnableOption "os.taskfile packages";
@@ -343,9 +349,6 @@ in
         };
         zsh = {
           enable = lib.mkEnableOption "os.zsh packages";
-          lint = {
-            enable = lib.mkEnableOption "os.zsh.lint packages";
-          };
           tools = {
             enable = lib.mkEnableOption "os.zsh.tools packages";
           };
@@ -569,6 +572,21 @@ in
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
         };
+        nix = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.nix.enable (lib.mkDefault true);
+          };
+          lint = {
+            enable = lib.mkIf config.modules.langs.nix.enable (lib.mkDefault true);
+          };
+        };
+        nushell = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          lint = {
+            enable = lib.mkIf config.modules.langs.nushell.enable (lib.mkDefault true);
+          };
+        };
         proto = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           lint = {
@@ -597,6 +615,15 @@ in
           };
           runtime = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
+          };
+        };
+        shell = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.shell.enable (lib.mkDefault true);
+          };
+          lint = {
+            enable = lib.mkIf config.modules.langs.shell.enable (lib.mkDefault true);
           };
         };
         toml = {
@@ -695,7 +722,7 @@ in
         };
         fetch = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          microfetch = {
+          tools = {
             enable = lib.mkIf config.modules.os.fetch.enable (lib.mkDefault true);
           };
         };
@@ -731,28 +758,13 @@ in
           cli = {
             enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
           };
-          deadnix = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          format = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          lint = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
           packaging = {
             enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
           };
         };
         shell-tools = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          format = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
           interactive = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
-          lint = {
             enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
           };
           replace = {
@@ -782,9 +794,6 @@ in
           cli = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
-          disk = {
-            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
-          };
         };
         taskfile = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
@@ -797,9 +806,6 @@ in
         };
         zsh = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          lint = {
-            enable = lib.mkIf config.modules.os.zsh.enable (lib.mkDefault true);
-          };
           tools = {
             enable = lib.mkIf config.modules.os.zsh.enable (lib.mkDefault true);
           };
@@ -944,6 +950,9 @@ in
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
       (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
+      (lib.optionals config.modules.langs.nix.format.enable g.langs.nix.format)
+      (lib.optionals config.modules.langs.nix.lint.enable g.langs.nix.lint)
+      (lib.optionals config.modules.langs.nushell.lint.enable g.langs.nushell.lint)
       (lib.optionals config.modules.langs.proto.lint.enable g.langs.proto.lint)
       (lib.optionals config.modules.langs.proto.tools.enable g.langs.proto.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
@@ -951,6 +960,8 @@ in
       (lib.optionals config.modules.langs.rust.format.enable g.langs.rust.format)
       (lib.optionals config.modules.langs.rust.lint.enable g.langs.rust.lint)
       (lib.optionals config.modules.langs.rust.runtime.enable g.langs.rust.runtime)
+      (lib.optionals config.modules.langs.shell.format.enable g.langs.shell.format)
+      (lib.optionals config.modules.langs.shell.lint.enable g.langs.shell.lint)
       (lib.optionals config.modules.langs.toml.format.enable g.langs.toml.format)
       (lib.optionals config.modules.langs.ts.format.enable g.langs.ts.format)
       (lib.optionals config.modules.langs.ts.lint.enable g.langs.ts.lint)
@@ -970,30 +981,23 @@ in
       (lib.optionals config.modules.os.disk.clean.enable g.os.disk.clean)
       (lib.optionals config.modules.os.disk.tools.enable g.os.disk.tools)
       (lib.optionals config.modules.os.docker.cli.enable g.os.docker.cli)
-      (lib.optionals config.modules.os.fetch.microfetch.enable g.os.fetch.microfetch)
+      (lib.optionals config.modules.os.fetch.tools.enable g.os.fetch.tools)
       (lib.optionals config.modules.os.http.clients.enable g.os.http.clients)
       (lib.optionals config.modules.os.image.tools.enable g.os.image.tools)
       (lib.optionals config.modules.os.images-cli.tools.enable g.os.images-cli.tools)
       (lib.optionals config.modules.os.network.tools.enable g.os.network.tools)
       (lib.optionals config.modules.os.nix-tools.analysis.enable g.os.nix-tools.analysis)
       (lib.optionals config.modules.os.nix-tools.cli.enable g.os.nix-tools.cli)
-      (lib.optionals config.modules.os.nix-tools.deadnix.enable g.os.nix-tools.deadnix)
-      (lib.optionals config.modules.os.nix-tools.format.enable g.os.nix-tools.format)
-      (lib.optionals config.modules.os.nix-tools.lint.enable g.os.nix-tools.lint)
       (lib.optionals config.modules.os.nix-tools.packaging.enable g.os.nix-tools.packaging)
-      (lib.optionals config.modules.os.shell-tools.format.enable g.os.shell-tools.format)
       (lib.optionals config.modules.os.shell-tools.interactive.enable g.os.shell-tools.interactive)
-      (lib.optionals config.modules.os.shell-tools.lint.enable g.os.shell-tools.lint)
       (lib.optionals config.modules.os.shell-tools.replace.enable g.os.shell-tools.replace)
       (lib.optionals config.modules.os.shell-tools.urls.enable g.os.shell-tools.urls)
       (lib.optionals config.modules.os.ssh.tools.enable g.os.ssh.tools)
       (lib.optionals config.modules.os.sys-mon.tools.enable g.os.sys-mon.tools)
       (lib.optionals config.modules.os.system.archive.enable g.os.system.archive)
       (lib.optionals config.modules.os.system.cli.enable g.os.system.cli)
-      (lib.optionals config.modules.os.system.disk.enable g.os.system.disk)
       (lib.optionals config.modules.os.taskfile.make.enable g.os.taskfile.make)
       (lib.optionals config.modules.os.taskfile.runner.enable g.os.taskfile.runner)
-      (lib.optionals config.modules.os.zsh.lint.enable g.os.zsh.lint)
       (lib.optionals config.modules.os.zsh.tools.enable g.os.zsh.tools)
       (lib.optionals config.modules.works.cicd.code-quality.tools.enable g.works.cicd.code-quality.tools)
       (lib.optionals config.modules.works.cicd.fluxcd.tools.enable g.works.cicd.fluxcd.tools)

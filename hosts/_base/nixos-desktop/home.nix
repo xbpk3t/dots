@@ -21,18 +21,12 @@
 
     os = {
       nix-tools = {
-        format.enable = true;
-        lint.enable = true;
-        # lsp.enable = true;
         packaging.enable = true;
         analysis.enable = true;
       };
       system.enable = true;
       http.clients.enable = true;
       shell-tools = {
-        lint.enable = true;
-        format.enable = true;
-        # lsp.enable = true;
         interactive.enable = true;
         urls.enable = true;
       };
@@ -47,7 +41,6 @@
       network.tools.enable = true;
       ssh.tools.enable = true;
       nh.enable = true;
-      networking.enable = true;
       helix.enable = true;
       yazi.enable = true;
       ssh-hosts.enable = true;
@@ -55,7 +48,7 @@
       fetch = {
         enable = true;
         driver = "macchina";
-        microfetch.enable = false;
+        tools.enable = false;
       };
       herdr-app.enable = true;
       sys-mon.tools.enable = true;
@@ -131,6 +124,11 @@
         tools.enable = true;
       };
       markdown.enable = true;
+      nix = {
+        format.enable = true;
+        lint.enable = true;
+        # lsp.enable = true;
+      };
       pandoc.enable = true;
       proto = {
         lint.enable = true;
@@ -139,6 +137,11 @@
       python.enable = true;
       rust = {
         enable = false;
+        # lsp.enable = true;
+      };
+      shell = {
+        lint.enable = true;
+        format.enable = true;
         # lsp.enable = true;
       };
       # tex.lsp.enable = true;

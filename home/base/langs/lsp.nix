@@ -18,7 +18,7 @@ let
     "langs.toml.format" = g.langs.toml.format;
     # "langs.yaml.lsp" = g.langs.yaml.lsp;
     # "langs.zig.lsp" = g.langs.zig.lsp;
-    # "os.shell-tools.lsp" = g.os.shell-tools.lsp;
+    # "langs.shell.lsp" = g.langs.shell.lsp;
   };
   enabledPkgs = lib.concatLists (
     lib.mapAttrsToList (
@@ -33,12 +33,12 @@ in
   options.modules.langs.lsp.packages = lib.mkOption {
     type = lib.types.listOf lib.types.package;
     default = [ ];
-    description = "Extra LSP packages appended by other modules (nix-tools / tf / helm / docker-cli).";
+    description = "Extra LSP packages appended by other modules (nix / tf / helm / docker-cli).";
   };
 
   config = {
     # list option 的 default 会被任何 definition 顶掉；把组内包也作为
-    # definition 参与合并，nix-tools/tf/helm 等模块追加的 LSP 才不会
+    # definition 参与合并，nix/tf/helm 等模块追加的 LSP 才不会
     # 悄悄替换掉整组。
     modules.langs.lsp.packages = lib.mkBefore enabledPkgs;
   };

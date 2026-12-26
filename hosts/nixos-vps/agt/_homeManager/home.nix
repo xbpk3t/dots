@@ -31,16 +31,11 @@ in
 
     os = {
       nix-tools = {
-        format.enable = true;
-        lint.enable = true;
-        # lsp.enable = false;
         packaging.enable = true;
       };
       system.enable = true;
       http.clients.enable = true;
       shell-tools = {
-        lint.enable = true;
-        format.enable = true;
         interactive.enable = true;
         urls.enable = true;
       };
@@ -173,6 +168,10 @@ in
         enable = true;
         # lsp.enable = false;
       };
+      nix = {
+        format.enable = true;
+        lint.enable = true;
+      };
       proto = {
         lint.enable = true;
         tools.enable = true;
@@ -182,6 +181,10 @@ in
         # lsp.enable = false;
       };
       rust.enable = false;
+      shell = {
+        lint.enable = true;
+        format.enable = true;
+      };
       ts.enable = true;
       markdown = {
         enable = true;

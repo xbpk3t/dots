@@ -7,6 +7,5 @@
 
   modules.os = {
     nh.enable = true;
-    networking.enable = true;
   };
 }

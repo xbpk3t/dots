@@ -114,6 +114,28 @@ let
       #   lsp = [ zls ];
       # };
 
+      nix = {
+        format = [ nixfmt ];
+        lint = [
+          statix
+          deadnix
+        ];
+        # lsp = [
+        #   nil
+        #   nixd
+        # ];
+      };
+
+      shell = {
+        lint = [ shellcheck ];
+        format = [ shfmt ];
+        # lsp = [ bash-language-server ];
+      };
+
+      nushell = {
+        lint = [ nu-lint ];
+      };
+
       langs = {
         lint = [
           typos
@@ -125,16 +147,13 @@ let
 
     os = {
       shell-tools = {
-        lint = [ shellcheck ];
-        format = [ shfmt ];
-        # lsp = [ bash-language-server ];
         interactive = [ gum ];
         urls = [ xurls ];
         replace = [ sd ];
       };
 
       fetch = {
-        microfetch = [ microfetch ];
+        tools = [ microfetch ];
       };
 
       direnv = {
@@ -179,7 +198,6 @@ let
           zsh-completions
           carapace
         ];
-        lint = [ nu-lint ];
       };
 
       taskfile = {
@@ -217,11 +235,6 @@ let
           xz
           zstd
         ];
-        disk = [
-          dua
-          gdu
-          dysk
-        ];
         cli = [
           file
           which
@@ -229,7 +242,12 @@ let
       };
 
       disk = {
-        tools = [ smartmontools ];
+        tools = [
+          smartmontools
+          dua
+          gdu
+          dysk
+        ];
         clean = [ bleachbit ];
       };
 
@@ -252,13 +270,6 @@ let
       ];
 
       nix-tools = {
-        format = [ nixfmt ];
-        lint = [ statix ];
-        deadnix = [ deadnix ];
-        # lsp = [
-        #   nil
-        #   nixd
-        # ];
         packaging = [
           noogle-search
           nvfetcher

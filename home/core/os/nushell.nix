@@ -66,5 +66,5 @@
     };
   };
 
-  modules.os.zsh.lint.enable = lib.mkDefault true;
+  modules.langs.nushell.lint.enable = lib.mkDefault true;
 }

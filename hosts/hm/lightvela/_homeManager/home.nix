@@ -50,11 +50,6 @@
     };
 
     os = {
-      nix-tools = {
-        format.enable = true;
-        lint.enable = true;
-        # lsp.enable = true;
-      };
       fetch = {
         enable = true;
         driver = "microfetch";
@@ -77,6 +72,12 @@
         enable = true;
         test.enable = false;
         tools.enable = false;
+      };
+
+      nix = {
+        format.enable = true;
+        lint.enable = true;
+        # lsp.enable = true;
       };
 
       python.enable = true;
