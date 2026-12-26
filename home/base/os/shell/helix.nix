@@ -202,7 +202,25 @@ in
     };
 
     languages = {
+      language-server = {
+        typescript-ls = {
+          command = "tsc";
+          args = [
+            "--lsp"
+            "--stdio"
+          ];
+        };
+      };
+
       language = [
+        {
+          name = "typescript";
+          language-servers = [ "typescript-ls" ];
+        }
+        {
+          name = "tsx";
+          language-servers = [ "typescript-ls" ];
+        }
         {
           name = "rust";
           auto-format = true;

@@ -17,7 +17,6 @@ let
     "langs.rust.lsp" = g.langs.rust.lsp;
     "langs.tex.lsp" = g.langs.tex.lsp;
     "langs.ts.runtime" = g.langs.ts.runtime;
-    "langs.ts.lsp" = g.langs.ts.lsp;
     "langs.toml.format" = g.langs.toml.format;
     "langs.yaml.lsp" = g.langs.yaml.lsp;
     "langs.zig.lsp" = g.langs.zig.lsp;

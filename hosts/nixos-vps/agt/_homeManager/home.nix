@@ -179,10 +179,7 @@ in
         lsp.enable = false;
       };
       rust.enable = false;
-      ts = {
-        enable = true;
-        lsp.enable = false;
-      };
+      ts.enable = true;
       markdown = {
         enable = true;
         lsp.enable = false;

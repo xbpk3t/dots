@@ -175,9 +175,6 @@ in
           lint = {
             enable = lib.mkEnableOption "langs.ts.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.ts.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.ts.runtime packages";
           };
@@ -664,9 +661,6 @@ in
           lint = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
@@ -1025,7 +1019,6 @@ in
       (lib.optionals config.modules.langs.toml.lsp.enable g.langs.toml.lsp)
       (lib.optionals config.modules.langs.ts.format.enable g.langs.ts.format)
       (lib.optionals config.modules.langs.ts.lint.enable g.langs.ts.lint)
-      (lib.optionals config.modules.langs.ts.lsp.enable g.langs.ts.lsp)
       (lib.optionals config.modules.langs.ts.runtime.enable g.langs.ts.runtime)
       (lib.optionals config.modules.langs.ts.tools.enable g.langs.ts.tools)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)

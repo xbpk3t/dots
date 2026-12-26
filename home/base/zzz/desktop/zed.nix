@@ -34,6 +34,7 @@ let
     "scss"
     "svelte"
     "lua"
+    "tsgo"
     "ini"
     "astro"
     "docker-compose"
@@ -476,6 +477,21 @@ let
           show_other_hints = true;
           show_type_hints = true;
         };
+        language_servers = [
+          "typescript-ls"
+          "!vtsls"
+          "!typescript-language-server"
+          "..."
+        ];
+      };
+
+      TSX = {
+        language_servers = [
+          "typescript-ls"
+          "!vtsls"
+          "!typescript-language-server"
+          "..."
+        ];
       };
     };
 
@@ -488,6 +504,12 @@ let
               autoEvalInputs = false;
             };
           };
+        };
+      };
+
+      typescript-ls = {
+        settings = {
+          package_version = "7.0.2";
         };
       };
 

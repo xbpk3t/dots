@@ -82,7 +82,6 @@
 
       ts = {
         enable = true;
-        lsp.enable = false;
         tools.enable = false;
       };
     };

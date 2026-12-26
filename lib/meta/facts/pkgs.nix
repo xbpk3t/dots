@@ -16,7 +16,6 @@ let
           stylelint
           prettier
         ];
-        lsp = [ typescript-language-server ];
         tools = [ tsx ];
       };
 
