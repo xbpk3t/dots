@@ -21,7 +21,7 @@ tasks:
     internal: true
     preconditions:
       - sh: command -v adb >/dev/null
-        msg: adb not found（macOS 需要 modules.os.android.enable = true 并已部署）
+        msg: adb not found（需要时先 nix shell nixpkgs#android-tools nixpkgs#scrcpy）
     cmd: true
 
   _ensure:debloat-file:

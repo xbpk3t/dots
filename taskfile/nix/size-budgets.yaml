@@ -57,9 +57,5 @@ deny:
 
   - pre-commit
 
-deny-darwin:
-  - android-tools
-  - scrcpy
-
 deny-linux:
   - kdeconnect-kde

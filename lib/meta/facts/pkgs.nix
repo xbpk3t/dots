@@ -254,11 +254,6 @@ let
         ];
       };
 
-      android = [
-        android-tools
-        scrcpy
-      ];
-
       nixos = {
         pack = [
           nvfetcher

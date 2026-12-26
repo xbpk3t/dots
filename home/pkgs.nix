@@ -209,9 +209,6 @@ in
       };
       os = {
         enable = lib.mkEnableOption "os packages";
-        android = {
-          enable = lib.mkEnableOption "os.android packages";
-        };
         build-tool = {
           enable = lib.mkEnableOption "os.build-tool packages";
           go-task = {
@@ -597,9 +594,6 @@ in
         };
       };
       os = {
-        android = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-        };
         build-tool = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           go-task = {
@@ -833,7 +827,6 @@ in
       (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
       (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
-      (lib.optionals config.modules.os.android.enable g.os.android)
       (lib.optionals config.modules.os.build-tool.go-task.enable g.os.build-tool.go-task)
       (lib.optionals config.modules.os.build-tool.makefile.enable g.os.build-tool.makefile)
       (lib.optionals config.modules.os.container.docker.enable g.os.container.docker)
