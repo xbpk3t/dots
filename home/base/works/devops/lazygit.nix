@@ -13,7 +13,7 @@ in
 
     home = {
       shellAliases = {
-        lzg = "lazygit";
+        lg = "lazygit";
       };
     };
 

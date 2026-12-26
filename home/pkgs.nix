@@ -64,11 +64,14 @@ in
         };
         golang = {
           enable = lib.mkEnableOption "langs.golang packages";
+          cli = {
+            enable = lib.mkEnableOption "langs.golang.cli packages";
+          };
           codegen = {
             enable = lib.mkEnableOption "langs.golang.codegen packages";
           };
-          gotools = {
-            enable = lib.mkEnableOption "langs.golang.gotools packages";
+          format = {
+            enable = lib.mkEnableOption "langs.golang.format packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.golang.lint packages";
@@ -76,17 +79,8 @@ in
           lsp = {
             enable = lib.mkEnableOption "langs.golang.lsp packages";
           };
-          quality = {
-            enable = lib.mkEnableOption "langs.golang.quality packages";
-          };
-          release = {
-            enable = lib.mkEnableOption "langs.golang.release packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.golang.runtime packages";
-          };
-          scaffolding = {
-            enable = lib.mkEnableOption "langs.golang.scaffolding packages";
           };
           test = {
             enable = lib.mkEnableOption "langs.golang.test packages";
@@ -94,17 +88,14 @@ in
         };
         langs = {
           enable = lib.mkEnableOption "langs.langs packages";
-          api = {
-            enable = lib.mkEnableOption "langs.langs.api packages";
-          };
           cli = {
             enable = lib.mkEnableOption "langs.langs.cli packages";
           };
+          codegen = {
+            enable = lib.mkEnableOption "langs.langs.codegen packages";
+          };
           format = {
             enable = lib.mkEnableOption "langs.langs.format packages";
-          };
-          general = {
-            enable = lib.mkEnableOption "langs.langs.general packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.langs.lint packages";
@@ -124,14 +115,14 @@ in
         };
         markdown = {
           enable = lib.mkEnableOption "langs.markdown packages";
+          cli = {
+            enable = lib.mkEnableOption "langs.markdown.cli packages";
+          };
           lint = {
             enable = lib.mkEnableOption "langs.markdown.lint packages";
           };
           lsp = {
             enable = lib.mkEnableOption "langs.markdown.lsp packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "langs.markdown.tools packages";
           };
         };
         python = {
@@ -148,6 +139,12 @@ in
         };
         rust = {
           enable = lib.mkEnableOption "langs.rust packages";
+          format = {
+            enable = lib.mkEnableOption "langs.rust.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.rust.lint packages";
+          };
           lsp = {
             enable = lib.mkEnableOption "langs.rust.lsp packages";
           };
@@ -163,12 +160,6 @@ in
         };
         ts = {
           enable = lib.mkEnableOption "langs.ts packages";
-          compiler = {
-            enable = lib.mkEnableOption "langs.ts.compiler packages";
-          };
-          deps = {
-            enable = lib.mkEnableOption "langs.ts.deps packages";
-          };
           format = {
             enable = lib.mkEnableOption "langs.ts.format packages";
           };
@@ -178,11 +169,11 @@ in
           lsp = {
             enable = lib.mkEnableOption "langs.ts.lsp packages";
           };
+          runner = {
+            enable = lib.mkEnableOption "langs.ts.runner packages";
+          };
           runtime = {
             enable = lib.mkEnableOption "langs.ts.runtime packages";
-          };
-          runtimeExtra = {
-            enable = lib.mkEnableOption "langs.ts.runtimeExtra packages";
           };
         };
         yaml = {
@@ -192,9 +183,6 @@ in
           };
           format = {
             enable = lib.mkEnableOption "langs.yaml.format packages";
-          };
-          json = {
-            enable = lib.mkEnableOption "langs.yaml.json packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.yaml.lint packages";
@@ -559,10 +547,13 @@ in
         };
         golang = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          cli = {
+            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
+          };
           codegen = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
-          gotools = {
+          format = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           lint = {
@@ -571,16 +562,7 @@ in
           lsp = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
-          quality = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          release = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
           runtime = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          scaffolding = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           test = {
@@ -589,16 +571,13 @@ in
         };
         langs = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          api = {
-            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
-          };
           cli = {
             enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
           };
-          format = {
+          codegen = {
             enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
           };
-          general = {
+          format = {
             enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
           };
           lint = {
@@ -619,13 +598,13 @@ in
         };
         markdown = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          cli = {
+            enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
+          };
           lint = {
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
           lsp = {
-            enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
-          };
-          tools = {
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
         };
@@ -643,6 +622,12 @@ in
         };
         rust = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
+          };
+          lint = {
+            enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
+          };
           lsp = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
           };
@@ -658,12 +643,6 @@ in
         };
         ts = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          compiler = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
-          deps = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
           format = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
@@ -673,10 +652,10 @@ in
           lsp = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
-          runtime = {
+          runner = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
-          runtimeExtra = {
+          runtime = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
         };
@@ -686,9 +665,6 @@ in
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
           };
           format = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
-          json = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
           };
           lint = {
@@ -1009,42 +985,38 @@ in
       (lib.optionals config.modules.langs.bash.lsp.enable g.langs.bash.lsp)
       (lib.optionals config.modules.langs.cpp.lsp.enable g.langs.cpp.lsp)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
+      (lib.optionals config.modules.langs.golang.cli.enable g.langs.golang.cli)
       (lib.optionals config.modules.langs.golang.codegen.enable g.langs.golang.codegen)
-      (lib.optionals config.modules.langs.golang.gotools.enable g.langs.golang.gotools)
+      (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)
       (lib.optionals config.modules.langs.golang.lsp.enable g.langs.golang.lsp)
-      (lib.optionals config.modules.langs.golang.quality.enable g.langs.golang.quality)
-      (lib.optionals config.modules.langs.golang.release.enable g.langs.golang.release)
       (lib.optionals config.modules.langs.golang.runtime.enable g.langs.golang.runtime)
-      (lib.optionals config.modules.langs.golang.scaffolding.enable g.langs.golang.scaffolding)
       (lib.optionals config.modules.langs.golang.test.enable g.langs.golang.test)
-      (lib.optionals config.modules.langs.langs.api.enable g.langs.langs.api)
       (lib.optionals config.modules.langs.langs.cli.enable g.langs.langs.cli)
+      (lib.optionals config.modules.langs.langs.codegen.enable g.langs.langs.codegen)
       (lib.optionals config.modules.langs.langs.format.enable g.langs.langs.format)
-      (lib.optionals config.modules.langs.langs.general.enable g.langs.langs.general)
       (lib.optionals config.modules.langs.langs.lint.enable g.langs.langs.lint)
       (lib.optionals config.modules.langs.lua.format.enable g.langs.lua.format)
       (lib.optionals config.modules.langs.lua.lsp.enable g.langs.lua.lsp)
       (lib.optionals config.modules.langs.lua.runtime.enable g.langs.lua.runtime)
+      (lib.optionals config.modules.langs.markdown.cli.enable g.langs.markdown.cli)
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
-      (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
       (lib.optionals config.modules.langs.python.lsp.enable g.langs.python.lsp)
       (lib.optionals config.modules.langs.python.runtime.enable g.langs.python.runtime)
+      (lib.optionals config.modules.langs.rust.format.enable g.langs.rust.format)
+      (lib.optionals config.modules.langs.rust.lint.enable g.langs.rust.lint)
       (lib.optionals config.modules.langs.rust.lsp.enable g.langs.rust.lsp)
       (lib.optionals config.modules.langs.rust.runtime.enable g.langs.rust.runtime)
       (lib.optionals config.modules.langs.tex.lsp.enable g.langs.tex.lsp)
-      (lib.optionals config.modules.langs.ts.compiler.enable g.langs.ts.compiler)
-      (lib.optionals config.modules.langs.ts.deps.enable g.langs.ts.deps)
       (lib.optionals config.modules.langs.ts.format.enable g.langs.ts.format)
       (lib.optionals config.modules.langs.ts.lint.enable g.langs.ts.lint)
       (lib.optionals config.modules.langs.ts.lsp.enable g.langs.ts.lsp)
+      (lib.optionals config.modules.langs.ts.runner.enable g.langs.ts.runner)
       (lib.optionals config.modules.langs.ts.runtime.enable g.langs.ts.runtime)
-      (lib.optionals config.modules.langs.ts.runtimeExtra.enable g.langs.ts.runtimeExtra)
       (lib.optionals config.modules.langs.yaml.cli.enable g.langs.yaml.cli)
       (lib.optionals config.modules.langs.yaml.format.enable g.langs.yaml.format)
-      (lib.optionals config.modules.langs.yaml.json.enable g.langs.yaml.json)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
       (lib.optionals config.modules.langs.yaml.lsp.enable g.langs.yaml.lsp)
       (lib.optionals config.modules.langs.zig.lsp.enable g.langs.zig.lsp)

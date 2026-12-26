@@ -4,9 +4,11 @@ let
 
     langs = {
       ts = {
-        runtime = [ nodejs ];
-        compiler = [ typescript ];
-        runtimeExtra = [ tsx ];
+        runtime = [
+          nodejs
+          typescript
+        ];
+        runner = [ tsx ];
         lint = [
           eslint
           oxlint
@@ -15,38 +17,34 @@ let
           stylelint
           prettier
         ];
-        deps = [
-          npm-check
-          npm-check-updates
-        ];
         lsp = [ typescript-language-server ];
       };
 
       golang = {
         runtime = [ go ];
-        lint = [ golangci-lint ];
-        quality = [
-          golangci-lint-langserver
-          goimports-reviser
+        lint = [
+          golangci-lint
           betteralign
         ];
+        format = [ goimports-reviser ];
         codegen = [
           protoc-gen-go
           go-mockery
           templ
           goctl
-        ];
-        release = [
-          go-migrate
-          go-mod-graph-chart
-        ];
-        test = [ tparse ];
-        gotools = [ gotools ];
-        scaffolding = [
           go-swag
           cobra-cli
         ];
-        lsp = [ gopls ];
+        test = [ tparse ];
+        cli = [
+          go-migrate
+          go-mod-graph-chart
+          gotools
+        ];
+        lsp = [
+          gopls
+          golangci-lint-langserver
+        ];
       };
 
       python = {
@@ -57,17 +55,17 @@ let
 
       markdown = {
         lint = [ rumdl ];
-        tools = [ mq ];
         lsp = [ markdown-oxide ];
+        cli = [ mq ];
       };
 
       rust = {
         runtime = [
           rustc
           cargo
-          rustfmt
-          clippy
         ];
+        lint = [ clippy ];
+        format = [ rustfmt ];
         lsp = [ rust-analyzer ];
       };
 
@@ -79,10 +77,12 @@ let
 
       yaml = {
         lint = [ yamllint ];
-        lsp = [ yaml-language-server ];
         format = [ taplo ];
-        json = [ jq ];
-        cli = [ yq-go ];
+        lsp = [ yaml-language-server ];
+        cli = [
+          yq-go
+          jq
+        ];
       };
 
       cpp = {
@@ -93,19 +93,27 @@ let
         lsp = [ clang-tools ];
       };
 
-      bash.lsp = [ bash-language-server ];
-      tex.lsp = [ texlab ];
-      zig.lsp = [ zls ];
+      bash = {
+        lsp = [ bash-language-server ];
+      };
+
+      tex = {
+        lsp = [ texlab ];
+      };
+
+      zig = {
+        lsp = [ zls ];
+      };
 
       langs = {
-        lint = [ typos ];
-        format = [ kdlfmt ];
-        cli = [ miller ];
-        api = [ api-linter ];
-        general = [
-          cookiecutter
+        lint = [
+          typos
           dotenv-linter
+          api-linter
         ];
+        format = [ kdlfmt ];
+        codegen = [ cookiecutter ];
+        cli = [ miller ];
       };
     };
 

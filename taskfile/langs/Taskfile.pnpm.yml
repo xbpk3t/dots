@@ -37,7 +37,5 @@ tasks:
       - pnpm update --latest
       - knip --fix
       - task: install
-      - npm-check -u
-      - npm-check
     dir: '{{.USER_WORKING_DIR}}'
     interactive: true

@@ -25,6 +25,22 @@ let
   names = map lib.getName allPkgs;
   countOf = x: l: builtins.length (builtins.filter (y: y == x) l);
   dups = lib.unique (builtins.filter (x: countOf x names > 1) names);
+
+  allowedLangsKeys = [
+    "cli"
+    "codegen"
+    "format"
+    "lint"
+    "lsp"
+    "runner"
+    "runtime"
+    "test"
+  ];
+  unknownLangsKeys = lib.unique (
+    lib.concatMap (
+      topic: lib.filter (k: !(builtins.elem k allowedLangsKeys)) (builtins.attrNames topic)
+    ) (builtins.attrValues g.langs)
+  );
 in
 {
   testPkgsMetaLeavesAreLists = {
@@ -40,5 +56,17 @@ in
   testPkgsMetaDisjoint = {
     expr = dups;
     expected = [ ];
+  };
+
+  testPkgsMetaLangsKeysInKeyMap = {
+    expr = unknownLangsKeys;
+    expected = [ ];
+  };
+
+  testPkgsMetaLangsTopicsFlat = {
+    expr = lib.all (topic: lib.all builtins.isList (builtins.attrValues topic)) (
+      builtins.attrValues g.langs
+    );
+    expected = true;
   };
 }

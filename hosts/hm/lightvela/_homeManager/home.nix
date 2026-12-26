@@ -75,19 +75,16 @@
 
       golang = {
         enable = true;
+        cli.enable = false;
         codegen.enable = false;
-        release.enable = false;
         test.enable = false;
-        gotools.enable = false;
-        scaffolding.enable = false;
       };
 
       python.enable = true;
 
       ts = {
         enable = true;
-        runtimeExtra.enable = false;
-        deps.enable = false;
+        runner.enable = false;
         lsp.enable = false;
       };
     };

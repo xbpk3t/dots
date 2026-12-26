@@ -11,14 +11,12 @@ let
     "langs.bash.lsp" = g.langs.bash.lsp;
     "langs.cpp.lsp" = g.langs.cpp.lsp;
     "langs.golang.lsp" = g.langs.golang.lsp;
-    "langs.langs.api" = g.langs.langs.api;
-    "langs.langs.general" = g.langs.langs.general;
     "langs.lua.lsp" = g.langs.lua.lsp;
     "langs.markdown.lsp" = g.langs.markdown.lsp;
     "langs.python.lsp" = g.langs.python.lsp;
     "langs.rust.lsp" = g.langs.rust.lsp;
     "langs.tex.lsp" = g.langs.tex.lsp;
-    "langs.ts.compiler" = g.langs.ts.compiler;
+    "langs.ts.runtime" = g.langs.ts.runtime;
     "langs.ts.lsp" = g.langs.ts.lsp;
     "langs.yaml.format" = g.langs.yaml.format;
     "langs.yaml.lsp" = g.langs.yaml.lsp;

@@ -4,7 +4,7 @@
   ...
 }:
 let
-  cfg = config.modules.langs.ts.runtimeExtra;
+  cfg = config.modules.langs.ts.runner;
 in
 {
   config = lib.mkIf cfg.enable {

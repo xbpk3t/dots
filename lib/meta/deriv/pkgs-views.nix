@@ -30,7 +30,7 @@ let
     opentofu = g.works.devops.terraform.opentofu ++ g.works.devops.terraform.terranix;
     terramate = g.works.devops.terraform.terramate;
     lint = g.works.devops.terraform.lint;
-    ci = g.langs.yaml.json ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
+    ci = g.langs.yaml.cli ++ g.works.cicd.gh-actions.lint ++ g.os.taskfile.runner;
   };
 in
 {

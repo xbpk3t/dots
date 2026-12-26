@@ -123,8 +123,8 @@
       golang.enable = true;
       langs = {
         cli.enable = true;
-        api.enable = true;
-        general.enable = true;
+        lint.enable = true;
+        codegen.enable = true;
       };
       lua = {
         runtime.enable = true;
