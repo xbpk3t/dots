@@ -345,9 +345,6 @@ in
           };
           pre-commit = {
             enable = lib.mkEnableOption "works.cicd.pre-commit packages";
-            formatter = {
-              enable = lib.mkEnableOption "works.cicd.pre-commit.formatter packages";
-            };
             runner = {
               enable = lib.mkEnableOption "works.cicd.pre-commit.runner packages";
             };
@@ -412,8 +409,8 @@ in
         };
         pwn = {
           enable = lib.mkEnableOption "works.pwn packages";
-          penetration = {
-            enable = lib.mkEnableOption "works.pwn.penetration packages";
+          intranet = {
+            enable = lib.mkEnableOption "works.pwn.intranet packages";
           };
           recon = {
             enable = lib.mkEnableOption "works.pwn.recon packages";
@@ -759,9 +756,6 @@ in
           };
           pre-commit = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            formatter = {
-              enable = lib.mkIf config.modules.works.cicd.pre-commit.enable (lib.mkDefault true);
-            };
             runner = {
               enable = lib.mkIf config.modules.works.cicd.pre-commit.enable (lib.mkDefault true);
             };
@@ -826,7 +820,7 @@ in
         };
         pwn = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          penetration = {
+          intranet = {
             enable = lib.mkIf config.modules.works.pwn.enable (lib.mkDefault true);
           };
           recon = {
@@ -920,7 +914,6 @@ in
       (lib.optionals config.modules.works.cicd.code-quality.enable g.works.cicd.code-quality)
       (lib.optionals config.modules.works.cicd.fluxcd.enable g.works.cicd.fluxcd)
       (lib.optionals config.modules.works.cicd.gh-actions.enable g.works.cicd.gh-actions)
-      (lib.optionals config.modules.works.cicd.pre-commit.formatter.enable g.works.cicd.pre-commit.formatter)
       (lib.optionals config.modules.works.cicd.pre-commit.runner.enable g.works.cicd.pre-commit.runner)
       (lib.optionals config.modules.works.devops.ansible.enable g.works.devops.ansible)
       (lib.optionals config.modules.works.devops.git.commit.enable g.works.devops.git.commit)
@@ -938,7 +931,7 @@ in
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
       (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
       (lib.optionals config.modules.works.e2e.enable g.works.e2e)
-      (lib.optionals config.modules.works.pwn.penetration.enable g.works.pwn.penetration)
+      (lib.optionals config.modules.works.pwn.intranet.enable g.works.pwn.intranet)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)
       (lib.optionals config.modules.works.test.enable g.works.test)
       (lib.optionals config.modules.works.websec.enable g.works.websec)

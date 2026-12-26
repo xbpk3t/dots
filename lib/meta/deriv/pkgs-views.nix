@@ -4,7 +4,6 @@ let
 
   precommitTools =
     g.works.cicd.pre-commit.runner
-    ++ g.works.cicd.pre-commit.formatter
     ++ g.works.cicd.gh-actions
     ++ g.works.devops.git.commit
     ++ g.works.devops.git.security

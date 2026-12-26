@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.modules.langs.treefmt;
-  leaf = config.modules.works.cicd.pre-commit.formatter;
+  leaf = config.modules.langs.langs.format;
 in
 {
   options.modules.langs.treefmt = {
@@ -29,14 +29,13 @@ in
     assertions = [
       {
         assertion = cfg.formatters.enable;
-        message = "modules.works.cicd.pre-commit.formatter.enable = true 且 modules.langs.treefmt.formatters.enable = false 时 treefmt.toml 的 taplo/kdlfmt/stylua 会缺失；请同时关闭 works.cicd.pre-commit.formatter.enable，或保持 formatters 开启。";
+        message = "modules.langs.langs.format.enable = true 且 modules.langs.treefmt.formatters.enable = false 时 treefmt.toml 的 taplo/kdlfmt/stylua 会缺失；请同时关闭 modules.langs.langs.format.enable，或保持 formatters 开启。";
       }
     ];
 
     modules = {
       langs = {
         langs = {
-          format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);
           lint.enable = lib.mkIf cfg.linters.enable (lib.mkDefault true);
         };
         nix.format.enable = lib.mkIf cfg.formatters.enable (lib.mkDefault true);

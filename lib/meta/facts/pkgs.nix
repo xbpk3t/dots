@@ -141,7 +141,10 @@ let
           typos
           dotenv-linter
         ];
-        format = [ kdlfmt ];
+        format = [
+          kdlfmt
+          treefmt
+        ];
       };
     };
 
@@ -311,7 +314,6 @@ let
             prek
             python3Packages.pre-commit-hooks
           ];
-          formatter = [ treefmt ];
         };
         gh-actions = [
           actionlint
@@ -347,7 +349,7 @@ let
         sqlmap
       ];
 
-      pwn.penetration = [
+      pwn.intranet = [
         gophish
         mimikatz
         python313Packages.impacket

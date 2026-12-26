@@ -25,7 +25,6 @@
 
   modules = {
     works = {
-      cicd.pre-commit.formatter.enable = true;
       devops.git = {
         enable = true;
         tuicr.enable = false;
@@ -51,6 +50,7 @@
       # 所以按组裁剪：主技术栈（Go / TS / Python）保留，桌面向的工具链和
       # LSP 组不开。新增分组不会自动进入这里（原 lsp 用显式 groups 列表）。
       pnpm.enable = true;
+      langs.format.enable = true;
       golang = {
         enable = true;
         test.enable = false;

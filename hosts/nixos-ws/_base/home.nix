@@ -107,6 +107,7 @@
       cpp.enable = true;
       golang.enable = true;
       json.tools.enable = true;
+      langs.format.enable = true;
       langs.lint.enable = true;
       lua = {
         runtime.enable = true;

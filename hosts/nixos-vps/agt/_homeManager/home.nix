@@ -121,6 +121,7 @@
       cpp.runtime.enable = true;
       lua.runtime.enable = true;
       json.tools.enable = true;
+      langs.format.enable = true;
       golang = {
         enable = true;
         # lsp.enable = false;
