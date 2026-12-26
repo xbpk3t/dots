@@ -6,7 +6,12 @@
   ];
 
   modules = {
-    mw.db.tools.enable = true;
+    mw = {
+      db = {
+        sqlite.enable = true;
+        duckdb.enable = true;
+      };
+    };
 
     os = {
       nh.enable = true;

@@ -7,13 +7,13 @@ allow:
   - nurl
   - ansible-core
   - ansible-lint
-  - clang-tools
   - claude-code
   - gcc-wrapper
   - gotools
   - nvfetcher
   - ripgrep-all
   - git
+  - devenv
   - cf
   # archon: agt 启用 cli+serve（Web 面板）；mba/desktop 保留 cli+wake。
   # CLI + forge-github + provider-claude/provider-pi 都是 Bun --compile 独立二进制
@@ -23,18 +23,14 @@ allow:
 
 allow-darwin:
   - actionlint
-  - cookiecutter
-  - csvkit
   - gallery-dl
   - git-filter-repo
-  - pre-commit-hooks
   - python3
-  - sqlite-utils
   - yamllint
   - yt-dlp
 
 allow-linux:
-  - ffmpeg
+  - ffmpeg-headless
   - gallery-dl
   - qt5ct
   - qt6ct

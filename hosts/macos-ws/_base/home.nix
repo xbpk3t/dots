@@ -62,8 +62,11 @@
     };
 
     mw = {
-      db.tools.enable = true;
-      db.migrate.enable = true;
+      db = {
+        sqlite.enable = true;
+        duckdb.enable = true;
+        migrate.enable = true;
+      };
       gateway.enable = true;
     };
 

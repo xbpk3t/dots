@@ -12,7 +12,12 @@
   ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base")) ];
 
   modules = {
-    mw.db.tools.enable = true;
+    mw = {
+      db = {
+        sqlite.enable = true;
+        duckdb.enable = true;
+      };
+    };
     works.devops.git.enable = true;
 
     os = {

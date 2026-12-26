@@ -247,7 +247,7 @@ let
 
       media = {
         images = [
-          ffmpeg
+          ffmpeg-headless
           imagemagick
           libwebp
           exiftool
@@ -316,7 +316,6 @@ let
         ci = {
           pre-commit = [
             prek
-            python3Packages.pre-commit-hooks
           ];
           gh-actions = [
             actionlint
@@ -366,6 +365,10 @@ let
     infra = {
       cloud-platform = [ (pkgs.lib.hiPrio cf) ];
 
+      grpc = {
+        tools = [ grpcurl ];
+      };
+
       k8s = {
         kubectl = [
           kubectl
@@ -391,16 +394,13 @@ let
     mw = {
       gateway = {
         caddy = [ caddy ];
-        grpc = [ grpcurl ];
       };
 
       db = {
-        tools = [
+        sqlite = [
           sqlite
-          sqlite-utils
-          duckdb
-          csvkit
         ];
+        duckdb = [ duckdb ];
         migrate = [ go-migrate ];
       };
     };

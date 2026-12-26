@@ -23,6 +23,15 @@ in
   config.programs.yazi = lib.mkIf cfg.enable {
     enable = true;
     enableZshIntegration = true;
+    package = pkgs.yazi.override {
+      optionalDeps = with pkgs; [
+        jq
+        fd
+        ripgrep
+        fzf
+        zoxide
+      ];
+    };
 
     shellWrapperName = "yy";
 

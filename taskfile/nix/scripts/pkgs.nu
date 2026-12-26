@@ -90,9 +90,9 @@ def collect-packages [root: path, system: string, host: string]: nothing -> list
 
 # 单条查询，单条失败不影响其他：批量查询只要有一条不在 cache 里就整批非零。
 def query-size [path: string, cache: string]: nothing -> record {
-    let cached = (run-capture ['nix' 'path-info' '--store' $cache '--json' '--json-format' '1' '-S' $path])
+    let cached = (run-capture ['nix' 'path-info' '--store' $cache '--json' '-S' $path])
     let local = if $cached.exit_code == 0 { $cached } else {
-        run-capture ['nix' 'path-info' '--json' '--json-format' '1' '-S' $path]
+        run-capture ['nix' 'path-info' '--json' '-S' $path]
     }
     if $local.exit_code != 0 { return { path: $path, size: null } }
     let entry = ($local.stdout | from json | values | first)
@@ -115,11 +115,11 @@ def detect-profile []: nothing -> string {
 
 # 取 closure 图：优先 cache（不下载/不构建），失败再试本地；--local-first 反序。
 # 返回 { graph, source }；graph 是 path -> { narSize, references }，键即完整闭包。
-# 锁 --json-format 1：键是完整 store path，且避开无格式参数的弃用警告。
+# 用 --json 的输出，键是完整 store path。
 def fetch-graph [paths: list<string>, --local-first]: nothing -> record {
     let cache = ($env.SIZE_CACHE? | default 'https://cache.nixos.org')
-    let local = ['nix' 'path-info' '-r' '--json' '--json-format' '1']
-    let cached = ['nix' 'path-info' '--store' $cache '-r' '--json' '--json-format' '1']
+    let local = ['nix' 'path-info' '-r' '--json']
+    let cached = ['nix' 'path-info' '--store' $cache '-r' '--json']
     let attempts = if $local_first {
         [
             { label: 'local', cmd: $local }

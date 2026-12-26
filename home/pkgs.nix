@@ -17,6 +17,12 @@ in
         cloud-platform = {
           enable = lib.mkEnableOption "infra.cloud-platform packages";
         };
+        grpc = {
+          enable = lib.mkEnableOption "infra.grpc packages";
+          tools = {
+            enable = lib.mkEnableOption "infra.grpc.tools packages";
+          };
+        };
         k8s = {
           enable = lib.mkEnableOption "infra.k8s packages";
           helm = {
@@ -190,20 +196,20 @@ in
         enable = lib.mkEnableOption "mw packages";
         db = {
           enable = lib.mkEnableOption "mw.db packages";
+          duckdb = {
+            enable = lib.mkEnableOption "mw.db.duckdb packages";
+          };
           migrate = {
             enable = lib.mkEnableOption "mw.db.migrate packages";
           };
-          tools = {
-            enable = lib.mkEnableOption "mw.db.tools packages";
+          sqlite = {
+            enable = lib.mkEnableOption "mw.db.sqlite packages";
           };
         };
         gateway = {
           enable = lib.mkEnableOption "mw.gateway packages";
           caddy = {
             enable = lib.mkEnableOption "mw.gateway.caddy packages";
-          };
-          grpc = {
-            enable = lib.mkEnableOption "mw.gateway.grpc packages";
           };
         };
       };
@@ -405,6 +411,12 @@ in
         cloud-platform = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
         };
+        grpc = {
+          enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
+          tools = {
+            enable = lib.mkIf config.modules.infra.grpc.enable (lib.mkDefault true);
+          };
+        };
         k8s = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
           helm = {
@@ -576,19 +588,19 @@ in
       mw = {
         db = {
           enable = lib.mkIf config.modules.mw.enable (lib.mkDefault true);
+          duckdb = {
+            enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
+          };
           migrate = {
             enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
           };
-          tools = {
+          sqlite = {
             enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
           };
         };
         gateway = {
           enable = lib.mkIf config.modules.mw.enable (lib.mkDefault true);
           caddy = {
-            enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
-          };
-          grpc = {
             enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
           };
         };
@@ -784,6 +796,7 @@ in
 
     home.packages = lib.concatLists [
       (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
+      (lib.optionals config.modules.infra.grpc.tools.enable g.infra.grpc.tools)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
       (lib.optionals config.modules.infra.k8s.security.enable g.infra.k8s.security)
@@ -823,10 +836,10 @@ in
       (lib.optionals config.modules.langs.ts.tools.enable g.langs.ts.tools)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
       (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
+      (lib.optionals config.modules.mw.db.duckdb.enable g.mw.db.duckdb)
       (lib.optionals config.modules.mw.db.migrate.enable g.mw.db.migrate)
-      (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
+      (lib.optionals config.modules.mw.db.sqlite.enable g.mw.db.sqlite)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
-      (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
       (lib.optionals config.modules.os.build-tool.go-task.enable g.os.build-tool.go-task)
       (lib.optionals config.modules.os.build-tool.makefile.enable g.os.build-tool.makefile)
       (lib.optionals config.modules.os.container.docker.enable g.os.container.docker)
