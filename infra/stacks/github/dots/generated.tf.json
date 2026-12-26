@@ -29,8 +29,16 @@
       "to": "github_actions_secret.secret_UPDATE_FLAKE_LOCK_PAT"
     },
     {
-      "id": "dots:OPENCODE_API_KEY",
-      "to": "github_actions_secret.secret_OPENCODE_API_KEY"
+      "id": "dots:LLM_GATEWAY",
+      "to": "github_actions_secret.secret_LLM_GATEWAY"
+    },
+    {
+      "id": "dots:TS_OAUTH_CLIENT_ID",
+      "to": "github_actions_secret.secret_TS_OAUTH_CLIENT_ID"
+    },
+    {
+      "id": "dots:TS_OAUTH_SECRET",
+      "to": "github_actions_secret.secret_TS_OAUTH_SECRET"
     },
     {
       "id": "dots:INFRA_AUTO_APPLY",
@@ -62,15 +70,25 @@
         "secret_name": "INFRA_GITHUB_TOKEN",
         "value": "${var.INFRA_GITHUB_TOKEN}"
       },
-      "secret_OPENCODE_API_KEY": {
+      "secret_LLM_GATEWAY": {
         "repository": "dots",
-        "secret_name": "OPENCODE_API_KEY",
-        "value": "${var.OPENCODE_API_KEY}"
+        "secret_name": "LLM_GATEWAY",
+        "value": "${var.LLM_GATEWAY}"
       },
       "secret_TAILSCALE_API_KEY": {
         "repository": "dots",
         "secret_name": "TAILSCALE_API_KEY",
         "value": "${var.TAILSCALE_API_KEY}"
+      },
+      "secret_TS_OAUTH_CLIENT_ID": {
+        "repository": "dots",
+        "secret_name": "TS_OAUTH_CLIENT_ID",
+        "value": "${var.TS_OAUTH_CLIENT_ID}"
+      },
+      "secret_TS_OAUTH_SECRET": {
+        "repository": "dots",
+        "secret_name": "TS_OAUTH_SECRET",
+        "value": "${var.TS_OAUTH_SECRET}"
       },
       "secret_UPDATE_FLAKE_LOCK_PAT": {
         "repository": "dots",
@@ -330,13 +348,13 @@
         }
       ]
     },
-    "OPENCODE_API_KEY": {
+    "LLM_GATEWAY": {
       "sensitive": true,
       "type": "string",
       "validation": [
         {
-          "condition": "${length(var.OPENCODE_API_KEY) > 0}",
-          "error_message": "OPENCODE_API_KEY 需要由 sops/环境变量注入非空值"
+          "condition": "${length(var.LLM_GATEWAY) > 0}",
+          "error_message": "LLM_GATEWAY 需要由 sops/环境变量注入非空值"
         }
       ]
     },
@@ -347,6 +365,26 @@
         {
           "condition": "${length(var.TAILSCALE_API_KEY) > 0}",
           "error_message": "TAILSCALE_API_KEY 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "TS_OAUTH_CLIENT_ID": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.TS_OAUTH_CLIENT_ID) > 0}",
+          "error_message": "TS_OAUTH_CLIENT_ID 需要由 sops/环境变量注入非空值"
+        }
+      ]
+    },
+    "TS_OAUTH_SECRET": {
+      "sensitive": true,
+      "type": "string",
+      "validation": [
+        {
+          "condition": "${length(var.TS_OAUTH_SECRET) > 0}",
+          "error_message": "TS_OAUTH_SECRET 需要由 sops/环境变量注入非空值"
         }
       ]
     },
