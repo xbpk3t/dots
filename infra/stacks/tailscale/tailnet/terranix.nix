@@ -45,6 +45,7 @@ let
     "tag:svc" = [ owner ];
     "tag:exit" = [ owner ];
     "tag:hm" = [ owner ];
+    "tag:ci" = [ owner ];
   };
 
   hosts = {
@@ -75,6 +76,12 @@ let
         "80"
         "443"
       ];
+    }
+    # GitHub Actions ephemeral CI nodes: only the llm.lucc.dev relay on agt.
+    {
+      src = [ "tag:ci" ];
+      dst = [ "agt" ];
+      ip = [ "443" ];
     }
     {
       src = [ "agt" ];
@@ -240,6 +247,16 @@ let
       {
         src = "macos-ws-mba";
         accept = [ "tag:svc:8008" ];
+      }
+      {
+        src = "tag:ci";
+        accept = [ "agt:443" ];
+        deny = [
+          "dev:8082"
+          "dev:${toString ports.magpiePort}"
+          "tag:vps:22"
+          "tag:ws:22"
+        ];
       }
       {
         src = "nod-am";

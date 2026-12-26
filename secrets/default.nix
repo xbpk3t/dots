@@ -115,6 +115,8 @@ in
       ACME_CF_ENV = mkUserSecret "acme/cloudflare_env";
 
       TAILSCALE_API_KEY = mkUserSecret "tailscale/access_key";
+      TS_OAUTH_CLIENT_ID = mkUserSecret "tailscale/oauth_client_id";
+      TS_OAUTH_SECRET = mkUserSecret "tailscale/oauth_client_secret";
 
       NEZHA_JWT_SK = mkRootSecret "nezha/jwt_sk";
       NEZHA_AGENT_SK = mkRootSecret "nezha/agent_sk";

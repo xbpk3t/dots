@@ -13,7 +13,7 @@ on:
       model:
         description: "Gateway model id"
         required: false
-        default: claude-haiku-5-5
+        default: deepseek-v4.1-flash[1m]
         type: string
 
 permissions:
@@ -75,14 +75,21 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --paginate \
             --jq '.[] | .commit.message | split("\n")[0] | "- **" + . + "**"' > commits.md
 
+      - name: Join tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
       - name: Summarize PR
         uses: anthropics/claude-code-action@v1
         env:
-          ANTHROPIC_BASE_URL: https://opencode.ai/inference/go/anthropic
-          ANTHROPIC_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          ANTHROPIC_DEFAULT_HAIKU_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
-          ANTHROPIC_DEFAULT_SONNET_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
-          ANTHROPIC_DEFAULT_OPUS_MODEL: ${{ inputs.model || 'claude-haiku-5-5' }}
+          ANTHROPIC_BASE_URL: https://llm.lucc.dev
+          ANTHROPIC_API_KEY: ${{ secrets.LLM_GATEWAY }}
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: ${{ inputs.model || 'deepseek-v4.1-flash[1m]' }}
+          ANTHROPIC_DEFAULT_SONNET_MODEL: ${{ inputs.model || 'deepseek-v4.1-flash[1m]' }}
+          ANTHROPIC_DEFAULT_OPUS_MODEL: ${{ inputs.model || 'deepseek-v4.1-flash[1m]' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -124,7 +131,7 @@ jobs:
             - Honor the Target length as a hard budget (±20% max) for summary + why + what combined. In compact mode keep each section strictly to 1-2 plain sentences (never more than two; no bullets or ### subheadings). In non-compact mode keep every bullet to one sentence and at most Max chars per bullet Chinese characters; summary paragraph ≤2 sentences + exactly four evaluation bullets; why ≤ min(4, max(2, commits)) bullets; what ≤ Max bullets in what total (1-3 per topic). If the draft exceeds the budget or caps, delete lower-value details or compress wording; never drop the final state or the configured-vs-verified distinction.
             - Never add a `## notes / risks` or other top-level section; fold important caveats into summary or the relevant topic. Never write placeholder or filler statements such as "正文为空/无评论", "未跳过任何 diff", "无迁移要求", "无破坏性变更", or "没有遗留事项".
           claude_args: |
-            --model ${{ inputs.model || 'claude-haiku-5-5' }}
+            --model ${{ inputs.model || 'deepseek-v4.1-flash[1m]' }}
             --max-turns 60
             --allowedTools "Read,Write,Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh issue view:*)"
 

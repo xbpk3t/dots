@@ -18,6 +18,9 @@ let
     "INFRA_GITHUB_TOKEN"
     "UPDATE_FLAKE_LOCK_PAT"
     "OPENCODE_API_KEY"
+    "LLM_GATEWAY"
+    "TS_OAUTH_CLIENT_ID"
+    "TS_OAUTH_SECRET"
   ];
   secretResource = name: "secret_${name}";
 
