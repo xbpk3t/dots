@@ -40,7 +40,9 @@ deny:
   - rustc
   - clippy
   - rustfmt
+
   - rendercv
+
   - pre-commit
 
 deny-linux:
