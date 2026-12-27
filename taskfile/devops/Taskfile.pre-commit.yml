@@ -3,7 +3,7 @@ version: "3"
 
 vars:
   HOOKS:
-    - yamllint
+    - ryl
     - rumdl
     - statix-check
     - treefmt

@@ -59,6 +59,13 @@ in
     inherit (sources) opencli opencli-lock;
   };
 
+  ryl = pkgs.callPackage ./ryl {
+    inherit (sources)
+      ryl-x86_64-linux
+      ryl-aarch64-darwin
+      ;
+  };
+
   # sesh: 覆盖 nixpkgs 2.34.0（不支持 Rex multiplexer），见 pkgs/sesh/default.nix NOTE。
   sesh = pkgs.callPackage ./sesh {
     inherit (sources)

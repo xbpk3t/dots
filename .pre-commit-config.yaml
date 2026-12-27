@@ -227,9 +227,9 @@ repos:
         files: \.nu$
         language: system
 
-      - id: yamllint
+      - id: ryl
         name: Lint YAML files
-        entry: yamllint -c .github/linters/yamllint.yml
+        entry: ryl check --fix -c .github/linters/ryl.toml
         exclude: (^|/)(node_modules|\.pnpm|\.tms/node_modules|\.tms/\.e2e|\.e2e)/|.*pnpm-lock\.yaml$
         types: [yaml]
         language: system

@@ -74,7 +74,7 @@ let
       };
 
       yaml = {
-        lint = [ yamllint ];
+        lint = [ ryl ];
         # lsp = [ yaml-language-server ];
         tools = [
           yq-go

@@ -19,7 +19,7 @@ in
         default = true;
       };
 
-    linters.enable = lib.mkEnableOption "linters (typos / yamllint)" // {
+    linters.enable = lib.mkEnableOption "linters (typos / ryl)" // {
       default = true;
     };
   };

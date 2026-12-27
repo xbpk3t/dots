@@ -222,6 +222,16 @@
     reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands mq";
   };
 
+  ryl-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "ryl";
+    marker = "ryl";
+    source = "pkgs/ryl/default.nix";
+    status = "candidate";
+    reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands ryl";
+  };
+
   opencli-package = {
     kind = "package";
     track = "nixpkgs";

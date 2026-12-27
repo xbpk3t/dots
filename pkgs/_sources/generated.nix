@@ -206,6 +206,22 @@
       sha256 = "sha256-DeRvWzJItXxgXB4vnmp/6FD0OndaU8qcBv9oJDekc48=";
     };
   };
+  ryl-aarch64-darwin = {
+    pname = "ryl-aarch64-darwin";
+    version = "0.31.0";
+    src = fetchurl {
+      url = "https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-FGLaLZ6rjtALldzEFMLeqFSOaEiUbB4zV+xCDC6J1Fo=";
+    };
+  };
+  ryl-x86_64-linux = {
+    pname = "ryl-x86_64-linux";
+    version = "0.31.0";
+    src = fetchurl {
+      url = "https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-x86_64-unknown-linux-musl.tar.gz";
+      sha256 = "sha256-RjT+K5hrOyLznlzE9fLF4Auyr0xIYaoMClxyHaURSfA=";
+    };
+  };
   sesh-aarch64-darwin = {
     pname = "sesh-aarch64-darwin";
     version = "2.39.0";
