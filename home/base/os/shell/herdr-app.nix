@@ -26,8 +26,8 @@ in
     ];
 
     home.file = {
-      ".config/herdr-app/keys.json".source = ./keys.json;
-      ".config/herdr-app/layouts/main-copy.json".source = ./main-copy.json;
+      ".config/herdr-app/keys.json".source = ./herdr-app/keys.json;
+      ".config/herdr-app/layouts/main-copy.json".source = ./herdr-app/main-copy.json;
     };
   };
 }

@@ -46,7 +46,7 @@ in
 
         "google-chrome"
 
-        # herdr-app：改由 llm-agents 的包提供（home/base/os/shell/herdr-app/default.nix），
+        # herdr-app：改由 llm-agents 的包提供（home/base/os/shell/herdr-app.nix），
         # keys.json 与 main-copy layout 由该模块托管。
         # 两套并存会抢同一个 app 入口，所以 cask 注释掉。
         # herdr-app：桌面 app；本地 core 由 app 首次启动时自行安装（签名 bundle，

@@ -18,7 +18,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.rex = {
       enable = true;
-      config = ./init.lua;
+      config = ./rex/init.lua;
     }
     // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isLinux) { package = null; };
 
