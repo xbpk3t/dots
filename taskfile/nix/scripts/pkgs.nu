@@ -88,17 +88,6 @@ def collect-packages [root: path, system: string, host: string]: nothing -> list
     eval-host-batch $requests
 }
 
-# 单条查询，单条失败不影响其他：批量查询只要有一条不在 cache 里就整批非零。
-def query-size [path: string, cache: string]: nothing -> record {
-    let cached = (run-capture ['nix' 'path-info' '--store' $cache '--json' '-S' $path])
-    let local = if $cached.exit_code == 0 { $cached } else {
-        run-capture ['nix' 'path-info' '--json' '-S' $path]
-    }
-    if $local.exit_code != 0 { return { path: $path, size: null } }
-    let entry = ($local.stdout | from json | values | first)
-    { path: $path, size: ($entry | get -o closureSize) }
-}
-
 def detect-profile []: nothing -> string {
     let home = ($env.HOME? | default '')
     let user = (
@@ -138,6 +127,88 @@ def fetch-graph [paths: list<string>, --local-first]: nothing -> record {
         }
     }
     { graph: {}, source: 'none' }
+}
+
+def cache-has [path: string, cache: string]: nothing -> bool {
+    (run-capture ['nix' 'path-info' '--store' $cache '--json' $path]).exit_code == 0
+}
+
+# 为多个 root 取并集 closure 图：cache 里的 root 一次批量 -r，其余走本地批量/逐 root 兜底。
+def fetch-graph-for-roots [roots: list<string>, cache: string]: nothing -> record {
+    if ($roots | is-empty) { return {} }
+    let checks = ($roots | par-each --threads 16 {|p|
+        { path: $p, cached: (cache-has $p $cache) }
+    })
+    let cached_roots = ($checks | where cached | get path)
+    let local_roots = ($checks | where {|r| not $r.cached} | get path)
+
+    let cache_graph = if ($cached_roots | is-empty) { {} } else {
+        let res = (run-capture (['nix' 'path-info' '--store' $cache '-r' '--json'] | append $cached_roots))
+        if $res.exit_code == 0 { $res.stdout | from json } else {
+            $cached_roots | reduce -f {} {|root, acc|
+                let one = (fetch-graph [$root])
+                if ($one.graph | is-not-empty) { $acc | merge $one.graph } else { $acc }
+            }
+        }
+    }
+    let local_graph = if ($local_roots | is-empty) { {} } else {
+        let res = (run-capture (['nix' 'path-info' '-r' '--json'] | append $local_roots))
+        if $res.exit_code == 0 { $res.stdout | from json } else {
+            $local_roots | reduce -f {} {|root, acc|
+                let one = (fetch-graph [$root] --local-first)
+                if ($one.graph | is-not-empty) { $acc | merge $one.graph } else { $acc }
+            }
+        }
+    }
+    $cache_graph | merge $local_graph
+}
+
+# 对并集 graph 计算每个 root 的独占/PSS/gross 以及共享 path 统计。
+def closure-costs [graph: record, roots: list<string>]: nothing -> record {
+    let measured = ($roots | where {|p| ($graph | get -o $p) != null })
+    if ($measured | is-empty) {
+        return { rows: [], measured: [], union_size: 0, shared_size: 0, shared_paths: [] }
+    }
+    let closures = ($measured | each {|p|
+        { root: $p, paths: (closure-paths $graph $p) }
+    })
+
+    let counts = ($closures
+        | each {|c| $c.paths | each {|p| { path: $p } } }
+        | flatten
+        | group-by path
+        | transpose path items
+        | reduce -f {} {|r, acc| $acc | insert $r.path ($r.items | length) })
+
+    let rows = ($closures | each {|c|
+        let parts = ($c.paths | each {|p|
+            let sz = ($graph | get -o $p | default {} | get -o narSize | default 0)
+            let n = ($counts | get -o $p | default 1)
+            { exclusive: (if $n == 1 { $sz } else { 0 }), pss: ($sz / $n), gross: $sz }
+        })
+        {
+            root: $c.root
+            exclusive: ($parts | get exclusive | math sum)
+            pss: ($parts | get pss | math sum)
+            gross: ($parts | get gross | math sum)
+        }
+    })
+
+    let shared_paths = ($counts
+        | transpose path refs
+        | where refs > 1
+        | each {|r|
+            let sz = ($graph | get -o $r.path | default {} | get -o narSize | default 0)
+            { path: $r.path, refs: $r.refs, size: $sz, score: ($sz * $r.refs) }
+        })
+
+    {
+        rows: $rows
+        measured: $measured
+        union_size: (sum-size $graph ($graph | columns))
+        shared_size: (sum-size $graph ($shared_paths | get path))
+        shared_paths: $shared_paths
+    }
 }
 
 # 用仓库锁定的 nixpkgs 解析候选（不是 registry）；支持 `python3Packages.foo`。
@@ -266,20 +337,39 @@ def "main size" [
             continue
         }
 
-        let sizes = ($pkgs | get p | uniq | par-each --threads 16 {|p| query-size $p $cache })
+        let unique_pkgs = ($pkgs | group-by p | transpose path items | each {|g|
+            { path: $g.path, name: ($g.items | get -o 0.n) }
+        })
+        let roots = ($unique_pkgs | get path)
+        let graph = (fetch-graph-for-roots $roots $cache)
+        let costs = (closure-costs $graph $roots)
+        let name_of = ($unique_pkgs | reduce -f {} {|r, acc| $acc | insert $r.path $r.name })
 
-        let rows = ($pkgs
-            | group-by n
-            | transpose name items
-            | each {|group|
-                let found = ($group.items
-                    | each {|item| $sizes | where path == $item.p | get -o 0.size }
-                    | compact)
-                {
-                    name: $group.name
-                    size: (if ($found | is-empty) { null } else { $found | math max })
-                }
-            })
+        let measured_rows = ($costs.rows | each {|r|
+            {
+                name: ($name_of | get $r.root)
+                exclusive: $r.exclusive
+                pss: $r.pss
+                gross: $r.gross
+            }
+        })
+        let grouped = ($measured_rows | group-by name | transpose name items | each {|g|
+            {
+                name: $g.name
+                exclusive: ($g.items | get exclusive | math max)
+                pss: ($g.items | get pss | math max)
+                gross: ($g.items | get gross | math max)
+            }
+        })
+        let present = ($unique_pkgs | get name | uniq)
+        let rows = ($present | each {|name|
+            let hit = ($grouped | where name == $name)
+            if ($hit | is-empty) {
+                { name: $name, exclusive: null, pss: null, gross: null }
+            } else {
+                $hit.0
+            }
+        })
 
         let shared_allow = ($cfg | get -o 'allow' | default [])
         let platform_allow = ($cfg | get -o $'allow-($platform)' | default [])
@@ -288,24 +378,25 @@ def "main size" [
             | append ($cfg | get -o $'deny-($platform)' | default [])
             | uniq)
 
-        let known = ($rows | where size != null)
-        let present = ($rows | get name)
+        let known = ($rows | where exclusive != null)
         let both = ($allow | where {|name| $name in $deny })
         let denied = ($known | where {|row| $row.name in $deny })
-        let over = ($known | where {|row| ($row.size / $MiB) > $limit })
+        let over = ($known | where {|row| ($row.exclusive / $MiB) > $limit })
         let violations = ($over | where {|row| (not ($row.name in $allow)) and (not ($row.name in $deny)) })
         let stale = ($allow | where {|name| not ($name in $present) })
-        let shrinkable = ($known | where {|row| ($row.size / $MiB) <= $limit and ($row.name in $allow) })
-        let unknown = ($rows | where size == null | get name | sort)
+        let shrinkable = ($known | where {|row| ($row.exclusive / $MiB) <= $limit and ($row.name in $allow) })
+        let unknown = ($rows | where exclusive == null | get name | sort)
+        let union_limit = ($cfg | get -o $'union-limit-($platform)' | default ($cfg | get -o 'union-limit' | default null))
+        let union_over = if ($union_limit == null) { false } else { (($costs.union_size / $MiB) > $union_limit) }
 
         for name in $both {
             print $'  ERROR  配置矛盾：`($name)` 同时在 allow 和 deny 里'
         }
         for row in $denied {
-            print $'  ERROR  `($row.name)` 在黑名单里（实测 (($row.size / $MiB) | math floor) MiB）——移除它，或从 deny 里删掉'
+            print $'  ERROR  `($row.name)` 在黑名单里（独占 (($row.exclusive / $MiB) | math floor) MiB）——移除它，或从 deny 里删掉'
         }
         for row in $violations {
-            print $'  ERROR  `($row.name)` (($row.size / $MiB) | math floor) MiB > ($limit) MiB，且不在 allow 里'
+            print $'  ERROR  `($row.name)` 独占 (($row.exclusive / $MiB) | math floor) MiB > ($limit) MiB，且不在 allow 里'
         }
         for name in $stale {
             let tables = (['allow' $'allow-($platform)']
@@ -315,24 +406,46 @@ def "main size" [
             print '         只量 home.packages（systemPackages 不算）——删掉这条，或以后在 home 里重新启用时再加回'
         }
         for row in $shrinkable {
-            print $'  NOTE   `($row.name)` 已降到 (($row.size / $MiB) | math floor) MiB（limit ($limit)），可以从 allow 移除'
+            print $'  NOTE   `($row.name)` 独占已降到 (($row.exclusive / $MiB) | math floor) MiB（limit ($limit)），可以从 allow 移除'
+        }
+        if $union_over {
+            print $'  ERROR  并集 closure (($costs.union_size / $MiB) | math floor) MiB > union-limit ($union_limit) MiB'
         }
 
         print ''
-        print '  —— 最大的 10 个 closure ——'
+        print '  —— 独占最大的 10 个包 ——'
         $known
-        | sort-by size --reverse
+        | sort-by exclusive --reverse
         | first 10
-        | each {|row| { MiB: (($row.size / $MiB) | math floor), package: $row.name } }
+        | each {|row| { 独占MiB: (($row.exclusive / $MiB) | math floor), PSSMiB: (($row.pss / $MiB) | math floor), package: $row.name } }
         | table
         | print
+
+        print ''
+        print '  —— 共享 store path top 10（按 size × refs）——'
+        if ($costs.shared_paths | is-empty) {
+            print '  (无共享 path)'
+        } else {
+            $costs.shared_paths
+            | sort-by score --reverse
+            | first 10
+            | each {|r| { 共享MiB: (($r.size / $MiB) | math floor), refs: $r.refs, path: $r.path } }
+            | table
+            | print
+        }
+
+        let covered = ($costs.measured | length)
+        print $'  并集 closure: (($costs.union_size / $MiB) | math floor) MiB（共享 (($costs.shared_size / $MiB) | math floor) MiB / ($costs.shared_paths | length) paths；覆盖 ($covered)/($roots | length) 个包）'
+        if ($union_limit != null) {
+            print $'  union-limit: ($union_limit) MiB'
+        }
 
         if ($unknown | is-not-empty) {
             print $'  未测量（本地构建或不在 cache）：($unknown | str join ", ")'
         }
         print $'  共 ($rows | length) 个 home 包'
 
-        if (($both | is-not-empty) or ($denied | is-not-empty) or ($violations | is-not-empty) or ($stale | is-not-empty)) {
+        if (($both | is-not-empty) or ($denied | is-not-empty) or ($violations | is-not-empty) or ($stale | is-not-empty) or $union_over) {
             $failed = true
         }
     }

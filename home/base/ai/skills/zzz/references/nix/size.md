@@ -27,10 +27,11 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 3. 阈值读 `taskfile/nix/size-budgets.yaml` 的 `size-limit`；不得硬编码 300。
 4. 先查 `deny`；命中直接 `skip`。
 5. `Added <= limit` → `add`；`Added > limit` → `skip`。只有用户明确要求才 `add + allow`，并在 why 写明理由。
-6. `Closure > limit` 但 `Added <= limit` → `add`；若不在 `allow`，`budget_action: allow`（post gate 仍按 gross 检查），否则 `none`。
+6. `Closure > limit` 但 `Added <= limit` → `add`；`budget_action: none`（post gate 已按独占 closure 判定，不再按 gross closure；独占 = 只被该包引用的 store path）。只有实测独占 > limit 时才 `budget_action: allow`，并在 why 写明理由。
 7. `status` 不是 `ok` / `already_installed` → `unknown`，不给 add/skip；`not_found` 提示检查 nixpkgs revision 或改用 flake。
 8. 多包对比时，每个包都对同一 baseline 算 Added，不把候选集合起来算。
 9. 报告 baseline 路径；baseline 为空时 Added = Closure，必须注明。
+10. gate 还会按平台检查并集 closure（`union-limit-<platform>`）并报告共享 store path top10；共享 runtime 超限不能靠单包 allow 解决。
 
 ### must not
 
@@ -44,7 +45,7 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 **gate:** `task --list-all | grep -q nix:pkgs:candidate`；不可用则停止，提示先落地 task。
 
-1. 确认在 dots 仓库根目录；读 `size-budgets.yaml` 的 `size-limit`、`deny`、`allow`。
+1. 确认在 dots 仓库根目录；读 `size-budgets.yaml` 的 `size-limit`、`union-limit-*`、`deny`、`allow`。
 
 ### measure
 

@@ -23,7 +23,7 @@ tasks:
     summary: |
       task nix:pkgs
 
-      依次执行 absent（本地包收编检查）和 size（closure size gate）。
+      依次执行 absent（本地包收编检查）和 size（exclusive closure size gate）。
       SIZE_SYSTEMS / SIZE_HOST 透传给 size，见 task nix:pkgs:size。
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
@@ -56,7 +56,7 @@ tasks:
       - nu "{{.PKGS_SCRIPT}}" has {{.PKGS}} {{if .SYSTEM}}--system {{.SYSTEM}}{{end}}
 
   size:
-    desc: "closure size gate（默认当前平台；SIZE_SYSTEMS=all 跑两边）"
+    desc: "exclusive closure size gate（默认当前平台；SIZE_SYSTEMS=all 跑两边）"
     summary: |
       task nix:pkgs:size
       SIZE_SYSTEMS=all task nix:pkgs:size
@@ -64,11 +64,14 @@ tasks:
       SIZE_HOST=<node> task nix:pkgs:size        # 只查一台
 
       规则和名单在 taskfile/nix/size-budgets.yaml：
-        size-limit   单个包 closure 上限（MiB），两边共用
-        allow*       已知超限、放过的包
-        deny*        不许装的包（命中直接报错，错误里带实测 size）
+        size-limit          单包独占 closure 上限（MiB），两边共用
+        union-limit-<plat>  平台并集 closure 上限（MiB，每个 path 只算一次）
+        allow*              已知独占超限、放过的包
+        deny*               不许装的包（命中直接报错，错误里带实测 size）
 
-      本地构建的包（apm-bin / dimcode 等）不在 cache 里，报告会列为「未测量」。
+      独占 = 只被该包引用的 store path 大小（共享依赖不计入）；同时报告共享
+      store path top10 和平台并集 closure。本地构建的包（apm-bin / dimcode 等）
+      不在 cache 里，报告会列为「未测量」。
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
       - nu "{{.PKGS_SCRIPT}}" size

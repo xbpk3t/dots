@@ -1,36 +1,18 @@
 size-limit: 300
+union-limit-darwin: 16384
+union-limit-linux: 10240
 
 allow:
-  - git-quick-stats
-  - ugit
-  - ansible-core
-  - ansible-lint
-  - claude-code
   - gcc-wrapper
-  - gotools
-  - nvfetcher
   - ripgrep-all
-  - git
-  - devenv
-  - cf
-  # archon: agt 启用 cli+serve（Web 面板）；mba/desktop 保留 cli+wake。
-  # CLI + forge-github + provider-claude/provider-pi 都是 Bun --compile 独立二进制
-  # （各 ~105MiB 内嵌 Bun runtime，Nix store 无法去重）；provider-pi 另带 photon wasm。
-  # serve 的 archon-serve-assets 是独立输出，口径按自己的 closure 计。
-  - archon
-  - gallery-dl
-  - yt-dlp
 
 allow-darwin:
-  - actionlint
-  - git-filter-repo
-  - python3
-  - yamllint
+  - cf
+  - claude-code
+  - devenv
 
 allow-linux:
-  - ffmpeg-headless
   - vicinae
-  - wireshark-cli
   - yazi
 
 deny:
