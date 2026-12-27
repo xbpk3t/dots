@@ -19,7 +19,7 @@ in
       ngrep
       nvme-cli
       psmisc
-      snort
+      # snort
       tshark
     ];
   };

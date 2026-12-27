@@ -35,7 +35,7 @@
       shell = {
         interactive.enable = true;
         urls.enable = true;
-        dev-env.enable = true;
+        dev-env.enable = false;
         replace.enable = true;
         file-sync.enable = true;
       };
@@ -133,7 +133,7 @@
       };
       pandoc.enable = true;
       proto = {
-        lint.enable = true;
+        lint.enable = false;
         tools.enable = true;
       };
       python.enable = true;
