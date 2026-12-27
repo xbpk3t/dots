@@ -8,34 +8,34 @@
 {
   apm-bin-aarch64-darwin = {
     pname = "apm-bin-aarch64-darwin";
-    version = "1.0.1";
+    version = "1.0.2";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-arm64.tar.gz";
-      sha256 = "sha256-9c0KwP0vyxU3ZWPGJi6Jqt2zTftyx6lMDPpiBhSLRJA=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-darwin-arm64.tar.gz";
+      sha256 = "sha256-hios33eM4YRvxRm5bAOEyADmu7g4pZfmpdX2MazlEu8=";
     };
   };
   apm-bin-aarch64-linux = {
     pname = "apm-bin-aarch64-linux";
-    version = "1.0.1";
+    version = "1.0.2";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-arm64.tar.gz";
-      sha256 = "sha256-85fNaF7tP9kdOo72oYMOiAjio9KK3Q/YXXHvDTW4QeA=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-linux-arm64.tar.gz";
+      sha256 = "sha256-E2Yps1IuJq3x+NkEMs2Bygx5Q9MZvGdUgzIMn477GIg=";
     };
   };
   apm-bin-x86_64-darwin = {
     pname = "apm-bin-x86_64-darwin";
-    version = "1.0.1";
+    version = "1.0.2";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-x86_64.tar.gz";
-      sha256 = "sha256-SklgKL2hCZ+VA7QmsrB8FgZVXaxKwaV16UoGl16TYLc=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-darwin-x86_64.tar.gz";
+      sha256 = "sha256-Z5I6N8Jvd52h3EyWO+9u3QkQqvQHH+pCTCcfdcRP5Rk=";
     };
   };
   apm-bin-x86_64-linux = {
     pname = "apm-bin-x86_64-linux";
-    version = "1.0.1";
+    version = "1.0.2";
     src = fetchurl {
-      url = "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-x86_64.tar.gz";
-      sha256 = "sha256-Xmmvv9Z26oeHx3ukNxQEnxmjwdHUXyuL4MB6HhDyTKs=";
+      url = "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-linux-x86_64.tar.gz";
+      sha256 = "sha256-HHUeZtUGJzTq57JYfhCJY9z+ad4S8RoD088vcMLbViw=";
     };
   };
   archon-aarch64-darwin = {
@@ -136,18 +136,42 @@
   };
   dagu-aarch64-darwin = {
     pname = "dagu-aarch64-darwin";
-    version = "2.31.1";
+    version = "2.32.0";
     src = fetchurl {
-      url = "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_darwin_arm64.tar.gz";
-      sha256 = "sha256-hiyVJU8FoppgRgsXxXRreUd+fY7hyuB6BUV5RcV5+nY=";
+      url = "https://github.com/dagucloud/dagu/releases/download/v2.32.0/dagu_2.32.0_darwin_arm64.tar.gz";
+      sha256 = "sha256-+RtCX/31LdGyHeWfT/+jLV/UFThz2QUVCi8T3d8ltYk=";
     };
   };
   dagu-x86_64-linux = {
     pname = "dagu-x86_64-linux";
-    version = "2.31.1";
+    version = "2.32.0";
     src = fetchurl {
-      url = "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_linux_amd64.tar.gz";
-      sha256 = "sha256-iDx3pZt78FB4e0QOHUKtkozZ3BgLjmS1RsXY/jOFTPw=";
+      url = "https://github.com/dagucloud/dagu/releases/download/v2.32.0/dagu_2.32.0_linux_amd64.tar.gz";
+      sha256 = "sha256-33PwMBGFT7ZZAJ/CWflBFop1p9nRZamumMKvJsKwMrI=";
+    };
+  };
+  hadolint-aarch64-darwin = {
+    pname = "hadolint-aarch64-darwin";
+    version = "2.17.0";
+    src = fetchurl {
+      url = "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-macos-arm64";
+      sha256 = "sha256-uzNCHrgQSUP2IDllauuDlqL7wSmj+D9lghfFTKEMBPI=";
+    };
+  };
+  hadolint-aarch64-linux = {
+    pname = "hadolint-aarch64-linux";
+    version = "2.17.0";
+    src = fetchurl {
+      url = "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-linux-arm64";
+      sha256 = "sha256-ECU+gy0FoqCr6uJnJg0rBGUXt+Ykk0D1VnK26zAPbs8=";
+    };
+  };
+  hadolint-x86_64-linux = {
+    pname = "hadolint-x86_64-linux";
+    version = "2.17.0";
+    src = fetchurl {
+      url = "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-linux-x86_64";
+      sha256 = "sha256-9rGHI0ZsdLFjlqPZpwGKeCJZKXinJG3bb04t4TV3BrM=";
     };
   };
   mq-aarch64-darwin = {

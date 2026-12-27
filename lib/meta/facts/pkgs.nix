@@ -213,6 +213,7 @@ let
         ];
         # lsp = [ dockerfile-language-server ];
         security = [
+          hadolint
           trivy
           syft
           grype

@@ -36,7 +36,6 @@ allow-linux:
   - yazi
 
 deny:
-  - hadolint
   - cargo
   - rustc
   - clippy

@@ -40,6 +40,14 @@ in
 
   dimcode = pkgs.callPackage ./dimcode { };
 
+  hadolint = pkgs.callPackage ./hadolint {
+    inherit (sources)
+      hadolint-x86_64-linux
+      hadolint-aarch64-linux
+      hadolint-aarch64-darwin
+      ;
+  };
+
   mq = pkgs.callPackage ./mq {
     inherit (sources)
       mq-x86_64-linux

@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-9c0KwP0vyxU3ZWPGJi6Jqt2zTftyx6lMDPpiBhSLRJA=",
+            "sha256": "sha256-hios33eM4YRvxRm5bAOEyADmu7g4pZfmpdX2MazlEu8=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-arm64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-darwin-arm64.tar.gz"
         },
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     "apm-bin-aarch64-linux": {
         "cargoLock": null,
@@ -23,11 +23,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-85fNaF7tP9kdOo72oYMOiAjio9KK3Q/YXXHvDTW4QeA=",
+            "sha256": "sha256-E2Yps1IuJq3x+NkEMs2Bygx5Q9MZvGdUgzIMn477GIg=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-arm64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-linux-arm64.tar.gz"
         },
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     "apm-bin-x86_64-darwin": {
         "cargoLock": null,
@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-SklgKL2hCZ+VA7QmsrB8FgZVXaxKwaV16UoGl16TYLc=",
+            "sha256": "sha256-Z5I6N8Jvd52h3EyWO+9u3QkQqvQHH+pCTCcfdcRP5Rk=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-darwin-x86_64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-darwin-x86_64.tar.gz"
         },
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     "apm-bin-x86_64-linux": {
         "cargoLock": null,
@@ -53,11 +53,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-Xmmvv9Z26oeHx3ukNxQEnxmjwdHUXyuL4MB6HhDyTKs=",
+            "sha256": "sha256-HHUeZtUGJzTq57JYfhCJY9z+ad4S8RoD088vcMLbViw=",
             "type": "url",
-            "url": "https://github.com/microsoft/apm/releases/download/v1.0.1/apm-linux-x86_64.tar.gz"
+            "url": "https://github.com/microsoft/apm/releases/download/v1.0.2/apm-linux-x86_64.tar.gz"
         },
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     "archon-aarch64-darwin": {
         "cargoLock": null,
@@ -248,11 +248,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-hiyVJU8FoppgRgsXxXRreUd+fY7hyuB6BUV5RcV5+nY=",
+            "sha256": "sha256-+RtCX/31LdGyHeWfT/+jLV/UFThz2QUVCi8T3d8ltYk=",
             "type": "url",
-            "url": "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_darwin_arm64.tar.gz"
+            "url": "https://github.com/dagucloud/dagu/releases/download/v2.32.0/dagu_2.32.0_darwin_arm64.tar.gz"
         },
-        "version": "2.31.1"
+        "version": "2.32.0"
     },
     "dagu-x86_64-linux": {
         "cargoLock": null,
@@ -263,11 +263,56 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-iDx3pZt78FB4e0QOHUKtkozZ3BgLjmS1RsXY/jOFTPw=",
+            "sha256": "sha256-33PwMBGFT7ZZAJ/CWflBFop1p9nRZamumMKvJsKwMrI=",
             "type": "url",
-            "url": "https://github.com/dagucloud/dagu/releases/download/v2.31.1/dagu_2.31.1_linux_amd64.tar.gz"
+            "url": "https://github.com/dagucloud/dagu/releases/download/v2.32.0/dagu_2.32.0_linux_amd64.tar.gz"
         },
-        "version": "2.31.1"
+        "version": "2.32.0"
+    },
+    "hadolint-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "hadolint-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-uzNCHrgQSUP2IDllauuDlqL7wSmj+D9lghfFTKEMBPI=",
+            "type": "url",
+            "url": "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-macos-arm64"
+        },
+        "version": "2.17.0"
+    },
+    "hadolint-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "hadolint-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-ECU+gy0FoqCr6uJnJg0rBGUXt+Ykk0D1VnK26zAPbs8=",
+            "type": "url",
+            "url": "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-linux-arm64"
+        },
+        "version": "2.17.0"
+    },
+    "hadolint-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "hadolint-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-9rGHI0ZsdLFjlqPZpwGKeCJZKXinJG3bb04t4TV3BrM=",
+            "type": "url",
+            "url": "https://github.com/hadolint/hadolint/releases/download/v2.17.0/hadolint-linux-x86_64"
+        },
+        "version": "2.17.0"
     },
     "mq-aarch64-darwin": {
         "cargoLock": null,
