@@ -3,8 +3,6 @@ size-limit: 300
 allow:
   - git-quick-stats
   - ugit
-  - nix-init
-  - nurl
   - ansible-core
   - ansible-lint
   - claude-code

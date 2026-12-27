@@ -258,7 +258,6 @@ let
       nixos = {
         pack = [
           nvfetcher
-          nurl
         ];
         analysis = [ hydra-check ];
         secrets = [
