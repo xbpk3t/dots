@@ -20,37 +20,28 @@ allow:
   # （各 ~105MiB 内嵌 Bun runtime，Nix store 无法去重）；provider-pi 另带 photon wasm。
   # serve 的 archon-serve-assets 是独立输出，口径按自己的 closure 计。
   - archon
+  - gallery-dl
+  - yt-dlp
 
 allow-darwin:
   - actionlint
-  - gallery-dl
   - git-filter-repo
   - python3
   - yamllint
-  - yt-dlp
 
 allow-linux:
   - ffmpeg-headless
-  - gallery-dl
-  - qt5ct
-  - qt6ct
-  - qtstyleplugin-kvantum
-  - qtstyleplugin-kvantum5
   - vicinae
   - wireshark-cli
   - yazi
-  - yt-dlp
 
 deny:
   - hadolint
-
   - cargo
   - rustc
   - clippy
   - rustfmt
-
   - rendercv
-
   - pre-commit
 
 deny-linux:
