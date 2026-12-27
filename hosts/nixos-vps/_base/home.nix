@@ -19,6 +19,7 @@
       };
     };
     works.devops.git.enable = true;
+    langs.ts.enable = true;
 
     os = {
       nh.enable = true;

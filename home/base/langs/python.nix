@@ -18,6 +18,5 @@ in
         python-preference = "system";
       };
     };
-
   };
 }

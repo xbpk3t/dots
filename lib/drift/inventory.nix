@@ -4,7 +4,7 @@
     track = "hm";
     subject = "restic";
     units = [ "restic-backups-agt" ];
-    source = "hosts/nixos-vps/agt/home.nix";
+    source = "hosts/nixos-vps/agt/_homeManager/home.nix";
     status = "extend";
     reason = "services.restic.backups.agt enabled; local adds rclone PATH + sops-nix ordering";
   };

@@ -16,18 +16,16 @@ vars:
 tasks:
   new-host:
     desc: 生成新 host 骨架并 eval 校验（默认落盘；DRY_RUN=true 只打印计划）
-    summary: "task nix:prov:new-host FAMILY=... MACHINE=... [BASE=<family>] [DRY_RUN=true]"
+    summary: "task nix:prov:new-host FAMILY=... MACHINE=... [DRY_RUN=true]"
     vars:
       FAMILY: '{{.FAMILY | default ""}}'
       MACHINE: '{{.MACHINE | default ""}}'
-      BASE: '{{.BASE | default ""}}'
       _DRY_RUN: '{{if eq .DRY_RUN "true"}}--dry-run{{end}}'
     cmds:
       - cmd: >
           nu "{{.NEW_HOST_SCRIPT}}"
           '{{.FAMILY}}'
           '{{.MACHINE}}'
-          --base '{{.BASE}}'
           {{._DRY_RUN}}
     preconditions:
       - sh: command -v nu
