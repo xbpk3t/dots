@@ -97,6 +97,7 @@ in
       ntp.enable = true;
       openssh.enable = true;
       limits.enable = true;
+      system-packages.enable = true;
       vm = {
         enable = true;
         forwardFilter.enable = true;
