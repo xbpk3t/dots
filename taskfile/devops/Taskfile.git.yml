@@ -1,6 +1,9 @@
 ---
 version: '3'
 
+vars:
+  PRE_PR_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pre-pr.nu'
+
 dir: '{{.USER_WORKING_DIR}}'
 
 
@@ -238,7 +241,7 @@ tasks:
     summary: |
       task -g git:pre-pr                              # 后台启动，打印 runId 与查看命令
       task -g git:pre-pr FOLLOW=true                  # 前台 follow 日志
-      task -g git:pre-pr MODEL=free OCR_MODEL=free    # 覆盖模型（测试轮用 free）
+      task -g git:pre-pr MODEL=@free OCR_MODEL=free    # 覆盖模型（测试轮用 free）
       task -g git:pre-pr TEST_COMMAND="..."           # 覆盖真机测试命令
       task -g git:pre-pr BASE=origin/main             # 已 push 的分支按 origin/main 审全部 commit
 
@@ -322,3 +325,61 @@ tasks:
           echo "wait:  $archon_bin workflow wait $run_id"
         fi
     dir: '{{.USER_WORKING_DIR}}'
+
+  pre-pr:prep:
+    desc: "pre-pr review 的 prep 节点：校验工作区并生成 review artifacts"
+    summary: |
+      task -g git:pre-pr:prep ARTIFACTS_DIR=<dir> [BASE_REF=<ref>] [DRY_RUN=true]
+
+      供 .archon/workflows/pre-pr-review 的 prep 节点调用；要求工作区干净，解析 BASE_REF
+      （缺省为 upstream，其次 origin/main、main），把 base_ref / intent.md / diff.patch /
+      background.md 写入 ARTIFACTS_DIR；stdout 只输出解析出的 base_ref。
+    vars:
+      ARTIFACTS_DIR: '{{.ARTIFACTS_DIR | default ""}}'
+      BASE_REF: '{{.BASE_REF | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    silent: true
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - sh: 'test -n {{.ARTIFACTS_DIR | shellQuote}}'
+        msg: "ARTIFACTS_DIR is required"
+      - sh: 'command -v nu >/dev/null 2>&1'
+        msg: "nu not found"
+      - sh: 'command -v git >/dev/null 2>&1'
+        msg: "git not found"
+      - sh: 'test -f {{.PRE_PR_SCRIPT | shellQuote}}'
+        msg: "pre-pr.nu not found"
+    cmds:
+      - cmd: >-
+          nu {{.PRE_PR_SCRIPT | shellQuote}} prep
+          --artifacts-dir {{.ARTIFACTS_DIR | shellQuote}}
+          --base-ref {{.BASE_REF | shellQuote}}
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}
+
+  pre-pr:commit:
+    desc: "pre-pr review 的 commit 节点：清理测试生成文件，提交并 push"
+    summary: |
+      task -g git:pre-pr:commit ARTIFACTS_DIR=<dir> [DRY_RUN=true]
+
+      供 .archon/workflows/pre-pr-review 的 commit 节点调用；按 ARTIFACTS_DIR/test_untracked.txt
+      清理测试生成的 untracked 文件，有改动时 git add -A 并提交
+      "chore(review): apply ocr+simplify fixes"，然后 push（无 upstream 时 push -u origin HEAD），
+      最后把 HEAD 写入 <git-dir>/reviewed-head。
+    vars:
+      ARTIFACTS_DIR: '{{.ARTIFACTS_DIR | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - sh: 'test -n {{.ARTIFACTS_DIR | shellQuote}}'
+        msg: "ARTIFACTS_DIR is required"
+      - sh: 'command -v nu >/dev/null 2>&1'
+        msg: "nu not found"
+      - sh: 'command -v git >/dev/null 2>&1'
+        msg: "git not found"
+      - sh: 'test -f {{.PRE_PR_SCRIPT | shellQuote}}'
+        msg: "pre-pr.nu not found"
+    cmds:
+      - cmd: >-
+          nu {{.PRE_PR_SCRIPT | shellQuote}} commit
+          --artifacts-dir {{.ARTIFACTS_DIR | shellQuote}}
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}

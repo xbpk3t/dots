@@ -1,0 +1,61 @@
+---
+version: '3'
+
+vars:
+  PRE_PR_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pre-pr.nu'
+
+tasks:
+  pre-pr:ocr:
+    desc: "pre-pr review 的 ocr 节点：对未 push 范围跑 ocr review"
+    summary: |
+      task -g sdlc:pre-pr:ocr ARTIFACTS_DIR=<dir> [OCR_MODEL=<model>] [DRY_RUN=true]
+
+      供 .archon/workflows/pre-pr-review 的 ocr 节点调用；读取 ARTIFACTS_DIR 下的
+      base_ref 与 background.md，输出 ocr.json。OCR_MODEL 非空时透传 --model。
+    vars:
+      ARTIFACTS_DIR: '{{.ARTIFACTS_DIR | default ""}}'
+      OCR_MODEL: '{{.OCR_MODEL | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - sh: 'test -n {{.ARTIFACTS_DIR | shellQuote}}'
+        msg: "ARTIFACTS_DIR is required"
+      - sh: 'command -v nu >/dev/null 2>&1'
+        msg: "nu not found"
+      - sh: 'command -v ocr >/dev/null 2>&1'
+        msg: "ocr not found"
+      - sh: 'test -f {{.PRE_PR_SCRIPT | shellQuote}}'
+        msg: "pre-pr.nu not found"
+    cmds:
+      - cmd: >-
+          nu {{.PRE_PR_SCRIPT | shellQuote}} ocr
+          --artifacts-dir {{.ARTIFACTS_DIR | shellQuote}}
+          --model {{.OCR_MODEL | shellQuote}}
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}
+
+  pre-pr:test:
+    desc: "pre-pr review 的 test 节点：跑 pc + nix:test（或 TEST_COMMAND）并记录测试生成的 untracked"
+    summary: |
+      task -g sdlc:pre-pr:test ARTIFACTS_DIR=<dir> [TEST_COMMAND=<cmd>] [DRY_RUN=true]
+
+      供 .archon/workflows/pre-pr-review 的 test 节点调用；默认连续跑 pc（失败重试一次）
+      再跑 nix:test，TEST_COMMAND 非空时改为执行该命令。测试前后对比 untracked 文件，
+      写入 ARTIFACTS_DIR/test_untracked.txt；失败时清理本次测试生成的 untracked 文件。
+    vars:
+      ARTIFACTS_DIR: '{{.ARTIFACTS_DIR | default ""}}'
+      TEST_COMMAND: '{{.TEST_COMMAND | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - sh: 'test -n {{.ARTIFACTS_DIR | shellQuote}}'
+        msg: "ARTIFACTS_DIR is required"
+      - sh: 'command -v nu >/dev/null 2>&1'
+        msg: "nu not found"
+      - sh: 'test -f {{.PRE_PR_SCRIPT | shellQuote}}'
+        msg: "pre-pr.nu not found"
+    cmds:
+      - cmd: >-
+          nu {{.PRE_PR_SCRIPT | shellQuote}} test
+          --artifacts-dir {{.ARTIFACTS_DIR | shellQuote}}
+          --test-command {{.TEST_COMMAND | shellQuote}}
+          {{if eq .DRY_RUN "true"}}--dry-run{{end}}
