@@ -31,7 +31,7 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 7. `status` 不是 `ok` / `already_installed` → `unknown`，不给 add/skip；`not_found` 提示检查 nixpkgs revision 或改用 flake。
 8. 多包对比时，每个包都对同一 baseline 算 Added，不把候选集合起来算。
 9. 报告 baseline 路径；baseline 为空时 Added = Closure，必须注明。
-10. gate 还会按平台检查并集 closure（`union-limit-<platform>`）并报告共享 store path top10；共享 runtime 超限不能靠单包 allow 解决。
+10. gate 还会检查并集 closure（`union-limit`）并报告共享 store path top10；共享 runtime 超限不能靠单包 allow 解决。
 
 ### must not
 
@@ -45,7 +45,7 @@ desc: 候选 nixpkgs 包的 NAR/Closure/Added 三围；只裁决是否可加入 
 
 **gate:** `task --list-all | grep -q nix:pkgs:candidate`；不可用则停止，提示先落地 task。
 
-1. 确认在 dots 仓库根目录；读 `size-budgets.yaml` 的 `size-limit`、`union-limit-*`、`deny`、`allow`。
+1. 确认在 dots 仓库根目录；读 `size-budgets.yaml` 的 `size-limit`、`union-limit`、`deny`、`allow`。
 
 ### measure
 

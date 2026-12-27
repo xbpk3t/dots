@@ -386,7 +386,7 @@ def "main size" [
         let stale = ($allow | where {|name| not ($name in $present) })
         let shrinkable = ($known | where {|row| ($row.exclusive / $MiB) <= $limit and ($row.name in $allow) })
         let unknown = ($rows | where exclusive == null | get name | sort)
-        let union_limit = ($cfg | get -o $'union-limit-($platform)' | default ($cfg | get -o 'union-limit' | default null))
+        let union_limit = ($cfg | get -o 'union-limit' | default null)
         let union_over = if ($union_limit == null) { false } else { (($costs.union_size / $MiB) > $union_limit) }
 
         for name in $both {

@@ -1,6 +1,5 @@
 size-limit: 300
-union-limit-darwin: 16384
-union-limit-linux: 10240
+union-limit: 16384
 
 allow:
   - gcc-wrapper
