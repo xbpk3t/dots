@@ -13,7 +13,7 @@ in
     programs.go = {
       enable = true;
 
-      package = pkgs.go;
+      package = null;
 
       env = {
         GOROOT = "${pkgs.go}/share/go";
