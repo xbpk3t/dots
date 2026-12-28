@@ -95,8 +95,6 @@ in
       RESEND_TOKEN = mkUserSecret "resend/pwd";
       GATUS_PUSH_TOKEN = mkRootSecret "gatus/push_token";
 
-      RESTIC_PASSWORD = mkUserSecret "restic/password";
-
       API_CONTEXT7 = mkUserSecret "API/context7";
       API_LINEAR = mkUserSecret "API/linear";
       GITHUB_TOKEN = mkUserSecret "API/github";

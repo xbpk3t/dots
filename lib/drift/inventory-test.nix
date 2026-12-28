@@ -5,11 +5,6 @@
     expected = true;
   };
 
-  testResticIsExtend = {
-    expr = drift.inventory.restic-backup.status;
-    expected = "extend";
-  };
-
   testPnpmIsAccepted = {
     expr = drift.inventory.pnpm-config.status;
     expected = "accepted";
