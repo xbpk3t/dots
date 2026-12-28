@@ -31,21 +31,11 @@
   };
 
   programs = {
-    bat = {
-      enable = true;
-      extraPackages = with pkgs.bat-extras; [
-        batdiff
-      ];
-
-    };
-
     eza = {
       enable = true;
       enableZshIntegration = true;
       git = true;
-
       icons = "auto";
-
       extraOptions = [
         "--group-directories-first"
         "--no-quotes"
@@ -65,7 +55,6 @@
     };
     ripgrep = {
       enable = true;
-
       arguments = [
         "--smart-case"
         "--line-number"

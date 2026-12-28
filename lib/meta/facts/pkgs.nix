@@ -155,7 +155,10 @@ let
 
     os = {
       shell = {
-        interactive = [ gum ];
+        interactive = [
+          gum
+          bat
+        ];
         urls = [ xurls ];
         replace = [ sd ];
         completion = [
