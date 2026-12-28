@@ -67,7 +67,6 @@
       rust.enable = false;
       proto.lint.enable = false;
       pnpm.enable = true;
-      pandoc.enable = true;
     };
 
     zzz.enable = true;
