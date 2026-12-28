@@ -98,9 +98,15 @@
 
       dimcode.enable = true;
 
+      # coordinator 在 dev（hosts/nixos-vps/dev/meta.nix 的 tailnet IP）。
       dagu = {
         enable = true;
-        schedulerPort = 0;
+        role = "worker";
+        worker = {
+          coordinators = [ "100.101.189.7:50055" ];
+          id = "macos-ws-mba";
+          labels.host = "macos-ws-mba";
+        };
       };
       archon = {
         cli.enable = true;

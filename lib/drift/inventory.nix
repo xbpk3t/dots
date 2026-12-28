@@ -14,12 +14,12 @@
     track = "hm";
     subject = "dagu";
     units = [
-      "dagu-scheduler"
-      "dagu-web"
+      "dagu-server"
+      "dagu-worker"
     ];
     source = "home/base/ai/dagu.nix";
     status = "accepted";
-    reason = "no HM module; custom session env and DAG paths";
+    reason = "no HM module; distributed server (UI/scheduler/coordinator) on dev and workers on agt/mac";
   };
 
   archon-hm = {

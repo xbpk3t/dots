@@ -1,5 +1,4 @@
 {
-  hostMeta,
   inputs,
   mylib,
   ...
@@ -37,13 +36,6 @@
       pi.enable = true;
       skills.enable = true;
       deja.enable = true;
-      dagu = {
-        enable = true;
-        web.enable = false;
-        host = hostMeta.tailscale.ip;
-        port = 8081;
-        schedulerPort = 8091;
-      };
     };
   };
 }

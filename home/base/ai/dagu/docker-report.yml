@@ -3,6 +3,7 @@
 description: "Docker 月度报表（dev）：卷/容器/镜像现状，只读不删"
 schedule: "40 4 1 * *"
 max_active_runs: 1
+worker_selector: local
 
 preconditions:
   - condition: '[ "$(hostname -s)" = "nixos-vps-dev" ]'

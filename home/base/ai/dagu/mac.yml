@@ -3,6 +3,8 @@
 description: "mac 日常维护相关"
 schedule: "0 0 1 * *"
 max_active_runs: 1
+worker_selector:
+  host: macos-ws-mba
 
 preconditions:
   - condition: '[ "$(hostname -s)" = "macos-ws-mba" ]'

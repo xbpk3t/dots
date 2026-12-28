@@ -2,6 +2,8 @@
 description: "Digest wiki/inbox.md once it accumulates >= THRESHOLD URLs (xurls count)"
 schedule: "0 22 * * 5"
 max_active_runs: 1
+worker_selector:
+  host: macos-ws-mba
 retry_policy:
   limit: 0
 
