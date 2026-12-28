@@ -43,7 +43,6 @@
       gpg.enable = true;
       linux-pkgs.enable = true;
       network.enable = true;
-      distrobox.enable = true;
       yazi.enable = true;
 
       herdr-core = {
@@ -156,7 +155,10 @@
     zzz.enable = true;
   };
 
-  home.packages = [ pkgs.restic ];
+  home.packages = [
+    pkgs.distrobox
+    pkgs.restic
+  ];
 
   services.restic = {
     enable = true;
