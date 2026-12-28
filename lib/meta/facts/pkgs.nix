@@ -360,7 +360,11 @@ let
     };
 
     infra = {
-      cloud-platform = [ (pkgs.lib.hiPrio cf) ];
+      cloud-platform = {
+        # zsh-completions 也带 Cloud Foundry 的 `_cf`；hiPrio 让 cf 自己的 completion 在 buildEnv 冲突中胜出。
+        cloudflare = [ (pkgs.lib.hiPrio cf) ];
+        gcp = [ google-cloud-sdk ];
+      };
 
       grpc = {
         tools = [ grpcurl ];
