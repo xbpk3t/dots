@@ -6,35 +6,73 @@
 }:
 let
   cfg = config.modules.AI.dagu;
+  infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
 in
 {
   options.modules.AI.dagu = with lib; {
     enable = mkEnableOption "Enable Dagu";
 
-    web = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Enable the Dagu web UI. The scheduler can run without it.";
-      };
-    };
-
-    port = mkOption {
-      type = types.port;
-      default = 8080;
-      description = "Dagu web UI port.";
+    role = mkOption {
+      type = types.enum [
+        "server"
+        "worker"
+      ];
+      description = ''
+        server: UI, API, scheduler and coordinator in one `dagu start-all` process (Linux only).
+        worker: executes runs dispatched by a coordinator.
+      '';
     };
 
     host = mkOption {
       type = types.str;
       default = "127.0.0.1";
-      description = "Dagu web UI bind address (e.g. the tailnet IP on a VPS).";
+      description = "Dagu web UI bind address (server role).";
     };
 
-    schedulerPort = mkOption {
+    port = mkOption {
       type = types.port;
-      default = 8090;
-      description = "Dagu scheduler health-check port; 0 disables it.";
+      default = infraPorts.daguWebPort;
+      description = "Dagu web UI port (server role).";
+    };
+
+    coordinator = {
+      host = mkOption {
+        type = types.str;
+        default = "127.0.0.1";
+        description = "Coordinator gRPC bind address (server role).";
+      };
+
+      advertise = mkOption {
+        type = types.str;
+        default = "127.0.0.1";
+        description = "Address workers use to reach the coordinator (server role).";
+      };
+
+      port = mkOption {
+        type = types.port;
+        default = infraPorts.daguCoordinatorPort;
+        description = "Coordinator gRPC port (server role).";
+      };
+    };
+
+    worker = {
+      coordinators = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Coordinator addresses, e.g. [ \"100.101.189.7:50055\" ] (worker role).";
+      };
+
+      id = mkOption {
+        type = types.str;
+        default = "";
+        description = "Worker node id; a valid node name makes the worker appear as a node (worker role).";
+      };
+
+      labels = mkOption {
+        type = types.attrsOf types.str;
+        default = { };
+        description = "Worker labels matched by DAG worker_selector and nodes selectors (worker role).";
+      };
     };
 
     memoryHigh = mkOption {
@@ -52,6 +90,11 @@ in
 
   config = lib.mkIf cfg.enable (
     let
+      isServer = cfg.role == "server";
+      isWorker = cfg.role == "worker";
+      isLinux = pkgs.stdenv.hostPlatform.isLinux;
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+
       dagFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yml" name) (
         builtins.readDir ./dagu
       );
@@ -65,7 +108,7 @@ in
           "${config.home.homeDirectory}/go/bin"
           "${config.programs.pnpm.pnpmHome}/bin"
         ]
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "/opt/homebrew/bin" ]
+        ++ lib.optionals isDarwin [ "/opt/homebrew/bin" ]
         ++ [
           "/run/current-system/sw/bin"
           "/usr/local/bin"
@@ -91,7 +134,7 @@ in
             # hm-session-vars.sh 是给交互式登录 shell 生成的，会无条件展开
             # $TERMINFO_DIRS / $TERM 等变量；launchd agent 只给 HOME，而
             # writeShellApplication 注入的 `set -u` 会让 source 直接以
-            # "unbound variable" 退出（scheduler 于是被 launchd 反复重启）。
+            # "unbound variable" 退出（服务于是被反复重启）。
             # 只在 source 这段关掉 nounset。
             set +u
             source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
@@ -100,8 +143,8 @@ in
           '';
         };
 
-      schedulerScript = daguScript "dagu-scheduler" "scheduler --dags=${config.home.homeDirectory}/.dagu/dags";
-      serverScript = daguScript "dagu-server" "server";
+      serverScript = daguScript "dagu-server" "start-all --dags=${config.home.homeDirectory}/.dagu/dags";
+      workerScript = daguScript "dagu-worker" "worker";
 
       mkDaguService = description: script: {
         Unit = {
@@ -119,14 +162,58 @@ in
         // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
         Install.WantedBy = [ "default.target" ];
       };
+
+      configFile = (pkgs.formats.yaml { }).generate "dagu-config" (
+        {
+          # dagu 2.13 起默认禁用。nix home-manager 的 DAG symlink 目标在 dags_dir 外，
+          # 不开则全部不加载。
+          dag_discovery.symlinks = true;
+
+          auth.mode = "none";
+
+          tz = "Asia/Shanghai";
+
+          check_updates = false;
+          log_format = "text";
+          debug = false;
+
+          # systemd/launchd 自带重启，健康检查端口不需要。
+          scheduler.port = 0;
+          coordinator.enabled = isServer;
+        }
+        // lib.optionalAttrs isServer {
+          inherit (cfg) host port;
+          coordinator = {
+            enabled = true;
+            inherit (cfg.coordinator) host advertise port;
+            health_port = 0;
+          };
+        }
+        // lib.optionalAttrs isWorker {
+          worker = {
+            inherit (cfg.worker) coordinators labels id;
+          };
+        }
+      );
     in
     {
+      assertions = [
+        {
+          assertion = !(isServer && isDarwin);
+          message = "modules.AI.dagu: server role is supported on Linux (systemd) only.";
+        }
+        {
+          assertion = !isWorker || (cfg.worker.id != "" && cfg.worker.coordinators != [ ]);
+          message = "modules.AI.dagu: worker role requires worker.id and worker.coordinators.";
+        }
+      ];
+
       home.packages = [ pkgs.dagu ];
       modules.os.shell.urls.enable = lib.mkDefault true;
 
-      # DAG 定义按文件管理（不整个目录 symlink —— dagu 会在 ~/.dagu/dags 里
-      # 维护运行态 .dag.index，目录 symlink 到 nix store 会变成只读导致写入失败）。
-      # 每个 yaml 是到 nix store 的不可变 symlink；dagu 只读不写回，安全。
+      # DAG 定义只部署到 server，按文件 symlink（不整个目录 —— dagu 会在
+      # ~/.dagu/dags 里维护运行态 .dag.index，目录 symlink 到 nix store 会变成
+      # 只读导致写入失败）。worker 随 run 拿到 DAG 定义，不需要本地 yml。
       #
       # home.file 使用扁平 key（".dagu/dags/<file>.yml".source），不能嵌套目录形式，
       # 否则 HM 会把 ".dagu/dags" 当文件条目导致 build 失败的 option 错误。
@@ -135,56 +222,43 @@ in
       home.file = {
         ".dagu/config.yaml" = {
           force = true;
-          source = (pkgs.formats.yaml { }).generate "dagu-config" {
-            # dagu 2.13 起默认禁用。nix home-manager 的 DAG symlink 目标在 dags_dir 外，
-            # 不开则全部不加载。
-            dag_discovery.symlinks = true;
-
-            inherit (cfg) host port;
-            scheduler.port = cfg.schedulerPort;
-
-            auth.mode = "none";
-
-            tz = "Asia/Shanghai";
-
-            check_updates = false;
-            log_format = "text";
-            debug = false;
-          };
+          source = configFile;
         };
       }
-      // lib.mapAttrs' (
-        name: _:
-        lib.nameValuePair ".dagu/dags/${name}" {
-          source = ./dagu/${name};
-          force = true;
-        }
-      ) dagFiles;
+      // lib.optionalAttrs isServer (
+        lib.mapAttrs' (
+          name: _:
+          lib.nameValuePair ".dagu/dags/${name}" {
+            source = ./dagu/${name};
+            force = true;
+          }
+        ) dagFiles
+      );
 
-      launchd.agents.dagu-scheduler = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      launchd.agents.dagu-worker = lib.mkIf (isDarwin && isWorker) {
         enable = true;
         domain = "user";
         config = {
-          Label = "local.dagu.scheduler";
-          ProgramArguments = [ "${schedulerScript}/bin/dagu-scheduler" ];
+          Label = "local.dagu.worker";
+          ProgramArguments = [ "${workerScript}/bin/dagu-worker" ];
           RunAtLoad = true;
           KeepAlive = true;
           ThrottleInterval = 10;
           WorkingDirectory = config.home.homeDirectory;
-          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/dagu-scheduler.log";
-          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/dagu-scheduler.log";
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/dagu-worker.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/dagu-worker.log";
           EnvironmentVariables = {
             HOME = config.home.homeDirectory;
           };
         };
       };
 
-      systemd.user.services.dagu-scheduler = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
-        mkDaguService "Dagu scheduler" schedulerScript
+      systemd.user.services.dagu-server = lib.mkIf (isLinux && isServer) (
+        mkDaguService "Dagu server (UI, scheduler, coordinator)" serverScript
       );
 
-      systemd.user.services.dagu-web = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.web.enable) (
-        mkDaguService "Dagu web UI" serverScript
+      systemd.user.services.dagu-worker = lib.mkIf (isLinux && isWorker) (
+        mkDaguService "Dagu worker" workerScript
       );
     }
   );
