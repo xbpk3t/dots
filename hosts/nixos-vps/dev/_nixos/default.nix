@@ -11,6 +11,7 @@ let
   uiUpstreams = {
     nezha = config.modules.infra.nezha.hub.port;
     gatus = config.modules.infra.gatus.port;
+    dagu = ports.daguWebPort;
   };
 
   uiMatchers = lib.concatStringsSep "\n" (
@@ -88,11 +89,10 @@ in
   # 再加 remote_ip 兜底。8080 保留给 qbittorrent（见 home.nix）；8081 是 gatus。
   # 3430 是 Magpie WebUI：Docker 发布到 tailnet IP 时走 userland-proxy，流量进 INPUT，
   # 因此必须在 tailscale0 放行，否则从 tailnet 访问表现为 TCP closed。
-  # dagu server 的 UI 与 coordinator gRPC 也只对 tailnet 开放。
+  # dagu UI 只绑 127.0.0.1 经 dev Caddy 的 dagu.lucc.dev 暴露；只有 coordinator gRPC 走 tailnet。
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     8082
     ports.magpiePort
-    ports.daguWebPort
     ports.daguCoordinatorPort
   ];
 
