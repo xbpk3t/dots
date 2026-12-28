@@ -554,7 +554,7 @@ in
     };
 
     keymap = {
-      keymap = [
+      mgr.keymap = [
         {
           on = "<Esc>";
           run = "escape";
@@ -1199,7 +1199,7 @@ in
           desc = "Open help";
         }
       ];
-      prepend_keymap = [
+      mgr.prepend_keymap = [
         {
           on = [
             "g"

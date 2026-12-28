@@ -44,12 +44,13 @@ in
         stage = "none";
 
         generation = {
-          command = "CLAUDECODE= MAX_THINKING_TOKENS=0 claude -p --no-session-persistence --model ${globals.models.dsf} --tools '' --disable-slash-commands --setting-sources '' --system-prompt ''";
+          command = "CLAUDECODE= MAX_THINKING_TOKENS=2048 claude -p --no-session-persistence --model ${globals.models.dsf} --tools '' --disable-slash-commands --setting-sources '' --system-prompt ''";
 
           template-append = ''
 
             风格要求：
-            - conventional commits：type 用英文（feat/fix/refactor/docs/chore/ci/test…），可选 scope
+            - conventional commits：type 用英文（feat/fix/refactor/docs/chore/ci/test…），
+              按本次改动意图与 type 原意判断，不照抄 recent commits；可选 scope
             - subject 一行，尽量 ≤ 50 字符，硬上限 72；不加句号；用祈使/直接陈述（移除… / 修复…），不要「已移除」「本次修复」
             - 中文叙述 + 英文技术术语混排；已有英文术语不要硬译成中文
               原则：工具名、项目名、路径、配置键、常见基础设施概念保持英文
