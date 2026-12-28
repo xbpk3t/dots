@@ -32,6 +32,6 @@
   #     门控依赖 sops/tailscale 的部分，shared 下不求值。
   #   - system-manager 的 option 存在性检查不解析 mkIf 条件（定义无论真假都会注册），
   #     因此 option 必须常驻；hosts 文件的 enable 开关也统一 modules.* 命名。
-  # 模块文件由消费者 (hosts/_base/sm-vps) 用 import-tree 收集；
+  # 模块文件由消费者 (hosts/sm-vps/_base) 用 import-tree 收集；
   # 本文件只保留 options/config。
 }

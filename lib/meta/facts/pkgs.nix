@@ -4,9 +4,10 @@ let
 
     langs = {
       ts = {
-        runtime = [ nodejs ];
-        compiler = [ typescript ];
-        runtimeExtra = [ tsx ];
+        runtime = [
+          nodejs
+          typescript
+        ];
         lint = [
           eslint
           oxlint
@@ -15,249 +16,247 @@ let
           stylelint
           prettier
         ];
-        deps = [
-          npm-check
-          npm-check-updates
-        ];
-        lsp = [ typescript-language-server ];
+        tools = [ tsx ];
       };
 
       golang = {
         runtime = [ go ];
-        lint = [ golangci-lint ];
-        quality = [
-          golangci-lint-langserver
-          goimports-reviser
+        lint = [
+          golangci-lint
           betteralign
         ];
-        codegen = [
-          protoc-gen-go
+        format = [ goimports-reviser ];
+        # lsp = [
+        #   gopls
+        #   golangci-lint-langserver
+        # ];
+        test = [
           go-mockery
-          templ
-          goctl
+          tparse
         ];
-        release = [
-          go-migrate
-          go-mod-graph-chart
-        ];
-        test = [ tparse ];
-        gotools = [ gotools ];
-        scaffolding = [
+        tools = [
           go-swag
           cobra-cli
+          go-mod-graph-chart
+          gotools
         ];
-        lsp = [ gopls ];
       };
 
       python = {
         runtime = [ python313 ];
         lint = [ ruff ];
-        lsp = [ pyright ];
+        # lsp = [ pyright ];
       };
 
       markdown = {
         lint = [ rumdl ];
-        tools = [ mq ];
         lsp = [ markdown-oxide ];
+        tools = [ mq ];
       };
 
       rust = {
         runtime = [
           rustc
           cargo
-          rustfmt
-          clippy
         ];
-        lsp = [ rust-analyzer ];
+        lint = [ clippy ];
+        format = [ rustfmt ];
+        # lsp = [ rust-analyzer ];
       };
 
       lua = {
-        runtime = [ lua ];
+        runtime = [ luajit ];
+        lint = [ luajitPackages.luacheck ];
         format = [ stylua ];
-        lsp = [ lua-language-server ];
+        # lsp = [ lua-language-server ];
+        test = [ luajitPackages.busted ];
+        tools = [ luajitPackages.luarocks ];
       };
 
       yaml = {
-        lint = [ yamllint ];
-        lsp = [ yaml-language-server ];
+        lint = [ ryl ];
+        # lsp = [ yaml-language-server ];
+        tools = [
+          yq-go
+        ];
+      };
+
+      json = {
+        tools = [
+          jq
+          miller
+        ];
+      };
+
+      toml = {
         format = [ taplo ];
-        json = [ jq ];
-        cli = [ yq-go ];
+        # lsp = [ tombi ];
+      };
+
+      proto = {
+        lint = [ api-linter ];
+        tools = [
+          buf
+          protoc-gen-go
+          protoc-gen-go-grpc
+        ];
       };
 
       cpp = {
-        runtime = [
-          gcc
-          cmake
-        ];
-        lsp = [ clang-tools ];
+        runtime = [ gcc ];
       };
 
-      bash.lsp = [ bash-language-server ];
-      tex.lsp = [ texlab ];
-      zig.lsp = [ zls ];
+      # tex = {
+      #   lsp = [ texlab ];
+      # };
+
+      # zig = {
+      #   lsp = [ zls ];
+      # };
+
+      nix = {
+        format = [ nixfmt ];
+        lint = [
+          statix
+          deadnix
+        ];
+        # lsp = [
+        #   nil
+        #   nixd
+        # ];
+      };
+
+      shell = {
+        lint = [ shellcheck ];
+        format = [ shfmt ];
+        # lsp = [ bash-language-server ];
+      };
+
+      nushell = {
+        lint = [ nu-lint ];
+      };
 
       langs = {
-        lint = [ typos ];
-        format = [ kdlfmt ];
-        cli = [ miller ];
-        api = [ api-linter ];
-        general = [
-          cookiecutter
+        lint = [
+          typos
           dotenv-linter
+        ];
+        format = [
+          kdlfmt
+          treefmt
         ];
       };
     };
 
     os = {
-      shell-tools = {
-        lint = [ shellcheck ];
-        format = [ shfmt ];
+      shell = {
         interactive = [ gum ];
         urls = [ xurls ];
         replace = [ sd ];
-      };
-
-      fetch = {
-        microfetch = [ microfetch ];
-      };
-
-      direnv = {
-        tools = [
-          devbox
-          devenv
-        ];
-      };
-
-      ssh = {
-        tools = [
-          sshpass
-          lazyssh
-        ];
-      };
-
-      network = {
-        tools = [
-          fping
-          dig
-          dnslookup
-          gping
-          trippy
-          lsof
-          tcpdump
-          trzsz-ssh
-          procs
-          netcat
-          websocat
-          tcpflow
-          ipcalc
-        ];
-      };
-
-      zsh = {
-        tools = [
+        completion = [
           zsh-completions
           carapace
         ];
-        lint = [ nu-lint ];
-      };
-
-      taskfile = {
-        runner = [ go-task ];
-        make = [ gnumake ];
-      };
-
-      sys-mon.tools = [ lazyjournal ];
-
-      diagram = {
-        tools = [
-          mermaid-cli
-          plantuml
-          pikchr
-          d2
+        dev-env = [
+          devbox
+          devenv
         ];
-        graph = [ graphviz ];
+        file-sync = [ rclone ];
       };
 
-      images-cli.tools = [
-        ffmpeg
-        imagemagick
-        libwebp
-        exiftool
-      ];
+      build-tool = {
+        go-task = [ go-task ];
+        makefile = [ gnumake ];
+      };
 
-      http.clients = [
-        curl
-        xh
-      ];
+      network = {
+        dns = [
+          dig
+          dnslookup
+        ];
+        probe = [
+          fping
+          gping
+          trippy
+        ];
+        connect = [
+          netcat
+          websocat
+        ];
+        capture = [
+          tcpdump
+          tcpflow
+        ];
+        ip = [ ipcalc ];
+        ssh = [
+          sshpass
+          trzsz-ssh
+          openssh
+        ];
+        tls = [ openssl ];
+        http = [
+          curl
+          xh
+        ];
+      };
+
+      container = {
+        docker = [
+          docker
+          docker-credential-helpers
+        ];
+        image = [
+          dive
+          docker-slim
+        ];
+        # lsp = [ dockerfile-language-server ];
+        security = [
+          hadolint
+          trivy
+          syft
+          grype
+        ];
+      };
 
       system = {
-        archive = [
+        compress = [
           ouch-rar
           xz
           zstd
         ];
-        disk = [
-          dua
-          gdu
-          dysk
-        ];
-        cli = [
+        base = [
           file
           which
         ];
+        disk = {
+          inspect = [
+            smartmontools
+            dua
+            gdu
+            dysk
+          ];
+          clean = [ bleachbit ];
+        };
+        process = [ lsof ];
       };
 
-      disk = {
-        tools = [ smartmontools ];
-        clean = [ bleachbit ];
-        linux = [ nvme-cli ];
-      };
-
-      docker.cli = [
-        docker
-        docker-credential-helpers
-        ctop
-      ];
-      image = {
-        tools = [
-          dive
-          docker-slim
+      media = {
+        images = [
+          ffmpeg-headless
+          imagemagick
+          libwebp
+          exiftool
         ];
-        lsp = [ dockerfile-language-server ];
       };
-      cntr-sec.tools = [
-        trivy
-        syft
-        grype
-      ];
 
-      nix-tools = {
-        format = [ nixfmt ];
-        lint = [ statix ];
-        deadnix = [ deadnix ];
-        lsp = [
-          nil
-          nixd
-        ];
-        packaging = [
-          noogle-search
+      nixos = {
+        pack = [
           nvfetcher
-          crane
-          nurl
         ];
-        analysis = [
-          nixtract
-          hydra-check
-          nix-melt
-          nix-tree
-          nix-converter
-        ];
-        cli = [
-          nix-output-monitor
-          nixos-anywhere
-          deploy-rs
-          cloudflared
+        analysis = [ hydra-check ];
+        secrets = [
+          age
+          sops
         ];
       };
     };
@@ -265,15 +264,10 @@ let
     works = {
       devops = {
         git = {
-          extras = [
-            git-filter-repo
-            ugit
-          ];
-          commit = [ commitizen ];
-          download = [ gitsnip ];
+          commit = [ cocogitto ];
+          worktree = [ worktrunk ];
           security = [ gitleaks ];
-          stats = [ git-quick-stats ];
-          forge = [ glab ];
+          glab = [ glab ];
           gh-extensions = [
             gh-stack
             gh-dash
@@ -282,144 +276,125 @@ let
           ];
           tui = [
             lazygit
-            delta
           ];
-          worktree = [ worktrunk ];
-          tuicr = [ tuicr ];
+          cr = [ tuicr ];
+
+          tools = [
+            git-filter-repo
+            ugit
+            gitsnip
+            git-quick-stats
+          ];
         };
 
         terraform = {
-          opentofu = [ opentofu ];
+          runtime = [
+            opentofu
+            terramate
+          ];
           terranix = [ terranix ];
-          terramate = [ terramate ];
-          lint = [
+          tools = [
             tflint
             terraform-docs
           ];
-          lsp = [ terraform-ls ];
-          ansible = [
-            ansible
-            ansible-lint
-          ];
+          # lsp = [ terraform-ls ];
         };
+
+        ansible = [
+          ansible
+          ansible-lint
+        ];
       };
 
       cicd = {
-        pre-commit = {
-          runner = [
+        ci = {
+          pre-commit = [
             prek
-            python3Packages.pre-commit-hooks
           ];
-          formatter = [ treefmt ];
+          gh-actions = [
+            actionlint
+            zizmor
+          ];
         };
-        gh-actions.lint = [
-          actionlint
-          zizmor
-        ];
-        fluxcd.tools = [
-          fluxcd
-          fluxcd-operator
-        ];
-        code-quality.tools = [ lychee ];
+        # cd = {
+        #   fluxcd = [
+        #     fluxcd
+        #     fluxcd-operator
+        #   ];
+        # };
       };
 
-      test.stress = [
-        k6
-        vegeta
-      ];
-      e2e.tools = [ playwright ];
+      test = {
+        stress = [
+          k6
+        ];
+      };
 
       pwn.recon = [
         nmap
         naabu
-        fscan
-        subfinder
-        httpx
-        dnsx
-        gau
+        # fscan
+        # subfinder
+        # httpx
+        # dnsx
+        # gau
       ];
 
-      websec.tools = [
-        katana
-        nuclei
-        nuclei-templates
-        sqlmap
-      ];
-
-      pwn.penetration = [
-        gophish
-        mimikatz
-        python313Packages.impacket
-        chisel
-      ];
+      #   websec = [
+      #     katana
+      #     nuclei
+      #     nuclei-templates
+      #     sqlmap
+      #   ];
+      #
+      #   pwn.intranet = [
+      #     gophish
+      #     mimikatz
+      #     python313Packages.impacket
+      #     chisel
+      #   ];
 
     };
 
     infra = {
-      baseline = {
-        tools = [
-          openssh
-          openssl
-          age
-          sops
-        ];
-      };
+      cloud-platform = [ (pkgs.lib.hiPrio cf) ];
 
-      cloud-platform = {
-        cloudflare = [ (pkgs.lib.hiPrio cf) ];
-        rclone = [ rclone ];
+      grpc = {
+        tools = [ grpcurl ];
       };
 
       k8s = {
         kubectl = [
           kubectl
-          kubectx
           kubie
-          kubefwd
-          kube-capacity
-          kubectl-graph
-          kubecm
-          kubecfg
           kustomize
-          stern
+          kustomize-sops
         ];
-        cluster = [
-          compose2nix
-          kompose
-          kube-linter
+        security = [
           kubernetes-polaris
           conftest
-          cilium-cli
-          kubebuilder
-          kubevirt
-          kustomize-sops
         ];
         helm = [
           helm-dashboard
           kubernetes-helm
-          helmfile
           kubernetes-helmPlugins.helm-diff
         ];
-        lsp = [ helm-ls ];
+        # lsp = [ helm-ls ];
       };
     };
 
     mw = {
       gateway = {
         caddy = [ caddy ];
-        grpc = [
-          grpcurl
-          buf
-          protoc-gen-go-grpc
-        ];
       };
 
-      db.tools = [
-        sqlite
-        sqlite-utils
-        duckdb
-        csvkit
-      ];
+      db = {
+        sqlite = [
+          sqlite
+        ];
+        duckdb = [ duckdb ];
+        migrate = [ go-migrate ];
+      };
     };
   };
 in

@@ -22,21 +22,20 @@ let
   files = walk "" root;
 
   allowed = [
-    "init.nix"
+    "base/init.nix"
+    "base/os/fzf.nix"
+    "base/os/nh.nix"
+    "base/os/shell/btop.nix"
+    "base/works/devops/git.nix"
     "os/atuin.nix"
-    "os/fzf.nix"
-    "os/networking.nix"
-    "os/nh.nix"
     "os/nushell.nix"
     "os/session.nix"
-    "os/shell/btop.nix"
     "os/shell/fetch.nix"
     "os/shell/jq.nix"
     "os/shell/ssh.nix"
     "os/starship.nix"
     "os/stray-bins.nix"
     "os/zsh.nix"
-    "works/devops/git.nix"
   ];
 in
 {

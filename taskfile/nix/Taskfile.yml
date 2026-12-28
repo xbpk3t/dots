@@ -28,7 +28,7 @@ tasks:
 
   nvf:
     desc: "刷新 nvfetcher 管理的 pkgs source"
-    # nvfetcher 由 hm 的 infra.nix-tools.packaging.enable 提供；本地没装（如 CI）时
+    # nvfetcher 由 hm 的 modules.os.nixos.pack.enable 提供；本地没装（如 CI）时
     # 走 nix shell 取锁定的 nixpkgs，保证 nix:flake:update 自包含、不会漏刷 pkgs/_sources。
     cmd: |
       if command -v nvfetcher >/dev/null 2>&1; then

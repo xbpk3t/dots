@@ -3,104 +3,76 @@ default_stages: [pre-commit, pre-push]
 
 repos:
 
-  - repo: local
+  - repo: builtin
     hooks:
       - id: check-toml
         name: check toml
-        entry: check-toml
-        language: system
         types: [toml]
 
       - id: end-of-file-fixer
         name: fix end of files
-        entry: end-of-file-fixer
-        language: system
         types: [text]
         stages: [pre-commit, pre-push, manual]
 
       - id: check-added-large-files
         name: check for added large files
-        entry: check-added-large-files
-        language: system
         stages: [pre-commit, pre-push, manual]
         args: ["--maxkb=100", "--enforce-all"]
 
       - id: trailing-whitespace
         name: trim trailing whitespace
-        entry: trailing-whitespace-fixer
-        language: system
         types: [text]
         stages: [pre-commit, pre-push, manual]
 
       - id: check-merge-conflict
         name: check for merge conflicts
-        entry: check-merge-conflict
-        language: system
         types: [text]
 
       - id: check-json
         name: check json
-        entry: check-json
-        language: system
         types: [json]
 
       - id: check-symlinks
         name: check for broken symlinks
-        entry: check-symlinks
-        language: system
         types: [symlink]
 
       - id: mixed-line-ending
         name: mixed line ending
-        entry: mixed-line-ending
-        language: system
         types: [text]
 
       - id: check-case-conflict
         name: check for case conflicts
-        entry: check-case-conflict
-        language: system
 
       - id: check-executables-have-shebangs
         name: check that executables have shebangs
-        entry: check-executables-have-shebangs
-        language: system
         types: [text, executable]
         stages: [pre-commit, pre-push, manual]
 
       - id: check-shebang-scripts-are-executable
         name: check that scripts with shebangs are executable
-        entry: check-shebang-scripts-are-executable
-        language: system
         types: [text]
         stages: [pre-commit, pre-push, manual]
 
       - id: detect-private-key
         name: detect private key
-        entry: detect-private-key
-        language: system
         types: [text]
 
       - id: destroyed-symlinks
         name: detect destroyed symlinks
-        entry: destroyed-symlinks
-        language: system
         types: [file]
         stages: [pre-commit, pre-push, manual]
 
   - repo: local
     hooks:
-      - id: commitizen
-        name: commitizen check
-        entry: cz check
-        args: [--allow-abort, --commit-msg-file]
+      - id: cocogitto
+        name: cocogitto check
+        entry: cog verify --file
         language: system
         stages: [commit-msg]
 
-      - id: commitizen-branch
-        name: commitizen check branch
-        entry: cz check
-        args: [--rev-range, '$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF']
+      - id: cocogitto-branch
+        name: cocogitto check branch
+        entry: sh -c 'exec cog check "$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF"'
         language: system
         always_run: true
         pass_filenames: false
@@ -255,9 +227,9 @@ repos:
         files: \.nu$
         language: system
 
-      - id: yamllint
+      - id: ryl
         name: Lint YAML files
-        entry: yamllint -c .github/linters/yamllint.yml
+        entry: ryl check --fix -c .github/linters/ryl.toml
         exclude: (^|/)(node_modules|\.pnpm|\.tms/node_modules|\.tms/\.e2e|\.e2e)/|.*pnpm-lock\.yaml$
         types: [yaml]
         language: system

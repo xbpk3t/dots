@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.modules.os.disk.clean;
+  cfg = config.modules.os.system.disk.clean;
   iniFormat = pkgs.formats.ini { };
 in
 {

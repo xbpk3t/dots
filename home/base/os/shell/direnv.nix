@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.modules.os.direnv.tools;
+  cfg = config.modules.os.shell.dev-env;
 in
 {
   config = lib.mkIf cfg.enable {

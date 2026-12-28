@@ -5,14 +5,14 @@
   ...
 }:
 let
-  cfg = config.modules.infra.gcloud;
+  cfg = config.modules.infra.cloud-platform.gcloud;
 
   gcloud = pkgs.google-cloud-sdk.withExtraComponents (
     map (name: pkgs.google-cloud-sdk.components.${name}) cfg.components
   );
 in
 {
-  options.modules.infra.gcloud = {
+  options.modules.infra.cloud-platform.gcloud = {
     enable = lib.mkEnableOption "Google Cloud SDK (gcloud / gsutil)";
 
     components = lib.mkOption {

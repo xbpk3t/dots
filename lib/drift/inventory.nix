@@ -4,7 +4,7 @@
     track = "hm";
     subject = "restic";
     units = [ "restic-backups-agt" ];
-    source = "hosts/nixos-vps/agt/home.nix";
+    source = "hosts/nixos-vps/agt/_homeManager/home.nix";
     status = "extend";
     reason = "services.restic.backups.agt enabled; local adds rclone PATH + sops-nix ordering";
   };
@@ -72,7 +72,7 @@
     track = "nixos";
     subject = "wslg";
     units = [ "wslg-wayland-link" ];
-    source = "hosts/_base/nixos-wsl/default.nix";
+    source = "hosts/nixos-wsl/_base/default.nix";
     status = "accepted";
     reason = "custom WSLg integration; no upstream module";
   };
@@ -220,6 +220,16 @@
     source = "pkgs/mq/default.nix";
     status = "candidate";
     reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands mq";
+  };
+
+  ryl-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "ryl";
+    marker = "ryl";
+    source = "pkgs/ryl/default.nix";
+    status = "candidate";
+    reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands ryl";
   };
 
   opencli-package = {

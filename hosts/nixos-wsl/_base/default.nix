@@ -1,0 +1,133 @@
+{
+  config,
+  inputs,
+  lib,
+  mylib,
+  pkgs,
+  stateVersion,
+  userMeta,
+  ...
+}:
+let
+  cfg = config.modules.wsl;
+in
+{
+  imports = [
+    inputs.sops-nix.nixosModules.sops
+    (mylib.relativeToRoot "secrets/default.nix")
+    (inputs.import-tree ../../../modules/nixos/os/base)
+    (inputs.import-tree ../../../modules/nixos/infra/base)
+  ];
+
+  options.modules.wsl = {
+    graphics.enable = lib.mkEnableOption "WSLg graphics (mesa/llvm) on this WSL host";
+
+    maxJobs = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 2;
+      description = "Nix max-jobs for this WSL host.";
+    };
+
+    cores = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 2;
+      description = "Nix cores per job for this WSL host.";
+    };
+  };
+
+  config = {
+    # NixOS-WSL 负责 systemd、/etc/wsl.conf 和 Windows interop。
+    # wsl.enable 由 den 的 wsl battery 从 meta.nix 的 `wsl.enable` 标记注入；
+    # defaultUser 由 den.batteries.primary-user 通过 wsl class 注入。
+    wsl = {
+
+      # /mnt/c 的文件按 uid 1001 呈现，和 luck 的固定 UID 对齐，
+      # 避免 Windows 侧创建/移动过来的 repo 触发 git "dubious ownership"。
+      # 注意：WSLg 的 /mnt/wslg/runtime-dir 仍由 WSL 以 uid 1000 创建；
+      # CLI host 默认关 graphics，需要 WSLg 时再处理该目录属主或改用 uid 1000。
+      wslConf.automount.options = lib.mkDefault "metadata,uid=1001,gid=100";
+    };
+
+    networking = {
+      # WSL 网络由 Windows 管理；显式关闭 NixOS firewall，保留原行为。
+      firewall.enable = false;
+      # WSL 自己生成 /etc/resolv.conf；NixOS-WSL 的 generateResolvConf
+      # 已经关闭 NixOS 侧 resolvconf，不需要 useHostResolvConf。
+    };
+
+    # NixOS-WSL 模块默认强制打开 hardware.graphics（WSLg）。
+    # CLI host 默认关闭；需要 WSLg 的 host 设 modules.wsl.graphics.enable = true。
+    hardware.graphics.enable = lib.mkForce cfg.graphics.enable;
+
+    system.stateVersion = lib.mkDefault stateVersion;
+    system.autoUpgrade.enable = lib.mkForce false;
+
+    # 固定 UID 1001（官方 release 的 nixos 用户占用 1000；userborn 不会删除
+    # 未声明用户，只会禁用并保留 UID 1000）；automount 的 uid 已对齐。
+    users.users.${userMeta.username}.uid = 1001;
+
+    modules = {
+      os = {
+        journald.enable = true;
+        openssh.enable = true;
+      };
+      infra.nix-tools = {
+        enable = true;
+        gc = {
+          keepGenerations = 3;
+          maxAge = "7d";
+          dates = "daily";
+        };
+      };
+      networking.tailscale.enable = lib.mkDefault true;
+    };
+
+    nix.settings = {
+      max-jobs = lib.mkForce cfg.maxJobs;
+      cores = lib.mkForce cfg.cores;
+    };
+
+    environment.sessionVariables = lib.mkIf cfg.graphics.enable {
+      WAYLAND_DISPLAY = "wayland-0";
+    };
+
+    # NOTE: WSLg 用 Windows 侧 uid 1000 创建 /mnt/wslg/runtime-dir，而本 host 的
+    # luck 是 uid 1001（见上面「固定 UID 1001」）。符号链接只要求目标可读，
+    # 不要求同属主，所以**不 chown**；但路径必须用 $XDG_RUNTIME_DIR，
+    # 写死 /run/user/1000 会在 uid 1001 的机器上错位。
+    systemd.user.services.wslg-wayland-link = lib.mkIf cfg.graphics.enable {
+      description = "WSLg: link wayland socket into XDG_RUNTIME_DIR";
+
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${
+          pkgs.writeShellApplication {
+            name = "wslg-wayland-link";
+            text = ''
+              src=/mnt/wslg/runtime-dir
+              dst=''${XDG_RUNTIME_DIR:-/run/user/${toString config.users.users.${userMeta.username}.uid}}
+              mkdir -p "$dst"
+              for f in wayland-0 wayland-0.lock; do
+                if [ -e "$src/$f" ]; then
+                  ln -sfn "$src/$f" "$dst/$f"
+                  echo "linked $dst/$f -> $src/$f"
+                fi
+              done
+            '';
+          }
+        }/bin/wslg-wayland-link";
+      };
+    };
+
+    systemd.user.paths.wslg-wayland-link = lib.mkIf cfg.graphics.enable {
+      description = "Watch WSLg runtime-dir for wayland socket";
+      wantedBy = [ "default.target" ];
+      pathConfig = {
+        PathExists = "/mnt/wslg/runtime-dir/wayland-0";
+        PathChanged = "/mnt/wslg/runtime-dir/wayland-0";
+        Unit = "wslg-wayland-link.service";
+      };
+    };
+  };
+}
