@@ -1,8 +1,6 @@
 {
-  config,
   inputs,
   mylib,
-  pkgs,
   ...
 }:
 {
