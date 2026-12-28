@@ -183,6 +183,8 @@ in
   config = lib.mkIf cfg.enable {
     services.comin = {
       enable = true;
+      # 新版 comin 模块默认取 pkgs.comin，而 nixpkgs 尚未收录，直接用 flake 包
+      package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.default;
       hostname = config.networking.hostName;
 
       remotes = [
@@ -203,7 +205,9 @@ in
       retention = {
         deployment_boot_entry_capacity = 5;
         deployment_successful_capacity = 5;
-        deployment_any_capacity = 10;
+        deployment_any_capacity = 5;
+        # comin 断言要求大于上面三项之和（15），留 5 条可被 GC 的历史记录
+        deployment_capacity = 20;
       };
 
       # 必须给可执行文件路径：writeShellApplication 的 outPath 是目录，
