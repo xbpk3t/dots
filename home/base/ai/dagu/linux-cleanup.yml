@@ -1,13 +1,31 @@
 ---
 
-description: "用户态缓存清理（/ 使用率 >=60% 时执行）"
+description: "用户态缓存清理（/ 使用率 >=60% 时执行）：dev server 本地 + agt worker 节点"
 schedule: "30 4 * * *"
 max_active_runs: 1
 
-preconditions:
-  - condition: '[ "$(hostname -s)" = "nixos-vps-agt" ] || [ "$(hostname -s)" = "nixos-vps-dev" ]'
-  - condition: '[ "$(df --output=pcent / | tail -n 1 | tr -dc "0-9")" -ge 60 ]'
-
 steps:
-  - id: cleanup
-    run: task -g kernel:cleanup
+  - id: cleanup_dev
+    name: cleanup dev
+    description: "dev 本机 / 使用率 >=60% 时清理"
+    run: |
+      usage=$(df --output=pcent / | tail -n 1 | tr -dc "0-9")
+      if [ "$usage" -ge 60 ]; then
+        task -g kernel:cleanup
+      else
+        echo "skip: / usage ${usage}% < 60%"
+      fi
+
+  # 通过 nodes 扇出到 agt worker node；单条 schedule 同时覆盖 dev 和 agt。
+  - id: cleanup_agt
+    name: cleanup agt
+    description: "agt worker 节点 / 使用率 >=60% 时清理"
+    nodes:
+      labels: host=nixos-vps-agt
+    run: |
+      usage=$(df --output=pcent / | tail -n 1 | tr -dc "0-9")
+      if [ "$usage" -ge 60 ]; then
+        task -g kernel:cleanup
+      else
+        echo "skip: / usage ${usage}% < 60%"
+      fi

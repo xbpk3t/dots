@@ -11,6 +11,7 @@ let
   uiUpstreams = {
     nezha = config.modules.infra.nezha.hub.port;
     gatus = config.modules.infra.gatus.port;
+    dagu = ports.daguWebPort;
   };
 
   uiMatchers = lib.concatStringsSep "\n" (
@@ -85,12 +86,14 @@ in
   # LUC-585：China client → agt Caddy → dev 的 kernel-TCP relay。
   # 用 host Caddy（不是 Docker 容器）避免容器启动时 tailnet IP 尚未就绪导致
   # `100.101.189.7:8082` bind 失败；`:8082` 全接口 + 防火墙只放行 tailscale0，
-  # 再加 remote_ip 兜底。8080 保留给 qbittorrent（见 home.nix）；8081/8091 被 dagu 占用。
+  # 再加 remote_ip 兜底。8080 保留给 qbittorrent（见 home.nix）；8081 是 gatus。
   # 3430 是 Magpie WebUI：Docker 发布到 tailnet IP 时走 userland-proxy，流量进 INPUT，
   # 因此必须在 tailscale0 放行，否则从 tailnet 访问表现为 TCP closed。
+  # dagu UI 只绑 127.0.0.1 经 dev Caddy 的 dagu.lucc.dev 暴露；只有 coordinator gRPC 走 tailnet。
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     8082
     ports.magpiePort
+    ports.daguCoordinatorPort
   ];
 
   services = {

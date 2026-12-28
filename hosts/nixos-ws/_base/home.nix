@@ -94,10 +94,6 @@
         permissionMode = "yolo";
       };
       pi.enable = true;
-      dagu = {
-        enable = true;
-        schedulerPort = 0;
-      };
       archon = {
         cli.enable = true;
         wake.enable = true;
