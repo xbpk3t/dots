@@ -2,6 +2,11 @@
 let
   g = with pkgs; {
 
+    AI = {
+      apm = [ apm-bin ];
+      opencli = [ opencli ];
+    };
+
     langs = {
       ts = {
         runtime = [
@@ -227,6 +232,7 @@ let
           file
           which
         ];
+        monitor = [ btop ];
         disk = {
           inspect = [
             smartmontools

@@ -25,7 +25,6 @@ let
     "base/init.nix"
     "base/os/fzf.nix"
     "base/os/nh.nix"
-    "base/os/shell/btop.nix"
     "base/works/devops/git.nix"
     "os/atuin.nix"
     "os/nushell.nix"

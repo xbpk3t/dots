@@ -12,6 +12,15 @@ in
 {
   options = {
     modules = {
+      AI = {
+        enable = lib.mkEnableOption "AI packages";
+        apm = {
+          enable = lib.mkEnableOption "AI.apm packages";
+        };
+        opencli = {
+          enable = lib.mkEnableOption "AI.opencli packages";
+        };
+      };
       infra = {
         enable = lib.mkEnableOption "infra packages";
         cloud-platform = {
@@ -322,6 +331,9 @@ in
               enable = lib.mkEnableOption "os.system.disk.inspect packages";
             };
           };
+          monitor = {
+            enable = lib.mkEnableOption "os.system.monitor packages";
+          };
           process = {
             enable = lib.mkEnableOption "os.system.process packages";
           };
@@ -401,6 +413,14 @@ in
 
   config = {
     modules = {
+      AI = {
+        apm = {
+          enable = lib.mkIf config.modules.AI.enable (lib.mkDefault true);
+        };
+        opencli = {
+          enable = lib.mkIf config.modules.AI.enable (lib.mkDefault true);
+        };
+      };
       infra = {
         cloud-platform = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
@@ -707,6 +727,9 @@ in
               enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
             };
           };
+          monitor = {
+            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
+          };
           process = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
@@ -783,6 +806,8 @@ in
     };
 
     home.packages = lib.concatLists [
+      (lib.optionals config.modules.AI.apm.enable g.AI.apm)
+      (lib.optionals config.modules.AI.opencli.enable g.AI.opencli)
       (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
       (lib.optionals config.modules.infra.grpc.tools.enable g.infra.grpc.tools)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
@@ -856,6 +881,7 @@ in
       (lib.optionals config.modules.os.system.compress.enable g.os.system.compress)
       (lib.optionals config.modules.os.system.disk.clean.enable g.os.system.disk.clean)
       (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
+      (lib.optionals config.modules.os.system.monitor.enable g.os.system.monitor)
       (lib.optionals config.modules.os.system.process.enable g.os.system.process)
       (lib.optionals config.modules.works.cicd.ci.gh-actions.enable g.works.cicd.ci.gh-actions)
       (lib.optionals config.modules.works.cicd.ci.pre-commit.enable g.works.cicd.ci.pre-commit)
