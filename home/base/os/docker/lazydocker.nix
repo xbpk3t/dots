@@ -88,13 +88,6 @@ in
               serviceNames = [ ];
             }
             {
-              name = "ctop";
-              attach = true;
-              shell = false;
-              command = "ctop";
-              serviceNames = [ ];
-            }
-            {
               name = "check-mem (selected container)";
               attach = true;
               shell = false;

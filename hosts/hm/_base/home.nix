@@ -39,7 +39,6 @@
 
       helix.enable = true;
       shell.dev-env.enable = false;
-      system.monitor.enable = true;
       nixos = {
         nix-unit.enable = true;
       };

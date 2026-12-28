@@ -190,7 +190,6 @@ let
         ip = [ ipcalc ];
         ssh = [
           sshpass
-          lazyssh
           trzsz-ssh
           openssh
         ];
@@ -206,7 +205,6 @@ let
           docker
           docker-credential-helpers
         ];
-        tools = [ ctop ];
         image = [
           dive
           docker-slim
@@ -239,11 +237,7 @@ let
           ];
           clean = [ bleachbit ];
         };
-        monitor = [ lazyjournal ];
-        process = [
-          lsof
-          procs
-        ];
+        process = [ lsof ];
       };
 
       media = {
@@ -372,11 +366,9 @@ let
       k8s = {
         kubectl = [
           kubectl
-          kubectx
           kubie
           kustomize
           kustomize-sops
-          stern
         ];
         security = [
           kubernetes-polaris

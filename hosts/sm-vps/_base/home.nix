@@ -15,7 +15,6 @@
 
     os = {
       nh.enable = true;
-      system.monitor.enable = true;
       build-tool.enable = true;
       lazydocker.enable = true;
     };

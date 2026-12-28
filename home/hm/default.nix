@@ -13,7 +13,6 @@
 
     (inputs.import-tree (mylib.relativeToRoot "home/core"))
     (mylib.relativeToRoot "home/base/works/devops/gh.nix")
-    (mylib.relativeToRoot "home/base/os/journalctl.nix")
     (mylib.relativeToRoot "home/base/works/devops/lazygit.nix")
     (mylib.relativeToRoot "home/base/works/devops/worktrunk.nix")
     (mylib.relativeToRoot "home/base/works/devops/gitlab.nix")

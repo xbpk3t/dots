@@ -25,7 +25,6 @@
       nh.enable = true;
       helix.enable = true;
       herdr-core.enable = true;
-      system.monitor.enable = true;
       build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;

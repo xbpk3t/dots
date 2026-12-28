@@ -235,9 +235,6 @@ in
           security = {
             enable = lib.mkEnableOption "os.container.security packages";
           };
-          tools = {
-            enable = lib.mkEnableOption "os.container.tools packages";
-          };
         };
         media = {
           enable = lib.mkEnableOption "os.media packages";
@@ -321,9 +318,6 @@ in
             inspect = {
               enable = lib.mkEnableOption "os.system.disk.inspect packages";
             };
-          };
-          monitor = {
-            enable = lib.mkEnableOption "os.system.monitor packages";
           };
           process = {
             enable = lib.mkEnableOption "os.system.process packages";
@@ -626,9 +620,6 @@ in
           security = {
             enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
-          tools = {
-            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
-          };
         };
         media = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
@@ -712,9 +703,6 @@ in
             inspect = {
               enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
             };
-          };
-          monitor = {
-            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
           process = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
@@ -845,7 +833,6 @@ in
       (lib.optionals config.modules.os.container.docker.enable g.os.container.docker)
       (lib.optionals config.modules.os.container.image.enable g.os.container.image)
       (lib.optionals config.modules.os.container.security.enable g.os.container.security)
-      (lib.optionals config.modules.os.container.tools.enable g.os.container.tools)
       (lib.optionals config.modules.os.media.images.enable g.os.media.images)
       (lib.optionals config.modules.os.network.capture.enable g.os.network.capture)
       (lib.optionals config.modules.os.network.connect.enable g.os.network.connect)
@@ -868,7 +855,6 @@ in
       (lib.optionals config.modules.os.system.compress.enable g.os.system.compress)
       (lib.optionals config.modules.os.system.disk.clean.enable g.os.system.disk.clean)
       (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
-      (lib.optionals config.modules.os.system.monitor.enable g.os.system.monitor)
       (lib.optionals config.modules.os.system.process.enable g.os.system.process)
       (lib.optionals config.modules.works.cicd.ci.gh-actions.enable g.works.cicd.ci.gh-actions)
       (lib.optionals config.modules.works.cicd.ci.pre-commit.enable g.works.cicd.ci.pre-commit)
