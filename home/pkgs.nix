@@ -381,9 +381,6 @@ in
             terranix = {
               enable = lib.mkEnableOption "works.devops.terraform.terranix packages";
             };
-            tools = {
-              enable = lib.mkEnableOption "works.devops.terraform.tools packages";
-            };
           };
         };
         pwn = {
@@ -768,9 +765,6 @@ in
             terranix = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
-            tools = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
           };
         };
         pwn = {
@@ -876,7 +870,6 @@ in
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
       (lib.optionals config.modules.works.devops.terraform.runtime.enable g.works.devops.terraform.runtime)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
-      (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)
       (lib.optionals config.modules.works.test.stress.enable g.works.test.stress)
     ];

@@ -214,8 +214,6 @@ let
         security = [
           hadolint
           trivy
-          syft
-          grype
         ];
       };
 
@@ -253,6 +251,8 @@ let
       nixos = {
         pack = [
           nvfetcher
+          nix-init
+          nurl
         ];
         analysis = [ hydra-check ];
         secrets = [
@@ -294,10 +294,6 @@ let
             terramate
           ];
           terranix = [ terranix ];
-          tools = [
-            tflint
-            terraform-docs
-          ];
           # lsp = [ terraform-ls ];
         };
 
