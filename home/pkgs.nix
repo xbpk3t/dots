@@ -28,9 +28,6 @@ in
           cf = {
             enable = lib.mkEnableOption "infra.cloud-platform.cf packages";
           };
-          gcp = {
-            enable = lib.mkEnableOption "infra.cloud-platform.gcp packages";
-          };
         };
         grpc = {
           enable = lib.mkEnableOption "infra.grpc packages";
@@ -436,9 +433,6 @@ in
           cf = {
             enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
           };
-          gcp = {
-            enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
-          };
         };
         grpc = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
@@ -827,7 +821,6 @@ in
       (lib.optionals config.modules.AI.apm.enable g.AI.apm)
       (lib.optionals config.modules.AI.opencli.enable g.AI.opencli)
       (lib.optionals config.modules.infra.cloud-platform.cf.enable g.infra.cloud-platform.cf)
-      (lib.optionals config.modules.infra.cloud-platform.gcp.enable g.infra.cloud-platform.gcp)
       (lib.optionals config.modules.infra.grpc.tools.enable g.infra.grpc.tools)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
