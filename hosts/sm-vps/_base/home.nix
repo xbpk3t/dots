@@ -6,16 +6,11 @@
   ];
 
   modules = {
-    mw = {
-      db = {
-        sqlite.enable = true;
-        duckdb.enable = true;
-      };
-    };
+    mw.enable = true;
 
     os = {
+      enable = true;
       nh.enable = true;
-      build-tool.enable = true;
       lazydocker.enable = true;
     };
   };

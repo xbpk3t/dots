@@ -11,23 +11,20 @@
   ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base")) ];
 
   modules = {
-    mw = {
-      db = {
-        sqlite.enable = true;
-        duckdb.enable = true;
-      };
+    mw.enable = true;
+    works.enable = true;
+    langs = {
+      enable = true;
+      rust.enable = false;
     };
-    works.devops.git.enable = true;
-    langs.ts.enable = true;
 
     os = {
+      enable = true;
       nh.enable = true;
       helix.enable = true;
       herdr-core.enable = true;
-      build-tool.enable = true;
       cntr.enable = true;
       lazydocker.enable = true;
-      rex-server.enable = true;
     };
 
     AI = {

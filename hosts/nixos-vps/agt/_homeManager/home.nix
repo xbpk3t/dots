@@ -45,10 +45,6 @@
       network.enable = true;
       distrobox.enable = true;
       yazi.enable = true;
-      fetch = {
-        enable = true;
-        driver = "microfetch";
-      };
 
       herdr-core = {
         settings.restore_screen = false;

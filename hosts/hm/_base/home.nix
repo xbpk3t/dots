@@ -25,49 +25,26 @@
 
   modules = {
     works = {
-      devops.git = {
-        enable = true;
-        cr.enable = false;
-      };
+      enable = true;
+      devops.git.cr.enable = false;
     };
 
     os = {
-      fetch = {
-        enable = true;
-        driver = "microfetch";
-      };
-
+      enable = true;
       helix.enable = true;
       shell.dev-env.enable = false;
-      nixos = {
-        nix-unit.enable = true;
-      };
+      nixos.nix-unit.enable = true;
     };
 
     langs = {
-      # PA 的持久卷是 819200 inode 的 XFS project quota（字节从来不是瓶颈），
-      # 所以按组裁剪：主技术栈（Go / TS / Python）保留，桌面向的工具链和
-      # LSP 组不开。新增分组不会自动进入这里（原 lsp 用显式 groups 列表）。
-      pnpm.enable = true;
-      langs.format.enable = true;
+      enable = true;
+      rust.enable = false;
       golang = {
-        enable = true;
         test.enable = false;
         tools.enable = false;
       };
-
-      nix = {
-        format.enable = true;
-        lint.enable = true;
-        # lsp.enable = true;
-      };
-
-      python.enable = true;
-
-      ts = {
-        enable = true;
-        tools.enable = false;
-      };
+      ts.tools.enable = false;
+      pnpm.enable = true;
     };
 
     hm.nezha.enable = true;
