@@ -55,16 +55,21 @@ in
       gnomeExtensions.vitals
       gnomeExtensions.blur-my-shell
       gnomeExtensions.vicinae
+      gnomeExtensions.gsconnect
     ];
 
     networking.firewall = {
-      allowedTCPPorts = [
-        1714
-        1764
+      allowedTCPPortRanges = [
+        {
+          from = 1714;
+          to = 1764;
+        }
       ];
-      allowedUDPPorts = [
-        1714
-        1764
+      allowedUDPPortRanges = [
+        {
+          from = 1714;
+          to = 1764;
+        }
       ];
     };
   };

@@ -1,6 +1,7 @@
 {
   models = {
     dsf = "deepseek-v4.1-flash";
+    free = "free";
     glm = "glm-5.3-flash";
     gpt = "gpt-6.3-astra";
     gemini = "gemini-neon";

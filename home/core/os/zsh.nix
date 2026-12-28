@@ -6,7 +6,7 @@
   ...
 }:
 {
-  modules.os.zsh.tools.enable = lib.mkDefault true;
+  modules.os.shell.completion.enable = lib.mkDefault true;
 
   programs.zsh = {
     enable = true;
@@ -86,11 +86,7 @@
 
       "vim" = "LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 ${editorMeta.command}";
 
-      ps = "procs";
-
-      t = "btop";
       yz = lib.mkIf (config.modules.os.yazi.enable or false) "yazi";
-      lg = "lazygit";
       v = "${editorMeta.command} .";
     };
 

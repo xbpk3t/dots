@@ -4,7 +4,7 @@
   ...
 }:
 let
-  cfg = config.modules.works.devops.git.forge;
+  cfg = config.modules.works.devops.git.glab;
 in
 {
   config = lib.mkIf cfg.enable {

@@ -1,3 +1,5 @@
+---
+
 name: pre-pr-simplify
 description: |
   Apply accepted audit fixes and simplify the unpushed range. Composed into

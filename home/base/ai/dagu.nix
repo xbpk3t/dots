@@ -122,7 +122,7 @@ in
     in
     {
       home.packages = [ pkgs.dagu ];
-      modules.os.shell-tools.urls.enable = lib.mkDefault true;
+      modules.os.shell.urls.enable = lib.mkDefault true;
 
       # DAG 定义按文件管理（不整个目录 symlink —— dagu 会在 ~/.dagu/dags 里
       # 维护运行态 .dag.index，目录 symlink 到 nix store 会变成只读导致写入失败）。

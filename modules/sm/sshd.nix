@@ -22,7 +22,7 @@ in
   config.environment.etc."ssh/sshd_config.d/99-sm-hardening.conf" =
     lib.mkIf (cfg.enable && !config.modules.sm.shared)
       {
-        text = builtins.readFile ../../hosts/_base/sm-vps/ansible/files/99-sm-hardening.conf;
+        text = builtins.readFile ../../hosts/sm-vps/_base/ansible/files/99-sm-hardening.conf;
         replaceExisting = true;
       };
 

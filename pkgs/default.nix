@@ -40,6 +40,14 @@ in
 
   dimcode = pkgs.callPackage ./dimcode { };
 
+  hadolint = pkgs.callPackage ./hadolint {
+    inherit (sources)
+      hadolint-x86_64-linux
+      hadolint-aarch64-linux
+      hadolint-aarch64-darwin
+      ;
+  };
+
   mq = pkgs.callPackage ./mq {
     inherit (sources)
       mq-x86_64-linux
@@ -49,6 +57,13 @@ in
 
   opencli = pkgs.callPackage ./opencli {
     inherit (sources) opencli opencli-lock;
+  };
+
+  ryl = pkgs.callPackage ./ryl {
+    inherit (sources)
+      ryl-x86_64-linux
+      ryl-aarch64-darwin
+      ;
   };
 
   # sesh: 覆盖 nixpkgs 2.34.0（不支持 Rex multiplexer），见 pkgs/sesh/default.nix NOTE。

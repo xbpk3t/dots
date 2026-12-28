@@ -1,0 +1,59 @@
+exclude-from-file = ["../../.gitignore"]
+
+[files]
+yaml = ["*.yml", "*.yaml", "*.yamllint"]
+
+[lint.rules]
+anchors = "enable"
+braces = "enable"
+colons = "enable"
+comments-indentation = "disable"
+document-end = "disable"
+document-start = "disable"
+empty-values = "disable"
+float-values = "disable"
+hyphens = "enable"
+indentation = "enable"
+key-duplicates = "enable"
+key-ordering = "disable"
+new-line-at-end-of-file = false
+new-lines = "enable"
+octal-values = "disable"
+quoted-strings = "disable"
+trailing-spaces = "disable"
+
+[lint.rules.brackets]
+forbid = false
+max-spaces-inside = 0
+max-spaces-inside-empty = -1
+min-spaces-inside = 0
+min-spaces-inside-empty = -1
+
+[lint.rules.commas]
+max-spaces-after = 1
+max-spaces-before = 0
+min-spaces-after = 1
+
+[lint.rules.comments]
+ignore-shebangs = true
+level = "warning"
+min-spaces-from-content = 1
+require-starting-space = false
+
+[lint.rules.empty-lines]
+max = 99
+max-end = 9
+max-start = 0
+
+[lint.rules.line-length]
+level = "warning"
+max = 3000
+
+[lint.rules.truthy]
+allowed-values = ["true", "false", "on"]
+check-keys = true
+level = "warning"
+
+[format]
+comment-starting-space = "preserve"
+quote-style = "preserve"

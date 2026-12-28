@@ -29,8 +29,7 @@ let
 in
 {
   imports = [
-    ../../../_base/nixos-vps/default.nix
-    ../../../../secrets/default.nix
+    ../../_base/default.nix
   ];
 
   assertions = [

@@ -38,6 +38,7 @@ in
           "user-theme@gnome-shell-extensions.gcampax.github.com"
           "Vitals@CoreCoding.com"
           "blur-my-shell@aunetx"
+          "gsconnect@andyholmes.github.io"
         ];
       };
 

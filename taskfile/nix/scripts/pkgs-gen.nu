@@ -163,16 +163,7 @@ def render-packages [leaves: list<string>, indent: int]: nothing -> list<string>
     let body = (
         $leaves
         | each {|leaf|
-            let last = ($leaf | split row . | last)
-            let flag = $'config.modules.($leaf).enable'
-            let cond = if $last == linux {
-                'lib.optionals (' + $flag + ' && pkgs.stdenv.hostPlatform.isLinux)'
-            } else if $last == darwin {
-                'lib.optionals (' + $flag + ' && pkgs.stdenv.hostPlatform.isDarwin)'
-            } else {
-                'lib.optionals ' + $flag
-            }
-            $pad + '(' + $cond + ' g.' + $leaf + ')'
+            $pad + '(' + $'lib.optionals config.modules.($leaf).enable g.($leaf)' + ')'
         }
     )
     [

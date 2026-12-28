@@ -1,61 +1,48 @@
 {
   config,
-  hostMeta,
   inputs,
   mylib,
   pkgs,
   ...
 }:
-let
-  tailnetIp = hostMeta.tailscale.ip;
-in
 {
   imports = [
-    ../../../_base/nixos-vps/home.nix
+    ../../_base/home.nix
   ]
-  ++ map (p: inputs.import-tree (mylib.relativeToRoot p)) [
-    "home/base"
-    "home/nixos"
-  ];
+  ++ [ (inputs.import-tree (mylib.relativeToRoot "home/nixos")) ];
 
   modules = {
     infra = {
-      baseline.tools.enable = true;
       k8s = {
         helm.enable = true;
-        lsp.enable = false;
       };
-      cloud-platform.enable = true;
-      tailscale-token.enable = true;
+      cloud-platform = {
+        enable = true;
+        tailscale-token.enable = true;
+      };
     };
 
     os = {
-      nix-tools = {
-        format.enable = true;
-        lint.enable = true;
-        lsp.enable = false;
-        packaging.enable = true;
+      nixos = {
+        pack.enable = true;
+        nix-unit.enable = true;
+        secrets.enable = true;
       };
-      system.enable = true;
-      http.clients.enable = true;
-      shell-tools = {
-        lint.enable = true;
-        format.enable = true;
+      system = {
+        enable = true;
+        disk.clean.enable = false;
+      };
+      shell = {
         interactive.enable = true;
         urls.enable = true;
+        dev-env.enable = false;
+        replace.enable = true;
+        file-sync.enable = true;
       };
-      images-cli.tools.enable = true;
-      diagram.graph.enable = true;
-      disk = {
-        tools.enable = true;
-        linux.enable = true;
-        clean.enable = false;
-      };
-      BPF.enable = true;
+      media.images.enable = true;
       gpg.enable = true;
-      network.tools.enable = true;
-      ssh.tools.enable = true;
-      android.enable = false;
+      linux-pkgs.enable = true;
+      network.enable = true;
       distrobox.enable = true;
       yazi.enable = true;
       fetch = {
@@ -63,79 +50,54 @@ in
         driver = "microfetch";
       };
 
-      helix.enable = true;
-
       herdr-core = {
-        enable = true;
         settings.restore_screen = false;
         holdMemoryMax = "2400M";
         holdMemorySwapMax = "1G";
       };
 
-      rex-server.enable = true;
-
       ssh-hosts = {
         enable = true;
         github.enable = true;
       };
-      sys-mon.tools.enable = true;
-      taskfile.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
     };
 
     mw = {
-      db.tools.enable = true;
+      db.migrate.enable = true;
       gateway.enable = true;
     };
 
     works = {
       crawler.enable = true;
       pwn.recon.enable = true;
-      test.stress.enable = true;
-      e2e.tools.enable = true;
+      test.enable = true;
       cicd.enable = true;
       devops = {
-        git.enable = true;
         terraform = {
           enable = true;
-          lsp.enable = false;
         };
+        ansible.enable = true;
       };
     };
 
     AI = {
-      apm.enable = true;
       ocr.enable = true;
 
       dimcode.enable = true;
 
-      claude = {
-        enable = true;
-        permissionMode = "yolo";
-      };
-      pi.enable = true;
-      skills.enable = true;
+      claude.permissionMode = "yolo";
 
-      deja = {
-        enable = true;
-        sync.peers = [
-          "nixos-vps-dev"
-          "macos-ws-mba"
-          "hm-lightvela"
-        ];
-      };
+      deja.sync.peers = [
+        "nixos-vps-dev"
+        "macos-ws-mba"
+        "hm-lightvela"
+      ];
 
       mcp.httpServers = [
         "github"
         "context7"
       ];
       dagu = {
-        enable = true;
-        web.enable = false;
-        host = tailnetIp;
-        port = 8081;
-        schedulerPort = 8091;
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };
@@ -150,39 +112,37 @@ in
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };
-
-      dsh.enable = false;
-
-      opencode = {
-        enable = false;
-        web = {
-          enable = false;
-          bindAddress = tailnetIp;
-          port = 4096;
-        };
-      };
-
     };
 
     xdg.enable = true;
 
     langs = {
+      pnpm.enable = true;
       cpp.runtime.enable = true;
       lua.runtime.enable = true;
-      langs.cli.enable = true;
+      json.tools.enable = true;
+      langs.format.enable = true;
       golang = {
         enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
+      };
+      nix = {
+        format.enable = true;
+        lint.enable = true;
+      };
+      proto = {
+        lint.enable = false;
+        tools.enable = true;
       };
       python = {
         enable = true;
-        lsp.enable = false;
+        # lsp.enable = false;
       };
-      rust.enable = false;
-      ts = {
-        enable = true;
-        lsp.enable = false;
+      shell = {
+        lint.enable = true;
+        format.enable = true;
       };
+      ts.enable = true;
       markdown = {
         enable = true;
         lsp.enable = false;

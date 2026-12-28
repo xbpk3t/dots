@@ -285,7 +285,7 @@ def "main hm" [
     --dry-run
 ]: nothing -> nothing {
     if (which ansible-playbook | is-empty) {
-        require-command 'ansible-playbook' --hint 'enable home/base/works/devops/tf.nix ansible' | ignore
+        require-command 'ansible-playbook' --hint 'enable modules.works.devops.ansible.enable' | ignore
     }
 
     let ctx = (get-deploy-context)
@@ -332,7 +332,7 @@ def "main hm" [
     }
 
     let playbook_rel = if ($playbook | is-empty) {
-        'hosts/_base/hm/ansible/bootstrap.yml'
+        'hosts/hm/_base/ansible/bootstrap.yml'
     } else {
         $playbook
     }

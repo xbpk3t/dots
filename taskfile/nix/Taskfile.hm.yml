@@ -27,7 +27,7 @@ tasks:
         nu "{{.SCRIPTS_DIR}}/deploy.nu" hm \
           --nodes "{{.NODES}}" \
           --inventory "{{.INVENTORY}}" \
-          --playbook "hosts/_base/hm/ansible/first-contact.yml" \
+          --playbook "hosts/hm/_base/ansible/first-contact.yml" \
           --extra-args "{{.CLI_ARGS}}"
 
   apply:

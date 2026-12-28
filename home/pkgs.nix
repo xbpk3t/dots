@@ -14,97 +14,64 @@ in
     modules = {
       infra = {
         enable = lib.mkEnableOption "infra packages";
-        baseline = {
-          enable = lib.mkEnableOption "infra.baseline packages";
-          tools = {
-            enable = lib.mkEnableOption "infra.baseline.tools packages";
-          };
-        };
         cloud-platform = {
           enable = lib.mkEnableOption "infra.cloud-platform packages";
-          cloudflare = {
-            enable = lib.mkEnableOption "infra.cloud-platform.cloudflare packages";
-          };
-          rclone = {
-            enable = lib.mkEnableOption "infra.cloud-platform.rclone packages";
+        };
+        grpc = {
+          enable = lib.mkEnableOption "infra.grpc packages";
+          tools = {
+            enable = lib.mkEnableOption "infra.grpc.tools packages";
           };
         };
         k8s = {
           enable = lib.mkEnableOption "infra.k8s packages";
-          cluster = {
-            enable = lib.mkEnableOption "infra.k8s.cluster packages";
-          };
           helm = {
             enable = lib.mkEnableOption "infra.k8s.helm packages";
           };
           kubectl = {
             enable = lib.mkEnableOption "infra.k8s.kubectl packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "infra.k8s.lsp packages";
+          security = {
+            enable = lib.mkEnableOption "infra.k8s.security packages";
           };
         };
       };
       langs = {
         enable = lib.mkEnableOption "langs packages";
-        bash = {
-          enable = lib.mkEnableOption "langs.bash packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.bash.lsp packages";
-          };
-        };
         cpp = {
           enable = lib.mkEnableOption "langs.cpp packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.cpp.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.cpp.runtime packages";
           };
         };
         golang = {
           enable = lib.mkEnableOption "langs.golang packages";
-          codegen = {
-            enable = lib.mkEnableOption "langs.golang.codegen packages";
-          };
-          gotools = {
-            enable = lib.mkEnableOption "langs.golang.gotools packages";
+          format = {
+            enable = lib.mkEnableOption "langs.golang.format packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.golang.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.golang.lsp packages";
-          };
-          quality = {
-            enable = lib.mkEnableOption "langs.golang.quality packages";
-          };
-          release = {
-            enable = lib.mkEnableOption "langs.golang.release packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.golang.runtime packages";
-          };
-          scaffolding = {
-            enable = lib.mkEnableOption "langs.golang.scaffolding packages";
           };
           test = {
             enable = lib.mkEnableOption "langs.golang.test packages";
           };
+          tools = {
+            enable = lib.mkEnableOption "langs.golang.tools packages";
+          };
+        };
+        json = {
+          enable = lib.mkEnableOption "langs.json packages";
+          tools = {
+            enable = lib.mkEnableOption "langs.json.tools packages";
+          };
         };
         langs = {
           enable = lib.mkEnableOption "langs.langs packages";
-          api = {
-            enable = lib.mkEnableOption "langs.langs.api packages";
-          };
-          cli = {
-            enable = lib.mkEnableOption "langs.langs.cli packages";
-          };
           format = {
             enable = lib.mkEnableOption "langs.langs.format packages";
-          };
-          general = {
-            enable = lib.mkEnableOption "langs.langs.general packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.langs.lint packages";
@@ -115,11 +82,17 @@ in
           format = {
             enable = lib.mkEnableOption "langs.lua.format packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.lua.lsp packages";
+          lint = {
+            enable = lib.mkEnableOption "langs.lua.lint packages";
           };
           runtime = {
             enable = lib.mkEnableOption "langs.lua.runtime packages";
+          };
+          test = {
+            enable = lib.mkEnableOption "langs.lua.test packages";
+          };
+          tools = {
+            enable = lib.mkEnableOption "langs.lua.tools packages";
           };
         };
         markdown = {
@@ -134,13 +107,34 @@ in
             enable = lib.mkEnableOption "langs.markdown.tools packages";
           };
         };
+        nix = {
+          enable = lib.mkEnableOption "langs.nix packages";
+          format = {
+            enable = lib.mkEnableOption "langs.nix.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.nix.lint packages";
+          };
+        };
+        nushell = {
+          enable = lib.mkEnableOption "langs.nushell packages";
+          lint = {
+            enable = lib.mkEnableOption "langs.nushell.lint packages";
+          };
+        };
+        proto = {
+          enable = lib.mkEnableOption "langs.proto packages";
+          lint = {
+            enable = lib.mkEnableOption "langs.proto.lint packages";
+          };
+          tools = {
+            enable = lib.mkEnableOption "langs.proto.tools packages";
+          };
+        };
         python = {
           enable = lib.mkEnableOption "langs.python packages";
           lint = {
             enable = lib.mkEnableOption "langs.python.lint packages";
-          };
-          lsp = {
-            enable = lib.mkEnableOption "langs.python.lsp packages";
           };
           runtime = {
             enable = lib.mkEnableOption "langs.python.runtime packages";
@@ -148,65 +142,53 @@ in
         };
         rust = {
           enable = lib.mkEnableOption "langs.rust packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.rust.lsp packages";
+          format = {
+            enable = lib.mkEnableOption "langs.rust.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.rust.lint packages";
           };
           runtime = {
             enable = lib.mkEnableOption "langs.rust.runtime packages";
           };
         };
-        tex = {
-          enable = lib.mkEnableOption "langs.tex packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.tex.lsp packages";
+        shell = {
+          enable = lib.mkEnableOption "langs.shell packages";
+          format = {
+            enable = lib.mkEnableOption "langs.shell.format packages";
+          };
+          lint = {
+            enable = lib.mkEnableOption "langs.shell.lint packages";
+          };
+        };
+        toml = {
+          enable = lib.mkEnableOption "langs.toml packages";
+          format = {
+            enable = lib.mkEnableOption "langs.toml.format packages";
           };
         };
         ts = {
           enable = lib.mkEnableOption "langs.ts packages";
-          compiler = {
-            enable = lib.mkEnableOption "langs.ts.compiler packages";
-          };
-          deps = {
-            enable = lib.mkEnableOption "langs.ts.deps packages";
-          };
           format = {
             enable = lib.mkEnableOption "langs.ts.format packages";
           };
           lint = {
             enable = lib.mkEnableOption "langs.ts.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.ts.lsp packages";
-          };
           runtime = {
             enable = lib.mkEnableOption "langs.ts.runtime packages";
           };
-          runtimeExtra = {
-            enable = lib.mkEnableOption "langs.ts.runtimeExtra packages";
+          tools = {
+            enable = lib.mkEnableOption "langs.ts.tools packages";
           };
         };
         yaml = {
           enable = lib.mkEnableOption "langs.yaml packages";
-          cli = {
-            enable = lib.mkEnableOption "langs.yaml.cli packages";
-          };
-          format = {
-            enable = lib.mkEnableOption "langs.yaml.format packages";
-          };
-          json = {
-            enable = lib.mkEnableOption "langs.yaml.json packages";
-          };
           lint = {
             enable = lib.mkEnableOption "langs.yaml.lint packages";
           };
-          lsp = {
-            enable = lib.mkEnableOption "langs.yaml.lsp packages";
-          };
-        };
-        zig = {
-          enable = lib.mkEnableOption "langs.zig packages";
-          lsp = {
-            enable = lib.mkEnableOption "langs.zig.lsp packages";
+          tools = {
+            enable = lib.mkEnableOption "langs.yaml.tools packages";
           };
         };
       };
@@ -214,8 +196,14 @@ in
         enable = lib.mkEnableOption "mw packages";
         db = {
           enable = lib.mkEnableOption "mw.db packages";
-          tools = {
-            enable = lib.mkEnableOption "mw.db.tools packages";
+          duckdb = {
+            enable = lib.mkEnableOption "mw.db.duckdb packages";
+          };
+          migrate = {
+            enable = lib.mkEnableOption "mw.db.migrate packages";
+          };
+          sqlite = {
+            enable = lib.mkEnableOption "mw.db.sqlite packages";
           };
         };
         gateway = {
@@ -223,167 +211,116 @@ in
           caddy = {
             enable = lib.mkEnableOption "mw.gateway.caddy packages";
           };
-          grpc = {
-            enable = lib.mkEnableOption "mw.gateway.grpc packages";
-          };
         };
       };
       os = {
         enable = lib.mkEnableOption "os packages";
-        cntr-sec = {
-          enable = lib.mkEnableOption "os.cntr-sec packages";
-          tools = {
-            enable = lib.mkEnableOption "os.cntr-sec.tools packages";
+        build-tool = {
+          enable = lib.mkEnableOption "os.build-tool packages";
+          go-task = {
+            enable = lib.mkEnableOption "os.build-tool.go-task packages";
+          };
+          makefile = {
+            enable = lib.mkEnableOption "os.build-tool.makefile packages";
           };
         };
-        diagram = {
-          enable = lib.mkEnableOption "os.diagram packages";
-          graph = {
-            enable = lib.mkEnableOption "os.diagram.graph packages";
+        container = {
+          enable = lib.mkEnableOption "os.container packages";
+          docker = {
+            enable = lib.mkEnableOption "os.container.docker packages";
           };
-          tools = {
-            enable = lib.mkEnableOption "os.diagram.tools packages";
+          image = {
+            enable = lib.mkEnableOption "os.container.image packages";
           };
-        };
-        direnv = {
-          enable = lib.mkEnableOption "os.direnv packages";
-          tools = {
-            enable = lib.mkEnableOption "os.direnv.tools packages";
+          security = {
+            enable = lib.mkEnableOption "os.container.security packages";
           };
         };
-        disk = {
-          enable = lib.mkEnableOption "os.disk packages";
-          clean = {
-            enable = lib.mkEnableOption "os.disk.clean packages";
-          };
-          linux = {
-            enable = lib.mkEnableOption "os.disk.linux packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "os.disk.tools packages";
-          };
-        };
-        docker = {
-          enable = lib.mkEnableOption "os.docker packages";
-          cli = {
-            enable = lib.mkEnableOption "os.docker.cli packages";
-          };
-        };
-        fetch = {
-          enable = lib.mkEnableOption "os.fetch packages";
-          microfetch = {
-            enable = lib.mkEnableOption "os.fetch.microfetch packages";
-          };
-        };
-        http = {
-          enable = lib.mkEnableOption "os.http packages";
-          clients = {
-            enable = lib.mkEnableOption "os.http.clients packages";
-          };
-        };
-        image = {
-          enable = lib.mkEnableOption "os.image packages";
-          lsp = {
-            enable = lib.mkEnableOption "os.image.lsp packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "os.image.tools packages";
-          };
-        };
-        images-cli = {
-          enable = lib.mkEnableOption "os.images-cli packages";
-          tools = {
-            enable = lib.mkEnableOption "os.images-cli.tools packages";
+        media = {
+          enable = lib.mkEnableOption "os.media packages";
+          images = {
+            enable = lib.mkEnableOption "os.media.images packages";
           };
         };
         network = {
           enable = lib.mkEnableOption "os.network packages";
-          tools = {
-            enable = lib.mkEnableOption "os.network.tools packages";
+          capture = {
+            enable = lib.mkEnableOption "os.network.capture packages";
+          };
+          connect = {
+            enable = lib.mkEnableOption "os.network.connect packages";
+          };
+          dns = {
+            enable = lib.mkEnableOption "os.network.dns packages";
+          };
+          http = {
+            enable = lib.mkEnableOption "os.network.http packages";
+          };
+          ip = {
+            enable = lib.mkEnableOption "os.network.ip packages";
+          };
+          probe = {
+            enable = lib.mkEnableOption "os.network.probe packages";
+          };
+          ssh = {
+            enable = lib.mkEnableOption "os.network.ssh packages";
+          };
+          tls = {
+            enable = lib.mkEnableOption "os.network.tls packages";
           };
         };
-        nix-tools = {
-          enable = lib.mkEnableOption "os.nix-tools packages";
+        nixos = {
+          enable = lib.mkEnableOption "os.nixos packages";
           analysis = {
-            enable = lib.mkEnableOption "os.nix-tools.analysis packages";
+            enable = lib.mkEnableOption "os.nixos.analysis packages";
           };
-          cli = {
-            enable = lib.mkEnableOption "os.nix-tools.cli packages";
+          pack = {
+            enable = lib.mkEnableOption "os.nixos.pack packages";
           };
-          deadnix = {
-            enable = lib.mkEnableOption "os.nix-tools.deadnix packages";
-          };
-          format = {
-            enable = lib.mkEnableOption "os.nix-tools.format packages";
-          };
-          lint = {
-            enable = lib.mkEnableOption "os.nix-tools.lint packages";
-          };
-          lsp = {
-            enable = lib.mkEnableOption "os.nix-tools.lsp packages";
-          };
-          packaging = {
-            enable = lib.mkEnableOption "os.nix-tools.packaging packages";
+          secrets = {
+            enable = lib.mkEnableOption "os.nixos.secrets packages";
           };
         };
-        shell-tools = {
-          enable = lib.mkEnableOption "os.shell-tools packages";
-          format = {
-            enable = lib.mkEnableOption "os.shell-tools.format packages";
+        shell = {
+          enable = lib.mkEnableOption "os.shell packages";
+          completion = {
+            enable = lib.mkEnableOption "os.shell.completion packages";
+          };
+          dev-env = {
+            enable = lib.mkEnableOption "os.shell.dev-env packages";
+          };
+          file-sync = {
+            enable = lib.mkEnableOption "os.shell.file-sync packages";
           };
           interactive = {
-            enable = lib.mkEnableOption "os.shell-tools.interactive packages";
-          };
-          lint = {
-            enable = lib.mkEnableOption "os.shell-tools.lint packages";
+            enable = lib.mkEnableOption "os.shell.interactive packages";
           };
           replace = {
-            enable = lib.mkEnableOption "os.shell-tools.replace packages";
+            enable = lib.mkEnableOption "os.shell.replace packages";
           };
           urls = {
-            enable = lib.mkEnableOption "os.shell-tools.urls packages";
-          };
-        };
-        ssh = {
-          enable = lib.mkEnableOption "os.ssh packages";
-          tools = {
-            enable = lib.mkEnableOption "os.ssh.tools packages";
-          };
-        };
-        sys-mon = {
-          enable = lib.mkEnableOption "os.sys-mon packages";
-          tools = {
-            enable = lib.mkEnableOption "os.sys-mon.tools packages";
+            enable = lib.mkEnableOption "os.shell.urls packages";
           };
         };
         system = {
           enable = lib.mkEnableOption "os.system packages";
-          archive = {
-            enable = lib.mkEnableOption "os.system.archive packages";
+          base = {
+            enable = lib.mkEnableOption "os.system.base packages";
           };
-          cli = {
-            enable = lib.mkEnableOption "os.system.cli packages";
+          compress = {
+            enable = lib.mkEnableOption "os.system.compress packages";
           };
           disk = {
             enable = lib.mkEnableOption "os.system.disk packages";
+            clean = {
+              enable = lib.mkEnableOption "os.system.disk.clean packages";
+            };
+            inspect = {
+              enable = lib.mkEnableOption "os.system.disk.inspect packages";
+            };
           };
-        };
-        taskfile = {
-          enable = lib.mkEnableOption "os.taskfile packages";
-          make = {
-            enable = lib.mkEnableOption "os.taskfile.make packages";
-          };
-          runner = {
-            enable = lib.mkEnableOption "os.taskfile.runner packages";
-          };
-        };
-        zsh = {
-          enable = lib.mkEnableOption "os.zsh packages";
-          lint = {
-            enable = lib.mkEnableOption "os.zsh.lint packages";
-          };
-          tools = {
-            enable = lib.mkEnableOption "os.zsh.tools packages";
+          process = {
+            enable = lib.mkEnableOption "os.system.process packages";
           };
         };
       };
@@ -391,64 +328,43 @@ in
         enable = lib.mkEnableOption "works packages";
         cicd = {
           enable = lib.mkEnableOption "works.cicd packages";
-          code-quality = {
-            enable = lib.mkEnableOption "works.cicd.code-quality packages";
-            tools = {
-              enable = lib.mkEnableOption "works.cicd.code-quality.tools packages";
+          ci = {
+            enable = lib.mkEnableOption "works.cicd.ci packages";
+            gh-actions = {
+              enable = lib.mkEnableOption "works.cicd.ci.gh-actions packages";
             };
-          };
-          fluxcd = {
-            enable = lib.mkEnableOption "works.cicd.fluxcd packages";
-            tools = {
-              enable = lib.mkEnableOption "works.cicd.fluxcd.tools packages";
-            };
-          };
-          gh-actions = {
-            enable = lib.mkEnableOption "works.cicd.gh-actions packages";
-            lint = {
-              enable = lib.mkEnableOption "works.cicd.gh-actions.lint packages";
-            };
-          };
-          pre-commit = {
-            enable = lib.mkEnableOption "works.cicd.pre-commit packages";
-            formatter = {
-              enable = lib.mkEnableOption "works.cicd.pre-commit.formatter packages";
-            };
-            runner = {
-              enable = lib.mkEnableOption "works.cicd.pre-commit.runner packages";
+            pre-commit = {
+              enable = lib.mkEnableOption "works.cicd.ci.pre-commit packages";
             };
           };
         };
         devops = {
           enable = lib.mkEnableOption "works.devops packages";
+          ansible = {
+            enable = lib.mkEnableOption "works.devops.ansible packages";
+          };
           git = {
             enable = lib.mkEnableOption "works.devops.git packages";
             commit = {
               enable = lib.mkEnableOption "works.devops.git.commit packages";
             };
-            download = {
-              enable = lib.mkEnableOption "works.devops.git.download packages";
-            };
-            extras = {
-              enable = lib.mkEnableOption "works.devops.git.extras packages";
-            };
-            forge = {
-              enable = lib.mkEnableOption "works.devops.git.forge packages";
+            cr = {
+              enable = lib.mkEnableOption "works.devops.git.cr packages";
             };
             gh-extensions = {
               enable = lib.mkEnableOption "works.devops.git.gh-extensions packages";
             };
+            glab = {
+              enable = lib.mkEnableOption "works.devops.git.glab packages";
+            };
             security = {
               enable = lib.mkEnableOption "works.devops.git.security packages";
             };
-            stats = {
-              enable = lib.mkEnableOption "works.devops.git.stats packages";
+            tools = {
+              enable = lib.mkEnableOption "works.devops.git.tools packages";
             };
             tui = {
               enable = lib.mkEnableOption "works.devops.git.tui packages";
-            };
-            tuicr = {
-              enable = lib.mkEnableOption "works.devops.git.tuicr packages";
             };
             worktree = {
               enable = lib.mkEnableOption "works.devops.git.worktree packages";
@@ -456,37 +372,19 @@ in
           };
           terraform = {
             enable = lib.mkEnableOption "works.devops.terraform packages";
-            ansible = {
-              enable = lib.mkEnableOption "works.devops.terraform.ansible packages";
-            };
-            lint = {
-              enable = lib.mkEnableOption "works.devops.terraform.lint packages";
-            };
-            lsp = {
-              enable = lib.mkEnableOption "works.devops.terraform.lsp packages";
-            };
-            opentofu = {
-              enable = lib.mkEnableOption "works.devops.terraform.opentofu packages";
-            };
-            terramate = {
-              enable = lib.mkEnableOption "works.devops.terraform.terramate packages";
+            runtime = {
+              enable = lib.mkEnableOption "works.devops.terraform.runtime packages";
             };
             terranix = {
               enable = lib.mkEnableOption "works.devops.terraform.terranix packages";
             };
-          };
-        };
-        e2e = {
-          enable = lib.mkEnableOption "works.e2e packages";
-          tools = {
-            enable = lib.mkEnableOption "works.e2e.tools packages";
+            tools = {
+              enable = lib.mkEnableOption "works.devops.terraform.tools packages";
+            };
           };
         };
         pwn = {
           enable = lib.mkEnableOption "works.pwn packages";
-          penetration = {
-            enable = lib.mkEnableOption "works.pwn.penetration packages";
-          };
           recon = {
             enable = lib.mkEnableOption "works.pwn.recon packages";
           };
@@ -497,12 +395,6 @@ in
             enable = lib.mkEnableOption "works.test.stress packages";
           };
         };
-        websec = {
-          enable = lib.mkEnableOption "works.websec packages";
-          tools = {
-            enable = lib.mkEnableOption "works.websec.tools packages";
-          };
-        };
       };
     };
   };
@@ -510,95 +402,62 @@ in
   config = {
     modules = {
       infra = {
-        baseline = {
-          enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.infra.baseline.enable (lib.mkDefault true);
-          };
-        };
         cloud-platform = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          cloudflare = {
-            enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
-          };
-          rclone = {
-            enable = lib.mkIf config.modules.infra.cloud-platform.enable (lib.mkDefault true);
+        };
+        grpc = {
+          enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
+          tools = {
+            enable = lib.mkIf config.modules.infra.grpc.enable (lib.mkDefault true);
           };
         };
         k8s = {
           enable = lib.mkIf config.modules.infra.enable (lib.mkDefault true);
-          cluster = {
-            enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
-          };
           helm = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
           kubectl = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
-          lsp = {
+          security = {
             enable = lib.mkIf config.modules.infra.k8s.enable (lib.mkDefault true);
           };
         };
       };
       langs = {
-        bash = {
-          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.bash.enable (lib.mkDefault true);
-          };
-        };
         cpp = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.cpp.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.cpp.enable (lib.mkDefault true);
           };
         };
         golang = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          codegen = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          gotools = {
+          format = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           lint = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          quality = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          release = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
           runtime = {
-            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
-          };
-          scaffolding = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
           test = {
             enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
           };
+          tools = {
+            enable = lib.mkIf config.modules.langs.golang.enable (lib.mkDefault true);
+          };
+        };
+        json = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          tools = {
+            enable = lib.mkIf config.modules.langs.json.enable (lib.mkDefault true);
+          };
         };
         langs = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          api = {
-            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
-          };
-          cli = {
-            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
-          };
           format = {
-            enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
-          };
-          general = {
             enable = lib.mkIf config.modules.langs.langs.enable (lib.mkDefault true);
           };
           lint = {
@@ -610,10 +469,16 @@ in
           format = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
-          lsp = {
+          lint = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
           runtime = {
+            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
+          };
+          test = {
+            enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
+          };
+          tools = {
             enable = lib.mkIf config.modules.langs.lua.enable (lib.mkDefault true);
           };
         };
@@ -629,12 +494,33 @@ in
             enable = lib.mkIf config.modules.langs.markdown.enable (lib.mkDefault true);
           };
         };
+        nix = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.nix.enable (lib.mkDefault true);
+          };
+          lint = {
+            enable = lib.mkIf config.modules.langs.nix.enable (lib.mkDefault true);
+          };
+        };
+        nushell = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          lint = {
+            enable = lib.mkIf config.modules.langs.nushell.enable (lib.mkDefault true);
+          };
+        };
+        proto = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          lint = {
+            enable = lib.mkIf config.modules.langs.proto.enable (lib.mkDefault true);
+          };
+          tools = {
+            enable = lib.mkIf config.modules.langs.proto.enable (lib.mkDefault true);
+          };
+        };
         python = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
           lint = {
-            enable = lib.mkIf config.modules.langs.python.enable (lib.mkDefault true);
-          };
-          lsp = {
             enable = lib.mkIf config.modules.langs.python.enable (lib.mkDefault true);
           };
           runtime = {
@@ -643,72 +529,66 @@ in
         };
         rust = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
+          format = {
+            enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
+          };
+          lint = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
           };
           runtime = {
             enable = lib.mkIf config.modules.langs.rust.enable (lib.mkDefault true);
           };
         };
-        tex = {
+        shell = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.tex.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.shell.enable (lib.mkDefault true);
+          };
+          lint = {
+            enable = lib.mkIf config.modules.langs.shell.enable (lib.mkDefault true);
+          };
+        };
+        toml = {
+          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
+          format = {
+            enable = lib.mkIf config.modules.langs.toml.enable (lib.mkDefault true);
           };
         };
         ts = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          compiler = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
-          deps = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
           format = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
           lint = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
-          lsp = {
-            enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
-          };
           runtime = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
-          runtimeExtra = {
+          tools = {
             enable = lib.mkIf config.modules.langs.ts.enable (lib.mkDefault true);
           };
         };
         yaml = {
           enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          cli = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
-          format = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
-          json = {
-            enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
           lint = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
           };
-          lsp = {
+          tools = {
             enable = lib.mkIf config.modules.langs.yaml.enable (lib.mkDefault true);
-          };
-        };
-        zig = {
-          enable = lib.mkIf config.modules.langs.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.langs.zig.enable (lib.mkDefault true);
           };
         };
       };
       mw = {
         db = {
           enable = lib.mkIf config.modules.mw.enable (lib.mkDefault true);
-          tools = {
+          duckdb = {
+            enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
+          };
+          migrate = {
+            enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
+          };
+          sqlite = {
             enable = lib.mkIf config.modules.mw.db.enable (lib.mkDefault true);
           };
         };
@@ -717,229 +597,157 @@ in
           caddy = {
             enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
           };
-          grpc = {
-            enable = lib.mkIf config.modules.mw.gateway.enable (lib.mkDefault true);
-          };
         };
       };
       os = {
-        cntr-sec = {
+        build-tool = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.cntr-sec.enable (lib.mkDefault true);
+          go-task = {
+            enable = lib.mkIf config.modules.os.build-tool.enable (lib.mkDefault true);
+          };
+          makefile = {
+            enable = lib.mkIf config.modules.os.build-tool.enable (lib.mkDefault true);
           };
         };
-        diagram = {
+        container = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          graph = {
-            enable = lib.mkIf config.modules.os.diagram.enable (lib.mkDefault true);
+          docker = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
-          tools = {
-            enable = lib.mkIf config.modules.os.diagram.enable (lib.mkDefault true);
+          image = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
+          };
+          security = {
+            enable = lib.mkIf config.modules.os.container.enable (lib.mkDefault true);
           };
         };
-        direnv = {
+        media = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.direnv.enable (lib.mkDefault true);
-          };
-        };
-        disk = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          clean = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-          linux = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.os.disk.enable (lib.mkDefault true);
-          };
-        };
-        docker = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          cli = {
-            enable = lib.mkIf config.modules.os.docker.enable (lib.mkDefault true);
-          };
-        };
-        fetch = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          microfetch = {
-            enable = lib.mkIf config.modules.os.fetch.enable (lib.mkDefault true);
-          };
-        };
-        http = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          clients = {
-            enable = lib.mkIf config.modules.os.http.enable (lib.mkDefault true);
-          };
-        };
-        image = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          lsp = {
-            enable = lib.mkIf config.modules.os.image.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.os.image.enable (lib.mkDefault true);
-          };
-        };
-        images-cli = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.images-cli.enable (lib.mkDefault true);
+          images = {
+            enable = lib.mkIf config.modules.os.media.enable (lib.mkDefault true);
           };
         };
         network = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
+          capture = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          connect = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          dns = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          http = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          ip = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          probe = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          ssh = {
+            enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
+          };
+          tls = {
             enable = lib.mkIf config.modules.os.network.enable (lib.mkDefault true);
           };
         };
-        nix-tools = {
+        nixos = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
           analysis = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
-          cli = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
+          pack = {
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
-          deadnix = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          format = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          lint = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          lsp = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
-          };
-          packaging = {
-            enable = lib.mkIf config.modules.os.nix-tools.enable (lib.mkDefault true);
+          secrets = {
+            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
         };
-        shell-tools = {
+        shell = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          format = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+          completion = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
+          dev-env = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
+          file-sync = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           interactive = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
-          lint = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           replace = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
           urls = {
-            enable = lib.mkIf config.modules.os.shell-tools.enable (lib.mkDefault true);
-          };
-        };
-        ssh = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.ssh.enable (lib.mkDefault true);
-          };
-        };
-        sys-mon = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.os.sys-mon.enable (lib.mkDefault true);
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
         };
         system = {
           enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          archive = {
+          base = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
-          cli = {
+          compress = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
           disk = {
             enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
+            clean = {
+              enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
+            };
+            inspect = {
+              enable = lib.mkIf config.modules.os.system.disk.enable (lib.mkDefault true);
+            };
           };
-        };
-        taskfile = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          make = {
-            enable = lib.mkIf config.modules.os.taskfile.enable (lib.mkDefault true);
-          };
-          runner = {
-            enable = lib.mkIf config.modules.os.taskfile.enable (lib.mkDefault true);
-          };
-        };
-        zsh = {
-          enable = lib.mkIf config.modules.os.enable (lib.mkDefault true);
-          lint = {
-            enable = lib.mkIf config.modules.os.zsh.enable (lib.mkDefault true);
-          };
-          tools = {
-            enable = lib.mkIf config.modules.os.zsh.enable (lib.mkDefault true);
+          process = {
+            enable = lib.mkIf config.modules.os.system.enable (lib.mkDefault true);
           };
         };
       };
       works = {
         cicd = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          code-quality = {
+          ci = {
             enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            tools = {
-              enable = lib.mkIf config.modules.works.cicd.code-quality.enable (lib.mkDefault true);
+            gh-actions = {
+              enable = lib.mkIf config.modules.works.cicd.ci.enable (lib.mkDefault true);
             };
-          };
-          fluxcd = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            tools = {
-              enable = lib.mkIf config.modules.works.cicd.fluxcd.enable (lib.mkDefault true);
-            };
-          };
-          gh-actions = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            lint = {
-              enable = lib.mkIf config.modules.works.cicd.gh-actions.enable (lib.mkDefault true);
-            };
-          };
-          pre-commit = {
-            enable = lib.mkIf config.modules.works.cicd.enable (lib.mkDefault true);
-            formatter = {
-              enable = lib.mkIf config.modules.works.cicd.pre-commit.enable (lib.mkDefault true);
-            };
-            runner = {
-              enable = lib.mkIf config.modules.works.cicd.pre-commit.enable (lib.mkDefault true);
+            pre-commit = {
+              enable = lib.mkIf config.modules.works.cicd.ci.enable (lib.mkDefault true);
             };
           };
         };
         devops = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
+          ansible = {
+            enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
+          };
           git = {
             enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
             commit = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            download = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
-            extras = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
-            forge = {
+            cr = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             gh-extensions = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
+            glab = {
+              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
+            };
             security = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
-            stats = {
+            tools = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             tui = {
-              enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
-            };
-            tuicr = {
               enable = lib.mkIf config.modules.works.devops.git.enable (lib.mkDefault true);
             };
             worktree = {
@@ -948,37 +756,19 @@ in
           };
           terraform = {
             enable = lib.mkIf config.modules.works.devops.enable (lib.mkDefault true);
-            ansible = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            lint = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            lsp = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            opentofu = {
-              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
-            };
-            terramate = {
+            runtime = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
             terranix = {
               enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
             };
-          };
-        };
-        e2e = {
-          enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.works.e2e.enable (lib.mkDefault true);
+            tools = {
+              enable = lib.mkIf config.modules.works.devops.terraform.enable (lib.mkDefault true);
+            };
           };
         };
         pwn = {
           enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          penetration = {
-            enable = lib.mkIf config.modules.works.pwn.enable (lib.mkDefault true);
-          };
           recon = {
             enable = lib.mkIf config.modules.works.pwn.enable (lib.mkDefault true);
           };
@@ -989,131 +779,99 @@ in
             enable = lib.mkIf config.modules.works.test.enable (lib.mkDefault true);
           };
         };
-        websec = {
-          enable = lib.mkIf config.modules.works.enable (lib.mkDefault true);
-          tools = {
-            enable = lib.mkIf config.modules.works.websec.enable (lib.mkDefault true);
-          };
-        };
       };
     };
 
     home.packages = lib.concatLists [
-      (lib.optionals config.modules.infra.baseline.tools.enable g.infra.baseline.tools)
-      (lib.optionals config.modules.infra.cloud-platform.cloudflare.enable g.infra.cloud-platform.cloudflare)
-      (lib.optionals config.modules.infra.cloud-platform.rclone.enable g.infra.cloud-platform.rclone)
-      (lib.optionals config.modules.infra.k8s.cluster.enable g.infra.k8s.cluster)
+      (lib.optionals config.modules.infra.cloud-platform.enable g.infra.cloud-platform)
+      (lib.optionals config.modules.infra.grpc.tools.enable g.infra.grpc.tools)
       (lib.optionals config.modules.infra.k8s.helm.enable g.infra.k8s.helm)
       (lib.optionals config.modules.infra.k8s.kubectl.enable g.infra.k8s.kubectl)
-      (lib.optionals config.modules.infra.k8s.lsp.enable g.infra.k8s.lsp)
-      (lib.optionals config.modules.langs.bash.lsp.enable g.langs.bash.lsp)
-      (lib.optionals config.modules.langs.cpp.lsp.enable g.langs.cpp.lsp)
+      (lib.optionals config.modules.infra.k8s.security.enable g.infra.k8s.security)
       (lib.optionals config.modules.langs.cpp.runtime.enable g.langs.cpp.runtime)
-      (lib.optionals config.modules.langs.golang.codegen.enable g.langs.golang.codegen)
-      (lib.optionals config.modules.langs.golang.gotools.enable g.langs.golang.gotools)
+      (lib.optionals config.modules.langs.golang.format.enable g.langs.golang.format)
       (lib.optionals config.modules.langs.golang.lint.enable g.langs.golang.lint)
-      (lib.optionals config.modules.langs.golang.lsp.enable g.langs.golang.lsp)
-      (lib.optionals config.modules.langs.golang.quality.enable g.langs.golang.quality)
-      (lib.optionals config.modules.langs.golang.release.enable g.langs.golang.release)
       (lib.optionals config.modules.langs.golang.runtime.enable g.langs.golang.runtime)
-      (lib.optionals config.modules.langs.golang.scaffolding.enable g.langs.golang.scaffolding)
       (lib.optionals config.modules.langs.golang.test.enable g.langs.golang.test)
-      (lib.optionals config.modules.langs.langs.api.enable g.langs.langs.api)
-      (lib.optionals config.modules.langs.langs.cli.enable g.langs.langs.cli)
+      (lib.optionals config.modules.langs.golang.tools.enable g.langs.golang.tools)
+      (lib.optionals config.modules.langs.json.tools.enable g.langs.json.tools)
       (lib.optionals config.modules.langs.langs.format.enable g.langs.langs.format)
-      (lib.optionals config.modules.langs.langs.general.enable g.langs.langs.general)
       (lib.optionals config.modules.langs.langs.lint.enable g.langs.langs.lint)
       (lib.optionals config.modules.langs.lua.format.enable g.langs.lua.format)
-      (lib.optionals config.modules.langs.lua.lsp.enable g.langs.lua.lsp)
+      (lib.optionals config.modules.langs.lua.lint.enable g.langs.lua.lint)
       (lib.optionals config.modules.langs.lua.runtime.enable g.langs.lua.runtime)
+      (lib.optionals config.modules.langs.lua.test.enable g.langs.lua.test)
+      (lib.optionals config.modules.langs.lua.tools.enable g.langs.lua.tools)
       (lib.optionals config.modules.langs.markdown.lint.enable g.langs.markdown.lint)
       (lib.optionals config.modules.langs.markdown.lsp.enable g.langs.markdown.lsp)
       (lib.optionals config.modules.langs.markdown.tools.enable g.langs.markdown.tools)
+      (lib.optionals config.modules.langs.nix.format.enable g.langs.nix.format)
+      (lib.optionals config.modules.langs.nix.lint.enable g.langs.nix.lint)
+      (lib.optionals config.modules.langs.nushell.lint.enable g.langs.nushell.lint)
+      (lib.optionals config.modules.langs.proto.lint.enable g.langs.proto.lint)
+      (lib.optionals config.modules.langs.proto.tools.enable g.langs.proto.tools)
       (lib.optionals config.modules.langs.python.lint.enable g.langs.python.lint)
-      (lib.optionals config.modules.langs.python.lsp.enable g.langs.python.lsp)
       (lib.optionals config.modules.langs.python.runtime.enable g.langs.python.runtime)
-      (lib.optionals config.modules.langs.rust.lsp.enable g.langs.rust.lsp)
+      (lib.optionals config.modules.langs.rust.format.enable g.langs.rust.format)
+      (lib.optionals config.modules.langs.rust.lint.enable g.langs.rust.lint)
       (lib.optionals config.modules.langs.rust.runtime.enable g.langs.rust.runtime)
-      (lib.optionals config.modules.langs.tex.lsp.enable g.langs.tex.lsp)
-      (lib.optionals config.modules.langs.ts.compiler.enable g.langs.ts.compiler)
-      (lib.optionals config.modules.langs.ts.deps.enable g.langs.ts.deps)
+      (lib.optionals config.modules.langs.shell.format.enable g.langs.shell.format)
+      (lib.optionals config.modules.langs.shell.lint.enable g.langs.shell.lint)
+      (lib.optionals config.modules.langs.toml.format.enable g.langs.toml.format)
       (lib.optionals config.modules.langs.ts.format.enable g.langs.ts.format)
       (lib.optionals config.modules.langs.ts.lint.enable g.langs.ts.lint)
-      (lib.optionals config.modules.langs.ts.lsp.enable g.langs.ts.lsp)
       (lib.optionals config.modules.langs.ts.runtime.enable g.langs.ts.runtime)
-      (lib.optionals config.modules.langs.ts.runtimeExtra.enable g.langs.ts.runtimeExtra)
-      (lib.optionals config.modules.langs.yaml.cli.enable g.langs.yaml.cli)
-      (lib.optionals config.modules.langs.yaml.format.enable g.langs.yaml.format)
-      (lib.optionals config.modules.langs.yaml.json.enable g.langs.yaml.json)
+      (lib.optionals config.modules.langs.ts.tools.enable g.langs.ts.tools)
       (lib.optionals config.modules.langs.yaml.lint.enable g.langs.yaml.lint)
-      (lib.optionals config.modules.langs.yaml.lsp.enable g.langs.yaml.lsp)
-      (lib.optionals config.modules.langs.zig.lsp.enable g.langs.zig.lsp)
-      (lib.optionals config.modules.mw.db.tools.enable g.mw.db.tools)
+      (lib.optionals config.modules.langs.yaml.tools.enable g.langs.yaml.tools)
+      (lib.optionals config.modules.mw.db.duckdb.enable g.mw.db.duckdb)
+      (lib.optionals config.modules.mw.db.migrate.enable g.mw.db.migrate)
+      (lib.optionals config.modules.mw.db.sqlite.enable g.mw.db.sqlite)
       (lib.optionals config.modules.mw.gateway.caddy.enable g.mw.gateway.caddy)
-      (lib.optionals config.modules.mw.gateway.grpc.enable g.mw.gateway.grpc)
-      (lib.optionals config.modules.os.cntr-sec.tools.enable g.os.cntr-sec.tools)
-      (lib.optionals config.modules.os.diagram.graph.enable g.os.diagram.graph)
-      (lib.optionals config.modules.os.diagram.tools.enable g.os.diagram.tools)
-      (lib.optionals config.modules.os.direnv.tools.enable g.os.direnv.tools)
-      (lib.optionals config.modules.os.disk.clean.enable g.os.disk.clean)
-      (lib.optionals (
-        config.modules.os.disk.linux.enable && pkgs.stdenv.hostPlatform.isLinux
-      ) g.os.disk.linux)
-      (lib.optionals config.modules.os.disk.tools.enable g.os.disk.tools)
-      (lib.optionals config.modules.os.docker.cli.enable g.os.docker.cli)
-      (lib.optionals config.modules.os.fetch.microfetch.enable g.os.fetch.microfetch)
-      (lib.optionals config.modules.os.http.clients.enable g.os.http.clients)
-      (lib.optionals config.modules.os.image.lsp.enable g.os.image.lsp)
-      (lib.optionals config.modules.os.image.tools.enable g.os.image.tools)
-      (lib.optionals config.modules.os.images-cli.tools.enable g.os.images-cli.tools)
-      (lib.optionals config.modules.os.network.tools.enable g.os.network.tools)
-      (lib.optionals config.modules.os.nix-tools.analysis.enable g.os.nix-tools.analysis)
-      (lib.optionals config.modules.os.nix-tools.cli.enable g.os.nix-tools.cli)
-      (lib.optionals config.modules.os.nix-tools.deadnix.enable g.os.nix-tools.deadnix)
-      (lib.optionals config.modules.os.nix-tools.format.enable g.os.nix-tools.format)
-      (lib.optionals config.modules.os.nix-tools.lint.enable g.os.nix-tools.lint)
-      (lib.optionals config.modules.os.nix-tools.lsp.enable g.os.nix-tools.lsp)
-      (lib.optionals config.modules.os.nix-tools.packaging.enable g.os.nix-tools.packaging)
-      (lib.optionals config.modules.os.shell-tools.format.enable g.os.shell-tools.format)
-      (lib.optionals config.modules.os.shell-tools.interactive.enable g.os.shell-tools.interactive)
-      (lib.optionals config.modules.os.shell-tools.lint.enable g.os.shell-tools.lint)
-      (lib.optionals config.modules.os.shell-tools.replace.enable g.os.shell-tools.replace)
-      (lib.optionals config.modules.os.shell-tools.urls.enable g.os.shell-tools.urls)
-      (lib.optionals config.modules.os.ssh.tools.enable g.os.ssh.tools)
-      (lib.optionals config.modules.os.sys-mon.tools.enable g.os.sys-mon.tools)
-      (lib.optionals config.modules.os.system.archive.enable g.os.system.archive)
-      (lib.optionals config.modules.os.system.cli.enable g.os.system.cli)
-      (lib.optionals config.modules.os.system.disk.enable g.os.system.disk)
-      (lib.optionals config.modules.os.taskfile.make.enable g.os.taskfile.make)
-      (lib.optionals config.modules.os.taskfile.runner.enable g.os.taskfile.runner)
-      (lib.optionals config.modules.os.zsh.lint.enable g.os.zsh.lint)
-      (lib.optionals config.modules.os.zsh.tools.enable g.os.zsh.tools)
-      (lib.optionals config.modules.works.cicd.code-quality.tools.enable g.works.cicd.code-quality.tools)
-      (lib.optionals config.modules.works.cicd.fluxcd.tools.enable g.works.cicd.fluxcd.tools)
-      (lib.optionals config.modules.works.cicd.gh-actions.lint.enable g.works.cicd.gh-actions.lint)
-      (lib.optionals config.modules.works.cicd.pre-commit.formatter.enable g.works.cicd.pre-commit.formatter)
-      (lib.optionals config.modules.works.cicd.pre-commit.runner.enable g.works.cicd.pre-commit.runner)
+      (lib.optionals config.modules.os.build-tool.go-task.enable g.os.build-tool.go-task)
+      (lib.optionals config.modules.os.build-tool.makefile.enable g.os.build-tool.makefile)
+      (lib.optionals config.modules.os.container.docker.enable g.os.container.docker)
+      (lib.optionals config.modules.os.container.image.enable g.os.container.image)
+      (lib.optionals config.modules.os.container.security.enable g.os.container.security)
+      (lib.optionals config.modules.os.media.images.enable g.os.media.images)
+      (lib.optionals config.modules.os.network.capture.enable g.os.network.capture)
+      (lib.optionals config.modules.os.network.connect.enable g.os.network.connect)
+      (lib.optionals config.modules.os.network.dns.enable g.os.network.dns)
+      (lib.optionals config.modules.os.network.http.enable g.os.network.http)
+      (lib.optionals config.modules.os.network.ip.enable g.os.network.ip)
+      (lib.optionals config.modules.os.network.probe.enable g.os.network.probe)
+      (lib.optionals config.modules.os.network.ssh.enable g.os.network.ssh)
+      (lib.optionals config.modules.os.network.tls.enable g.os.network.tls)
+      (lib.optionals config.modules.os.nixos.analysis.enable g.os.nixos.analysis)
+      (lib.optionals config.modules.os.nixos.pack.enable g.os.nixos.pack)
+      (lib.optionals config.modules.os.nixos.secrets.enable g.os.nixos.secrets)
+      (lib.optionals config.modules.os.shell.completion.enable g.os.shell.completion)
+      (lib.optionals config.modules.os.shell.dev-env.enable g.os.shell.dev-env)
+      (lib.optionals config.modules.os.shell.file-sync.enable g.os.shell.file-sync)
+      (lib.optionals config.modules.os.shell.interactive.enable g.os.shell.interactive)
+      (lib.optionals config.modules.os.shell.replace.enable g.os.shell.replace)
+      (lib.optionals config.modules.os.shell.urls.enable g.os.shell.urls)
+      (lib.optionals config.modules.os.system.base.enable g.os.system.base)
+      (lib.optionals config.modules.os.system.compress.enable g.os.system.compress)
+      (lib.optionals config.modules.os.system.disk.clean.enable g.os.system.disk.clean)
+      (lib.optionals config.modules.os.system.disk.inspect.enable g.os.system.disk.inspect)
+      (lib.optionals config.modules.os.system.process.enable g.os.system.process)
+      (lib.optionals config.modules.works.cicd.ci.gh-actions.enable g.works.cicd.ci.gh-actions)
+      (lib.optionals config.modules.works.cicd.ci.pre-commit.enable g.works.cicd.ci.pre-commit)
+      (lib.optionals config.modules.works.devops.ansible.enable g.works.devops.ansible)
       (lib.optionals config.modules.works.devops.git.commit.enable g.works.devops.git.commit)
-      (lib.optionals config.modules.works.devops.git.download.enable g.works.devops.git.download)
-      (lib.optionals config.modules.works.devops.git.extras.enable g.works.devops.git.extras)
-      (lib.optionals config.modules.works.devops.git.forge.enable g.works.devops.git.forge)
+      (lib.optionals config.modules.works.devops.git.cr.enable g.works.devops.git.cr)
       (lib.optionals config.modules.works.devops.git.gh-extensions.enable g.works.devops.git.gh-extensions)
+      (lib.optionals config.modules.works.devops.git.glab.enable g.works.devops.git.glab)
       (lib.optionals config.modules.works.devops.git.security.enable g.works.devops.git.security)
-      (lib.optionals config.modules.works.devops.git.stats.enable g.works.devops.git.stats)
+      (lib.optionals config.modules.works.devops.git.tools.enable g.works.devops.git.tools)
       (lib.optionals config.modules.works.devops.git.tui.enable g.works.devops.git.tui)
-      (lib.optionals config.modules.works.devops.git.tuicr.enable g.works.devops.git.tuicr)
       (lib.optionals config.modules.works.devops.git.worktree.enable g.works.devops.git.worktree)
-      (lib.optionals config.modules.works.devops.terraform.ansible.enable g.works.devops.terraform.ansible)
-      (lib.optionals config.modules.works.devops.terraform.lint.enable g.works.devops.terraform.lint)
-      (lib.optionals config.modules.works.devops.terraform.lsp.enable g.works.devops.terraform.lsp)
-      (lib.optionals config.modules.works.devops.terraform.opentofu.enable g.works.devops.terraform.opentofu)
-      (lib.optionals config.modules.works.devops.terraform.terramate.enable g.works.devops.terraform.terramate)
+      (lib.optionals config.modules.works.devops.terraform.runtime.enable g.works.devops.terraform.runtime)
       (lib.optionals config.modules.works.devops.terraform.terranix.enable g.works.devops.terraform.terranix)
-      (lib.optionals config.modules.works.e2e.tools.enable g.works.e2e.tools)
-      (lib.optionals config.modules.works.pwn.penetration.enable g.works.pwn.penetration)
+      (lib.optionals config.modules.works.devops.terraform.tools.enable g.works.devops.terraform.tools)
       (lib.optionals config.modules.works.pwn.recon.enable g.works.pwn.recon)
       (lib.optionals config.modules.works.test.stress.enable g.works.test.stress)
-      (lib.optionals config.modules.works.websec.tools.enable g.works.websec.tools)
     ];
   };
 }

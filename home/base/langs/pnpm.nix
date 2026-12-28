@@ -7,21 +7,17 @@
 let
   cfg = config.modules.langs.pnpm;
 
-  pnpmConfig = {
+  pnpmConfigFile = (pkgs.formats.yaml { }).generate "pnpm-config.yaml" {
     minimumReleaseAge = 10080;
     blockExoticSubdeps = true;
     trustPolicy = "no-downgrade";
     trustPolicyIgnoreAfter = 43200;
     verifyDepsBeforeRun = "error";
   };
-
-  pnpmConfigFile = (pkgs.formats.yaml { }).generate "pnpm-config.yaml" pnpmConfig;
 in
 {
   options.modules.langs.pnpm = {
-    enable = lib.mkEnableOption "pnpm/npm package manager configuration" // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "pnpm/npm package manager configuration";
   };
 
   config = lib.mkIf cfg.enable {

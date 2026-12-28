@@ -83,10 +83,8 @@ in
           firefox.profileNames = [ "default" ];
         }
         // optionalAttrs isLinux {
-          qt = {
-            enable = true;
-            platform = "qtct";
-          };
+          # Qt 主题化关闭：qtct target 会拉入 qt5ct/qt6ct/kvantum 等大包。
+          qt.enable = false;
         }
         // optionalAttrs (!isLinux) {
           yazi.enable = false;
