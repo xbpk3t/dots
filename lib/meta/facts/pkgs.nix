@@ -168,6 +168,7 @@ let
         ];
         file-sync = [ rclone ];
         info = [ microfetch ];
+        search = [ ripgrep-all ];
       };
 
       build-tool = {
@@ -261,6 +262,7 @@ let
           nurl
         ];
         analysis = [ hydra-check ];
+        nix-unit = [ nix-unit ];
         secrets = [
           age
           sops

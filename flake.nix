@@ -108,8 +108,6 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-unit.url = "github:nix-community/nix-unit";
-
     system-manager = {
       url = "github:numtide/system-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -130,7 +128,7 @@ rec {
         ./modules/den/users.nix
         ./modules/den/aspects.nix
         ./modules/den/instantiate.nix
-        inputs.nix-unit.modules.flake.default
+        ./outputs/nix-unit.nix
         ./modules/den/globals.nix
         ./modules/den/ports.nix
         ./modules/den/schema.nix

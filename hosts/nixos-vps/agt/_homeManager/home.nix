@@ -11,19 +11,13 @@
 
   modules = {
     infra = {
-      k8s = {
-        helm.enable = true;
-      };
-      cloud-platform = {
-        enable = true;
-        tailscale-token.enable = true;
-      };
+      k8s.helm.enable = true;
+      cloud-platform.enable = true;
     };
 
     os = {
       nixos = {
         pack.enable = true;
-        nix-unit.enable = true;
         secrets.enable = true;
       };
       system = {

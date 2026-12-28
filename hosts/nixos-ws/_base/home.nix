@@ -12,14 +12,10 @@
   modules = {
     os.stray-bins.enable = true;
 
-    infra = {
-      enable = true;
-      cloud-platform.tailscale-token.enable = true;
-    };
+    infra.enable = true;
 
     os = {
       enable = true;
-      nixos.nix-unit.enable = true;
       system.disk.clean.enable = false;
       shell.dev-env.enable = false;
       gpg.enable = true;

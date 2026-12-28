@@ -5,7 +5,6 @@
   ];
 
   modules = {
-    os.sesh.enable = true;
     AI.opencli.enable = true;
   };
 }

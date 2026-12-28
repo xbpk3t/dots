@@ -31,10 +31,6 @@
   };
 
   programs = {
-    bash = {
-      enable = true;
-    };
-
     bat = {
       enable = true;
       extraPackages = with pkgs.bat-extras; [
@@ -81,16 +77,10 @@
         "--max-filesize=10M"
       ];
     };
-    ripgrep-all = {
-      enable = true;
-      custom_adapters = [ ];
-    };
 
     zoxide = {
       enable = true;
       enableZshIntegration = true;
-      options = [
-      ];
     };
   };
 }

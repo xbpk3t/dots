@@ -19,6 +19,10 @@ in
       R2_ENDPOINT_URL = "https://$(cat ${config.sops.secrets.CF_ACCOUNT.path}).r2.cloudflarestorage.com";
 
       CF_SEND_TELEMETRY = "false";
+
+      TAILSCALE_API_KEY = "$(cat ${config.sops.secrets.TAILSCALE_API_KEY.path})";
+      TS_OAUTH_CLIENT_ID = "$(cat ${config.sops.secrets.TS_OAUTH_CLIENT_ID.path})";
+      TS_OAUTH_SECRET = "$(cat ${config.sops.secrets.TS_OAUTH_SECRET.path})";
     };
   };
 }

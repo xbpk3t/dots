@@ -11,10 +11,7 @@
   modules = {
     os.stray-bins.enable = true;
 
-    infra = {
-      enable = true;
-      cloud-platform.tailscale-token.enable = true;
-    };
+    infra.enable = true;
 
     os = {
       enable = true;
