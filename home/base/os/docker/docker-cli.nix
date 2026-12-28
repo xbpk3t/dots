@@ -7,11 +7,7 @@ let
   cfg = config.modules.os.container.docker;
 in
 {
-  imports = [ ./auth.nix ];
-
   config = lib.mkIf cfg.enable {
-    modules.os.docker-auth.enable = true;
-
     programs.docker-cli = {
       enable = true;
 
@@ -26,6 +22,10 @@ in
     };
 
     home = {
+      sessionVariables = {
+        DOCKER_HUB_TOKEN = "$(cat ${config.sops.secrets.DOCKER_HUB_TOKEN.path})";
+      };
+
       shellAliases = {
         runlike = "uvx runlike";
         autocompose = "uvx --from docker-autocompose autocompose";

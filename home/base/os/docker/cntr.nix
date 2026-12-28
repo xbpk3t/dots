@@ -8,13 +8,9 @@ let
   cfg = config.modules.os.cntr;
 in
 {
-  imports = [ ./auth.nix ];
-
   options.modules.os.cntr.enable = lib.mkEnableOption "cntr compose workflow env/files";
 
   config = lib.mkIf cfg.enable {
-    modules.os.docker-auth.enable = true;
-
     sops.templates."cntr.env" = {
       content = ''
         DEFAULT_SK=${config.sops.placeholder.ME_SK}
