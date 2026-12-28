@@ -16,6 +16,7 @@
     AI.dagu = {
       enable = true;
       role = "server";
+      allowedHosts = [ "dagu.lucc.dev" ];
       coordinator = {
         host = hostMeta.tailscale.ip;
         advertise = hostMeta.tailscale.ip;
