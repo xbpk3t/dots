@@ -262,21 +262,6 @@
         "type": "github"
       }
     },
-    "crane": {
-      "locked": {
-        "lastModified": 1791754810,
-        "narHash": "sha256-cN0Mgk+sQtCJcGWs9H4M0CnLRAuC4I8aCwiBTcBJs6E=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "bd63bf1d0a0f6dcacd7549c714a671ee63b0db6a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "crate2nix": {
       "flake": false,
       "locked": {
@@ -422,7 +407,7 @@
         "nix": "nix_2",
         "nixd": "nixd",
         "nixpkgs": "nixpkgs_4",
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay"
       },
       "locked": {
         "lastModified": 1784129616,
@@ -1066,28 +1051,6 @@
         "type": "github"
       }
     },
-    "msime": {
-      "inputs": {
-        "crane": "crane",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1798161039,
-        "narHash": "sha256-f+GpVHpUPgKwxelpKtrGgsnIRsM7cx+nnWryvz2cLAw=",
-        "owner": "metasequoiaime",
-        "repo": "msime",
-        "rev": "d10a01bc5710b853a979da911535c09ed5b21283",
-        "type": "github"
-      },
-      "original": {
-        "owner": "metasequoiaime",
-        "repo": "msime",
-        "type": "github"
-      }
-    },
     "niks3": {
       "inputs": {
         "nixpkgs": [
@@ -1727,7 +1690,6 @@
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "mcp-servers-nix": "mcp-servers-nix",
-        "msime": "msime",
         "niks3": "niks3",
         "nix-android": "nix-android",
         "nix-homebrew": "nix-homebrew",
@@ -1741,32 +1703,10 @@
         "rex": "rex",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
-        "system-manager": "system-manager",
-        "wowtype": "wowtype"
+        "system-manager": "system-manager"
       }
     },
     "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "msime",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792307278,
-        "narHash": "sha256-wJgFFtw/vlzsjWrQFmTn40TTkSkqHM4XXN0nh4q4uMk=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "42076d1c6a0fb405ed04f9a674e4a8f69de62ba3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "nix-android",
@@ -2129,27 +2069,6 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "wowtype": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796581532,
-        "narHash": "sha256-tFCSpj03iHFCAVUCjcz2VqUbjQ79+PAoohwUJnFSkJQ=",
-        "owner": "Gloridust",
-        "repo": "WowType",
-        "rev": "ac5b98ba6d2eee5c4257ca6443ffa2d2de9db317",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Gloridust",
-        "ref": "release",
-        "repo": "WowType",
         "type": "github"
       }
     }

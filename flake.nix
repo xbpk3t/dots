@@ -78,16 +78,6 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    wowtype = {
-      url = "github:Gloridust/WowType/release";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    msime = {
-      url = "github:metasequoiaime/msime";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-cli = {
       url = "github:water-sucks/nixos";
       inputs.nixpkgs.follows = "nixpkgs";
