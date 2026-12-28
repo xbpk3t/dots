@@ -915,42 +915,33 @@ in
 {
   options.modules.desktop.zed = {
     enable = lib.mkEnableOption "Enable zed (client)";
-    remote.enable = lib.mkEnableOption "Enable zed remote server (headless)";
   };
 
-  config = lib.mkMerge [
-    (lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable {
+    programs.zed-editor = {
+      enable = pkgs.stdenv.hostPlatform.isLinux;
+      package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux pkgs.zed-editor;
 
-      programs.zed-editor = {
-        enable = pkgs.stdenv.hostPlatform.isLinux;
-        package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux pkgs.zed-editor;
+      extraPackages = lspPackages;
+    };
 
-        extraPackages = lspPackages;
+    home.file = {
+      ".config/zed/settings.json" = {
+        text = builtins.toJSON settings;
+        force = true;
       };
-
-      home.file = {
-        ".config/zed/settings.json" = {
-          text = builtins.toJSON settings;
-          force = true;
-        };
-        ".config/zed/keymap.json" = {
-          text = builtins.toJSON keymaps;
-          force = true;
-        };
-        ".config/zed/tasks.json" = {
-          text = builtins.toJSON tasks;
-          force = true;
-        };
-        ".config/zed/themes/monokai.json" = {
-          text = builtins.toJSON monokaiTheme;
-          force = true;
-        };
+      ".config/zed/keymap.json" = {
+        text = builtins.toJSON keymaps;
+        force = true;
       };
-    })
-
-    (lib.mkIf cfg.remote.enable {
-      home.packages = lspPackages;
-
-    })
-  ];
+      ".config/zed/tasks.json" = {
+        text = builtins.toJSON tasks;
+        force = true;
+      };
+      ".config/zed/themes/monokai.json" = {
+        text = builtins.toJSON monokaiTheme;
+        force = true;
+      };
+    };
+  };
 }
