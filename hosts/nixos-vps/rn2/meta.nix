@@ -17,7 +17,7 @@ in
     billing = {
       endDate = "2027-11-24";
     };
-    notes = "zjc买的 racknerd机器（LA DC03），托管给我。我作为 fallback 的fq机器来用。";
+    notes = "zjc买的 racknerd机器（LA DC03），托管给我。我作为 fallback 的fq机器来用。本机器只跑几个必要service，所以连hm都不引入（只引入nixos）。";
   };
 
   hardware = {
