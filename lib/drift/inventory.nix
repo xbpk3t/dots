@@ -192,16 +192,6 @@
     reason = "upstream ships Bun-compiled release binaries; local package (CLI/plugins plus serveAssets output) kept until nixpkgs lands archon";
   };
 
-  dimcode-package = {
-    kind = "package";
-    track = "nixpkgs";
-    subject = "dimcode";
-    marker = "dimcode";
-    source = "pkgs/dimcode/default.nix";
-    status = "candidate";
-    reason = "upstream publishes an npm alpha; local package kept until nixpkgs lands it";
-  };
-
   mq-package = {
     kind = "package";
     track = "nixpkgs";

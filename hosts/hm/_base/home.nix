@@ -52,7 +52,6 @@
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      dimcode.enable = true;
       claude = {
         enable = true;
         permissionMode = "yolo";

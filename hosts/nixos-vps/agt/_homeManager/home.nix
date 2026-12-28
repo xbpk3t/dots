@@ -76,8 +76,6 @@
     AI = {
       ocr.enable = true;
 
-      dimcode.enable = true;
-
       claude.permissionMode = "yolo";
 
       deja.sync.peers = [

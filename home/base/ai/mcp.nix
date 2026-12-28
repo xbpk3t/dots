@@ -39,7 +39,6 @@ let
     "archon"
     "dagu"
     "deja"
-    "dimcode"
     # 由 lib/meta/facts/pkgs.nix 生成的分组父开关，不是 agent。
     "enable"
     "mcp"

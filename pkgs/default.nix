@@ -38,8 +38,6 @@ in
       ;
   };
 
-  dimcode = pkgs.callPackage ./dimcode { };
-
   hadolint = pkgs.callPackage ./hadolint {
     inherit (sources)
       hadolint-x86_64-linux
