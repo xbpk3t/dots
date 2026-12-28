@@ -86,7 +86,16 @@ let
     {
       src = [ "agt" ];
       dst = [ "dev" ];
-      ip = [ "8082" ];
+      ip = [
+        "8082"
+        (toString ports.daguCoordinatorPort)
+      ];
+    }
+    # Dagu coordinator gRPC（dev）：mac worker 直连。
+    {
+      src = [ "tag:ws" ];
+      dst = [ "dev" ];
+      ip = [ (toString ports.daguCoordinatorPort) ];
     }
     # Magpie WebUI（dev host Caddy）。个人设备直连 dev，不走 agt relay。
     {
@@ -215,6 +224,7 @@ let
           "dev:${toString ports.magpiePort}"
           "dev:${toString ports.niks3Port}"
           "dev:${toString ports.gatusPort}"
+          "dev:${toString ports.daguCoordinatorPort}"
         ]
         ++ map (name: "${name}:80") serviceNames;
         deny = [
@@ -226,6 +236,7 @@ let
         src = "agt";
         accept = [
           "dev:8082"
+          "dev:${toString ports.daguCoordinatorPort}"
         ];
       }
       {
