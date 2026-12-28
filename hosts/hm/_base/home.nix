@@ -33,6 +33,7 @@
       enable = true;
       helix.enable = true;
       shell.dev-env.enable = false;
+      nixos.nix-unit.enable = true;
     };
 
     langs = {
