@@ -35,6 +35,12 @@ in
       description = "Dagu web UI port (server role).";
     };
 
+    allowedHosts = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "Host names the server answers to without credentials (e.g. [ \"dagu.lucc.dev\" ] behind a reverse proxy).";
+    };
+
     coordinator = {
       host = mkOption {
         type = types.str;
@@ -131,6 +137,9 @@ in
           ];
           text = ''
             export PATH=${schedulerPath}
+            # 让 unit 的 store 路径依赖 configFile：config 改动时 ExecStart 变化，
+            # HM switch 才会重启服务（否则只换 ~/.dagu/config.yaml 不会重启）。
+            # config: ${configFile}
             # hm-session-vars.sh 是给交互式登录 shell 生成的，会无条件展开
             # $TERMINFO_DIRS / $TERM 等变量；launchd agent 只给 HOME，而
             # writeShellApplication 注入的 `set -u` 会让 source 直接以
@@ -193,6 +202,9 @@ in
           worker = {
             inherit (cfg.worker) coordinators labels id;
           };
+        }
+        // lib.optionalAttrs (cfg.allowedHosts != [ ]) {
+          allowed_hosts = cfg.allowedHosts;
         }
       );
     in
