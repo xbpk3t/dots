@@ -18,6 +18,7 @@
     os = {
       nixos = {
         pack.enable = true;
+        nix-unit.enable = true;
         secrets.enable = true;
       };
       system = {

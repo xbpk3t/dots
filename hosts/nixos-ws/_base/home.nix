@@ -16,6 +16,7 @@
 
     os = {
       enable = true;
+      nixos.nix-unit.enable = true;
       system.disk.clean.enable = false;
       shell.dev-env.enable = false;
       gpg.enable = true;

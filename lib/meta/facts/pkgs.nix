@@ -262,7 +262,6 @@ let
           nurl
         ];
         analysis = [ hydra-check ];
-        nix-unit = [ nix-unit ];
         secrets = [
           age
           sops

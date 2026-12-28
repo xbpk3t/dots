@@ -289,9 +289,6 @@ in
           analysis = {
             enable = lib.mkEnableOption "os.nixos.analysis packages";
           };
-          nix-unit = {
-            enable = lib.mkEnableOption "os.nixos.nix-unit packages";
-          };
           pack = {
             enable = lib.mkEnableOption "os.nixos.pack packages";
           };
@@ -697,9 +694,6 @@ in
           analysis = {
             enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
-          nix-unit = {
-            enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
-          };
           pack = {
             enable = lib.mkIf config.modules.os.nixos.enable (lib.mkDefault true);
           };
@@ -893,7 +887,6 @@ in
       (lib.optionals config.modules.os.network.ssh.enable g.os.network.ssh)
       (lib.optionals config.modules.os.network.tls.enable g.os.network.tls)
       (lib.optionals config.modules.os.nixos.analysis.enable g.os.nixos.analysis)
-      (lib.optionals config.modules.os.nixos.nix-unit.enable g.os.nixos.nix-unit)
       (lib.optionals config.modules.os.nixos.pack.enable g.os.nixos.pack)
       (lib.optionals config.modules.os.nixos.secrets.enable g.os.nixos.secrets)
       (lib.optionals config.modules.os.shell.completion.enable g.os.shell.completion)
