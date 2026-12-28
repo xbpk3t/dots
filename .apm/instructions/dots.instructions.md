@@ -62,6 +62,11 @@ applyTo: "**"
 - 修改 Nix 文件后，交付前需跑 `task -g pc`（全量 prek hooks）并 pass 再交付。
 
 
+### must not
+
+- 禁止为了「少一个 input / 去依赖」自写上游已有能力的替代实现（flake module / wrapper / 适配层等）；上游 flake 或 nixpkgs 能无痛直接用就直接用。若用户或 AI 提出的方案会显著增加代码量、维护成本或心智负担（降低可维护性），AI 必须先 debate 并 critic 该方案、明确说明不应采用的理由，不得直接实施；时刻以降低代码量为第一优先级。
+
+
 ### VPS 部署
 
 - NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push / deploy-rs，sm/hm/darwin 不走该链路。
