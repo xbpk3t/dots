@@ -162,6 +162,7 @@ let
           devenv
         ];
         file-sync = [ rclone ];
+        info = [ microfetch ];
       };
 
       build-tool = {

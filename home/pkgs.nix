@@ -292,6 +292,9 @@ in
           file-sync = {
             enable = lib.mkEnableOption "os.shell.file-sync packages";
           };
+          info = {
+            enable = lib.mkEnableOption "os.shell.info packages";
+          };
           interactive = {
             enable = lib.mkEnableOption "os.shell.interactive packages";
           };
@@ -677,6 +680,9 @@ in
           file-sync = {
             enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
+          info = {
+            enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
+          };
           interactive = {
             enable = lib.mkIf config.modules.os.shell.enable (lib.mkDefault true);
           };
@@ -848,6 +854,7 @@ in
       (lib.optionals config.modules.os.shell.completion.enable g.os.shell.completion)
       (lib.optionals config.modules.os.shell.dev-env.enable g.os.shell.dev-env)
       (lib.optionals config.modules.os.shell.file-sync.enable g.os.shell.file-sync)
+      (lib.optionals config.modules.os.shell.info.enable g.os.shell.info)
       (lib.optionals config.modules.os.shell.interactive.enable g.os.shell.interactive)
       (lib.optionals config.modules.os.shell.replace.enable g.os.shell.replace)
       (lib.optionals config.modules.os.shell.urls.enable g.os.shell.urls)
