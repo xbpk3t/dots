@@ -175,19 +175,6 @@ in
     cores = lib.mkForce 1;
   };
 
-  # 官方 Node 的 V8 getter 与 nixpkgs Node 的加固编译不同；dsh 的
-  # node-addon-require-builtin 只认官方构建。nix-ld 让官方 Node 能在 NixOS 上跑。
-  programs.nix-ld = {
-    enable = true;
-    libraries = with pkgs; [
-      stdenv.cc.cc.lib
-      libgcc
-      glibc
-      zlib
-      openssl
-    ];
-  };
-
   # 固定 derper UID，供 mihomo exclude-uid 使用；当前自动分配就是 993。
   users.users.derper.uid = 993;
 
