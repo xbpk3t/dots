@@ -31,7 +31,6 @@ let
   declaresMcp = [
     "claude"
     "codex"
-    "opencode"
     "pi"
   ];
   noMcp = [
@@ -57,7 +56,7 @@ in
     enable = mkEnableOption "MCP server wiring (client-agnostic)" // {
       description = ''
         是否启用共享的 MCP server 配置。由 agent 模块自己 mkDefault 打开：
-        启用任一 MCP 消费方（claude / codex / opencode）就为 true，
+        启用任一 MCP 消费方（claude / codex）就为 true，
         新增 agent 时它自己声明，不用回头改这里的谓词。
       '';
     };
