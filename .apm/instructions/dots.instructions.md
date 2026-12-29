@@ -49,6 +49,8 @@ applyTo: "**"
 ### home
 
 - 跨平台配置放 `home/base/`，平台特有放 `home/darwin/` 或 `home/nixos/`；macOS 用 nix-darwin，NixOS 用 nixosSystem，非 NixOS Debian 用 system-manager（sm 轨）；同一份 HM 配置在不同平台可用包集合可能不同。
+- `home/**` 模块只声明参数 option，不得再声明 `options.modules.*.enable`；home 开关统一由 `lib/meta/facts/pkgs.nix` 的 `homeKeys` 登记、`home/pkgs.nix` 合并生成，模块读 `config.modules.<path>.enable`。
+- host 的根组 `enable` 会级联同组包 slice 与 home key；只需要子集时显式写子 key 或 `.enable = false` opt-out，不依赖隐式默认（新增 key 默认随根开关生效）。
 
 ### secrets
 
