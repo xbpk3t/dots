@@ -67,6 +67,7 @@
       rust.enable = false;
       proto.lint.enable = false;
       pnpm.enable = true;
+      yaml.lsp.enable = false;
     };
 
     zzz.enable = true;

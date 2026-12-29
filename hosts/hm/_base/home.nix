@@ -45,6 +45,7 @@
       };
       ts.tools.enable = false;
       pnpm.enable = true;
+      yaml.lsp.enable = false;
     };
 
     hm.nezha.enable = true;

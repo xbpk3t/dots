@@ -28,6 +28,7 @@ let
     "catppuccin-icons"
     "markdown-oxide"
     "toml"
+    "yayamlls"
     "nu"
     "lua"
   ];
@@ -373,7 +374,13 @@ let
         format_on_save = "off";
         use_on_type_format = false;
         tab_size = 2;
-        language_servers = [ "yaml-language-server" ];
+        language_servers =
+          lspServerNames [
+            "langs"
+            "yaml"
+            "lsp"
+          ]
+          ++ [ "!yaml-language-server" ];
       };
 
       JSON = {
@@ -465,36 +472,31 @@ let
     };
 
     lsp = {
-      yaml-language-server = {
-        settings = {
-          yaml = {
-            format = {
-              enable = true;
-              printWidth = 3000;
-              bracketSpacing = false;
-            };
-            schemas = {
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
-                [
-                  "**/zzz/references/**/*.yml"
-                  "**/.worktrees/**/zzz/references/**/*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
-                [
-                  "**/data/gh/**/*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
-                [
-                  "**/data/goods/**/*.yml"
-                  "**/data/goods/**/.*.yml"
-                ];
-              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
-                [
-                  "**/data/books/**/*.yml"
-                  "**/data/ntl/**/*.yml"
-                ];
-            };
-            schemaStore.enable = false;
+      yayamlls = {
+        binary.path = lib.getExe pkgs.yayamlls;
+        initialization_options = {
+          catalog = false;
+          kubernetes.enabled = false;
+          schemas = {
+            "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
+              [
+                "**/zzz/references/**/*.yml"
+                "**/.worktrees/**/zzz/references/**/*.yml"
+              ];
+            "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
+              [
+                "**/data/gh/**/*.yml"
+              ];
+            "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
+              [
+                "**/data/goods/**/*.yml"
+                "**/data/goods/**/.*.yml"
+              ];
+            "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
+              [
+                "**/data/books/**/*.yml"
+                "**/data/ntl/**/*.yml"
+              ];
           };
         };
       };

@@ -80,7 +80,7 @@ let
 
       yaml = {
         lint = [ ryl ];
-        # lsp = [ yaml-language-server ];
+        lsp = [ yayamlls ];
         tools = [
           yq-go
         ];

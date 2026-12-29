@@ -9,6 +9,7 @@ let
   g = mylib.pkgsMeta { inherit pkgs; };
   lspSlices = {
     "langs.markdown.lsp" = g.langs.markdown.lsp;
+    "langs.yaml.lsp" = g.langs.yaml.lsp;
     # taplo 同时承担 TOML formatter 与 LSP server。
     "langs.toml.format" = g.langs.toml.format;
   };
@@ -25,7 +26,7 @@ in
   options.modules.langs.lsp.packages = lib.mkOption {
     type = lib.types.listOf lib.types.package;
     default = [ ];
-    description = "Extra LSP packages for Zed (markdown-oxide, taplo).";
+    description = "Extra LSP packages for Zed (markdown-oxide, yayamlls, taplo).";
   };
 
   config = {
