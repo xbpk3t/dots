@@ -31,9 +31,7 @@
 
     os = {
       enable = true;
-      helix.enable = true;
       shell.dev-env.enable = false;
-      nixos.nix-unit.enable = true;
     };
 
     langs = {
@@ -44,7 +42,6 @@
         tools.enable = false;
       };
       ts.tools.enable = false;
-      pnpm.enable = true;
       yaml.lsp.enable = false;
     };
 

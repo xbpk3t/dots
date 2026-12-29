@@ -13,8 +13,6 @@
   programs.nix-your-shell.enable = true;
 
   modules = {
-    os.stray-bins.enable = true;
-
     infra.enable = true;
     mw.enable = true;
     zzz.enable = true;
@@ -22,18 +20,11 @@
 
     os = {
       enable = true;
-      nixos.nix-unit.enable = true;
       system.disk.clean.enable = false;
       shell.dev-env.enable = false;
-      gpg.enable = true;
-      nh.enable = true;
-      helix.enable = true;
-      # Neovim：仅供 herdr-app 的 herdr-nvim / herdr-gitview 使用；Helix 仍是默认编辑器。
-      nvim.enable = true;
-      ssh-hosts.enable = true;
-      herdr-app.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
+      herdr-core.enable = false;
+      yazi.enable = false;
+      ssh-hosts.github.enable = false;
     };
 
     works = {
@@ -69,8 +60,6 @@
       enable = true;
       rust.enable = false;
       proto.lint.enable = false;
-      pnpm.enable = true;
     };
-
   };
 }

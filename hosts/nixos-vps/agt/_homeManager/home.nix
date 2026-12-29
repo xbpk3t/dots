@@ -17,26 +17,18 @@
     };
 
     os = {
-      nixos.nix-unit.enable = true;
       system.disk.clean.enable = false;
       shell.dev-env.enable = false;
-      gpg.enable = true;
-      linux-pkgs.enable = true;
-      yazi.enable = true;
+      herdr-app.enable = false;
+      nvim.enable = false;
+      stray-bins.enable = false;
 
       herdr-core = {
         settings.restore_screen = false;
         holdMemoryMax = "2400M";
         holdMemorySwapMax = "1G";
       };
-
-      ssh-hosts = {
-        enable = true;
-        github.enable = true;
-      };
     };
-
-    works.crawler.enable = true;
 
     AI = {
       ocr.enable = true;
@@ -71,11 +63,6 @@
     };
 
     xdg.enable = true;
-
-    langs = {
-      pnpm.enable = true;
-    };
-
     zzz.enable = true;
   };
 }

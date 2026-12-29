@@ -6,9 +6,29 @@
   ...
 }:
 let
-  g = mylib.pkgsMeta { inherit pkgs; };
-  homeKeys = import ../lib/meta/facts/home-keys.nix;
-  all = lib.recursiveUpdate g homeKeys;
+  facts = mylib.pkgsFacts { inherit pkgs; };
+  g = facts.packages;
+
+  flattenHomeKeys =
+    table:
+    lib.concatMap (
+      group:
+      let
+        v = table.${group};
+      in
+      if builtins.isList v then
+        map (item: lib.splitString "." item) v
+      else
+        lib.concatMap (drawer: map (item: [ group ] ++ lib.splitString "." item) v.${drawer}) (
+          lib.attrNames v
+        )
+    ) (lib.attrNames table);
+
+  keyTree = lib.foldl' (acc: path: lib.recursiveUpdate acc (lib.setAttrByPath path { })) { } (
+    flattenHomeKeys facts.homeKeys
+  );
+
+  all = lib.recursiveUpdate g keyTree;
 
   mkOptions =
     path: tree:

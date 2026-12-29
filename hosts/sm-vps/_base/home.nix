@@ -11,8 +11,6 @@
     os = {
       enable = true;
       container.enable = false;
-      nh.enable = true;
-      lazydocker.enable = true;
     };
   };
 }

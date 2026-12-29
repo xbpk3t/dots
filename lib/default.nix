@@ -6,7 +6,8 @@ let
   desktopPowerProfile = import ./meta/facts/desktop-power-profile.nix { inherit lib; };
   hardwareProfile = import ./hardware-profile.nix { inherit lib; };
   nixCacheSettings = import ./nix-cache-settings.nix { inherit fleet; };
-  pkgsMeta = import ./meta/facts/pkgs.nix;
+  pkgsFacts = import ./meta/facts/pkgs.nix;
+  pkgsMeta = args: (pkgsFacts args).packages;
   pkgsViews = import ./meta/deriv/pkgs-views.nix;
   precommitTools = args: (pkgsViews args).precommit;
   infraTools = args: (pkgsViews args).infra;
@@ -22,6 +23,7 @@ in
     desktopPowerProfile
     hardwareProfile
     nixCacheSettings
+    pkgsFacts
     pkgsMeta
     pkgsViews
     precommitTools

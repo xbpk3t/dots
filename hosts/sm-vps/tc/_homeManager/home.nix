@@ -16,6 +16,5 @@
       enable = true;
       cr.enable = false;
     };
-    os.cntr.enable = true;
   };
 }

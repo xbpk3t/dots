@@ -403,5 +403,79 @@ let
       };
     };
   };
+
+  # home module keys（抽屉 = 分组标签，列表项 = 相对 key；不含 nixpkgs 包）
+  homeKeys = {
+    AI = {
+      agent = [
+        "claude"
+        "codex"
+        "pi"
+      ];
+      archon = [
+        "archon.cli"
+        "archon.serve"
+        "archon.wake"
+      ];
+      misc = [
+        "dagu"
+        "deja"
+        "mcp"
+        "ocr"
+        "skills"
+      ];
+    };
+    langs = {
+      tools = [ "pnpm" ];
+    };
+    os = {
+      shell = [
+        "helix"
+        "herdr-app"
+        "herdr-core"
+        "nvim"
+        "yazi"
+      ];
+      cli = [
+        "cntr"
+        "gpg"
+        "lazydocker"
+        "nh"
+        "stray-bins"
+      ];
+      nixos = [ "nixos.nix-unit" ];
+      ssh = [
+        "ssh-hosts"
+        "ssh-hosts.github"
+      ];
+      linux = [ "linux-pkgs" ];
+    };
+    works = {
+      tools = [ "crawler" ];
+    };
+    desktop = {
+      apps = [
+        "chromium"
+        "firefox"
+        "ghostty"
+        "gnome"
+        "stylix"
+        "vicinae"
+        "zed"
+      ];
+      media = [ "media.mpv" ];
+    };
+    hm = {
+      agent = [ "nezha" ];
+    };
+    darwin = {
+      base = [ "baseline" ];
+    };
+    xdg = [ "xdg" ];
+    zzz = [ "zzz" ];
+  };
 in
-g
+{
+  packages = g;
+  inherit homeKeys;
+}

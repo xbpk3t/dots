@@ -10,32 +10,19 @@
   programs.nix-your-shell.enable = true;
 
   modules = {
-    os.stray-bins.enable = true;
-
     infra.enable = true;
 
     os = {
       enable = true;
-      nixos.nix-unit.enable = true;
       system.disk.clean.enable = false;
       shell.dev-env.enable = false;
-      gpg.enable = true;
-      linux-pkgs.enable = true;
-      nh.enable = true;
-      helix.enable = true;
-      yazi.enable = true;
-      ssh-hosts.enable = true;
-      herdr-app.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
+      herdr-core.enable = false;
+      nvim.enable = false;
+      ssh-hosts.github.enable = false;
     };
 
     mw.enable = true;
-
-    works = {
-      enable = true;
-      crawler.enable = true;
-    };
+    works.enable = true;
 
     desktop = {
       stylix.enable = true;
@@ -63,7 +50,6 @@
       enable = true;
       rust.enable = false;
       proto.lint.enable = false;
-      pnpm.enable = true;
       yaml.lsp.enable = false;
     };
 

@@ -8,8 +8,23 @@
   ];
 
   modules = {
-    works.devops.git.cr.enable = false;
-    os.herdr-core.settings.restore_screen = true;
+    works = {
+      devops.git.cr.enable = false;
+      crawler.enable = false;
+    };
+    langs.pnpm.enable = false;
+    os = {
+      gpg.enable = false;
+      linux-pkgs.enable = false;
+      nixos.nix-unit.enable = false;
+      nvim.enable = false;
+      herdr-app.enable = false;
+      ssh-hosts.enable = false;
+      stray-bins.enable = false;
+      yazi.enable = false;
+
+      herdr-core.settings.restore_screen = true;
+    };
 
     # dev 是 Dagu 唯一 server：UI + scheduler + coordinator 同进程。
     # UI 只绑 127.0.0.1，由 dev Caddy 经 dagu.lucc.dev 暴露；coordinator 走 tailnet。

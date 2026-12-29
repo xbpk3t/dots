@@ -18,14 +18,7 @@
       rust.enable = false;
     };
 
-    os = {
-      enable = true;
-      nh.enable = true;
-      helix.enable = true;
-      herdr-core.enable = true;
-      cntr.enable = true;
-      lazydocker.enable = true;
-    };
+    os.enable = true;
 
     AI = {
       apm.enable = true;
