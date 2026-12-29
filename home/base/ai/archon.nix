@@ -1,12 +1,12 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
   cfg = config.modules.AI.archon;
-  infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
   homeDir = config.home.homeDirectory;
   checkout = "${homeDir}/Desktop/dots";
   sdlcRepo = "github.com/xbpk3t/dots";
@@ -311,7 +311,7 @@ in
     serve = {
       port = mkOption {
         type = types.port;
-        default = infraPorts.archonServePort;
+        default = mylib.svc.services.archon.port;
         description = "Port archon serve listens on.";
       };
 

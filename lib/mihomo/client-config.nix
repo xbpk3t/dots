@@ -17,6 +17,7 @@
 with lib;
 let
   servers = mylib.fleet.singboxServers;
+  zone = mylib.svc.zone;
 
   # mihomo 只接受 configFile (路径)，不支持 native Nix settings。
   # config 在 eval 阶段用 builtins.toJSON 渲染（JSON 是 YAML 1.2 子集，
@@ -122,16 +123,16 @@ let
         "*.tailscale.io"
         "ts.net"
         "*.ts.net"
-        # lucc.dev 自有服务别名：llm/rsshub/as 的 A 指向 tailnet IP，
+        # 自有服务别名：llm/rsshub/as 的 A 指向 tailnet IP，
         # 必须走真实 DNS + DIRECT，不能被 FakeIP/代理接管。
-        "lucc.dev"
-        "*.lucc.dev"
+        zone
+        "*.${zone}"
       ];
       nameserver-policy = {
         "+.tailscale.com" = anyDnsServers;
         "+.tailscale.io" = anyDnsServers;
         "+.ts.net" = anyDnsServers;
-        "+.lucc.dev" = anyDnsServers;
+        "+.${zone}" = anyDnsServers;
       };
       default-nameserver = anyDnsServers;
       nameserver = domesticDohServers;
@@ -208,7 +209,7 @@ let
     ]
     ++ (map (s: "IP-CIDR,${s.server}/32,DIRECT,no-resolve") servers)
     ++ [
-      "DOMAIN-SUFFIX,lucc.dev,DIRECT"
+      "DOMAIN-SUFFIX,${zone},DIRECT"
 
       "DOMAIN-SUFFIX,openai.com,Manual"
       "DOMAIN-SUFFIX,chatgpt.com,Manual"

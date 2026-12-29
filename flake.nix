@@ -117,8 +117,6 @@ rec {
         ./modules/den/aspects.nix
         ./modules/den/instantiate.nix
         inputs.nix-unit.modules.flake.default
-        ./modules/den/globals.nix
-        ./modules/den/ports.nix
         ./modules/den/schema.nix
         ./outputs
       ];

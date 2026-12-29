@@ -16,11 +16,11 @@
       claude.enable = true;
 
       # dev 是 Dagu 唯一 server：UI + scheduler + coordinator 同进程。
-      # UI 只绑 127.0.0.1，由 dev Caddy 经 dagu.lucc.dev 暴露；coordinator 走 tailnet。
+      # UI 只绑 127.0.0.1，由 dev Caddy 经 dagu 服务域名暴露；coordinator 走 tailnet。
       dagu = {
         enable = true;
         role = "server";
-        allowedHosts = [ "dagu.lucc.dev" ];
+        allowedHosts = [ mylib.svc.services.dagu.domain ];
         coordinator = {
           host = hostMeta.tailscale.ip;
           advertise = hostMeta.tailscale.ip;

@@ -8,7 +8,6 @@
 }:
 let
   cfg = config.modules.AI.dagu;
-  infraPorts = import ../../../lib/meta/facts/infra-ports.nix;
 in
 {
   options.modules.AI.dagu = with lib; {
@@ -32,7 +31,7 @@ in
 
     port = mkOption {
       type = types.port;
-      default = infraPorts.daguWebPort;
+      default = mylib.svc.services.dagu.webPort;
       description = "Dagu web UI port (server role).";
     };
 
@@ -57,7 +56,7 @@ in
 
       port = mkOption {
         type = types.port;
-        default = infraPorts.daguCoordinatorPort;
+        default = mylib.svc.services.dagu.coordinatorPort;
         description = "Coordinator gRPC port (server role).";
       };
     };
@@ -66,7 +65,9 @@ in
       coordinators = mkOption {
         type = types.listOf types.str;
         default = [
-          "${mylib.fleet.nodes."nixos-vps-dev".tailscale.ip}:${toString infraPorts.daguCoordinatorPort}"
+          "${
+            mylib.fleet.nodes."nixos-vps-dev".tailscale.ip
+          }:${toString mylib.svc.services.dagu.coordinatorPort}"
         ];
         description = "Coordinator addresses; defaults to nixos-vps-dev's tailnet endpoint (worker role).";
       };

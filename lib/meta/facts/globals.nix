@@ -1,3 +1,6 @@
+let
+  svc = import ./svc.nix;
+in
 {
   models = {
     dsf = "deepseek-v4.1-flash";
@@ -7,11 +10,11 @@
     gemini = "gemini-neon";
   };
 
-  llmGateway = "https://llm.lucc.dev";
+  llmGateway = "https://${svc.services.magpie.domain}";
 
   publicServices = {
-    rsshub = "https://rsshub.lucc.dev";
-    openlist = "https://as.lucc.dev";
+    rsshub = "https://${svc.services.rsshub.domain}";
+    openlist = "https://${svc.services.openlist.domain}";
   };
 
   identity = {

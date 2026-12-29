@@ -1,8 +1,8 @@
 let
   agt = import ../hosts/nixos-vps/agt/meta.nix;
+  svc = import ../lib/meta/facts/svc.nix;
 
   account_id = "96540bd100b82adba941163704660c31";
-  zone_name = "lucc.dev";
   agt_ip = agt.tailscale.ip;
 
   aRecord = name: content: proxied: comment: {
@@ -22,7 +22,6 @@ in
   cloudflare = {
     inherit account_id;
     zone_id = "1c07a1b84d8273f4dfa6c3adce513f94";
-    inherit zone_name;
     r2_endpoint = "https://${account_id}.r2.cloudflarestorage.com";
 
     d1 = {
@@ -55,8 +54,8 @@ in
 
   dns = {
     shared_records = {
-      as = aRecord "as.${zone_name}" agt_ip false "OpenList (ASMR, tailnet relay)";
-      rsshub = (aRecord "rsshub.${zone_name}" agt_ip false "RSSHub (tailnet relay)") // {
+      as = aRecord svc.services.openlist.domain agt_ip false "OpenList (ASMR, tailnet relay)";
+      rsshub = (aRecord svc.services.rsshub.domain agt_ip false "RSSHub (tailnet relay)") // {
         id = "1eb043e1ffe747891513e47be11b0a6f";
       };
     };
