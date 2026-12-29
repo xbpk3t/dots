@@ -222,20 +222,20 @@
       sha256 = "sha256-RjT+K5hrOyLznlzE9fLF4Auyr0xIYaoMClxyHaURSfA=";
     };
   };
-  sesh-aarch64-darwin = {
-    pname = "sesh-aarch64-darwin";
-    version = "2.39.0";
+  yayamlls-aarch64-darwin = {
+    pname = "yayamlls-aarch64-darwin";
+    version = "0.3.3";
     src = fetchurl {
-      url = "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Darwin_arm64.tar.gz";
-      sha256 = "sha256-pkLF2eyqtEoJJqtiP38FdYSZ/ac31lit6fIKdM0unFA=";
+      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_arm64.tar.gz";
+      sha256 = "sha256-0QI2VtoYfiMXhA2vgNpNQJ+oBGfB+lvsEsBeZrU5gAA=";
     };
   };
-  sesh-x86_64-linux = {
-    pname = "sesh-x86_64-linux";
-    version = "2.39.0";
+  yayamlls-x86_64-linux = {
+    pname = "yayamlls-x86_64-linux";
+    version = "0.3.3";
     src = fetchurl {
-      url = "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Linux_x86_64.tar.gz";
-      sha256 = "sha256-xRoEPEq33QbshC4Q/dhpM67Px3Ixdy5QtKWncFtluuA=";
+      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz";
+      sha256 = "sha256-1xU4je3Rs3SpNXAGx0cDu/cugHhFtS0QeE1yxHdDWVQ=";
     };
   };
 }

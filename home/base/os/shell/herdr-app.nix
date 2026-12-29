@@ -16,10 +16,6 @@ in
   # - DnzzL/herdr-automations       → ~/.config/herdr-app/mods/automations/, ~/.local/bin/herdr-automations,
   #                                    ~/.local/share/herdr-automations/, LaunchAgent dev.dnzzl.herdr-automations.plist
 
-  options.modules.os.herdr-app = {
-    enable = lib.mkEnableOption "Herdr desktop app（托管 keys.json 与 main-copy layout）";
-  };
-
   config = lib.mkIf cfg.enable {
     home.packages = [
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-app

@@ -1,6 +1,8 @@
 {
   config,
+  hostMeta,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -10,16 +12,15 @@ let
 in
 {
   options.modules.AI.dagu = with lib; {
-    enable = mkEnableOption "Enable Dagu";
-
     role = mkOption {
       type = types.enum [
         "server"
         "worker"
       ];
+      default = "worker";
       description = ''
         server: UI, API, scheduler and coordinator in one `dagu start-all` process (Linux only).
-        worker: executes runs dispatched by a coordinator.
+        worker: executes runs dispatched by a coordinator (default).
       '';
     };
 
@@ -64,20 +65,22 @@ in
     worker = {
       coordinators = mkOption {
         type = types.listOf types.str;
-        default = [ ];
-        description = "Coordinator addresses, e.g. [ \"100.101.189.7:50055\" ] (worker role).";
+        default = [
+          "${mylib.fleet.nodes."nixos-vps-dev".tailscale.ip}:${toString infraPorts.daguCoordinatorPort}"
+        ];
+        description = "Coordinator addresses; defaults to nixos-vps-dev's tailnet endpoint (worker role).";
       };
 
       id = mkOption {
         type = types.str;
-        default = "";
-        description = "Worker node id; a valid node name makes the worker appear as a node (worker role).";
+        default = hostMeta.hostName;
+        description = "Worker node id; defaults to the fleet node name (worker role).";
       };
 
       labels = mkOption {
         type = types.attrsOf types.str;
         default = { };
-        description = "Worker labels matched by DAG worker_selector and nodes selectors (worker role).";
+        description = "Extra worker labels matched by DAG worker_selector and nodes selectors (worker role); merged over the default `host = <node>` label.";
       };
     };
 
@@ -100,6 +103,10 @@ in
       isWorker = cfg.role == "worker";
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      workerLabels = {
+        host = hostMeta.hostName;
+      }
+      // cfg.worker.labels;
 
       dagFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yml" name) (
         builtins.readDir ./dagu
@@ -200,7 +207,8 @@ in
         }
         // lib.optionalAttrs isWorker {
           worker = {
-            inherit (cfg.worker) coordinators labels id;
+            inherit (cfg.worker) coordinators id;
+            labels = workerLabels;
           };
         }
         // lib.optionalAttrs (cfg.allowedHosts != [ ]) {

@@ -17,10 +17,6 @@ in
 {
   imports = [ ./mcp.nix ];
 
-  options.modules.AI.codex = with lib; {
-    enable = mkEnableOption "Enable Codex";
-  };
-
   config = lib.mkIf cfg.enable {
     modules.AI.mcp.enable = lib.mkDefault true;
 

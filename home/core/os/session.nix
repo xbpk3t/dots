@@ -31,25 +31,11 @@
   };
 
   programs = {
-    bash = {
-      enable = true;
-    };
-
-    bat = {
-      enable = true;
-      extraPackages = with pkgs.bat-extras; [
-        batdiff
-      ];
-
-    };
-
     eza = {
       enable = true;
       enableZshIntegration = true;
       git = true;
-
       icons = "auto";
-
       extraOptions = [
         "--group-directories-first"
         "--no-quotes"
@@ -69,7 +55,6 @@
     };
     ripgrep = {
       enable = true;
-
       arguments = [
         "--smart-case"
         "--line-number"
@@ -81,16 +66,10 @@
         "--max-filesize=10M"
       ];
     };
-    ripgrep-all = {
-      enable = true;
-      custom_adapters = [ ];
-    };
 
     zoxide = {
       enable = true;
       enableZshIntegration = true;
-      options = [
-      ];
     };
   };
 }

@@ -156,36 +156,6 @@ in
       DNS = lib.mkForce (lib.filter (n: !(lib.hasInfix ":" n)) nameservers);
       DNSOverTLS = lib.mkForce "no";
     };
-
-    # user.slice 的 MemorySwapMax 上限让全局 swap free 永远 ≥ ~50%，
-    # earlyoom 默认「内存和 swap 同时低于阈值」的条件不可能成立
-    # （LUC-562：整个 boot 0 次 kill，机器在 reclaim 里假死）。
-    # 100 = 去掉 swap 门槛，只按 MemAvailable 触发。
-    earlyoom.freeSwapThreshold = 100;
-
-    # Tailscale SSH 已关闭（LUC-556 D 方案）：显式 --ssh=false，因为仅移除
-    # flag 不会改 daemon 的持久偏好。所有 SSH 走 OpenSSH over tailnet；
-    # deploy-rs 的 root 连接恢复正常，手机改用 SSH key（tag:ws + 22 grant）。
-    tailscale.extraSetFlags = [ "--ssh=false" ];
-  };
-
-  # 本地构建：4G agent 上限制并发，避免 OOM（nix-tools 默认 max-jobs=5）。
-  nix.settings = {
-    max-jobs = lib.mkForce 1;
-    cores = lib.mkForce 1;
-  };
-
-  # 官方 Node 的 V8 getter 与 nixpkgs Node 的加固编译不同；dsh 的
-  # node-addon-require-builtin 只认官方构建。nix-ld 让官方 Node 能在 NixOS 上跑。
-  programs.nix-ld = {
-    enable = true;
-    libraries = with pkgs; [
-      stdenv.cc.cc.lib
-      libgcc
-      glibc
-      zlib
-      openssl
-    ];
   };
 
   # 固定 derper UID，供 mihomo exclude-uid 使用；当前自动分配就是 993。

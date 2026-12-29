@@ -1,7 +1,8 @@
 { inputs, mylib, ... }:
 {
   imports = [
-    ../../_base/home.nix
+    (inputs.import-tree (mylib.relativeToRoot "home/core/base"))
+    (inputs.import-tree (mylib.relativeToRoot "home/base"))
     (inputs.import-tree (mylib.relativeToRoot "home/core"))
     (mylib.relativeToRoot "secrets/default.nix")
   ]
@@ -12,10 +13,16 @@
   ];
 
   modules = {
+    mw.enable = true;
+
+    os = {
+      enable = true;
+      container.enable = false;
+    };
+
     works.devops.git = {
       enable = true;
       cr.enable = false;
     };
-    os.cntr.enable = true;
   };
 }

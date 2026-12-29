@@ -11,10 +11,6 @@ in
 {
   imports = [ ./mcp.nix ];
 
-  options.modules.AI.pi = with lib; {
-    enable = mkEnableOption "Pi agent config shared with Archon provider-pi";
-  };
-
   config = lib.mkIf cfg.enable {
     modules.AI.mcp.enable = lib.mkDefault true;
 

@@ -28,7 +28,7 @@ applyTo: "**"
 
 1. **声明顺序**：框架（flake-parts / den / import-tree）→ 两个 nixpkgs → OS/HM 层（home-manager / darwin / determinate）→ 能力型 input。顺序无求值语义，只为让 follows 目标出现在上方。
 2. **两个 nixpkgs 不合并、不改名**：`nixpkgs`（nixos-unstable）是所有 host 的 pkgs 来源；`nixpkgs-unstable` 只给 Darwin 生态 flake 做 follows。上游分支不同，合并会换树。
-3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（rex、llm-agents、nix-unit）时不写，并在条目旁写一行原因。
+3. **follows 默认要写**：先看上游 flake 声明的 nixpkgs 分支，follow 到对应的那个 nixpkgs。例外：上游没有 nixpkgs 输入（den / import-tree / nix-homebrew）、或 follow 会破坏缓存/预编译二进制（llm-agents、nix-unit）时不写，并在条目旁写一行原因。
 4. **新增 input 前先证明有用**：`grep -rn 'inputs.<name>'` 找到真实消费点；没有消费点的不加。同时确认上游是否为 flake（`flake = false` 只用于非 flake 源）。
 5. **删除 input 后**：跑 `nix flake lock`，确认 lock 无残留节点，再全仓 grep 确认无引用。
 6. **第三方 skills 不进 flake**：走 APM（见 `.apm/instructions/skills.instructions.md`）；不要再加 `flake = false` 的 skill source。
@@ -58,8 +58,14 @@ applyTo: "**"
 ### 通用规则
 
 - 禁止在任何 folder 下添加 `README.md`。如需添加该组件相关内容，且是rules相关，询问用户是否要添加到 `.apm/instructions` 相应文件里。
+- 严禁随意修改 `.apm/instructions` 里的内容，如需修改，必须询问用户，并在询问时特别标明。
 - git 必须使用 worktree，禁止用 branch
 - 修改 Nix 文件后，交付前需跑 `task -g pc`（全量 prek hooks）并 pass 再交付。
+
+
+### must not
+
+- 以降低代码量/复杂度为第一优先级（正确性、安全等硬约束除外）。任何方案（无论来自用户还是 AI）若显著增加代码量、维护成本或心智负担，AI 必须 debate 并 critic 该方案、说明净增成本与更简替代，不得直接实施。
 
 
 ### VPS 部署

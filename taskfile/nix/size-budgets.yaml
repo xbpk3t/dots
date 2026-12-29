@@ -8,7 +8,6 @@ allow:
 allow-darwin:
   - cf
   - claude-code
-  - devenv
 
 allow-linux:
   - vicinae

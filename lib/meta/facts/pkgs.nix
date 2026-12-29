@@ -2,6 +2,11 @@
 let
   g = with pkgs; {
 
+    AI = {
+      apm = [ apm-bin ];
+      opencli = [ opencli ];
+    };
+
     langs = {
       ts = {
         runtime = [
@@ -75,7 +80,7 @@ let
 
       yaml = {
         lint = [ ryl ];
-        # lsp = [ yaml-language-server ];
+        lsp = [ yayamlls ];
         tools = [
           yq-go
         ];
@@ -150,7 +155,10 @@ let
 
     os = {
       shell = {
-        interactive = [ gum ];
+        interactive = [
+          gum
+          bat
+        ];
         urls = [ xurls ];
         replace = [ sd ];
         completion = [
@@ -162,6 +170,8 @@ let
           devenv
         ];
         file-sync = [ rclone ];
+        info = [ microfetch ];
+        search = [ ripgrep-all ];
       };
 
       build-tool = {
@@ -201,10 +211,6 @@ let
       };
 
       container = {
-        docker = [
-          docker
-          docker-credential-helpers
-        ];
         image = [
           dive
           docker-slim
@@ -213,8 +219,6 @@ let
         security = [
           hadolint
           trivy
-          syft
-          grype
         ];
       };
 
@@ -228,6 +232,7 @@ let
           file
           which
         ];
+        monitor = [ btop ];
         disk = {
           inspect = [
             smartmontools
@@ -252,6 +257,8 @@ let
       nixos = {
         pack = [
           nvfetcher
+          nix-init
+          nurl
         ];
         analysis = [ hydra-check ];
         secrets = [
@@ -293,10 +300,6 @@ let
             terramate
           ];
           terranix = [ terranix ];
-          tools = [
-            tflint
-            terraform-docs
-          ];
           # lsp = [ terraform-ls ];
         };
 
@@ -357,7 +360,10 @@ let
     };
 
     infra = {
-      cloud-platform = [ (pkgs.lib.hiPrio cf) ];
+      cloud-platform = {
+        # zsh-completions 也带 Cloud Foundry 的 `_cf`；hiPrio 让 cf 自己的 completion 在 buildEnv 冲突中胜出。
+        cf = [ (pkgs.lib.hiPrio cf) ];
+      };
 
       grpc = {
         tools = [ grpcurl ];
@@ -397,5 +403,81 @@ let
       };
     };
   };
+
+  # home 模块 key 目录（纯展示分组：drawer 标签不进 option 路径）。
+  # groups: group -> drawer -> 相对 group 的 key 路径；
+  # root: 顶层 key 路径（不归属任何 group）。
+  homeKeys = {
+    root = [
+      "xdg"
+      "zzz"
+    ];
+    groups = {
+      AI = {
+        agent = [
+          "claude"
+          "codex"
+          "pi"
+        ];
+        archon = [ "archon" ];
+        misc = [
+          "dagu"
+          "deja"
+          "mcp"
+          "ocr"
+          "skills"
+        ];
+      };
+      langs = {
+        tools = [ "pnpm" ];
+      };
+      os = {
+        shell = [
+          "helix"
+          "herdr-app"
+          "herdr-core"
+          "nvim"
+          "yazi"
+        ];
+        cli = [
+          "cntr"
+          "gpg"
+          "lazydocker"
+          "nh"
+          "stray-bins"
+        ];
+        nixos = [ "nixos.nix-unit" ];
+        ssh = [
+          "ssh-hosts"
+          "ssh-hosts.github"
+        ];
+        linux = [ "linux-pkgs" ];
+      };
+      works = {
+        tools = [ "crawler" ];
+      };
+      desktop = {
+        apps = [
+          "chromium"
+          "firefox"
+          "ghostty"
+          "gnome"
+          "stylix"
+          "vicinae"
+          "zed"
+        ];
+        media = [ "media.mpv" ];
+      };
+      hm = {
+        agent = [ "nezha" ];
+      };
+      darwin = {
+        base = [ "baseline" ];
+      };
+    };
+  };
 in
-g
+{
+  packages = g;
+  inherit homeKeys;
+}

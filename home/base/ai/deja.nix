@@ -25,8 +25,6 @@ let
 in
 {
   options.modules.AI.deja = {
-    enable = lib.mkEnableOption "deja-vu local session memory (package, djv alias, sync timer)";
-
     sync.peers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];

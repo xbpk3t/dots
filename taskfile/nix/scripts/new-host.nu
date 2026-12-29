@@ -21,7 +21,7 @@ def validate-base [root: path, family: string]: nothing -> path {
     assert-dir $hosts_root --label 'hosts' | ignore
     let path = $hosts_root | path join $family '_base'
     if ($family in $SYSTEM_MANAGER_BASES) {
-        fail $'family 不可用: ($family)（systemManager 无共享 _base）'
+        fail $'family 不可用: ($family)（sm-vps 无 new-host 脚手架；从 hosts/sm-vps/tc 复制 meta.nix + _systemManager/ + _homeManager/ 后修改）'
     }
     for f in $REQUIRED_BASE_FILES {
         if not (($path | path join $f) | path exists) {

@@ -11,6 +11,7 @@
       form = "vm";
       provider = "tencent";
     };
+    notes = "sm 轨 retired eval 夹具/模板。";
   };
 
   hardware = {
@@ -31,7 +32,6 @@
 
   deploy = {
     remoteBuild = true;
-    auto = false;
   };
 
   # bootstrap 后 SSH 目标：luck + 公网 IP（root 密码登录仅用于首次建用户）。

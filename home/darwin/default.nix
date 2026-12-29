@@ -9,9 +9,6 @@ let
   cfg = config.modules.darwin.baseline;
 in
 {
-  options.modules.darwin.baseline.enable =
-    lib.mkEnableOption "darwin base packages (nerd font + app targets + lfz)";
-
   imports = [ (inputs.import-tree ../base) ];
 
   config = lib.mkIf cfg.enable {
@@ -24,17 +21,5 @@ in
     # https://mynixos.com/options/targets.darwin.linkApps
     targets.darwin.linkApps.enable = false;
     targets.darwin.copyApps.enable = true;
-
-    programs.zsh.initContent = lib.mkAfter ''
-      lfz() {
-        {
-          launchctl list | awk -v u="$(id -u)" 'NR>1 && $3 {print "gui/" u "/" $3}'
-          sudo launchctl list | awk 'NR>1 && $3 {print "system/" $3}'
-        } \
-          | sort -u \
-          | fzf --prompt='launchd > ' \
-              --preview='launchctl print {} 2>/dev/null || sudo launchctl print {} 2>/dev/null'
-      }
-    '';
   };
 }

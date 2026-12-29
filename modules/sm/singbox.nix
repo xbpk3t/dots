@@ -34,8 +34,8 @@ in
   };
 
   config = mkIf cfg.enable {
-    # 服务角色仅对非共享机启用（hosts/sm-vps/{tc,hk}/default.nix 各自决定；
-    # shared 机不启用）；sops 模块在 shared 下 config 主体不求值，
+    # 服务角色仅对非共享机启用（hosts/sm-vps/<machine>/_systemManager/default.nix
+    # 各自决定；shared 机不启用）；sops 模块在 shared 下 config 主体不求值，
     # 本 config 块在 enable=false 时整体不求值，安全。
     environment.systemPackages = [ pkgs.sing-box ];
 

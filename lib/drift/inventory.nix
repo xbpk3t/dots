@@ -1,14 +1,4 @@
 {
-  restic-backup = {
-    kind = "service";
-    track = "hm";
-    subject = "restic";
-    units = [ "restic-backups-agt" ];
-    source = "hosts/nixos-vps/agt/_homeManager/home.nix";
-    status = "extend";
-    reason = "services.restic.backups.agt enabled; local adds rclone PATH + sops-nix ordering";
-  };
-
   dagu-hm = {
     kind = "service";
     track = "hm";
@@ -107,7 +97,7 @@
     units = [ "sing-box" ];
     source = "modules/nixos/infra/singbox-server.nix";
     status = "extend";
-    reason = "services.sing-box enabled; local unit only overrides after/wants";
+    reason = "services.sing-box enabled; local unit adds acme after/wants and serviceConfig hardening";
   };
 
   nezha-nixos = {
@@ -130,7 +120,7 @@
     units = [ "gatus-push" ];
     source = "modules/nixos/infra/gatus.nix";
     status = "accepted";
-    reason = "host-side Gatus external-endpoint push; no upstream module";
+    reason = "upstream services.gatus provides server; host-side push helper has no upstream module";
   };
 
   memwatch = {
@@ -172,9 +162,7 @@
       "sing-box"
       "sm-firewall"
       "sm-nix-gc"
-      "sm-status-generator"
       "sm-tailscale-exitnode"
-      "sm-vps-managed-marker"
       "sops-install-secrets"
     ];
     source = "modules/sm";
@@ -202,16 +190,6 @@
     reason = "upstream ships Bun-compiled release binaries; local package (CLI/plugins plus serveAssets output) kept until nixpkgs lands archon";
   };
 
-  dimcode-package = {
-    kind = "package";
-    track = "nixpkgs";
-    subject = "dimcode";
-    marker = "dimcode";
-    source = "pkgs/dimcode/default.nix";
-    status = "candidate";
-    reason = "upstream publishes an npm alpha; local package kept until nixpkgs lands it";
-  };
-
   mq-package = {
     kind = "package";
     track = "nixpkgs";
@@ -230,6 +208,16 @@
     source = "pkgs/ryl/default.nix";
     status = "candidate";
     reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands ryl";
+  };
+
+  yayamlls-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "yayamlls";
+    marker = "yayamlls";
+    source = "pkgs/yayamlls/default.nix";
+    status = "candidate";
+    reason = "upstream publishes prebuilt Go binaries; local package kept until nixpkgs lands yayamlls";
   };
 
   opencli-package = {

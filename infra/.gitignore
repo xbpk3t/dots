@@ -14,3 +14,4 @@ override.tf.json
 terraform.rc
 .terramate-cache/
 .inventory/
+**/generated.tf.json

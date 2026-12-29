@@ -48,10 +48,6 @@ in
   services = {
     resolved.settings.Resolve.FallbackDNS = lib.mkForce usDns;
 
-    # Match agt: Tailscale SSH would otherwise compete with OpenSSH for
-    # deploy-rs connections over the tailnet.
-    tailscale.extraSetFlags = [ "--ssh=false" ];
-
     # This box is used by someone who logs in as root with a password. The
     # NixOS baseline disables password auth globally; re-enable it for root
     # only, so `luck` remains key-only. The root password is ME_PASS_HASH (the
@@ -64,7 +60,6 @@ in
 
     # 1 GiB budget guard: journald/earlyoom defaults assume a larger box.
     journald.settings.Journal.SystemMaxUse = lib.mkForce "200M";
-    earlyoom.freeSwapThreshold = 100;
   };
 
   # The target is SeaBIOS (no /sys/firmware/efi). disko still creates both
@@ -127,8 +122,6 @@ in
     # nix-tools defaults to a 500 MiB download buffer; that is a guaranteed
     # OOM on a 1 GiB box.
     download-buffer-size = lib.mkForce 67108864;
-    max-jobs = lib.mkForce 1;
-    cores = lib.mkForce 1;
   };
 
   systemd.services = {

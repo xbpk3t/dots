@@ -64,10 +64,6 @@ let
   };
 in
 {
-  options.modules.desktop.ghostty = {
-    enable = mkEnableOption "ghostty terminal";
-  };
-
   config = mkIf (cfg.enable || pkgs.stdenv.hostPlatform.isDarwin) (mkMerge [
     (mkIf pkgs.stdenv.hostPlatform.isDarwin {
       # !!! macOS 上 nixpkgs 的 ghostty 包不受支持，通过 Brew Cask 安装。

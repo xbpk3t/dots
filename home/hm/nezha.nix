@@ -10,8 +10,6 @@ let
 in
 {
   options.modules.hm.nezha = {
-    enable = lib.mkEnableOption "Nezha agent user service";
-
     uuid = lib.mkOption {
       type = lib.types.str;
       description = "Stable Nezha agent UUID; generate once per host.";

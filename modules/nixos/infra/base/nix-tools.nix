@@ -94,8 +94,8 @@ in
         # https://github.com/NixOS/nix/issues/11728
         download-buffer-size = 524288000;
 
-        max-jobs = 5;
-        cores = 2;
+        max-jobs = lib.mkDefault 2;
+        cores = lib.mkDefault 2;
 
         warn-dirty = false;
 

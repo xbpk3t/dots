@@ -26,19 +26,6 @@ let
 
   renamedTargets = lib.attrValues deviceRenames;
 
-  serviceDefs = [
-    {
-      key = "nezha";
-      name = "svc:nezha";
-      comment = "Nezha dashboard (HTTP over tailnet)";
-      ports = [ "tcp:80" ];
-    }
-  ];
-  serviceNames = map (svc: svc.name) serviceDefs;
-  serviceResources = lib.listToAttrs (
-    map (svc: lib.nameValuePair svc.key (removeAttrs svc [ "key" ])) serviceDefs
-  );
-
   tagOwners = {
     "tag:vps" = [ owner ];
     "tag:ws" = [ owner ];
@@ -145,11 +132,6 @@ let
       ip = [ "8008" ];
     }
     {
-      src = [ "tag:ws" ];
-      dst = serviceNames;
-      ip = [ "80" ];
-    }
-    {
       src = [ "nod-am" ];
       dst = [ "autogroup:internet" ];
       ip = [ "*" ];
@@ -209,7 +191,6 @@ let
 
     autoApprovers = {
       exitNode = [ "tag:exit" ];
-      services = lib.genAttrs serviceNames (_: [ "tag:svc" ]);
     };
 
     tests = [
@@ -225,8 +206,7 @@ let
           "dev:${toString ports.niks3Port}"
           "dev:${toString ports.gatusPort}"
           "dev:${toString ports.daguCoordinatorPort}"
-        ]
-        ++ map (name: "${name}:80") serviceNames;
+        ];
         deny = [
           "tag:vps:80"
           "198.51.100.8:22"
@@ -268,11 +248,6 @@ let
           "tag:vps:22"
           "tag:ws:22"
         ];
-      }
-      {
-        src = "nod-am";
-        accept = map (name: "${name}:80") serviceNames;
-        deny = [ "tag:svc:8008" ];
       }
     ];
   };
@@ -361,8 +336,6 @@ assert lib.assertMsg (lib.elem allowAllGrant aclTagging.grants)
     tailscale_dns_preferences.main = {
       magic_dns = true;
     };
-
-    tailscale_service = serviceResources;
 
     tailscale_tailnet_key = {
       vps_join = joinKeyPolicy // {

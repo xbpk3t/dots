@@ -179,7 +179,7 @@
   tasks:
     - name: 3a 提示 HM/sm 首次激活走 deploy-rs（非阻塞）
       ansible.builtin.debug:
-        msg: "bootstrap 完成。HM/system-manager 激活走 deploy-rs: nix run --impure .#deploy-rs -- --skip-checks .#{{ sm_node }} -- --impure"
+        msg: "bootstrap 完成。HM/system-manager 激活走 deploy-rs: nix run --impure .#deploy-rs -- --skip-checks .#{{ inventory_hostname }} -- --impure"
 
     - name: 3c tailscale 官方 repo 添加（幂等；deb822 格式）
       ansible.builtin.deb822_repository:

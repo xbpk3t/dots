@@ -8,8 +8,6 @@ let
   cfg = config.modules.os.linux-pkgs;
 in
 {
-  options.modules.os.linux-pkgs.enable = lib.mkEnableOption "Linux-only packages";
-
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
       bpftools

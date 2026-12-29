@@ -404,34 +404,34 @@
         },
         "version": "0.31.0"
     },
-    "sesh-aarch64-darwin": {
+    "yayamlls-aarch64-darwin": {
         "cargoLock": null,
         "date": null,
         "extract": null,
-        "name": "sesh-aarch64-darwin",
+        "name": "yayamlls-aarch64-darwin",
         "passthru": null,
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-pkLF2eyqtEoJJqtiP38FdYSZ/ac31lit6fIKdM0unFA=",
+            "sha256": "sha256-0QI2VtoYfiMXhA2vgNpNQJ+oBGfB+lvsEsBeZrU5gAA=",
             "type": "url",
-            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Darwin_arm64.tar.gz"
+            "url": "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_arm64.tar.gz"
         },
-        "version": "2.39.0"
+        "version": "0.3.3"
     },
-    "sesh-x86_64-linux": {
+    "yayamlls-x86_64-linux": {
         "cargoLock": null,
         "date": null,
         "extract": null,
-        "name": "sesh-x86_64-linux",
+        "name": "yayamlls-x86_64-linux",
         "passthru": null,
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-xRoEPEq33QbshC4Q/dhpM67Px3Ixdy5QtKWncFtluuA=",
+            "sha256": "sha256-1xU4je3Rs3SpNXAGx0cDu/cugHhFtS0QeE1yxHdDWVQ=",
             "type": "url",
-            "url": "https://github.com/joshmedeski/sesh/releases/download/v2.39.0/sesh_Linux_x86_64.tar.gz"
+            "url": "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz"
         },
-        "version": "2.39.0"
+        "version": "0.3.3"
     }
 }

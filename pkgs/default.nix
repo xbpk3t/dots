@@ -38,8 +38,6 @@ in
       ;
   };
 
-  dimcode = pkgs.callPackage ./dimcode { };
-
   hadolint = pkgs.callPackage ./hadolint {
     inherit (sources)
       hadolint-x86_64-linux
@@ -66,11 +64,10 @@ in
       ;
   };
 
-  # sesh: 覆盖 nixpkgs 2.34.0（不支持 Rex multiplexer），见 pkgs/sesh/default.nix NOTE。
-  sesh = pkgs.callPackage ./sesh {
+  yayamlls = pkgs.callPackage ./yayamlls {
     inherit (sources)
-      sesh-x86_64-linux
-      sesh-aarch64-darwin
+      yayamlls-x86_64-linux
+      yayamlls-aarch64-darwin
       ;
   };
 }

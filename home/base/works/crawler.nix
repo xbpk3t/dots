@@ -3,8 +3,6 @@ let
   cfg = config.modules.works.crawler;
 in
 {
-  options.modules.works.crawler.enable = lib.mkEnableOption "media crawlers (gallery-dl / yt-dlp)";
-
   config = lib.mkIf cfg.enable {
     programs.gallery-dl = {
       enable = true;

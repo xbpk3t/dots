@@ -7,8 +7,6 @@ let
   cfg = config.modules.zzz;
 in
 {
-  options.modules.zzz.enable = lib.mkEnableOption "misc tools (docs API env vars)";
-
   config = lib.mkIf cfg.enable {
 
     home.sessionVariables = {

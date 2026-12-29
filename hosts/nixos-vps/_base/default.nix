@@ -12,7 +12,6 @@
 }:
 let
   inherit (globals.networking) nameservers;
-  diskDevice = lib.attrByPath [ "disko" "devices" "disk" "vda" "device" ] "/dev/vda" config;
 in
 {
   imports = [
@@ -50,13 +49,13 @@ in
   # 注意它依赖内核定时器，防不了内核彻底锁死；只是「活着但假死」的兜底。
   boot.kernelModules = [ "softdog" ];
 
-  boot.loader = lib.mkIf config.modules.disk.vpsLayout.enable {
+  boot.loader = {
     systemd-boot.enable = lib.mkForce false;
     efi.canTouchEfiVariables = lib.mkForce false;
     efi.efiSysMountPoint = lib.mkForce "/boot/efi";
     grub = {
       enable = true;
-      device = diskDevice;
+      device = config.disko.devices.disk.vda.device;
       efiSupport = true;
       efiInstallAsRemovable = true;
     };
@@ -81,6 +80,15 @@ in
     };
 
     cron.enable = lib.mkDefault false;
+
+    # Tailscale SSH 已关闭（LUC-556 D 方案）：显式 --ssh=false（仅删 flag 不会改
+    # daemon 的持久偏好）。所有 SSH 走 OpenSSH over tailnet。
+    tailscale.extraSetFlags = [ "--ssh=false" ];
+
+    # earlyoom 默认要求内存和 swap 同时低于阈值才杀进程；小内存 VPS 的 swap
+    # 常被 slice 上限/小盘占住导致该条件永不成立。100 = 忽略 swap 门槛，
+    # 只按 MemAvailable 触发。dev 构建机在 host 层覆盖回默认 10。
+    earlyoom.freeSwapThreshold = lib.mkDefault 100;
   };
 
   modules = {
@@ -97,7 +105,6 @@ in
       ntp.enable = true;
       openssh.enable = true;
       limits.enable = true;
-      system-packages.enable = true;
       vm = {
         enable = true;
         forwardFilter.enable = true;
@@ -105,12 +112,8 @@ in
     };
 
     networking = {
-      tailscale = {
-        enable = lib.mkDefault true;
-        exitNode = lib.mkDefault false;
-      };
+      tailscale.enable = lib.mkDefault true;
       mihomo-client = {
-        enable = lib.mkDefault false;
         extraRules = [
           "DOMAIN-SUFFIX,zhihu.com,DIRECT"
           "DOMAIN-SUFFIX,bilibili.com,DIRECT"
@@ -141,8 +144,6 @@ in
         };
       };
 
-      singbox-server.enable = lib.mkDefault false;
-
       nezha = {
         hub = {
           enable = lib.mkDefault (hostMeta.nezha.hub or false);
@@ -155,10 +156,7 @@ in
     };
   };
 
-  nix = {
-    settings.require-sigs = true;
-
-  };
+  nix.settings.require-sigs = true;
 
   fonts.fontconfig.enable = lib.mkDefault false;
 

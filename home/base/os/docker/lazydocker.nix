@@ -7,8 +7,6 @@ let
   cfg = config.modules.os.lazydocker;
 in
 {
-  options.modules.os.lazydocker.enable = lib.mkEnableOption "lazydocker TUI + lzd wrapper";
-
   config = lib.mkIf cfg.enable {
 
     programs.lazydocker = {

@@ -53,9 +53,6 @@ in
         # 保持 macOS Full Disk Access 授权稳定），不走 nix。
         # NOTE: [2026-11-15] 也可以直接走 llm-agents 的 herdr-app，之后再看。如果之后 linux desktop上要用 herdr-app，就走 llm-agents
 
-        # rex-app：自带二进制和 server；rex-server 模块只写配置。
-        "rex-app"
-
         "macshot"
       ];
       greedyCasks = true;

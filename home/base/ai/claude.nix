@@ -17,17 +17,16 @@ in
   imports = [ ./mcp.nix ];
 
   options.modules.AI.claude = with lib; {
-    enable = mkEnableOption "Enable Claude Code";
     permissionMode = mkOption {
       type = types.enum [
         "default"
         "yolo"
       ];
-      default = "default";
+      default = "yolo";
       description = ''
         Permission model for Claude Code:
-        - "default": Interactive mode with fine-grained allow/ask/deny rules (workstation)
-        - "yolo":    Headless/daemon mode with bypassPermissions (container agent)
+        - "default": Interactive mode with fine-grained allow/ask/deny rules
+        - "yolo":    Headless/daemon mode with bypassPermissions (default)
       '';
     };
   };

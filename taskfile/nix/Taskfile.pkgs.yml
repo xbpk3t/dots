@@ -4,20 +4,8 @@ version: '3'
 
 vars:
   PKGS_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pkgs.nu'
-  PKGS_GEN_SCRIPT: '{{.TASKFILE_DIR}}/scripts/pkgs-gen.nu'
 
 tasks:
-  gen:
-    desc: "从 lib/meta/facts/pkgs.nix 生成 home/pkgs.nix"
-    summary: |
-      task nix:pkgs:gen
-
-      按 facts 的 shelf -> topic -> slice 树生成 home/pkgs.nix 的开关与
-      home.packages wiring；pre-commit hook 会自动运行。
-    dir: '{{.USER_WORKING_DIR}}'
-    cmds:
-      - nu "{{.PKGS_GEN_SCRIPT}}"
-
   default:
     desc: "统一入口：absent + size gate"
     summary: |
@@ -70,7 +58,7 @@ tasks:
         deny*               不许装的包（命中直接报错，错误里带实测 size）
 
       独占 = 只被该包引用的 store path 大小（共享依赖不计入）；同时报告共享
-      store path top10 和平台并集 closure。本地构建的包（apm-bin / dimcode 等）
+      store path top10 和平台并集 closure。本地构建的包（apm-bin 等）
       不在 cache 里，报告会列为「未测量」。
     dir: '{{.USER_WORKING_DIR}}'
     cmds:

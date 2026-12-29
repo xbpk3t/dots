@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  g = import ../facts/pkgs.nix { inherit pkgs; };
+  g = (import ../facts/pkgs.nix { inherit pkgs; }).packages;
 
   precommitTools =
     g.works.cicd.ci.pre-commit
@@ -25,7 +25,6 @@ let
 
   infraTools = {
     runtime = g.works.devops.terraform.runtime ++ g.works.devops.terraform.terranix;
-    tools = g.works.devops.terraform.tools;
     ci = g.langs.yaml.tools ++ g.works.cicd.ci.gh-actions ++ g.os.build-tool.go-task;
   };
 in

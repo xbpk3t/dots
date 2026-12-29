@@ -31,8 +31,6 @@ let
   declaresMcp = [
     "claude"
     "codex"
-    "dsh"
-    "opencode"
     "pi"
   ];
   noMcp = [
@@ -40,7 +38,8 @@ let
     "archon"
     "dagu"
     "deja"
-    "dimcode"
+    # 由 lib/meta/facts/pkgs.nix 生成的分组父开关，不是 agent。
+    "enable"
     "mcp"
     "ocr"
     "opencli"
@@ -54,14 +53,6 @@ in
   ];
 
   options.modules.AI.mcp = with lib; {
-    enable = mkEnableOption "MCP server wiring (client-agnostic)" // {
-      description = ''
-        是否启用共享的 MCP server 配置。由 agent 模块自己 mkDefault 打开：
-        启用任一 MCP 消费方（claude / codex / dsh / opencode）就为 true，
-        新增 agent 时它自己声明，不用回头改这里的谓词。
-      '';
-    };
-
     isDesktop = mkEnableOption "desktop-only MCP servers (browser/GUI)" // {
       default = pkgs.stdenv.hostPlatform.isDarwin;
     };
@@ -75,7 +66,7 @@ in
         so each host can choose independently (e.g. a 4G VPS opts in, while
         desktops keep stdio).
 
-        Codex and dsh receive bearer_token_env_var; Claude Code receives
+        Codex receives bearer_token_env_var; Claude Code receives
         per-server header overrides. Other clients may need their own auth wiring.
       '';
     };
@@ -84,7 +75,7 @@ in
       type = types.attrs;
       readOnly = true;
       internal = true;
-      description = "mcp-servers-nix codex-flavor server view shared by Codex and dsh.";
+      description = "mcp-servers-nix codex-flavor server view used by Codex.";
     };
 
     piServers = mkOption {

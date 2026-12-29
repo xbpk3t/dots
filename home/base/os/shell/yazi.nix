@@ -18,8 +18,6 @@ let
   };
 in
 {
-  options.modules.os.yazi.enable = lib.mkEnableOption "Yazi file manager";
-
   config.programs.yazi = lib.mkIf cfg.enable {
     enable = true;
     enableZshIntegration = true;
@@ -554,7 +552,7 @@ in
     };
 
     keymap = {
-      keymap = [
+      mgr.keymap = [
         {
           on = "<Esc>";
           run = "escape";
@@ -1199,7 +1197,7 @@ in
           desc = "Open help";
         }
       ];
-      prepend_keymap = [
+      mgr.prepend_keymap = [
         {
           on = [
             "g"

@@ -15,10 +15,6 @@ in
     inputs.stylix.homeModules.stylix
   ];
 
-  options.modules.desktop.stylix = {
-    enable = mkEnableOption "stylix theming";
-  };
-
   config = lib.mkMerge [
     # stylix 的 HM module 在文件顶部无条件 import。若 overlays 保持默认开启，
     # useGlobalPkgs = true 的 host 会触发 "nixpkgs options are disabled" 断言，

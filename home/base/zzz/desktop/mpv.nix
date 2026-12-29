@@ -9,8 +9,6 @@ let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
 in
 {
-  options.modules.desktop.media.mpv.enable = lib.mkEnableOption "mpv (with scripts; MPRIS on Linux)";
-
   config = lib.mkIf cfg.enable {
     programs.mpv = {
       enable = true;

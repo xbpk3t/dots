@@ -14,7 +14,7 @@
 #      127.0.0.1，远程管理走 SSH 隧道。
 #   2) TUN 需要 CAP_NET_ADMIN（否则 tun/auto-route/dns-hijack 静默失效）。
 # 并给 serviceConfig 补 AmbientCapabilities/CapabilityBoundingSet = CAP_NET_ADMIN。
-# sm-vps-tc（SGP 直连公网）当前禁用本模块，见 hosts/sm-vps/_base/default.nix。
+# shared=true（如共用机）下 sops 不生效，不支持启用本模块。
 #
 # enable 开关：config.modules.networking.mihomo-client.enable（服务角色开关，默认 false）
 # 对齐 nixos 轨 modules.infra.singbox-server.enable 命名。
