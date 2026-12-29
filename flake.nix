@@ -74,11 +74,6 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    nixos-cli = {
-      url = "github:water-sucks/nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-facter = {
       url = "github:nix-community/nixos-facter";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

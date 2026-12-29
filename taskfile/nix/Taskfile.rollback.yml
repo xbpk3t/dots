@@ -29,7 +29,7 @@ tasks:
     internal: true
     platforms: [linux]
     preconditions:
-      - sh: 'command -v nixos-cli >/dev/null'
-        msg: "nixos-cli 未安装，无法执行 NixOS rollback"
+      - sh: 'command -v nh >/dev/null && [ -e /etc/NIXOS ]'
+        msg: "需要 nh 且当前系统为 NixOS，无法执行 NixOS rollback"
     cmds:
-      - sudo "$(command -v nixos-cli)" rollback
+      - nh os rollback
