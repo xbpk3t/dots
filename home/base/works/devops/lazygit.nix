@@ -48,6 +48,10 @@ in
         quitOnTopLevelReturn = true;
         disableStartupPopups = true;
         promptToReturnFromSubprocess = false;
+        update = {
+          method = "never";
+          days = 0;
+        };
         os = {
           editPreset = editorMeta.lazygitPreset;
         };
