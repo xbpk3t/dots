@@ -1,13 +1,20 @@
 {
+  hostMeta,
   inputs,
   mylib,
   ...
 }:
+let
+  ports = import ../../../../lib/meta/facts/infra-ports.nix;
+  daguCoordinator = "${
+    mylib.fleet.nodes."nixos-vps-dev".tailscale.ip
+  }:${toString ports.daguCoordinatorPort}";
+in
 {
   imports = [
     ../../_base/home.nix
-  ]
-  ++ [ (inputs.import-tree (mylib.relativeToRoot "home/nixos")) ];
+    (inputs.import-tree (mylib.relativeToRoot "home/nixos"))
+  ];
 
   modules = {
     infra = {
@@ -83,14 +90,14 @@
         "github"
         "context7"
       ];
-      # coordinator 在 dev（hosts/nixos-vps/dev/meta.nix 的 tailnet IP）。
+      # coordinator 在 dev（fleet 派生的 tailnet IP）。
       dagu = {
         enable = true;
         role = "worker";
         worker = {
-          coordinators = [ "100.101.189.7:50055" ];
-          id = "nixos-vps-agt";
-          labels.host = "nixos-vps-agt";
+          coordinators = [ daguCoordinator ];
+          id = hostMeta.hostName;
+          labels.host = hostMeta.hostName;
         };
         memoryHigh = "1000M";
         memoryMax = "1500M";
@@ -102,7 +109,7 @@
           enable = true;
           publicUrl = "https://archon.lucc.dev";
         };
-        hostId = "nixos-vps-agt";
+        hostId = hostMeta.hostName;
         memoryHigh = "1000M";
         memoryMax = "1500M";
       };

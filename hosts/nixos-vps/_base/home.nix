@@ -7,8 +7,8 @@
   imports = [
     (inputs.import-tree (mylib.relativeToRoot "home/core"))
     (mylib.relativeToRoot "secrets/default.nix")
-  ]
-  ++ [ (inputs.import-tree (mylib.relativeToRoot "home/base")) ];
+    (inputs.import-tree (mylib.relativeToRoot "home/base"))
+  ];
 
   modules = {
     mw.enable = true;

@@ -1,4 +1,15 @@
-{ inputs, mylib, ... }:
+{
+  hostMeta,
+  inputs,
+  mylib,
+  ...
+}:
+let
+  ports = import ../../../lib/meta/facts/infra-ports.nix;
+  daguCoordinator = "${
+    mylib.fleet.nodes."nixos-vps-dev".tailscale.ip
+  }:${toString ports.daguCoordinatorPort}";
+in
 {
   imports = [
     (mylib.relativeToRoot "secrets/default.nix")
@@ -12,6 +23,9 @@
     os.stray-bins.enable = true;
 
     infra.enable = true;
+    mw.enable = true;
+    zzz.enable = true;
+    darwin.baseline.enable = true;
 
     os = {
       enable = true;
@@ -28,8 +42,6 @@
       cntr.enable = true;
       lazydocker.enable = true;
     };
-
-    mw.enable = true;
 
     works = {
       enable = true;
@@ -50,14 +62,14 @@
       };
       pi.enable = true;
 
-      # coordinator 在 dev（hosts/nixos-vps/dev/meta.nix 的 tailnet IP）。
+      # coordinator 在 dev（fleet 派生的 tailnet IP）。
       dagu = {
         enable = true;
         role = "worker";
         worker = {
-          coordinators = [ "100.101.189.7:50055" ];
-          id = "macos-ws-mba";
-          labels.host = "macos-ws-mba";
+          coordinators = [ daguCoordinator ];
+          id = hostMeta.hostName;
+          labels.host = hostMeta.hostName;
         };
       };
       archon = {
@@ -76,7 +88,5 @@
       pnpm.enable = true;
     };
 
-    zzz.enable = true;
-    darwin.baseline.enable = true;
   };
 }

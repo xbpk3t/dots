@@ -19,10 +19,5 @@
     ];
 
     initrd.kernelModules = [ "virtio_net" ];
-    kernelModules = [ ];
-    extraModulePackages = [ ];
   };
-
-  networking.useDHCP = true;
-  nixpkgs.hostPlatform = "x86_64-linux";
 }

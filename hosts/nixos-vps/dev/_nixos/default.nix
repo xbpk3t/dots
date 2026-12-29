@@ -88,5 +88,15 @@ in
       openFirewall = false;
       configFile = pkgs.writeText "Caddyfile" caddyfile;
     };
+
+    # dev 是 Hydra 构建机且带 2G swap：保留默认 swap 门槛（10），让 swap 吸收
+    # 构建峰值，避免 earlyoom 在 MemAvailable<10% 时先杀 nix.*。
+    earlyoom.freeSwapThreshold = lib.mkForce 10;
+  };
+
+  # dev 是构建机；全局默认 2/2（nix-tools mkDefault），这里普通赋值保留手动构建 5/2。
+  nix.settings = {
+    max-jobs = 5;
+    cores = 2;
   };
 }
