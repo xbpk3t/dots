@@ -50,7 +50,6 @@
       deja = {
         enable = true;
         sync.peers = [
-          "nixos-vps-dev"
           "macos-ws-mba"
           "hm-lightvela"
         ];
