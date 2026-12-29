@@ -211,10 +211,6 @@ let
       };
 
       container = {
-        docker = [
-          docker
-          docker-credential-helpers
-        ];
         image = [
           dive
           docker-slim

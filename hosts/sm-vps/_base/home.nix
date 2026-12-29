@@ -10,7 +10,7 @@
 
     os = {
       enable = true;
-      container.docker.enable = false;
+      container.enable = false;
       nh.enable = true;
       lazydocker.enable = true;
     };
