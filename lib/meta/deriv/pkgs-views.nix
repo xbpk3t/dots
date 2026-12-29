@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  g = import ../facts/pkgs.nix { inherit pkgs; };
+  g = (import ../facts/pkgs.nix { inherit pkgs; }).packages;
 
   precommitTools =
     g.works.cicd.ci.pre-commit
