@@ -21,7 +21,7 @@ let
   # mihomo 只接受 configFile (路径)，不支持 native Nix settings。
   # config 在 eval 阶段用 builtins.toJSON 渲染（JSON 是 YAML 1.2 子集，
   # mihomo 的 YAML parser 直接接受），避免 pkgs.formats.yaml 的 IFD——
-  # 否则从 x86_64-linux 跑 deploy-rs / nix eval 时，会去 build 一个
+  # 否则从 x86_64-linux 跑 nix eval 时，会去 build 一个
   # aarch64-darwin 的 YAML derivation，直接 platform mismatch。
   secrets = {
     uuid = config.sops.placeholder.PROXY_UUID;

@@ -4,7 +4,6 @@
   mylib,
   pkgs,
   architectureOutput,
-  deployChecks,
   missingOutputs,
 }:
 let
@@ -69,8 +68,7 @@ let
 in
 {
   checks =
-    deployChecks
-    // libChecks
+    libChecks
     // hostEvalChecks
     // lib.optionalAttrs (missingOutputs != [ ]) {
       "output-names" = throw ''

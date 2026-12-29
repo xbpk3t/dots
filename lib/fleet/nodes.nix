@@ -37,11 +37,6 @@ let
 
   hostNodes = lib.filterAttrs (_: node: hostClassOf node.kind != null) allNodes;
 
-  deployDrivers = [
-    "deploy-rs"
-    "ansible-hm"
-  ];
-
   singboxProtocolDefaults = {
     hy2 = {
       port = 8500;
@@ -112,19 +107,7 @@ let
         "deployDriver"
       ];
 
-      deployDriver =
-        if meta ? deploy && meta.deploy ? driver then
-          meta.deploy.driver
-        else if meta.kind == "home" then
-          "ansible-hm"
-        else if meta ? deploy then
-          "deploy-rs"
-        else
-          null;
-
-      driverKnown = deployDriver == null || builtins.elem deployDriver deployDrivers;
-
-      homeDriverValid = !(meta.kind == "home" && deployDriver == "deploy-rs");
+      deployDriver = if meta.kind == "home" then "ansible-hm" else null;
 
       kindKnown = isKnownKind meta.kind;
       commentsValid = builtins.isAttrs (meta.comments or null);
@@ -133,10 +116,6 @@ let
     assert lib.assertMsg (forbidden == [ ])
       "fleet: '${name}' meta.nix must not declare ${lib.concatStringsSep ", " forbidden} (derived from the hosts path)";
     assert lib.assertMsg commentsValid "fleet: '${name}' meta.nix must declare comments as an attrset";
-    assert lib.assertMsg driverKnown
-      "fleet: '${name}' has unknown deploy.driver '${toString deployDriver}' (expected deploy-rs or ansible-hm)";
-    assert lib.assertMsg homeDriverValid
-      "fleet: '${name}' is kind=home but deploy.driver=deploy-rs; use ansible-hm (default) or omit deploy.driver";
     normalizeTailscale name (normalizeSingbox name meta)
     // {
       inherit name path;
@@ -208,7 +187,6 @@ in
     homeDir
     sharedHomeFor
     primaryUser
-    deployDrivers
     ;
   nodes = allNodes;
 }

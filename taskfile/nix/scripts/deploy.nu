@@ -8,31 +8,9 @@ use ../../.nu/mod.nu [
     print-command
     require-command
     run-checked
-    shquote
     split-csv
     split-space
-    ssh-capture
-    ssh-opts
 ]
-
-
-const RELOAD_SCRIPT = 'set -e; sudo -n systemctl reload ssh 2>/dev/null || sudo -n systemctl reload sshd 2>/dev/null || true; sudo -n systemctl restart systemd-journald; sudo -n systemctl restart systemd-logind; echo "drop-ins reloaded"'
-const SM_POSTPROCESS_STATE_DIR = '~/.local/state/deploy'
-
-def stage-failure [stage: string, result: record]: nothing -> record {
-    let output = if ($result.stderr | is-empty) { $result.stdout } else { $result.stderr }
-    {
-        ok: false
-        stage: $stage
-        exit_code: $result.exit_code
-        tail: ($output | lines | last 20 | str join (char newline))
-    }
-}
-
-def write-sm-postprocess-marker [target: string, opts: list<string>]: nothing -> record {
-    let script = 'sys=$(readlink -f /nix/var/nix/profiles/system 2>/dev/null || true); mkdir -p ' + $SM_POSTPROCESS_STATE_DIR + ' && printf "%s" "$sys" > ' + $SM_POSTPROCESS_STATE_DIR + '/sm-postprocessed'
-    ssh-capture $target $script --opts $opts
-}
 
 def get-deploy-context []: nothing -> record {
     let repo_root = (find-repo-root)
@@ -42,30 +20,12 @@ def get-deploy-context []: nothing -> record {
     }
 }
 
-def route-names [routes: record, track: string]: nothing -> list<string> {
-    let nodes = match $track {
-        'sm' => (
-            $routes
-            | transpose name route
-            | where {|row| ($row.route.kind == 'sm') and ($row.route.driver == 'deploy-rs')}
-        )
-        'hm' => (
-            $routes
-            | transpose name route
-            | where {|row| $row.route.driver == 'ansible-hm'}
-        )
-        _ => (fail $'unknown deploy track: ($track)')
-    }
-
-    $nodes | get name | sort
-}
-
-def route-for [routes: record, node: string]: nothing -> record {
-    let route = ($routes | get --optional $node)
-    if $route == null {
-        fail $'no deploy route for node: ($node)'
-    }
-    $route
+def route-names [routes: record]: nothing -> list<string> {
+    $routes
+    | transpose name route
+    | where {|row| $row.route.driver == 'ansible-hm'}
+    | get name
+    | sort
 }
 
 def split-nodes [raw: string]: nothing -> list<string> {
@@ -82,32 +42,6 @@ def select-nodes [available: list<string>, header: string]: nothing -> list<stri
     | lines
     | each {|node| $node | str trim }
     | where {|node| $node | is-not-empty}
-}
-
-def shell-path [user: string]: nothing -> string {
-    let home_dir = if $user == root { '/root' } else { $'/home/($user)' }
-    $'($home_dir)/.nix-profile/bin/zsh'
-}
-
-def build-switch-script [user: string, shell_path: string]: nothing -> string {
-    let quoted_user = (shquote $user)
-    let quoted_shell = (shquote $shell_path)
-    r#'current=$(getent passwd __USER__ | cut -d: -f7); if [ "$current" != __SHELL_PATH__ ]; then sudo -n usermod -s __SHELL_PATH__ __USER__; echo "shell -> zsh"; else echo "shell already zsh"; fi'#
-    | str replace --all __USER__ $quoted_user
-    | str replace --all __SHELL_PATH__ $quoted_shell
-}
-
-def sm-deploy-args [node: string]: nothing -> list<string> {
-    [
-        'run'
-        '--impure'
-        '.#deploy-rs'
-        '--'
-        '--skip-checks'
-        $'.#($node)'
-        '--'
-        '--impure'
-    ]
 }
 
 def build-inventory [routes: record]: nothing -> list<string> {
@@ -134,11 +68,6 @@ def remove-temp [generated: bool, path: path]: nothing -> nothing {
     }
 }
 
-# Keepalive 防止 TCP 半开/远端卡住时 ConnectTimeout 之后仍然永久挂起。
-def ssh-route-args [route: record]: nothing -> list<string> {
-    ['-o' 'ServerAliveInterval=15' '-o' 'ServerAliveCountMax=3'] ++ (ssh-opts $route)
-}
-
 def resolve-repo-output [root: path, value: path]: nothing -> path {
     let candidate = if ($value | str starts-with '/') or ($value | str starts-with '~') {
         $value | path expand
@@ -146,133 +75,6 @@ def resolve-repo-output [root: path, value: path]: nothing -> path {
         $root | path join $value | path expand
     }
     assert-under $root $candidate
-}
-
-# SSH 目标的两段都来自 flake 或 CLI，进 ssh 命令前先钉死字符集，
-# 避免 `--node-host` 之类的输入被当成 ssh 选项（如 -oProxyCommand=...）。
-def validate-ssh-user [user: string]: nothing -> string {
-    if not ($user =~ '^[a-z_][a-z0-9_-]*$') {
-        fail $'invalid ssh user: ($user)'
-    }
-    $user
-}
-
-def validate-ssh-host [host: string]: nothing -> string {
-    if not ($host =~ '^[A-Za-z0-9._:@\[\]-]+$') {
-        fail $'invalid ssh host: ($host)'
-    }
-    $host
-}
-
-def sm-postprocess [route: record, host: string, user: string]: nothing -> record {
-    let checked_host = (validate-ssh-host $host)
-    let checked_user = (validate-ssh-user $user)
-    let target = $'($checked_user)@($checked_host)'
-    let route_args = (ssh-route-args $route)
-
-    let switch_script = (build-switch-script $checked_user (shell-path $checked_user))
-    let ssh_opts = (['-o' 'ConnectTimeout=15'] ++ $route_args)
-    let shell_result = (ssh-capture $target $switch_script --opts $ssh_opts)
-    if $shell_result.exit_code != 0 {
-        return (stage-failure 'shell' $shell_result)
-    }
-
-    let reload_result = (ssh-capture $target $RELOAD_SCRIPT --opts $ssh_opts)
-    if $reload_result.exit_code != 0 {
-        return (stage-failure 'reload' $reload_result)
-    }
-
-    let marker_result = (write-sm-postprocess-marker $target $ssh_opts)
-    if $marker_result.exit_code != 0 {
-        return (stage-failure 'marker' $marker_result)
-    }
-
-    {ok: true, stage: 'done', exit_code: 0, tail: ''}
-}
-
-def "main sm" [
-    --node: string = ''
-    --nodes: string = ''
-    --node-host: string = ''
-    --node-user: string = ''
-    --dry-run
-]: nothing -> nothing {
-    if ($node | is-not-empty) and ($nodes | is-not-empty) {
-        fail 'use either --node or --nodes, not both'
-    }
-
-    let ctx = (get-deploy-context)
-    let repo_root = $ctx.repo_root
-    let routes = $ctx.routes
-    let explicit = (
-        if ($node | is-not-empty) {
-            [$node]
-        } else if ($nodes | is-not-empty) {
-            split-nodes $nodes
-        } else {
-            []
-        }
-    )
-    let selected = (
-        if ($explicit | is-not-empty) {
-            $explicit
-        } else {
-            select-nodes (route-names $routes sm) '选择 sm-vps 节点（可多选）'
-        }
-    )
-
-    if ($selected | is-empty) {
-        fail 'no sm node selected'
-    }
-    if (($node_host | is-not-empty) or ($node_user | is-not-empty)) and (($selected | length) != 1) {
-        fail '--node-host/--node-user require exactly one sm node'
-    }
-
-    for node in $selected {
-        let route = (route-for $routes $node)
-        if $route.kind != sm {
-            fail $'($node) is not an sm node, kind=($route.kind); use deploy-rs directly: nix run .#deploy-rs'
-        }
-    }
-
-    let targets = (
-        $selected | each {|node|
-            let route = (route-for $routes $node)
-            {
-                node: $node
-                host: (validate-ssh-host (if ($node_host | is-not-empty) { $node_host } else { $route.host }))
-                user: (validate-ssh-user (if ($node_user | is-not-empty) { $node_user } else { $route.sshUser }))
-                route: $route
-            }
-        }
-    )
-
-    for target in $targets {
-        let args = (sm-deploy-args $target.node)
-        let shell = (shell-path $target.user)
-        let switch_script = (build-switch-script $target.user $shell)
-
-        print $'==> deploy-rs .#($target.node) [sm + HM]'
-
-        if $dry_run {
-            print $'  would run: nix ($args | str join " ")'
-            print $'  would run: ssh ($target.user)@($target.host) script=($switch_script)'
-            print $'  would run: ssh ($target.user)@($target.host) script=($RELOAD_SCRIPT)'
-            print $'  would run: ssh ($target.user)@($target.host) marker write'
-            continue
-        }
-
-        try {
-            run-checked (['nix'] ++ $args) --cwd $repo_root | ignore
-        } catch {|err|
-            fail $'deploy-rs failed for ($target.node): ($err.msg)'
-        }
-
-        let post = (sm-postprocess $target.route $target.host $target.user)
-        if not $post.ok {
-            fail $'sm ($post.stage) failed for ($target.node): ($post.tail)'
-        }
-    }
 }
 
 def "main hm" [
@@ -291,7 +93,7 @@ def "main hm" [
     let ctx = (get-deploy-context)
     let repo_root = $ctx.repo_root
     let routes = $ctx.routes
-    let hm_nodes = (route-names $routes hm)
+    let hm_nodes = (route-names $routes)
     let explicit = (split-nodes $nodes)
     let selected = (
         if ($explicit | is-not-empty) {
@@ -366,6 +168,6 @@ def "main hm" [
 }
 
 def main []: nothing -> nothing {
-    print -e 'Usage: deploy.nu <sm|hm> [flags]'
+    print -e 'Usage: deploy.nu <hm> [flags]'
     exit 2
 }

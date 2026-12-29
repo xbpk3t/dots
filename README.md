@@ -53,6 +53,5 @@
 | build | [Hydra](https://github.com/NixOS/hydra) |
 | cache | [niks3](https://github.com/Mic92/niks3) |
 | CD (pull-mode) | [comin](https://github.com/nlewo/comin) |
-| deploy (push-mode) | [deploy-rs](https://github.com/serokell/deploy-rs) |
 | secrets | [sops-nix](https://github.com/Mic92/sops-nix) |
 | nixpkgs packaging | [nvfetcher](https://github.com/berberman/nvfetcher) |

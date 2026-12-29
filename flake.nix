@@ -84,11 +84,6 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    "deploy-rs" = {
-      url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     comin = {
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";

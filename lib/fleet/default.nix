@@ -22,11 +22,7 @@ in
     singboxServers
     ;
 
-  inherit (deploy)
-    deployRoutes
-    deployableNodes
-    mkDeployNode
-    ;
+  inherit (deploy) deployRoutes;
 
   inherit checks;
 
