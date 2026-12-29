@@ -1,19 +1,31 @@
 {
   hostMeta,
+  inputs,
+  mylib,
   ...
 }:
 {
   imports = [
-    ../../_base/home.nix
+    (inputs.import-tree (mylib.relativeToRoot "home/core"))
+    (mylib.relativeToRoot "secrets/default.nix")
+    (inputs.import-tree (mylib.relativeToRoot "home/base"))
   ];
 
   modules = {
+    mw.enable = true;
     works = {
+      enable = true;
       devops.git.cr.enable = false;
       crawler.enable = false;
     };
-    langs.pnpm.enable = false;
+    langs = {
+      enable = true;
+      rust.enable = false;
+      pnpm.enable = false;
+    };
+
     os = {
+      enable = true;
       gpg.enable = false;
       linux-pkgs.enable = false;
       nixos.nix-unit.enable = false;
@@ -26,15 +38,23 @@
       herdr-core.settings.restore_screen = true;
     };
 
-    # dev 是 Dagu 唯一 server：UI + scheduler + coordinator 同进程。
-    # UI 只绑 127.0.0.1，由 dev Caddy 经 dagu.lucc.dev 暴露；coordinator 走 tailnet。
-    AI.dagu = {
-      enable = true;
-      role = "server";
-      allowedHosts = [ "dagu.lucc.dev" ];
-      coordinator = {
-        host = hostMeta.tailscale.ip;
-        advertise = hostMeta.tailscale.ip;
+    AI = {
+      apm.enable = true;
+      claude.enable = true;
+      pi.enable = true;
+      skills.enable = true;
+      deja.enable = true;
+
+      # dev 是 Dagu 唯一 server：UI + scheduler + coordinator 同进程。
+      # UI 只绑 127.0.0.1，由 dev Caddy 经 dagu.lucc.dev 暴露；coordinator 走 tailnet。
+      dagu = {
+        enable = true;
+        role = "server";
+        allowedHosts = [ "dagu.lucc.dev" ];
+        coordinator = {
+          host = hostMeta.tailscale.ip;
+          advertise = hostMeta.tailscale.ip;
+        };
       };
     };
   };
