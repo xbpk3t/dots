@@ -404,75 +404,77 @@ let
     };
   };
 
-  # home module keys（抽屉 = 分组标签，列表项 = 相对 key；不含 nixpkgs 包）
+  # home 模块 key 目录（纯展示分组：drawer 标签不进 option 路径）。
+  # groups: group -> drawer -> 相对 group 的 key 路径；
+  # root: 顶层 key 路径（不归属任何 group）。
   homeKeys = {
-    AI = {
-      agent = [
-        "claude"
-        "codex"
-        "pi"
-      ];
-      archon = [
-        "archon.cli"
-        "archon.serve"
-        "archon.wake"
-      ];
-      misc = [
-        "dagu"
-        "deja"
-        "mcp"
-        "ocr"
-        "skills"
-      ];
+    root = [
+      "xdg"
+      "zzz"
+    ];
+    groups = {
+      AI = {
+        agent = [
+          "claude"
+          "codex"
+          "pi"
+        ];
+        archon = [ "archon" ];
+        misc = [
+          "dagu"
+          "deja"
+          "mcp"
+          "ocr"
+          "skills"
+        ];
+      };
+      langs = {
+        tools = [ "pnpm" ];
+      };
+      os = {
+        shell = [
+          "helix"
+          "herdr-app"
+          "herdr-core"
+          "nvim"
+          "yazi"
+        ];
+        cli = [
+          "cntr"
+          "gpg"
+          "lazydocker"
+          "nh"
+          "stray-bins"
+        ];
+        nixos = [ "nixos.nix-unit" ];
+        ssh = [
+          "ssh-hosts"
+          "ssh-hosts.github"
+        ];
+        linux = [ "linux-pkgs" ];
+      };
+      works = {
+        tools = [ "crawler" ];
+      };
+      desktop = {
+        apps = [
+          "chromium"
+          "firefox"
+          "ghostty"
+          "gnome"
+          "stylix"
+          "vicinae"
+          "zed"
+        ];
+        media = [ "media.mpv" ];
+      };
+      hm = {
+        agent = [ "nezha" ];
+      };
+      darwin = {
+        base = [ "baseline" ];
+      };
     };
-    langs = {
-      tools = [ "pnpm" ];
-    };
-    os = {
-      shell = [
-        "helix"
-        "herdr-app"
-        "herdr-core"
-        "nvim"
-        "yazi"
-      ];
-      cli = [
-        "cntr"
-        "gpg"
-        "lazydocker"
-        "nh"
-        "stray-bins"
-      ];
-      nixos = [ "nixos.nix-unit" ];
-      ssh = [
-        "ssh-hosts"
-        "ssh-hosts.github"
-      ];
-      linux = [ "linux-pkgs" ];
-    };
-    works = {
-      tools = [ "crawler" ];
-    };
-    desktop = {
-      apps = [
-        "chromium"
-        "firefox"
-        "ghostty"
-        "gnome"
-        "stylix"
-        "vicinae"
-        "zed"
-      ];
-      media = [ "media.mpv" ];
-    };
-    hm = {
-      agent = [ "nezha" ];
-    };
-    darwin = {
-      base = [ "baseline" ];
-    };
-    xdg = [ "xdg" ];
-    zzz = [ "zzz" ];
   };
 in
 {

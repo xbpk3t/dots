@@ -30,6 +30,10 @@ let
       inherit pkgs lib;
       inherit (mylib) pkgsMeta pkgsViews;
     })
+    (import ../lib/meta/tests/home-keys-test.nix {
+      inherit pkgs lib;
+      inherit (mylib) pkgsFacts homeKeysView;
+    })
     (import ../tests/core-baseline-test.nix { inherit lib; })
   ];
   nixUnitTests = builtins.foldl' (acc: suite: acc // suite) { } nixUnitSuites;

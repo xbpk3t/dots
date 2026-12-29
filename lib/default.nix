@@ -8,6 +8,7 @@ let
   nixCacheSettings = import ./nix-cache-settings.nix { inherit fleet; };
   pkgsFacts = import ./meta/facts/pkgs.nix;
   pkgsMeta = args: (pkgsFacts args).packages;
+  homeKeysView = import ./meta/deriv/home-keys.nix { inherit lib; };
   pkgsViews = import ./meta/deriv/pkgs-views.nix;
   precommitTools = args: (pkgsViews args).precommit;
   infraTools = args: (pkgsViews args).infra;
@@ -25,6 +26,7 @@ in
     nixCacheSettings
     pkgsFacts
     pkgsMeta
+    homeKeysView
     pkgsViews
     precommitTools
     infraTools
