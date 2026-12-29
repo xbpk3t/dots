@@ -13,7 +13,7 @@ let
   # serve host 的 GitHub label 观察源；由 archon-init 从 bundled pack 的 binding 生成。
   webhookSourcesFile = "${homeDir}/.archon/webhook-sources.json";
 
-  # wake/serve job 会继续暂停的 run、拉起触发后的流程；launchd/systemd 默认 PATH 很窄，
+  # serve job 会继续暂停的 run、拉起触发后的流程；launchd/systemd 默认 PATH 很窄，
   # 需要和交互式 shell 一样能找到 task/claude/gh/bun/uv 等（同 dagu.nix 的 schedulerPath）。
   servicePath = lib.concatStringsSep ":" (
     [
@@ -49,20 +49,7 @@ let
     set -u
   '';
 
-  # worker 用 `workflow wake --watch` 做 continuation host；serve 同时托管
-  # Web/API 与 continuation。两者互斥（见 assertions），避免重复继续 paused run。
-  wakeScript = pkgs.writeShellApplication {
-    name = "archon-wake";
-    excludeShellChecks = [
-      "SC1090"
-      "SC1091"
-    ];
-    text = ''
-      ${serviceEnv}
-      exec ${pkgs.archon}/bin/archon workflow wake --watch
-    '';
-  };
-
+  # Archon 不支持 master-worker 派发；启用即跑 serve（同时托管 Web/API 与 continuation）。
   serveScript = pkgs.writeShellApplication {
     name = "archon-serve";
     excludeShellChecks = [
@@ -233,7 +220,6 @@ let
           fi
         fi
       fi
-      ${lib.optionalString cfg.serve.enable ''
         # label -> intake -> build-queue：run-ended trigger 落 triggers，事件 binding
         # 只进 ARCHON_WEBHOOK_SOURCES 观察源；不配 webhookSecretEnv，走 60s 轮询。
         mkdir -p "$tmp/observe"
@@ -282,7 +268,6 @@ let
             mv -f "$dst.tmp.$$" "$dst"
           fi
         fi
-      ''}
       # 立即同步一次 worktree folder project；之后由 timer/launchd 周期同步。
       ${lib.getExe worktreesSyncScript} || true
     '';
@@ -352,13 +337,13 @@ in
     memoryHigh = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Optional systemd MemoryHigh for the archon-wake / archon-serve service (e.g. \"1000M\").";
+      description = "Optional systemd MemoryHigh for the archon-serve service (e.g. \"1000M\").";
     };
 
     memoryMax = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "Optional systemd MemoryMax for the archon-wake / archon-serve service (e.g. \"1500M\").";
+      description = "Optional systemd MemoryMax for the archon-serve service (e.g. \"1500M\").";
     };
 
     concurrency.resources = mkOption {
@@ -375,20 +360,7 @@ in
   };
 
   config = lib.mkMerge [
-    {
-      assertions = [
-        {
-          assertion = !(cfg.wake.enable && cfg.serve.enable);
-          message = "modules.AI.archon: wake.enable and serve.enable are mutually exclusive; serve replaces wake on its host.";
-        }
-        {
-          assertion = !(cfg.wake.enable || cfg.serve.enable) || cfg.cli.enable;
-          message = "modules.AI.archon: wake.enable / serve.enable require cli.enable = true.";
-        }
-      ];
-    }
-
-    (lib.mkIf cfg.cli.enable {
+    (lib.mkIf cfg.enable {
       home = {
         packages = [
           pkgs.archon
@@ -431,7 +403,7 @@ in
       };
     })
 
-    (lib.mkIf (cfg.cli.enable && cfg.serve.enable) {
+    (lib.mkIf cfg.enable {
       # serve 资产按 upstream 的固定目录布局放进 ARCHON_HOME；指向 Nix store，
       # 命中 existsSync 后 serve.ts 不再联网下载 server/web-dist。
       # 同时列入 home.packages，让 size gate 也量到它的 closure。
@@ -448,33 +420,10 @@ in
       };
     })
 
-    (lib.mkIf (cfg.cli.enable && pkgs.stdenv.hostPlatform.isLinux) {
+    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) {
       systemd.user = {
         services = {
-          archon-wake = lib.mkIf cfg.wake.enable {
-            Unit = {
-              Description = "Archon wake (continue paused runs and observe triggers)";
-              # 入口脚本 source hm-session-vars.sh，secret 文件由 sops-nix 生成。
-              After = [ "sops-nix.service" ];
-            };
-            Service = {
-              ExecStart = lib.getExe wakeScript;
-              Restart = "always";
-              RestartSec = 10;
-              WorkingDirectory = homeDir;
-              Environment = [ "HOME=${homeDir}" ];
-              # wake 每 5s 往 stdout 打一行进度（0 continuation(s) accepted），CLI 没有
-              # 日志级别开关；LogFilterPatterns 只支持 system service，不支持 user unit。
-              # 丢弃 stdout，stderr 错误仍进 journal。
-              StandardOutput = "null";
-              StandardError = "journal";
-            }
-            // lib.optionalAttrs (cfg.memoryHigh != null) { MemoryHigh = cfg.memoryHigh; }
-            // lib.optionalAttrs (cfg.memoryMax != null) { MemoryMax = cfg.memoryMax; };
-            Install.WantedBy = [ "default.target" ];
-          };
-
-          archon-serve = lib.mkIf cfg.serve.enable {
+          archon-serve = {
             Unit = {
               Description = "Archon serve (web console, API and continuation host)";
               After = [ "sops-nix.service" ];
@@ -533,25 +482,9 @@ in
       };
     })
 
-    (lib.mkIf (cfg.cli.enable && pkgs.stdenv.hostPlatform.isDarwin) {
+    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
       launchd.agents = {
-        archon-wake = lib.mkIf cfg.wake.enable {
-          enable = true;
-          domain = "user";
-          config = {
-            Label = "local.archon.wake";
-            ProgramArguments = [ (lib.getExe wakeScript) ];
-            RunAtLoad = true;
-            KeepAlive = true;
-            ThrottleInterval = 10;
-            WorkingDirectory = homeDir;
-            StandardOutPath = "/dev/null";
-            StandardErrorPath = "${homeDir}/Library/Logs/archon-wake.log";
-            EnvironmentVariables.HOME = homeDir;
-          };
-        };
-
-        archon-serve = lib.mkIf cfg.serve.enable {
+        archon-serve = {
           enable = true;
           domain = "user";
           config = {

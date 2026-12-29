@@ -17,9 +17,10 @@ in
         "server"
         "worker"
       ];
+      default = "worker";
       description = ''
         server: UI, API, scheduler and coordinator in one `dagu start-all` process (Linux only).
-        worker: executes runs dispatched by a coordinator.
+        worker: executes runs dispatched by a coordinator (default).
       '';
     };
 
@@ -78,10 +79,8 @@ in
 
       labels = mkOption {
         type = types.attrsOf types.str;
-        default = {
-          host = hostMeta.hostName;
-        };
-        description = "Worker labels matched by DAG worker_selector and nodes selectors (worker role); defaults to { host = <node>; }.";
+        default = { };
+        description = "Extra worker labels matched by DAG worker_selector and nodes selectors (worker role); merged over the default `host = <node>` label.";
       };
     };
 
@@ -104,6 +103,10 @@ in
       isWorker = cfg.role == "worker";
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      workerLabels = {
+        host = hostMeta.hostName;
+      }
+      // cfg.worker.labels;
 
       dagFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".yml" name) (
         builtins.readDir ./dagu
@@ -204,7 +207,8 @@ in
         }
         // lib.optionalAttrs isWorker {
           worker = {
-            inherit (cfg.worker) coordinators labels id;
+            inherit (cfg.worker) coordinators id;
+            labels = workerLabels;
           };
         }
         // lib.optionalAttrs (cfg.allowedHosts != [ ]) {
