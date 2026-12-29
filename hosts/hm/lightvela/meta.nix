@@ -19,7 +19,6 @@
 
   deploy = {
     driver = "ansible-hm";
-    auto = false;
   };
 
   tailscale = {

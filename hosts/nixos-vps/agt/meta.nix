@@ -38,7 +38,6 @@
 
   deploy = {
     auto = true;
-    hydraJob = true;
   };
 
   ssh.multiplex = true;

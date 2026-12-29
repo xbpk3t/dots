@@ -32,7 +32,6 @@
 
   deploy = {
     remoteBuild = true;
-    auto = false;
   };
 
   # bootstrap 后 SSH 目标：luck + 公网 IP（root 密码登录仅用于首次建用户）。

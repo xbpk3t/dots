@@ -34,7 +34,6 @@
 
   deploy = {
     auto = true;
-    hydraJob = true;
   };
 
   nezha.hub = true;

@@ -37,7 +37,6 @@ in
     # 1 vCPU / 1 GiB: never build closures on the target.
     remoteBuild = false;
     auto = true;
-    hydraJob = true;
   };
 
   singbox = {
