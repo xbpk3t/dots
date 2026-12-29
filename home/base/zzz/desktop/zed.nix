@@ -2,12 +2,18 @@
   pkgs,
   config,
   lib,
+  mylib,
   ...
 }:
 let
   cfg = config.modules.desktop.zed;
   lspPackages = config.modules.langs.lsp.packages;
-  # excludeLanguageServer = name: "!${name}";
+  g = mylib.pkgsMeta { inherit pkgs; };
+  lspServerNames =
+    path:
+    lib.optionals (lib.attrByPath ([ "modules" ] ++ path ++ [ "enable" ]) false config) (
+      map (p: p.pname) (lib.attrByPath path [ ] g)
+    );
   fontFeatures = {
     calt = false;
     liga = false;
@@ -19,35 +25,11 @@ let
 
   enabledExts = [
     "nix"
-    "rst"
-    "basher"
     "catppuccin-icons"
-    "git-firefly"
     "markdown-oxide"
-    # "snippets"
     "toml"
-    # "typos"
-    "zig"
-    # "golangci-lint"
-    "just"
     "nu"
-    "scss"
-    "svelte"
     "lua"
-    # "tsgo"
-    "ini"
-    "astro"
-    "docker-compose"
-    "html"
-    "vue"
-    "dockerfile"
-    "make"
-    "sql"
-    "terraform"
-    "comment"
-    "log"
-    "mermaid"
-    "plantuml"
   ];
   disabledExts = [
     "biome"
@@ -55,7 +37,6 @@ let
     "oxc"
   ];
   exts = lib.genAttrs enabledExts (_: true) // lib.genAttrs disabledExts (_: false);
-  autoUpdateExts = lib.genAttrs enabledExts (_: true);
 
   settings = {
     theme = "Monokai-Z";
@@ -77,19 +58,10 @@ let
     redact_private_values = true;
 
     file_types = {
-      Dockerfile = [
-        "Dockerfile"
-        "Dockerfile.*"
-      ];
       JSON = [
         "json"
         "jsonc"
         "*.code-snippets"
-      ];
-      "Ini" = [
-        ".env"
-        ".env.*"
-        "*.env"
       ];
     };
 
@@ -360,7 +332,7 @@ let
     ];
 
     auto_install_extensions = exts;
-    auto_update_extensions = autoUpdateExts;
+    auto_update_extensions = lib.genAttrs enabledExts (_: false);
 
     inlay_hints = {
       enabled = true;
@@ -369,12 +341,22 @@ let
     languages = {
       Markdown = {
         document_symbols = "on";
+        language_servers = lspServerNames [
+          "langs"
+          "markdown"
+          "lsp"
+        ];
+      };
+
+      TOML = {
+        language_servers = lspServerNames [
+          "langs"
+          "toml"
+          "format"
+        ];
       };
 
       Nix = {
-        # language_servers = [
-        #   "nil"
-        # ];
         enable_language_server = false;
         format_on_save = "on";
         formatter = {
@@ -391,12 +373,7 @@ let
         format_on_save = "off";
         use_on_type_format = false;
         tab_size = 2;
-        # language_servers = [
-        #   "yaml-language-server"
-        #   (excludeLanguageServer "docker-compose")
-        # ];
-        # formatter = "language_server";
-        enable_language_server = false;
+        language_servers = [ "yaml-language-server" ];
       };
 
       JSON = {
@@ -434,30 +411,25 @@ let
       };
 
       Go = {
-        # language_servers = [
-        #   "..."
-        #
-        #   "gopls"
-        #
-        #   "golangci-lint"
-        # ];
+        enable_language_server = false;
+      };
+
+      Lua = {
+        enable_language_server = false;
+      };
+
+      EmmyLuadoc = {
+        enable_language_server = false;
+      };
+
+      Nu = {
         enable_language_server = false;
       };
 
       Python = {
         tab_size = 4;
         format_on_save = "off";
-        # formatter = {
-        #   language_server = {
-        #     name = "ruff";
-        #   };
-        # };
         enable_language_server = false;
-
-        # language_servers = [
-        #   "pyright"
-        #   "ruff"
-        # ];
       };
 
       JavaScript = {
@@ -472,6 +444,7 @@ let
         };
         format_on_save = "on";
         tab_size = 2;
+        enable_language_server = false;
       };
 
       TypeScript = {
@@ -483,88 +456,48 @@ let
           show_other_hints = true;
           show_type_hints = true;
         };
-        # language_servers = [
-        #   "typescript-ls"
-        #   "!vtsls"
-        #   "!typescript-language-server"
-        #   "..."
-        # ];
         enable_language_server = false;
       };
 
       TSX = {
-        # language_servers = [
-        #   "typescript-ls"
-        #   "!vtsls"
-        #   "!typescript-language-server"
-        #   "..."
-        # ];
         enable_language_server = false;
       };
     };
 
     lsp = {
-      #       nil = {
-      #         settings = {
-      #           nix = {
-      #             flake = {
-      #               autoArchive = true;
-      #               autoEvalInputs = false;
-      #             };
-      #           };
-      #         };
-      #       };
-
-      #       typescript-ls = {
-      #         settings = {
-      #           package_version = "7.0.2";
-      #         };
-      #       };
-
-      #       yaml-language-server = {
-      #         settings = {
-      #           yaml = {
-      #             format = {
-      #               enable = true;
-      #               printWidth = 3000;
-      #               bracketSpacing = false;
-      #             };
-      #             schemas = {
-      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
-      #                 [
-      #                   "**/zzz/references/**/*.yml"
-      #                   "**/.worktrees/**/zzz/references/**/*.yml"
-      #                 ];
-      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
-      #                 [
-      #                   "**/data/gh/**/*.yml"
-      #                 ];
-      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
-      #                 [
-      #                   "**/data/goods/**/*.yml"
-      #                   "**/data/goods/**/.*.yml"
-      #                 ];
-      #               "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
-      #                 [
-      #                   "**/data/books/**/*.yml"
-      #                   "**/data/ntl/**/*.yml"
-      #                 ];
-      #             };
-      #             schemaStore.enable = false;
-      #           };
-      #         };
-      #       };
-
-      #       tailwindcss-language-server = {
-      #         settings = {
-      #           classAttributes = [
-      #             "class"
-      #             "className"
-      #             "ngClass"
-      #             "styles"
-      #           ];
-      #         };
-      #       };
+      yaml-language-server = {
+        settings = {
+          yaml = {
+            format = {
+              enable = true;
+              printWidth = 3000;
+              bracketSpacing = false;
+            };
+            schemas = {
+              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/cmd/skx/schema/prpt.schema.json" =
+                [
+                  "**/zzz/references/**/*.yml"
+                  "**/.worktrees/**/zzz/references/**/*.yml"
+                ];
+              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/gh.schema.json" =
+                [
+                  "**/data/gh/**/*.yml"
+                ];
+              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/goods.schema.json" =
+                [
+                  "**/data/goods/**/*.yml"
+                  "**/data/goods/**/.*.yml"
+                ];
+              "https://raw.githubusercontent.com/xbpk3t/docs-alfred/refs/heads/main/internal/gh/schema/books.schema.json" =
+                [
+                  "**/data/books/**/*.yml"
+                  "**/data/ntl/**/*.yml"
+                ];
+            };
+            schemaStore.enable = false;
+          };
+        };
+      };
     };
   };
 
