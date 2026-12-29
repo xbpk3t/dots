@@ -70,7 +70,7 @@ applyTo: "**"
 
 ### VPS 部署
 
-- NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push / deploy-rs，sm/hm/darwin 不走该链路。
+- NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push，sm/hm/darwin 不走该链路。
 - `require-sigs = true` 不能关闭；签名私钥只在 dev niks3（sops），不下发开发机；手动补推必须经 niks3（服务端签名），`--no-check-sigs` 仅明确紧急时一次性用。
 - comin 暂停用 `comin suspend`，不要 `systemctl stop comin`；健康检查排障用 `--check`（直接跑会执行回滚）；comin 只 switch 不 boot，内核/initrd 变更需人工重启。
 
