@@ -81,7 +81,6 @@
       logind.enable = true;
       ntp.enable = true;
       openssh.enable = true;
-      system-packages.enable = true;
       vm.enable = true;
     };
 
