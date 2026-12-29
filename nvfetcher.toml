@@ -173,3 +173,17 @@ src.github = "jackwener/OpenCLI"
 src.from_pattern = "^v"
 src.to_pattern = ""
 fetch.url = "https://raw.githubusercontent.com/jackwener/OpenCLI/v$ver/package-lock.json"
+
+# yayamlls: Go YAML LSP；release tarball 根目录含 yayamlls 二进制与文档。
+# 两个平台分开建 entry，由 pkgs/yayamlls 按 hostPlatform 选。
+[yayamlls-x86_64-linux]
+src.github = "home-operations/yayamlls"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/home-operations/yayamlls/releases/download/$ver/yayamlls_$ver_linux_amd64.tar.gz"
+
+[yayamlls-aarch64-darwin]
+src.github = "home-operations/yayamlls"
+src.from_pattern = "^v"
+src.to_pattern = ""
+fetch.url = "https://github.com/home-operations/yayamlls/releases/download/$ver/yayamlls_$ver_darwin_arm64.tar.gz"

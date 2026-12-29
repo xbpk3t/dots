@@ -63,4 +63,11 @@ in
       ryl-aarch64-darwin
       ;
   };
+
+  yayamlls = pkgs.callPackage ./yayamlls {
+    inherit (sources)
+      yayamlls-x86_64-linux
+      yayamlls-aarch64-darwin
+      ;
+  };
 }

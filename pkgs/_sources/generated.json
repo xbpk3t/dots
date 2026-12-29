@@ -403,5 +403,35 @@
             "url": "https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-x86_64-unknown-linux-musl.tar.gz"
         },
         "version": "0.31.0"
+    },
+    "yayamlls-aarch64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "yayamlls-aarch64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-0QI2VtoYfiMXhA2vgNpNQJ+oBGfB+lvsEsBeZrU5gAA=",
+            "type": "url",
+            "url": "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_arm64.tar.gz"
+        },
+        "version": "0.3.3"
+    },
+    "yayamlls-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "yayamlls-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-1xU4je3Rs3SpNXAGx0cDu/cugHhFtS0QeE1yxHdDWVQ=",
+            "type": "url",
+            "url": "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz"
+        },
+        "version": "0.3.3"
     }
 }

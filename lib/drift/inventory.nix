@@ -212,6 +212,16 @@
     reason = "upstream publishes prebuilt binaries; local package kept until nixpkgs lands ryl";
   };
 
+  yayamlls-package = {
+    kind = "package";
+    track = "nixpkgs";
+    subject = "yayamlls";
+    marker = "yayamlls";
+    source = "pkgs/yayamlls/default.nix";
+    status = "candidate";
+    reason = "upstream publishes prebuilt Go binaries; local package kept until nixpkgs lands yayamlls";
+  };
+
   opencli-package = {
     kind = "package";
     track = "nixpkgs";

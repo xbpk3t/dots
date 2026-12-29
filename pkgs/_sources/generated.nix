@@ -222,4 +222,20 @@
       sha256 = "sha256-RjT+K5hrOyLznlzE9fLF4Auyr0xIYaoMClxyHaURSfA=";
     };
   };
+  yayamlls-aarch64-darwin = {
+    pname = "yayamlls-aarch64-darwin";
+    version = "0.3.3";
+    src = fetchurl {
+      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_arm64.tar.gz";
+      sha256 = "sha256-0QI2VtoYfiMXhA2vgNpNQJ+oBGfB+lvsEsBeZrU5gAA=";
+    };
+  };
+  yayamlls-x86_64-linux = {
+    pname = "yayamlls-x86_64-linux";
+    version = "0.3.3";
+    src = fetchurl {
+      url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz";
+      sha256 = "sha256-1xU4je3Rs3SpNXAGx0cDu/cugHhFtS0QeE1yxHdDWVQ=";
+    };
+  };
 }
