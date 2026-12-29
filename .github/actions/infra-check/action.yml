@@ -1,5 +1,5 @@
 name: infra-check
-description: Run terranix freshness + actionlint + tofu fmt/validate (caller runs nix-ci first)
+description: Generate terranix output + actionlint + tofu fmt/validate (caller runs nix-ci first)
 
 runs:
   using: composite

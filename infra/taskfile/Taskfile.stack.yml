@@ -13,6 +13,21 @@ tasks:
     cmds:
       - terramate list --tags "{{.EFFECTIVE_TAG}}"
 
+  _generate:
+    desc: "生成单个 STACK、TAG 或全部 stack 的 generated.tf.json"
+    internal: true
+    vars:
+      STACK: '{{.STACK | default ""}}'
+      TAG: '{{.TAG | default ""}}'
+    dir: "{{.TASKFILE_DIR}}/../.."
+    preconditions:
+      - sh: 'test -z "{{.STACK}}" || test -f "{{.STACK}}/terranix.nix"'
+        msg: "STACK 必须是含 terranix.nix 的 stack 路径，例如 infra/stacks/cloudflare/lucc.dev/dns"
+    cmds:
+      - >-
+        nix shell --inputs-from . nixpkgs#nushell
+        -c nu taskfile/.nu/infra/terranix.nu --stack "{{.STACK}}" --tag "{{.TAG}}"
+
   validate:
     desc: "对单个 stack 做 tofu validate"
     summary: |
@@ -27,6 +42,10 @@ tasks:
       - sh: test -d "{{.USER_WORKING_DIR}}/$STACK"
         msg: "STACK 必须是相对仓库根目录的有效路径，例如 infra/stacks/cloudflare/lucc.dev/dns"
     cmds:
+      - task: _generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
       - rm -rf .terraform
       - tofu init -backend=false -input=false
       - tofu validate
@@ -88,6 +107,10 @@ tasks:
       TF_VAR_TS_OAUTH_CLIENT_ID: '{{.TS_OAUTH_CLIENT_ID | default ""}}'
       TF_VAR_TS_OAUTH_SECRET: '{{.TS_OAUTH_SECRET | default ""}}'
     cmds:
+      - task: _generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
       - tofu init -reconfigure -input=false
       - tofu plan -input=false {{.PLAN_FLAGS}}
 
@@ -131,6 +154,10 @@ tasks:
       TF_VAR_TS_OAUTH_CLIENT_ID: '{{.TS_OAUTH_CLIENT_ID | default ""}}'
       TF_VAR_TS_OAUTH_SECRET: '{{.TS_OAUTH_SECRET | default ""}}'
     cmds:
+      - task: _generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
       - tofu init -reconfigure -input=false
       - |
         set +e
@@ -175,6 +202,10 @@ tasks:
       TF_VAR_TS_OAUTH_CLIENT_ID: '{{.TS_OAUTH_CLIENT_ID | default ""}}'
       TF_VAR_TS_OAUTH_SECRET: '{{.TS_OAUTH_SECRET | default ""}}'
     cmds:
+      - task: _generate
+        vars:
+          STACK: ""
+          TAG: "{{.TAG}}"
       - terramate run --tags "{{.TAG}}" -- tofu init -reconfigure -input=false
       - terramate run --tags "{{.TAG}}" -- tofu plan -input=false
 
@@ -220,6 +251,10 @@ tasks:
       TF_VAR_TS_OAUTH_CLIENT_ID: '{{.TS_OAUTH_CLIENT_ID | default ""}}'
       TF_VAR_TS_OAUTH_SECRET: '{{.TS_OAUTH_SECRET | default ""}}'
     cmds:
+      - task: _generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
       - tofu init -reconfigure -input=false
       - tofu apply {{.APPLY_FLAGS}}
 
@@ -244,5 +279,9 @@ tasks:
       AWS_ACCESS_KEY_ID: "{{.R2_ACCESS_KEY_ID}}"
       AWS_SECRET_ACCESS_KEY: "{{.R2_SECRET_ACCESS_KEY}}"
     cmds:
+      - task: _generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
       - tofu init -reconfigure -input=false
       - tofu state rm '{{.ADDRESS}}'

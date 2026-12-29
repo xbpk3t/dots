@@ -19,7 +19,7 @@ applyTo: "infra/**"
 - 预览 / 应用 / 校验：`task tf:plan` / `task tf:apply` / `task tf:validate`；本地全量检查 `task tf:check`。
 - stack 目录唯一约定 `infra/stacks/<provider>/<service>/`；每个 stack 独立 root module/state；新增 stack 优先 terranix，默认不引入新 HCL。
 - R2 stateKey 保留历史 `homelab/` 前缀，不随目录扁平化而改名（避免迁移 state）。
-- 所有 stack 的 `terranix.nix` 是唯一手写源；`terraform fmt` / `tflint` / `terraform-ls` 不适用，用 `tofu validate` / `tofu plan` / `task tf:check` 验证。
+- 所有 stack 的 `terranix.nix` 是唯一手写源；`generated.tf.json` 按需生成且不入库（被 `.gitignore` 忽略），stack 任务与 `task tf:check` 会自动生成；`terraform fmt` / `tflint` / `terraform-ls` 不适用，用 `tofu validate` / `tofu plan` / `task tf:check` 验证。
 - R2 state bucket `luck-dotfiles-opentofu-state` 是 bootstrap resource，不放进任何 stack；改 `hosts/**/meta.nix` 或 `infra/facts.nix` 后重跑 `task tf:terranix`。
 - CI：PR 跑只读 `tf-plan`；merge main 默认不自动 apply（仅 `INFRA_AUTO_APPLY=true` 或手动 `workflow_dispatch`）；scheduled drift plan exit 2 表示漂移，先确认再 apply。
 - 所有权红线：`music.lucc.dev` 归 Workers stack，`docs/blog.lucc.dev` 归 docs repo；同一 hostname 不得双写。
@@ -33,4 +33,4 @@ applyTo: "infra/**"
 
 ### must not
 
-- 不手改各 stack 的 `generated.tf.json`：由同目录 `terranix.nix` 生成，改完跑 `task tf:terranix`。
+- 不手改各 stack 的 `generated.tf.json`：由同目录 `terranix.nix` 按需生成、不入库；需要重建跑 `task tf:terranix`（`STACK=...` 可只生成单个）。

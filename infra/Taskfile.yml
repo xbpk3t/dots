@@ -94,43 +94,29 @@ tasks:
           DATE: "{{.DATE}}"
 
   terranix:
-    desc: "生成所有 terranix stack 的 Terraform JSON"
+    desc: "生成 terranix stack 的 Terraform JSON（全部或单个 STACK）"
     summary: |
       task tf:terranix
-    dir: "{{.TASKFILE_DIR}}/.."
+      task tf:terranix STACK=infra/stacks/cloudflare/account/d1
+    vars:
+      STACK: '{{.STACK | default ""}}'
     cmds:
-      - |
-        set -euo pipefail
-        nix develop .#infra --command bash -c '
-          set -euo pipefail
-          for src in $(find infra/stacks -name terranix.nix | sort); do
-            out=$(dirname "$src")/generated.tf.json
-            echo "==> $src"
-            tmp=$(mktemp "$out.XXXXXX")
-            trap "rm -f \"$tmp\"" EXIT
-            terranix --with-nulls "$src" | jq -S . > "$tmp"
-            mv "$tmp" "$out"
-            trap - EXIT
-          done
-        '
+      - task: stack:_generate
+        vars:
+          STACK: "{{.STACK}}"
+          TAG: ""
 
   check:
-    desc: "本地校验 infra（terranix freshness + actionlint + fmt/validate）"
+    desc: "本地校验 infra（生成 terranix + actionlint + fmt/validate）"
     summary: |
       nix develop .#infra
       task tf:check
     dir: "{{.TASKFILE_DIR}}/.."
     cmds:
-      - |
-        set -euo pipefail
-        nix develop .#infra --command bash -c '
-          set -euo pipefail
-          for src in $(find infra/stacks -name terranix.nix | sort); do
-            out=$(dirname "$src")/generated.tf.json
-            echo "==> $src"
-            terranix --with-nulls "$src" | jq -S . | diff -u "$out" -
-          done
-        '
+      - task: stack:_generate
+        vars:
+          STACK: ""
+          TAG: ""
       - actionlint -config-file .github/linters/actionlint.yaml .github/workflows/*.yml
       - |
         set -euo pipefail
