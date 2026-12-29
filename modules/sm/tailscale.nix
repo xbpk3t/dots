@@ -10,7 +10,7 @@
 # 原理：tailscale set --advertise-exit-node / --hostname 是幂等且持久化的
 # daemon 偏好（写进 /var/lib/tailscale 的 daemon 状态，重启不丢）。所以只需一个 oneshot
 # 在每次 sm switch 时把它再确认一遍；tailscaled 未就绪时命令失败也不应阻塞
-# 激活（用 systemd `-` 前缀忽略退出码），避免触发 magicRollback 误伤。
+# 激活（用 systemd `-` 前缀忽略退出码），避免激活被误判失败。
 #
 # 授权侧（谁被允许走这个出口）归 TF 的 tailscale_acl 控制面管，本模块不管。
 # sm 模块本身只负责广告和设备名。

@@ -28,7 +28,8 @@ let
     };
 
   fleet = import ../../../../../lib/fleet { inherit lib; };
-  serviceDomains = import ../../../../../lib/meta/facts/service-domains.nix;
+  svc = import ../../../../../lib/meta/facts/svc.nix;
+  svcView = import ../../../../../lib/meta/deriv/svc.nix { inherit lib; };
   derpRecords = lib.mapAttrs' (
     _name: node:
     lib.nameValuePair node.derper.dnsKey (mkRecord {
@@ -133,7 +134,7 @@ let
 
   relayRecords = {
     llm = mkRecord {
-      name = "llm.${facts.cloudflare.zone_name}";
+      name = svc.services.magpie.domain;
       type = "A";
       content = fleet.nodes."nixos-vps-agt".tailscale.ip;
       proxied = false;
@@ -150,7 +151,7 @@ let
       proxied = false;
       comment = "Dev UI ${name} (tailnet relay)";
     })
-  ) serviceDomains.devUi;
+  ) svcView.devUi;
 
   recordLayers = [
     {
@@ -186,8 +187,6 @@ assert lib.assertMsg (duplicateRecordKeys == [ ])
 assert lib.assertMsg (
   records.root.type == "AAAA" && records.root.content == "100::" && records.root.proxied
 ) "dns terranix: root record must stay the proxied AAAA placeholder for the Worker route";
-assert lib.assertMsg (serviceDomains.zone == facts.cloudflare.zone_name)
-  "dns terranix: service-domains zone ${serviceDomains.zone} != cloudflare zone ${facts.cloudflare.zone_name}";
 {
   terraform = infraLib.mkTerraform {
     stateKey = "homelab/cloudflare/lucc.dev/dns/terraform.tfstate";

@@ -11,21 +11,10 @@ let
   inherit (globals.networking) nameservers;
   linuxFonts = (import ../../../../modules/fonts.nix { inherit pkgs; }).linux;
   devIp = mylib.fleet.nodes."nixos-vps-dev".tailscale.ip;
-  serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
-  extraUiHosts = lib.attrValues serviceDomains.devUi;
-  caddyfile =
-    lib.replaceStrings
-      [
-        "dev-tailnet-ip"
-        "ui-site-placeholder.invalid"
-        "ui-host-placeholder.invalid"
-      ]
-      [
-        devIp
-        (lib.concatStringsSep ", " extraUiHosts)
-        (lib.concatStringsSep " " extraUiHosts)
-      ]
-      (builtins.readFile ../Caddyfile);
+  inherit (mylib) svc;
+  magpieDomain = svc.services.magpie.domain;
+  extraUiHosts = lib.attrValues mylib.svcView.devUi;
+  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ../Caddyfile);
 in
 {
   imports = [
@@ -84,13 +73,13 @@ in
       443
     ];
   };
-  security.acme.certs."llm.lucc.dev" = {
+  security.acme.certs."${magpieDomain}" = {
     email = mail;
     dnsProvider = "cloudflare";
     environmentFile = config.sops.secrets.ACME_CF_ENV.path;
     extraDomainNames = [
-      "rsshub.lucc.dev"
-      "as.lucc.dev"
+      svc.services.rsshub.domain
+      svc.services.openlist.domain
     ]
     ++ extraUiHosts;
     group = "caddy";
@@ -104,10 +93,10 @@ in
   };
 
   systemd = {
-    # 首次启动时 Caddy 不能早于证书；acme-llm.lucc.dev.service 由 security.acme 生成。
+    # 首次启动时 Caddy 不能早于证书；acme-<cert>.service 由 security.acme 生成。
     services.caddy = {
-      after = [ "acme-llm.lucc.dev.service" ];
-      wants = [ "acme-llm.lucc.dev.service" ];
+      after = [ "acme-${magpieDomain}.service" ];
+      wants = [ "acme-${magpieDomain}.service" ];
 
       serviceConfig = mylib.systemdHardening // {
         MemoryHigh = "192M";

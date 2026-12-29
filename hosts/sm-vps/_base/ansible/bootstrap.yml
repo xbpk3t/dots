@@ -152,18 +152,18 @@
       when: sm_ts_authkey_src | length > 0
       register: ts_authkey_pushed
 
-    # deploy-rs 激活前置（bootstrap 声明）：
-    #   - sudo secure_path 含 nix（deploy-rs 用 sudo root 激活，PATH 被重置）
+    # 远程激活前置（bootstrap 声明）：
+    #   - sudo secure_path 含 nix（sudo root 激活时 PATH 被重置）
     #   - /etc/environment 含 nix（ssh-ng 的非登录 shell 需要）
-    # 这两条不在，deploy-rs 激活会 nix-env: command not found（Phase 8 实测坑）。
-    - name: 2n deploy-rs 前置：sudo secure_path 加 nix（幂等）
+    # 这两条不在，激活会 nix-env: command not found（Phase 8 实测坑）。
+    - name: 2n 激活前置：sudo secure_path 加 nix（幂等）
       ansible.builtin.copy:
         dest: /etc/sudoers.d/99-nix-path
         content: 'Defaults secure_path="/nix/var/nix/profiles/default/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"'
         mode: "0440"
         validate: "visudo -cf %s"
 
-    - name: 2o deploy-rs 前置：/etc/environment 加 nix PATH（幂等，替换已有 PATH 行）
+    - name: 2o 激活前置：/etc/environment 加 nix PATH（幂等，替换已有 PATH 行）
       ansible.builtin.lineinfile:
         path: /etc/environment
         regexp: '^PATH='
@@ -172,14 +172,14 @@
         mode: "0644"
         state: present
 
-- name: "P3  tailscale（luck 身份；HM/sm/sops 走 deploy-rs）"
+- name: "P3  tailscale（luck 身份）"
   hosts: sm_vps
   gather_facts: true
   tags: [bootstrap-p3, bootstrap-full]
   tasks:
-    - name: 3a 提示 HM/sm 首次激活走 deploy-rs（非阻塞）
+    - name: 3a 提示 HM/sm 首次激活不在本 playbook 范围（非阻塞）
       ansible.builtin.debug:
-        msg: "bootstrap 完成。HM/system-manager 激活走 deploy-rs: nix run --impure .#deploy-rs -- --skip-checks .#{{ inventory_hostname }} -- --impure"
+        msg: "bootstrap 完成。HM/system-manager 激活需另行执行。"
 
     - name: 3c tailscale 官方 repo 添加（幂等；deb822 格式）
       ansible.builtin.deb822_repository:
@@ -239,9 +239,9 @@
         - not tailscaled_state.stat.exists
         - ts_authkey_state.stat.exists
 
-    - name: 3f 提示 sops 验证走 deploy-rs smoke（非阻塞）
+    - name: 3f 提示 sops 验证后手动检查（非阻塞）
       ansible.builtin.debug:
-        msg: "sops 验证走 deploy-rs 后手动 SSH 检查（etc/unit/secret/tailnet/SSH）"
+        msg: "sops 验证后手动 SSH 检查（etc/unit/secret/tailnet/SSH）"
 
 - name: "P4  锁 sshd（root 身份；仅在 luck 已验证后）"
   hosts: sm_vps

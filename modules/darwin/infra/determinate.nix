@@ -62,7 +62,7 @@ in
           username
         ];
 
-        # 系统级 cache：确保 deploy-rs / nix run 也能命中
+        # 系统级 cache：确保 nix run / 手动部署也能命中
         inherit (cacheSettings) substituters;
         trusted-public-keys = cacheSettings.trustedPublicKeys;
 

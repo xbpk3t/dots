@@ -1,4 +1,6 @@
-llm.lucc.dev, rsshub.lucc.dev, as.lucc.dev, ui-site-placeholder.invalid {
+# 边缘入口：终结 TLS，archon 本地处理，其余按 Host 转给 dev 源站 Caddy。
+# 证书 SAN 由 security.acme 的 extraDomainNames 控制，这里不再重复列站点域名。
+:443 {
 	tls /var/lib/acme/llm.lucc.dev/fullchain.pem /var/lib/acme/llm.lucc.dev/key.pem
 	@tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
 	@archon host archon.lucc.dev
@@ -16,11 +18,8 @@ llm.lucc.dev, rsshub.lucc.dev, as.lucc.dev, ui-site-placeholder.invalid {
 }
 
 :80 {
-	@svc {
-		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
-		host llm.lucc.dev rsshub.lucc.dev as.lucc.dev ui-host-placeholder.invalid
-	}
-	handle @svc {
+	@tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+	handle @tailnet {
 		redir https://{host}{uri}
 	}
 	respond 403

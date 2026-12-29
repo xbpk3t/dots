@@ -50,7 +50,6 @@
       deja = {
         enable = true;
         sync.peers = [
-          "nixos-vps-dev"
           "macos-ws-mba"
           "hm-lightvela"
         ];
@@ -69,7 +68,7 @@
       # Archon 4G 机器同 dagu 限制：serve/cgroup 内含 panel 与节点子进程。
       archon = {
         enable = true;
-        serve.publicUrl = "https://archon.lucc.dev";
+        serve.publicUrl = mylib.svcView.url "archon";
         hostId = hostMeta.hostName;
         memoryHigh = "1000M";
         memoryMax = "1500M";

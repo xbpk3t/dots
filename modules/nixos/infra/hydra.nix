@@ -7,8 +7,6 @@
   ...
 }:
 let
-  ports = import ../../../lib/meta/facts/infra-ports.nix;
-
   cfg = config.modules.infra.hydra;
 
   devName = mylib.fleet.nodes."nixos-vps-dev".tailscale.hostname;
@@ -245,11 +243,11 @@ in
 
     port = lib.mkOption {
       type = lib.types.port;
-      default = ports.hydraPort;
-      defaultText = lib.literalExpression "ports.hydraPort";
+      default = mylib.svc.services.hydra.port;
+      defaultText = lib.literalExpression "mylib.svc.services.hydra.port";
       description = ''
         Hydra web UI / API port. 与 tailnet ACL 的 grant、以及 users 侧书签
-        共用 lib/meta/facts/infra-ports.nix 里的同一个常量。
+        共用 lib/meta/facts/svc.nix 里的同一个常量。
       '';
     };
 

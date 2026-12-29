@@ -40,7 +40,7 @@ def render-meta [family: string, machine: string, state_version: string]: nothin
 # TODO: 到货/入网后补齐下面几项：
 #   comments.online = true
 #   tailscale.ip = "<tailscale ip -4 的输出>"
-#   deploy = { remoteBuild = true; };   # 想远程部署才加
+#   deploy = { auto = true; };   # 想参与自动部署（comin/hydra）才加
 #   infra.nezha.agent.uuid：VPS base 默认开 nezha agent，没 uuid 会 eval 失败；
 #   用 `uuidgen` 生成一次后固定（dashboard 靠它去重）。若这台机器不跑 nezha，
 #   在 default.nix 里 mkForce 关掉 modules.infra.nezha.agent.enable。

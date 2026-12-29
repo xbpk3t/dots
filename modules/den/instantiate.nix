@@ -28,9 +28,8 @@ let
   # original attrset — same values as before strict mode.
   inherit (mylib.fleet) nodes;
   rawNode = host: nodes.${host.name} or host;
-  # globals is a typed den.schema.conf option (modules/den/globals.nix); the
-  # plain values live in lib/meta/facts/globals.nix so specialArgs and perSystem share one
-  # source without reading flake-parts config.
+  # globals 的唯一来源是 lib/meta/facts/globals.nix；specialArgs 与 perSystem
+  # 共用同一份纯值，不读取 flake-parts config。
   globals = import ../../lib/meta/facts/globals.nix;
 
   specialArgsLib = import ../../lib/special-args.nix {

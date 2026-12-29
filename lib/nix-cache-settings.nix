@@ -1,7 +1,7 @@
 { fleet }:
 let
-  ports = import ./meta/facts/infra-ports.nix;
-  inherit (ports) niks3Port;
+  svc = import ./meta/facts/svc.nix;
+  niks3Port = svc.services.niks3.port;
 
   # 用 tailnet IP 而不是域名：域名会引入一条 DNS 依赖，而 substituter 在
   # 每台机器每次 nix 操作的关键路径上，不值得为可读性付可用性代价。实测代价

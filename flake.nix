@@ -74,19 +74,9 @@ rec {
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    nixos-cli = {
-      url = "github:water-sucks/nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixos-facter = {
       url = "github:nix-community/nixos-facter";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    "deploy-rs" = {
-      url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     comin = {
@@ -127,8 +117,6 @@ rec {
         ./modules/den/aspects.nix
         ./modules/den/instantiate.nix
         inputs.nix-unit.modules.flake.default
-        ./modules/den/globals.nix
-        ./modules/den/ports.nix
         ./modules/den/schema.nix
         ./outputs
       ];

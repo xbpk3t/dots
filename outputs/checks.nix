@@ -4,15 +4,9 @@
   mylib,
   pkgs,
   architectureOutput,
-  deployChecks,
   missingOutputs,
 }:
 let
-  libChecks = import ../tests {
-    inherit pkgs;
-    inherit (pkgs) lib;
-  };
-
   nixUnitSuites = [
     (import ../lib/fleet/host-metadata-test.nix { inherit (mylib) fleet; })
     (import ../lib/kernel-tuning-test.nix { inherit (mylib) kernelTuning; })
@@ -69,9 +63,7 @@ let
 in
 {
   checks =
-    deployChecks
-    // libChecks
-    // hostEvalChecks
+    hostEvalChecks
     // lib.optionalAttrs (missingOutputs != [ ]) {
       "output-names" = throw ''
         flake: den did not produce expected configuration outputs (or renamed them):

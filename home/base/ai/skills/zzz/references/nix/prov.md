@@ -23,8 +23,8 @@ desc: prov VPS 刷机 runbook：磁盘/阶段/closure/构建/首启验收/失败
 ### must
 
 1. 先读 flake.nix、Taskfile、nixos-anywhere 脚本和目标 host 的 default/home/disko/hardware 配置，再动手。
-2. 刷机前必须确认 DISK 与 disko.nix 一致，并量 closure size；>1.7G 必须 system-only，再用 deploy-rs 推 home。
-3. 刷机后必须先 accept host key，再跑 deploy-rs。
+2. 刷机前必须确认 DISK 与 disko.nix 一致，并量 closure size；>1.7G 必须 system-only，再补 home。
+3. 刷机后必须先 accept host key，再跑部署。
 4. 临时改过的 builder/target nix.conf 必须在收尾恢复。
 
 ### must not
@@ -72,7 +72,7 @@ desc: prov VPS 刷机 runbook：磁盘/阶段/closure/构建/首启验收/失败
 
 ### first boot
 
-1. `ssh-keygen -R <IP>` 或 `StrictHostKeyChecking=accept-new`（刷机后 host key 变化；deploy-rs 非交互）。
+1. `ssh-keygen -R <IP>` 或 `StrictHostKeyChecking=accept-new`（刷机后 host key 变化）。
 2. 检查 `hostname -s`、`id luck`（1000/100）、`loginctl show-user luck | grep Linger=`（按 host 配置：dev/agt=yes；minimal/无 HM 如 rn2=no）、`/run/secrets` 和 `/run/user/1000/secrets`、`systemctl is-active sshd fail2ban`、`lsinitrd /boot/initrd | grep virtio`、`nixos-option system.stateVersion`。
 3. 检查 `/etc/fstab`：`grep -c NIXOS_SWAP /etc/fstab`、`findmnt --verify`、`swapon --show`；检查 `df -h /`。
 4. 从 host 配置读取要检查的关键服务（user/system 按 host 配置，不要写死）；如 agt 的 dagu、derper/tailscale、mihomo、nezha。
@@ -80,15 +80,14 @@ desc: prov VPS 刷机 runbook：磁盘/阶段/closure/构建/首启验收/失败
 
 ### deploy and recover
 
-1. 确认目标 host 已启用 `modules.infra.nix-tools.enable`；否则目标机 nix.conf 没有 flakes/cache，`remoteBuild=true` 会失败。
-2. 非交互 deploy：`nix run --impure .#deploy-rs -- --skip-checks .#<NODE> -- --impure`（push 模式的 Taskfile 入口已移除，agent 直接跑这条即可）。
-3. `remoteBuild` 是 per-node（meta.nix）；失败临时改 false，deploy 后恢复。agt 的 nix-daemon MemoryMax=2000M，目标机 build 大 closure 可能 OOM。
-4. HM 失败先查 `/home/luck` 权限；签名失败先确认 builder/target（VPS group 已有 require-sigs=false）；dbus-broker 用 deploy-rs `--boot` 或 `nixos-rebuild boot`，重启前检查 initrd；`--skip-checks` 不跳过 switchInhibitors。
-5. SSH 失联用云控制台 OrcaTerm/VNC；实例可销毁则用控制台重装 Ubuntu 兜底。
+1. 确认目标 host 已启用 `modules.infra.nix-tools.enable`；否则目标机 nix.conf 没有 flakes/cache。
+2. VPS 部署保持 `main → deploy → Hydra/niks3 → comin pull`，不要把 VPS 改成手动 push。
+3. HM 失败先查 `/home/luck` 权限；签名失败先确认 builder/target（VPS group 已有 require-sigs=false）；dbus-broker 用 `nixos-rebuild boot`，重启前检查 initrd。
+4. SSH 失联用云控制台 OrcaTerm/VNC；实例可销毁则用控制台重装 Ubuntu 兜底。
 
 ### wrap up
 
-1. 恢复 builder/target 临时 nix.conf、remoteBuild；删除临时 worktree。
+1. 恢复 builder/target 临时 nix.conf；删除临时 worktree。
 2. 保留已刷入的 commit（squash 后合并），不要 reset；只清理未刷入的 WIP。
 3. 按 output 模板报告；遗留项写进 issue。
 
@@ -106,7 +105,7 @@ desc: prov VPS 刷机 runbook：磁盘/阶段/closure/构建/首启验收/失败
 - closure size：<GB>；是否 system-only：
 - 首启验收：hostname / uid / linger / sops / sshd / firewall / virtio / fstab / disk
 - 角色服务：<从 host 配置读取>
-- deploy-rs：confirmed | failed（原因）
+- 部署：confirmed | failed（原因）
 - 临时变更是否恢复：
 - 遗留项：
 ```

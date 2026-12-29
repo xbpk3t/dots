@@ -69,15 +69,11 @@ let
         smHomeNames system ++ namesOfKind system "home"
       ) out.homeConfigurations)
     ];
-  currentSystem = builtins.currentSystem or null;
-
   deployOutputs = import ./deploy.nix {
     inherit
       config
-      inputs
       lib
       mylib
-      currentSystem
       ;
   };
 
@@ -109,17 +105,12 @@ assert lib.assertMsg (
           pkgs
           architectureOutput
           ;
-        deployChecks = deployOutputs.deployChecksFor system;
         missingOutputs = missingOutputsFor system;
       };
       ciTools = mylib.ciTools { inherit pkgs; };
     in
     {
-      apps = {
-        deploy-rs = inputs."deploy-rs".apps.${system}.deploy-rs;
-        default = inputs."deploy-rs".apps.${system}.default;
-      }
-      //
+      apps =
         lib.optionalAttrs
           (
             pkgs.stdenv.hostPlatform.isLinux
@@ -192,7 +183,6 @@ assert lib.assertMsg (
     };
 
     inherit (deployOutputs) deployRoutes;
-    inherit (deployOutputs) deploy;
     inherit (deployOutputs) hydraJobs;
 
     inherit (factOutputs) fleetFacts;

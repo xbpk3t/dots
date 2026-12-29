@@ -17,10 +17,6 @@
     notes = "腾讯云托管的 Vela 工作台。";
   };
 
-  deploy = {
-    driver = "ansible-hm";
-  };
-
   tailscale = {
     ip = "100.119.114.58";
     role = "vps";

@@ -1,6 +1,7 @@
 { lib }:
 let
   inherit (import ./common.nix { inherit lib; }) allNodes primaryHostForNode;
+  svc = import ../meta/facts/svc.nix;
 
   tailnetNodes = lib.filterAttrs (_: node: node ? tailscale && node.tailscale ? ip) allNodes;
 
@@ -45,7 +46,7 @@ let
     else
       builtins.head hubs;
 
-  nezhaDefaultPort = 8008;
+  nezhaDefaultPort = svc.services.nezha.port;
 
   nezhaServer =
     if nezhaHub == null then

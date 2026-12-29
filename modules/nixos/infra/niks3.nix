@@ -7,7 +7,6 @@
 }:
 let
   infraFacts = import ../../../infra/facts.nix;
-  ports = import ../../../lib/meta/facts/infra-ports.nix;
 
   cfg = config.modules.infra.niks3;
   cache = mylib.nixCacheSettings;
@@ -20,8 +19,8 @@ in
 
     port = lib.mkOption {
       type = lib.types.port;
-      default = ports.niks3Port;
-      defaultText = lib.literalExpression "ports.niks3Port";
+      default = mylib.svc.services.niks3.port;
+      defaultText = lib.literalExpression "mylib.svc.services.niks3.port";
       description = ''
         HTTP port of the niks3 server (socket-activated). 与 host 侧
         substituter 用的是同一个常量（lib/nix-cache-settings.nix）。

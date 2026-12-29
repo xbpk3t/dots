@@ -466,7 +466,7 @@ def check-local [
     }
 
     check-flake-visibility $flake
-    print '  · closure 门禁：nix path-info -S <toplevel>；>1.7G 先刷 system-only，再用 deploy-rs 推 home'
+    print '  · closure 门禁：nix path-info -S <toplevel>；>1.7G 先刷 system-only，再补 home'
     check-age-key $age_key
 }
 

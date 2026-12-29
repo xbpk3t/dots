@@ -1,21 +1,22 @@
 {
   config,
   lib,
+  mylib,
   pkgs,
   ...
 }:
 let
-  ports = import ../../../../lib/meta/facts/infra-ports.nix;
-  serviceDomains = import ../../../../lib/meta/facts/service-domains.nix;
+  inherit (mylib) svc;
+  devUi = mylib.svcView.devUi;
 
   uiUpstreams = {
     nezha = config.modules.infra.nezha.hub.port;
     gatus = config.modules.infra.gatus.port;
-    dagu = ports.daguWebPort;
+    dagu = svc.services.dagu.webPort;
   };
 
   uiMatchers = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: _: "	@ui_${name} host ${serviceDomains.devUi.${name}}") uiUpstreams
+    lib.mapAttrsToList (name: _: "	@ui_${name} host ${devUi.${name}}") uiUpstreams
   );
 
   uiHandles = lib.concatStringsSep "\n" (
@@ -61,8 +62,8 @@ in
 
       gatus = {
         enable = true;
-        # lucc.dev 已在 Resend 验证；用服务专用地址发信，收件人走全局身份邮箱。
-        from = "Gatus <gatus@lucc.dev>";
+        # 服务域名 zone 已在 Resend 验证；用服务专用地址发信，收件人走全局身份邮箱。
+        from = "Gatus <gatus@${svc.zone}>";
       };
       # 稳定 UUID：`uuidgen` 生成一次后固定，避免 hostname/FQDN 变化导致重复注册。
       nezha.agent.uuid = "2fe2025b-cc20-4e43-b0dc-d9d24c31fbe4";
@@ -73,13 +74,10 @@ in
   # 用 host Caddy（不是 Docker 容器）避免容器启动时 tailnet IP 尚未就绪导致
   # `100.101.189.7:8082` bind 失败；`:8082` 全接口 + 防火墙只放行 tailscale0，
   # 再加 remote_ip 兜底。8080 保留给 qbittorrent（见 home.nix）；8081 是 gatus。
-  # 3430 是 Magpie WebUI：Docker 发布到 tailnet IP 时走 userland-proxy，流量进 INPUT，
-  # 因此必须在 tailscale0 放行，否则从 tailnet 访问表现为 TCP closed。
   # dagu UI 只绑 127.0.0.1 经 dev Caddy 的 dagu.lucc.dev 暴露；只有 coordinator gRPC 走 tailnet。
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-    8082
-    ports.magpiePort
-    ports.daguCoordinatorPort
+    svc.services.devCaddy.port
+    svc.services.dagu.coordinatorPort
   ];
 
   services = {

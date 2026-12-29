@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  inputs,
   mylib,
   pkgs,
   ...
@@ -12,7 +11,7 @@ let
 in
 {
   options.modules.infra.nix-tools = {
-    enable = lib.mkEnableOption "Nix management tools (nixos-cli, cache settings, sudo env)";
+    enable = lib.mkEnableOption "Nix management tools (nh, cache settings, sudo env)";
 
     gc = {
       automatic = lib.mkOption {
@@ -71,12 +70,9 @@ in
     };
   };
 
-  # nixos-cli module import 必须在顶层，不能包在 mkIf 里（否则触发 "option `imports' does not exist"——imports 只认模块顶层字段）。
-  imports = [ inputs.nixos-cli.nixosModules.nixos-cli ];
-
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
-      inputs.nixos-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
+      nh
     ];
 
     nix = {
@@ -123,89 +119,6 @@ in
         ''
           ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --delete-generations +${toString cfg.gc.keepGenerations}
         '';
-
-    programs.nixos-cli = {
-      enable = true;
-      settings = {
-        use_nvd = true;
-        ignore_dirty_tree = true;
-
-        aliases = {
-          sw = [
-            "generation"
-            "switch"
-          ];
-          ls = [
-            "generation"
-            "list"
-          ];
-          gendiff = [
-            "generation"
-            "diff"
-          ];
-          rollback = [
-            "generation"
-            "rollback"
-          ];
-          gendel = [
-            "generation"
-            "delete"
-          ];
-          gendelall = [
-            "generation"
-            "delete"
-            "--all"
-          ];
-
-          build = [
-            "apply"
-            "--no-activate"
-            "--no-boot"
-            "--output"
-            "result"
-          ];
-          test = [
-            "apply"
-            "--no-boot"
-            "-y"
-          ];
-          boot = [
-            "apply"
-            "--no-activate"
-            "-y"
-          ];
-          dry = [
-            "apply"
-            "--dry"
-          ];
-          vm = [
-            "apply"
-            "--vm"
-          ];
-
-          opt = [ "option" ];
-          opts = [
-            "option"
-            "--non-interactive"
-          ];
-          man = [ "manual" ];
-        };
-
-        apply = {
-          imply_impure_with_tag = true;
-          use_git_commit_msg = true;
-          ignore_dirty_tree = true;
-          use_nom = true;
-        };
-      };
-
-      option-cache = {
-        # nixos-cli 当前通过 unsafeDiscardStringContext 生成 options cache，
-        # 在新版本 Nix 下会触发 builtins.derivation/options.json 的 context warning。
-        # 先关闭该缓存以消除 warning（不影响 nixos-cli 的核心 apply/build 能力）。
-        enable = false;
-      };
-    };
 
     security.sudo.extraConfig = ''
       Defaults env_keep += "NO_COLOR"

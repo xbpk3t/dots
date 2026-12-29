@@ -29,9 +29,7 @@ let
     ;
 
   # The fleet's primary human user comes from globals.identity (lib/meta/facts/globals.nix),
-  # never from meta.nix. The same values back the typed
-  # `den.schema.conf.globals` option (modules/den/globals.nix), so aspects and
-  # this file cannot drift. Additional users come from meta.nix `users.<name>`.
+  # never from meta.nix. Additional users come from meta.nix `users.<name>`.
 
   # Nodes that only produce a standalone Home Manager configuration.
   # Home-only nodes plus sm nodes: both need a standalone home entity

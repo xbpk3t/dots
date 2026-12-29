@@ -6,7 +6,7 @@ let
   fleet = import ../../../../lib/fleet { inherit lib; };
   tailscaleRoles = import ../../../../lib/meta/facts/tailscale.nix { inherit lib; };
 
-  ports = import ../../../../lib/meta/facts/infra-ports.nix;
+  svc = import ../../../../lib/meta/facts/svc.nix;
 
   phoneIp = "100.123.207.1";
 
@@ -74,21 +74,15 @@ let
       src = [ "agt" ];
       dst = [ "dev" ];
       ip = [
-        "8082"
-        (toString ports.daguCoordinatorPort)
+        (toString svc.services.devCaddy.port)
+        (toString svc.services.dagu.coordinatorPort)
       ];
     }
     # Dagu coordinator gRPC（dev）：mac worker 直连。
     {
       src = [ "tag:ws" ];
       dst = [ "dev" ];
-      ip = [ (toString ports.daguCoordinatorPort) ];
-    }
-    # Magpie WebUI（dev host Caddy）。个人设备直连 dev，不走 agt relay。
-    {
-      src = [ "tag:ws" ];
-      dst = [ "dev" ];
-      ip = [ (toString ports.magpiePort) ];
+      ip = [ (toString svc.services.dagu.coordinatorPort) ];
     }
     {
       src = [
@@ -96,7 +90,7 @@ let
         "tag:vps"
       ];
       dst = [ "dev" ];
-      ip = [ (toString ports.gatusPort) ];
+      ip = [ (toString svc.services.gatus.port) ];
     }
     {
       src = [ "tag:ws" ];
@@ -114,22 +108,22 @@ let
         "tag:ws"
       ];
       dst = [ "dev" ];
-      ip = [ (toString ports.niks3Port) ];
+      ip = [ (toString svc.services.niks3.port) ];
     }
     {
       src = [ "tag:ws" ];
       dst = [ "dev" ];
-      ip = [ (toString ports.hydraPort) ];
+      ip = [ (toString svc.services.hydra.port) ];
     }
     {
       src = [ "tag:vps" ];
       dst = [ "tag:svc" ];
-      ip = [ "8008" ];
+      ip = [ (toString svc.services.nezha.port) ];
     }
     {
       src = [ "macos-ws-mba" ];
       dst = [ "tag:svc" ];
-      ip = [ "8008" ];
+      ip = [ (toString svc.services.nezha.port) ];
     }
     {
       src = [ "nod-am" ];
@@ -201,11 +195,10 @@ let
           "tag:ws:22"
           "agt:80"
           "agt:443"
-          "dev:${toString ports.hydraPort}"
-          "dev:${toString ports.magpiePort}"
-          "dev:${toString ports.niks3Port}"
-          "dev:${toString ports.gatusPort}"
-          "dev:${toString ports.daguCoordinatorPort}"
+          "dev:${toString svc.services.hydra.port}"
+          "dev:${toString svc.services.niks3.port}"
+          "dev:${toString svc.services.gatus.port}"
+          "dev:${toString svc.services.dagu.coordinatorPort}"
         ];
         deny = [
           "tag:vps:80"
@@ -215,36 +208,34 @@ let
       {
         src = "agt";
         accept = [
-          "dev:8082"
-          "dev:${toString ports.daguCoordinatorPort}"
+          "dev:${toString svc.services.devCaddy.port}"
+          "dev:${toString svc.services.dagu.coordinatorPort}"
         ];
       }
       {
         src = "tag:vps";
         accept = [
           "tag:vps:22"
-          "tag:svc:8008"
+          "tag:svc:${toString svc.services.nezha.port}"
           "agt:80"
           "agt:443"
-          "dev:${toString ports.niks3Port}"
-          "dev:${toString ports.gatusPort}"
+          "dev:${toString svc.services.niks3.port}"
+          "dev:${toString svc.services.gatus.port}"
         ];
         deny = [
           "tag:ws:22"
-          "dev:${toString ports.hydraPort}"
-          "dev:${toString ports.magpiePort}"
+          "dev:${toString svc.services.hydra.port}"
         ];
       }
       {
         src = "macos-ws-mba";
-        accept = [ "tag:svc:8008" ];
+        accept = [ "tag:svc:${toString svc.services.nezha.port}" ];
       }
       {
         src = "tag:ci";
         accept = [ "agt:443" ];
         deny = [
-          "dev:8082"
-          "dev:${toString ports.magpiePort}"
+          "dev:${toString svc.services.devCaddy.port}"
           "tag:vps:22"
           "tag:ws:22"
         ];

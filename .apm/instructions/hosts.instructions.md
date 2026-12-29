@@ -47,8 +47,8 @@ applyTo: "hosts/**"
 - hm PA 三层边界：Platform 管 boot/sshd/apt，Nix 管 home 目标状态，Ansible 管 runtime transition。
 - `hosts/hm/_base/ansible` 与 `hosts/sm-vps/_base/ansible` 不可互换。
 - hm PA 支持契约仅 Linux + systemd + root + 持久 home + x86_64 + Debian/Ubuntu。
-- sm-vps `bootstrap.yml` 只做系统基础（用户/Nix/基础配置/可选 tailscale），不做 HM/sm switch，也不 rsync flake——这些归 deploy-rs。
-- WSL host 只做 NixOS system 配置：不挂 HM/home-core，不 import `hosts/nixos-vps`/disko/hardware，不走 deploy-rs。
+- sm-vps `bootstrap.yml` 只做系统基础（用户/Nix/基础配置/可选 tailscale），不做 HM/sm switch，也不 rsync flake。
+- WSL host 只做 NixOS system 配置：不挂 HM/home-core，不 import `hosts/nixos-vps`/disko/hardware。
 - WSL repo 放 ext4；首次改默认用户用 `nixos-rebuild boot`，不要 `switch`。
 - PA 退役或不再信任时，必须移除其 fleet master age key 并轮换 fleet key。
 

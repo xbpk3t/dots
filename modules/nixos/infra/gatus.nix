@@ -9,7 +9,6 @@
 }:
 let
   cfg = config.modules.infra.gatus;
-  ports = import ../../../lib/meta/facts/infra-ports.nix;
 
   autoHosts = lib.filter (name: (mylib.fleet.nodes.${name}.deploy or { }).auto or false) (
     lib.attrNames mylib.fleet.nodes
@@ -206,8 +205,8 @@ in
 
     port = lib.mkOption {
       type = lib.types.port;
-      default = ports.gatusPort;
-      defaultText = lib.literalExpression "ports.gatusPort";
+      default = mylib.svc.services.gatus.port;
+      defaultText = lib.literalExpression "mylib.svc.services.gatus.port";
       description = "Gatus web UI/API port (tailnet only).";
     };
 

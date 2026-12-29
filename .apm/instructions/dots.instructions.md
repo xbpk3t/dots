@@ -49,6 +49,8 @@ applyTo: "**"
 ### home
 
 - 跨平台配置放 `home/base/`，平台特有放 `home/darwin/` 或 `home/nixos/`；macOS 用 nix-darwin，NixOS 用 nixosSystem，非 NixOS Debian 用 system-manager（sm 轨）；同一份 HM 配置在不同平台可用包集合可能不同。
+- `home/**` 模块只声明参数 option，不得再声明 `options.modules.*.enable`；home 开关统一由 `lib/meta/facts/pkgs.nix` 的 `homeKeys` 登记、`home/pkgs.nix` 合并生成，模块读 `config.modules.<path>.enable`。
+- host 的根组 `enable` 会级联同组包 slice 与 home key；只需要子集时显式写子 key 或 `.enable = false` opt-out，不依赖隐式默认（新增 key 默认随根开关生效）。
 
 ### secrets
 
@@ -70,7 +72,7 @@ applyTo: "**"
 
 ### VPS 部署
 
-- NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push / deploy-rs，sm/hm/darwin 不走该链路。
+- NixOS VPS（dev/agt/rn2）走 `main` → `deploy` → Hydra/niks3 → comin pull；不要改回手动 push，sm/hm/darwin 不走该链路。
 - `require-sigs = true` 不能关闭；签名私钥只在 dev niks3（sops），不下发开发机；手动补推必须经 niks3（服务端签名），`--no-check-sigs` 仅明确紧急时一次性用。
 - comin 暂停用 `comin suspend`，不要 `systemctl stop comin`；健康检查排障用 `--check`（直接跑会执行回滚）；comin 只 switch 不 boot，内核/initrd 变更需人工重启。
 
