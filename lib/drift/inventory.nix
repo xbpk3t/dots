@@ -162,9 +162,7 @@
       "sing-box"
       "sm-firewall"
       "sm-nix-gc"
-      "sm-status-generator"
       "sm-tailscale-exitnode"
-      "sm-vps-managed-marker"
       "sops-install-secrets"
     ];
     source = "modules/sm";

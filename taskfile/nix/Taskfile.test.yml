@@ -55,8 +55,8 @@ tasks:
 
   sm:
     desc: "快速验证 sm system-manager 配置（仅评估，不 build）"
-    summary: "task nix:test:sm HOST=sm-vps-hk"
+    summary: "task nix:test:sm HOST=sm-vps-tc"
     vars:
-      HOST: '{{.HOST | default "sm-vps-hk"}}'
+      HOST: '{{.HOST | default "sm-vps-tc"}}'
     cmds:
       - nix eval --impure ".#systemConfigs.{{.HOST}}.config.build.toplevel.drvPath"

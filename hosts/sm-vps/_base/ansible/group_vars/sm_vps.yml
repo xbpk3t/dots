@@ -14,8 +14,6 @@ sm_bootstrap_packages:
 
 sm_shared: false
 
-sm_node: sm-vps-tc   # 覆盖：每台机器在 inventory 里设 sm_node=<hostname>
-
 sm_nix_trusted_users: "root {{ sm_user }}"
 sm_nix_experimental: "nix-command flakes"
 

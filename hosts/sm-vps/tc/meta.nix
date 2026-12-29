@@ -11,6 +11,7 @@
       form = "vm";
       provider = "tencent";
     };
+    notes = "sm 轨 retired eval 夹具/模板。";
   };
 
   hardware = {

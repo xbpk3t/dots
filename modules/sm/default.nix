@@ -23,10 +23,13 @@
     services.userborn.enable = false;
   };
 
+  # Nix 自身配置由 Determinate Nix 管（/etc/nix/nix.conf + nix.custom.conf）；
+  # 不要启用 sm 的 nix.enable：会用 replaceExisting 覆写 nix.conf，抹掉 Determinate 配置。
+  #
   # 全部模块常驻 import（option 声明永远存在）：
   #   - 命名统一为 modules.* 布局（对齐 darwin/nixos 轨）：
   #       modules.networking.* — 客户端（mihomo）
-  #       modules.infra.*       — 服务端/服务角色（singbox-server/status-page）
+  #       modules.infra.*       — 服务端/服务角色（singbox-server）
   #   - shared 差异收敛到「config 主体」：各模块内部用
   #     lib.mkIf (!config.modules.sm.shared) / lib.mkIf (config ? sops)
   #     门控依赖 sops/tailscale 的部分，shared 下不求值。

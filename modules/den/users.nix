@@ -47,7 +47,7 @@ let
     )
   );
 
-  # user-shell is host-user only: a standalone home (sm-vps-hk, hm-lightvela)
+  # user-shell is host-user only: a standalone home (sm-vps-tc, hm-lightvela)
   # also resolves the user aspect, and must not inherit the OS login shell.
   zshShellForHostUsers =
     {

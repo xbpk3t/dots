@@ -9,7 +9,6 @@
 
     infra = {
       singbox-server.enable = true;
-      status-page.enable = true;
     };
   };
 }
