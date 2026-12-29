@@ -10,10 +10,6 @@ let
   cfg = config.modules.AI.ocr;
 in
 {
-  options.modules.AI.ocr = with lib; {
-    enable = mkEnableOption "OpenCodeReview (ocr) AI code review CLI";
-  };
-
   config = lib.mkIf cfg.enable {
     home.packages = [
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.open-code-review

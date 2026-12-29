@@ -53,13 +53,9 @@
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      claude = {
-        enable = true;
-        permissionMode = "yolo";
-      };
+      claude.enable = true;
       skills.enable = true;
       deja.enable = true;
-      mcp.isDesktop = false;
     };
   };
 }

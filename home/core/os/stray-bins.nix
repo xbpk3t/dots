@@ -18,8 +18,6 @@ let
 in
 {
   options.modules.os.stray-bins = {
-    enable = lib.mkEnableOption "stray-bins drift audit (one-line summary + JSON report)";
-
     dirs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = defaultDirs;

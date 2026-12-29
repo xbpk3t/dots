@@ -16,7 +16,6 @@
     langs = {
       enable = true;
       rust.enable = false;
-      yaml.lsp.enable = false;
     };
 
     os = {

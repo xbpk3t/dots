@@ -1,15 +1,8 @@
 {
-  hostMeta,
   inputs,
   mylib,
   ...
 }:
-let
-  ports = import ../../../lib/meta/facts/infra-ports.nix;
-  daguCoordinator = "${
-    mylib.fleet.nodes."nixos-vps-dev".tailscale.ip
-  }:${toString ports.daguCoordinatorPort}";
-in
 {
   imports = [
     (mylib.relativeToRoot "secrets/default.nix")
@@ -45,7 +38,7 @@ in
 
     works = {
       enable = true;
-      crawler.enable = true;
+      crawler.enable = false;
     };
 
     desktop = {
@@ -56,21 +49,12 @@ in
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      claude = {
-        enable = true;
-        permissionMode = "yolo";
-      };
+      claude.enable = true;
       pi.enable = true;
 
-      # coordinator 在 dev（fleet 派生的 tailnet IP）。
       dagu = {
         enable = true;
         role = "worker";
-        worker = {
-          coordinators = [ daguCoordinator ];
-          id = hostMeta.hostName;
-          labels.host = hostMeta.hostName;
-        };
       };
       archon = {
         cli.enable = true;

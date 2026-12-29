@@ -1,6 +1,8 @@
 {
   config,
+  hostMeta,
   lib,
+  mylib,
   pkgs,
   ...
 }:
@@ -10,8 +12,6 @@ let
 in
 {
   options.modules.AI.dagu = with lib; {
-    enable = mkEnableOption "Enable Dagu";
-
     role = mkOption {
       type = types.enum [
         "server"
@@ -64,20 +64,24 @@ in
     worker = {
       coordinators = mkOption {
         type = types.listOf types.str;
-        default = [ ];
-        description = "Coordinator addresses, e.g. [ \"100.101.189.7:50055\" ] (worker role).";
+        default = [
+          "${mylib.fleet.nodes."nixos-vps-dev".tailscale.ip}:${toString infraPorts.daguCoordinatorPort}"
+        ];
+        description = "Coordinator addresses; defaults to nixos-vps-dev's tailnet endpoint (worker role).";
       };
 
       id = mkOption {
         type = types.str;
-        default = "";
-        description = "Worker node id; a valid node name makes the worker appear as a node (worker role).";
+        default = hostMeta.hostName;
+        description = "Worker node id; defaults to the fleet node name (worker role).";
       };
 
       labels = mkOption {
         type = types.attrsOf types.str;
-        default = { };
-        description = "Worker labels matched by DAG worker_selector and nodes selectors (worker role).";
+        default = {
+          host = hostMeta.hostName;
+        };
+        description = "Worker labels matched by DAG worker_selector and nodes selectors (worker role); defaults to { host = <node>; }.";
       };
     };
 

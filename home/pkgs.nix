@@ -7,6 +7,8 @@
 }:
 let
   g = mylib.pkgsMeta { inherit pkgs; };
+  homeKeys = import ../lib/meta/facts/home-keys.nix;
+  all = lib.recursiveUpdate g homeKeys;
 
   mkOptions =
     path: tree:
@@ -37,12 +39,13 @@ let
       lib.optionals (lib.getAttrFromPath (path ++ [ "enable" ]) config.modules) tree
     else
       lib.concatMap (k: packagesAt (path ++ [ k ]) tree.${k}) (builtins.attrNames tree);
+
 in
 {
-  options.modules = lib.mapAttrs (k: v: mkOptions [ k ] v) g;
+  options.modules = lib.mapAttrs (k: v: mkOptions [ k ] v) all;
 
   config = {
-    modules = mkConfig [ ] g;
-    home.packages = packagesAt [ ] g;
+    modules = mkConfig [ ] all;
+    home.packages = packagesAt [ ] all;
   };
 }

@@ -848,10 +848,6 @@ let
   };
 in
 {
-  options.modules.desktop.zed = {
-    enable = lib.mkEnableOption "Enable zed (client)";
-  };
-
   config = lib.mkIf cfg.enable {
     programs.zed-editor = {
       enable = pkgs.stdenv.hostPlatform.isLinux;

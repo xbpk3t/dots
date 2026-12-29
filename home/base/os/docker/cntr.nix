@@ -8,8 +8,6 @@ let
   cfg = config.modules.os.cntr;
 in
 {
-  options.modules.os.cntr.enable = lib.mkEnableOption "cntr compose workflow env/files";
-
   config = lib.mkIf cfg.enable {
     sops.templates."cntr.env" = {
       content = ''

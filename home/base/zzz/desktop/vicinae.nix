@@ -12,10 +12,6 @@ let
   toggleBinding = "<Super>Return";
 in
 {
-  options.modules.desktop.vicinae = {
-    enable = lib.mkEnableOption "Vicinae launcher (GNOME integration included)";
-  };
-
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
       programs.vicinae = {

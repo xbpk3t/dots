@@ -18,8 +18,6 @@ let
   };
 in
 {
-  options.modules.os.yazi.enable = lib.mkEnableOption "Yazi file manager";
-
   config.programs.yazi = lib.mkIf cfg.enable {
     enable = true;
     enableZshIntegration = true;

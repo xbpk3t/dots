@@ -48,10 +48,7 @@
     AI = {
       apm.enable = true;
       ocr.enable = true;
-      claude = {
-        enable = true;
-        permissionMode = "yolo";
-      };
+      claude.enable = true;
       pi.enable = true;
       archon = {
         cli.enable = true;

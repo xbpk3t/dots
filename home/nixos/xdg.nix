@@ -8,8 +8,6 @@ let
   cfg = config.modules.xdg;
 in
 {
-  options.modules.xdg.enable = lib.mkEnableOption "XDG base directories / mimeapps";
-
   config.xdg = lib.mkIf cfg.enable {
     configFile."mimeapps.list".force = true;
     enable = true;

@@ -9,9 +9,6 @@ let
   cfg = config.modules.darwin.baseline;
 in
 {
-  options.modules.darwin.baseline.enable =
-    lib.mkEnableOption "darwin base packages (nerd font + app targets)";
-
   imports = [ (inputs.import-tree ../base) ];
 
   config = lib.mkIf cfg.enable {

@@ -11,8 +11,6 @@ let
 in
 {
   options.modules.os.herdr-core = with lib; {
-    enable = mkEnableOption "Herdr core runtime (hc CLI; SSH-reachable by herdr-app)";
-
     settings = mkOption {
       inherit (tomlFormat) type;
       default = { };

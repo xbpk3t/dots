@@ -323,13 +323,7 @@ let
 in
 {
   options.modules.AI.archon = with lib; {
-    cli.enable = mkEnableOption "Archon CLI, plugins, home config, init, cleanup and worktree sync";
-
-    wake.enable = mkEnableOption "Archon wake service (worker continuation host; requires cli)";
-
     serve = {
-      enable = mkEnableOption "Archon serve web console + continuation host (requires cli; conflicts with wake)";
-
       port = mkOption {
         type = types.port;
         default = infraPorts.archonServePort;

@@ -3,14 +3,10 @@ let
   cfg = config.modules.os.helix;
 in
 {
-  options.modules.os.helix = {
-    enable = lib.mkEnableOption "Helix editor (default editor)";
-
-    clipboardProvider = lib.mkOption {
-      type = lib.types.str;
-      default = "termcode";
-      description = "Helix clipboard provider; termcode uses OSC 52 for remote sessions.";
-    };
+  options.modules.os.helix.clipboardProvider = lib.mkOption {
+    type = lib.types.str;
+    default = "termcode";
+    description = "Helix clipboard provider; termcode uses OSC 52 for remote sessions.";
   };
 
   config.programs.helix = lib.mkIf cfg.enable {

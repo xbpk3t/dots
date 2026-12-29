@@ -28,17 +28,6 @@ let
     // lib.optionalAttrs (lib.attrByPath [ "ssh" "multiplex" ] false node) mux;
 in
 {
-  options.modules.os.ssh-hosts = {
-    enable = lib.mkEnableOption "SSH configuration module";
-
-    github = {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = false;
-      };
-    };
-  };
-
   config = lib.mkIf cfg.enable {
     programs.ssh = {
       enable = true;

@@ -16,10 +16,6 @@ let
   };
 in
 {
-  options.modules.langs.pnpm = {
-    enable = lib.mkEnableOption "pnpm/npm package manager configuration";
-  };
-
   config = lib.mkIf cfg.enable {
     programs.pnpm.enable = true;
 

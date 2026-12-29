@@ -8,10 +8,6 @@ let
   cfg = config.modules.desktop.firefox;
 in
 {
-  options.modules.desktop.firefox = with lib; {
-    enable = mkEnableOption "Firefox Enable";
-  };
-
   config = lib.mkIf cfg.enable {
     home.sessionVariables = {
       "MOZ_USE_XINPUT2" = "1";

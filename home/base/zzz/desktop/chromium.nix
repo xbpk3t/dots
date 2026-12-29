@@ -8,10 +8,6 @@ let
   cfg = config.modules.desktop.chromium;
 in
 {
-  options.modules.desktop.chromium = with lib; {
-    enable = mkEnableOption "Chromium Enable";
-  };
-
   config = lib.mkIf cfg.enable {
     programs.chromium = {
       enable = true;

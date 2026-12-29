@@ -7,10 +7,6 @@ let
   cfg = config.modules.os.nvim;
 in
 {
-  options.modules.os.nvim = {
-    enable = lib.mkEnableOption "Neovim editor";
-  };
-
   config.programs.neovim = lib.mkIf cfg.enable {
     enable = true;
 
