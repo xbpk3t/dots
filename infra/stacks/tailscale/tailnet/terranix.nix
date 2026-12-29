@@ -84,12 +84,6 @@ let
       dst = [ "dev" ];
       ip = [ (toString svc.services.dagu.coordinatorPort) ];
     }
-    # Magpie WebUI（dev host Caddy）。个人设备直连 dev，不走 agt relay。
-    {
-      src = [ "tag:ws" ];
-      dst = [ "dev" ];
-      ip = [ (toString svc.services.magpie.listenPort) ];
-    }
     {
       src = [
         "tag:ws"
@@ -202,7 +196,6 @@ let
           "agt:80"
           "agt:443"
           "dev:${toString svc.services.hydra.port}"
-          "dev:${toString svc.services.magpie.listenPort}"
           "dev:${toString svc.services.niks3.port}"
           "dev:${toString svc.services.gatus.port}"
           "dev:${toString svc.services.dagu.coordinatorPort}"
@@ -232,7 +225,6 @@ let
         deny = [
           "tag:ws:22"
           "dev:${toString svc.services.hydra.port}"
-          "dev:${toString svc.services.magpie.listenPort}"
         ];
       }
       {
@@ -244,7 +236,6 @@ let
         accept = [ "agt:443" ];
         deny = [
           "dev:${toString svc.services.devCaddy.port}"
-          "dev:${toString svc.services.magpie.listenPort}"
           "tag:vps:22"
           "tag:ws:22"
         ];

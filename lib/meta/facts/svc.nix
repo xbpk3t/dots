@@ -6,7 +6,7 @@ in
 
   # 服务事实 SSOT：domain 为对外 fqdn，端口按服务语义命名。
   # ui = true 的服务参与 devUi（dev Caddy matcher / agt 证书 / Cloudflare DNS A 记录）。
-  # publishedPort / httpPort / gatewayPort 仅被 Caddyfile、compose 使用，这里登记为清单；
+  # publishedPort / containerPort / gatewayPort / httpPort 仅被 Caddyfile、compose 使用，这里登记为清单；
   # raw 文件不做模板化，改端口时需手动同步。
   services = {
     archon = {
@@ -39,7 +39,7 @@ in
     magpie = {
       domain = "llm.${zone}";
       publishedPort = 3431;
-      listenPort = 3430;
+      containerPort = 3430;
       gatewayPort = 3425;
     };
 

@@ -14,19 +14,7 @@ let
   inherit (mylib) svc;
   magpieDomain = svc.services.magpie.domain;
   extraUiHosts = lib.attrValues mylib.svcView.devUi;
-  caddyfile =
-    lib.replaceStrings
-      [
-        "dev-tailnet-ip"
-        "ui-site-placeholder.invalid"
-        "ui-host-placeholder.invalid"
-      ]
-      [
-        devIp
-        (lib.concatStringsSep ", " extraUiHosts)
-        (lib.concatStringsSep " " extraUiHosts)
-      ]
-      (builtins.readFile ../Caddyfile);
+  caddyfile = lib.replaceStrings [ "dev-tailnet-ip" ] [ devIp ] (builtins.readFile ../Caddyfile);
 in
 {
   imports = [
