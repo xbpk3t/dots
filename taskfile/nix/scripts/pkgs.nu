@@ -72,10 +72,11 @@ def collect-packages [root: path, system: string, host: string]: nothing -> list
         if system == "x86_64-linux"
         then pick (f.nixosConfigurations or { })
         else pick (f.darwinConfigurations or { });
+      homes = lib.filterAttrs (_: c: c.pkgs.stdenv.hostPlatform.system == system) (f.homeConfigurations or { });
     in
       {
         hosts = builtins.attrNames systems;
-        homes = builtins.attrNames (pick (f.homeConfigurations or { }));
+        homes = builtins.attrNames (pick homes);
       }
     '
     let names = (with-env { SIZE_ROOT: ($root | into string), SIZE_SYSTEM: $system, SIZE_HOST: $host } {
