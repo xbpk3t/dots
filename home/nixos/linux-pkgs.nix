@@ -21,6 +21,10 @@ in
       psmisc
       # snort
       tshark
+
+      psmisc
+      # 全仓无引用，暂不启用。
+      # systemd-manager-tui
     ];
   };
 }

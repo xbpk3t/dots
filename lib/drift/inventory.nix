@@ -97,7 +97,7 @@
     units = [ "sing-box" ];
     source = "modules/nixos/infra/singbox-server.nix";
     status = "extend";
-    reason = "services.sing-box enabled; local unit only overrides after/wants";
+    reason = "services.sing-box enabled; local unit adds acme after/wants and serviceConfig hardening";
   };
 
   nezha-nixos = {
@@ -120,7 +120,7 @@
     units = [ "gatus-push" ];
     source = "modules/nixos/infra/gatus.nix";
     status = "accepted";
-    reason = "host-side Gatus external-endpoint push; no upstream module";
+    reason = "upstream services.gatus provides server; host-side push helper has no upstream module";
   };
 
   memwatch = {
